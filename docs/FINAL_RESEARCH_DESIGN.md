@@ -8,6 +8,8 @@
 
 The strongest observed benefit was for the weakest training provider. When ARM trained the model, the relay raised matched coverage from **79.05% to 84.02%** against the same learner using its own host association, and from **81.59% to 84.02%** against a stronger local traffic rank control. Across all supported providers the corresponding means were 86.77%, 86.23% and **88.51%**. An unrestricted 16-tree ensemble reached **90.67%**. If exchanging detectors is acceptable, that result makes the ensemble an important design alternative.
 
+**Scope of the gain.** Architectures simulate laboratories. The ARM subgroup was selected after inspecting results. For other providers the average improvement over local host fitting was **0.13 percentage points**. Across all 45 fits the median improvement was zero. One peer achieved **88.20%**. No independent-site experiment, network-only federated model training, personalized federated learning or privileged distillation comparison establishes a broader advantage. The protocol offers no formal privacy protection.
+
 The scientific question is whether a provider can learn useful supervision from another lab, reproduce the training decision without receiving every coefficient bit, and fall back safely when the linkage between host and network records is unreliable. The evidence for these three capabilities differs. Detection gains depend on the training site. The communication proof guarantees an identical fixed-point grouping. Recovery from pairing errors was measured under controlled disruptions. No experiment establishes generalization to independent organizations.
 
 **Quick navigation** · [Data](#2-data-pairing-and-experimental-units) · [Learning rule](#3-from-private-panels-to-a-training-target) · [Protocol](#4-wire-protocol-and-exact-reference) · [Proof](#5-directed-certificate-for-the-trimmed-largest-gap) · [Novelty](#6-scientific-novelty-and-claims) · [Results](#73-main-measurements) · [Faults](#8-pairing-faults-and-ablations) · [Calibration](#9-calibration-and-deployment-policy) · [Roadmap](#11-implementation-roadmap-and-research-decision) · [Reproduction](#12-reproduction-and-evidence-map)
@@ -18,8 +20,7 @@ The scientific question is whether a provider can learn useful supervision from 
 
 - **Sections 1–5** define the reference algorithm, numerical conventions, proof and claim boundaries. Section 6 compares the method to prior art.
 - **Sections 7–10** define evaluation, evidence, failure modes and costs. All original and stress results are exploratory. No independent confirmation protocol has been executed.
-- **Sections 11–12** specify the implementation roadmap, checks, reproduction order and evidence files. Numerical defaults reproduce the current PoC. Proposed work is identified separately.
-- This document supersedes the 15 December FCR design and its earlier appendices (`research/pocs/fcr_feasibility/FCR_DESIGN_2026-12-15.md`). The paid pair, spectral bidding, shared ridge geometry, earlier label budgets and compact run-risk tree are historical experiments. They are not steps in the guarded relay. The run-risk study (`research/pocs/fcr_feasibility/RUN_RISK.md`) contributed the repeated-alert endpoint. The initial relay (`research/pocs/fcr_feasibility/RELAY.md`) and independent challenge (`research/pocs/fcr_feasibility/RELAY_CHALLENGE.md`) explain why the later checks were added.
+- **Sections 11–12** give implementation checks and split digests. This repository contains a specification and exploratory measurements. Independent replication requires the source data and an implementation.
 
 ## 1. Problem, roles and fixed decisions
 
@@ -60,72 +61,165 @@ The label budget counts zero malware adjudications for source training. The meth
 
 ### 2.1 Development data contract
 
-Use the locally acquired CIC-YNU-IoTMal 2026 development cache. [The collection description](https://www.unb.ca/cic/datasets/ynu-iot-2026.html) and local feasibility record (`research/feasibility/datasets/data_audit.md`) give the acquisition context. Preserve the access terms. The following checks identify the local development inputs without redistributing telemetry.
+Start with the published per-architecture Parquet tables of [CIC-YNU-IoTMal 2026](https://www.unb.ca/cic/datasets/ynu-iot-2026.html), subject to the collection’s access terms. The starting point is extracted windows. A fresh packet capture or raw syscall trace requires a compatible upstream extractor. This specification does not reconstruct those tools or establish equivalence for another version.
 
-| File under research/feasibility/datasets/raw/cic_ynu_iotmal_2026 | SHA-256 |
-|---|---|
-| dev_per_binary.npz | 7a911cc7a8b2fe8eaa05af0ade045aa3ae6f88898500e428df04e5542099dadf |
-| dev_windows16.npz | 8b30aa8947da2e06a1f6963abd9b88b0c836e5ef9e6e5751d5cecd60714d68bd |
+#### From source rows to paired programs
 
-The development binary cache contains 12,816 records before representative selection, including 6,998 Benign and 5,560 Mirai, with 258 in the other retained families. The benchmark labels a retained non-Benign program as positive. This is an execution-level label, not a malicious-packet annotation. The imbalance among positive families and the generated benign workload are major restrictions on interpretation. The loader (`research/pocs/common/cic.py`) checks the development hash suffix restriction. Do not reconstruct this slice by opening reserved examples.
+1. Process `arm`, `mips`, `mipsel`, `x86` in that order. In each architecture read `pcap.parquet`, `sar.parquet` and `strace.parquet` in published order. Before any aggregation exclude hashes whose last character, lowercased, is in `cdef`. Keep the original `Hash` string for sorting, joins and hashing. Never use reserved records to construct development groups.
+2. Join by exact `Hash` within architecture. Require at least one row in all three tables. Use `MalwareFamily` from traffic (last occurrence in file order), drop `Unknown` and label `Benign` as 0 and every other retained family as 1 for evaluation. Flag conflicting labels in new data. Architecture comes from the source partition. Verify globally unique retained hashes. Resource rows determine eligibility only. No resource measurements enter grouping or training.
+3. For traffic, exclude `Hash`, `MalwareFamily` and `Arch`. Check the 39 columns below in order. Read float64, replace NaN with zero and positive and negative infinities with $10^{12}$ and $-10^{12}$ respectively. Keep finite values unchanged. In the reference reduction, process batches of 500,000 rows, stable-sort each filtered batch by hash, then accumulate per-hash sums, squared sums and maxima across batches.
+4. For syscall columns beginning with `Call_`, remove that prefix, strip all leading underscores and apply the regex substitution `(_time64|64|32)$` → empty **once**. Then map `newselect` → `select`, `llseek` → `lseek` and `send2` → `send`. Sort the union of these names over the four schemas lexicographically. In batches of 1,000,000 rows, sum each original count column by hash (skip nulls, all-null sum zero), convert sums to float64 and add into the corresponding coordinate of a zero-initialized 167-vector $C_i$. Add collisions, including across batches. For this benchmark a coordinate absent from one architecture contributes zero. Missing entire host records are excluded by step 2. Use $h_{ik}=\mathbf1\{C_{ik}>0\}$ for learning and counts for grouping.
+5. Check for 12,816 distinct programs, comprising 6,998 benign, 5,560 Mirai and 258 other positives. Labels describe executions. A flagged malicious window means a flagged window from a positive program. Individual packets have no such verified labels here.
 
-For run $i$ in site $s$, store an ordered schema and an **unordered** panel $X_{si}=(x_{si1},\ldots,x_{si m_{si}})$ with $1\le m_{si}\le16$ and $x_{si\ell}\in\mathbb R^{39}$. One binary indicator vector $h_{si}\in\{0,1\}^{167}$ records positive syscall counts in the shared name order. The cached binary hash identifies the program, architecture assigns the site, and the window owner array maps windows to binary rows. Preserve the stable within-owner order for replay, even though the method uses no temporal model. Pairing is local. Do not join across sites by filename, row position or cache order alone.
+#### Two uses of traffic
 
-Raw windows use the first 39 network names in cache order. The actual ordered names are shown below. The SYN column has zero-based index 5. Use the stored values unchanged for forest splits. The suffix in a column name describes the extractor's feature. The cue averages that column over the retained windows of a run.
+**Leakage control.** For each retained program use **all** $N_i$ traffic rows $w$ to form a 118-coordinate summary. Concatenate in blocks, preserving column order within each block.
+
+$$\mu_i=\frac{\sum w}{N_i},\qquad \sigma_i=\sqrt{\max(0,\frac{\sum w^2}{N_i}-\mu_i^2)},\qquad T_i=[\mu_i,\sigma_i,\max w,\log(1+N_i)].$$
+
+All operations on windows are coordinatewise. There are 1,864,915 eligible windows before sampling. The log count undergoes the signed log again in §2.2.
+
+**Learning and scoring.** Make a second pass over traffic in the same file and row order. Initialize a single NumPy `default_rng(0)` (PCG64) before the first architecture. After filtering to retained hashes, assign each surviving row one successive float64 uniform key with `rng.random`. For each program keep the smallest $\min(16,N_i)$ keys without replacement in ascending key order. The streaming equivalent concatenates prior survivors before new rows per hash and keeps `argsort(keys)[:16]` after each batch. Cast retained values to float32, then promote to float64 for calculations. Preserve this order within each owner when assembling panels in split order. Expect 205,020 sampled rows. No signed log, summary, resource feature or identifier enters the 39-column forest input. The cue averages column 5 (`syn_flag_number`), distinct from column 12 (`syn_count`).
+
+#### Network columns in source order
 
 ~~~text
-00  Header_Length_mean
-01  Protocol Type_mean
-02  Time_To_Live_mean
-03  Rate_mean
-04  fin_flag_number_mean
-05  syn_flag_number_mean
-06  rst_flag_number_mean
-07  psh_flag_number_mean
-08  ack_flag_number_mean
-09  ece_flag_number_mean
-10  cwr_flag_number_mean
-11  ack_count_mean
-12  syn_count_mean
-13  fin_count_mean
-14  rst_count_mean
-15  HTTP_mean
-16  HTTPS_mean
-17  DNS_mean
-18  Telnet_mean
-19  SMTP_mean
-20  SSH_mean
-21  IRC_mean
-22  TCP_mean
-23  UDP_mean
-24  DHCP_mean
-25  ARP_mean
-26  ICMP_mean
-27  IGMP_mean
-28  IPv_mean
-29  LLC_mean
-30  Tot sum_mean
-31  Min_mean
-32  Max_mean
-33  AVG_mean
-34  Std_mean
-35  Tot size_mean
-36  IAT_mean
-37  Number_mean
-38  Variance_mean
+00  Header_Length
+01  Protocol Type
+02  Time_To_Live
+03  Rate
+04  fin_flag_number
+05  syn_flag_number
+06  rst_flag_number
+07  psh_flag_number
+08  ack_flag_number
+09  ece_flag_number
+10  cwr_flag_number
+11  ack_count
+12  syn_count
+13  fin_count
+14  rst_count
+15  HTTP
+16  HTTPS
+17  DNS
+18  Telnet
+19  SMTP
+20  SSH
+21  IRC
+22  TCP
+23  UDP
+24  DHCP
+25  ARP
+26  ICMP
+27  IGMP
+28  IPv
+29  LLC
+30  Tot sum
+31  Min
+32  Max
+33  AVG
+34  Std
+35  Tot size
+36  IAT
+37  Number
+38  Variance
 ~~~
 
-An implementation must validate the entire schema, including units, extractor version, name order and presence semantics. Width checks in the PoC are weaker. The schema hash should accompany exported models. If the shared host schema cannot be established, declare the host path unavailable and record a separate traffic-only fit. Do not fill unknown host columns with zeros.
+#### Ordered syscall dictionary
+
+Indices are zero-based. Short strings such as `cloc`, `g` and `wri` are literal normalized source names. Expanding them would change the benchmark. They should not be interpreted as verified portable syscall identities.
+
+~~~text
+000  accept                    001  access                    002  bind                      003  brk
+004  cacheflush                005  chdir                     006  chmod                     007  chown
+008  cloc                      009  clock_gettime             010  clock_nanosleep           011  clone
+012  close                     013  connect                   014  dup                       015  dup2
+016  epoll_create1             017  epoll_ctl                 018  epoll_pwait               019  epoll_wait
+020  execve                    021  exit                      022  exit_group                023  fc
+024  fchdir                    025  fcntl                     026  flock                     027  fork
+028  fstat                     029  fstatat                   030  fsync                     031  ftruncate
+032  futex                     033  g                         034  ge                        035  get
+036  getcwd                    037  getd                      038  getdents                  039  getegid
+040  geteuid                   041  getgid                    042  getpgid                   043  getpid
+044  getppid                   045  getpriority               046  getrandom                 047  getrlimit
+048  getrusage                 049  getsockname               050  getsockopt                051  gett
+052  getti                     053  gettid                    054  gettime                   055  gettimeofday
+056  getuid                    057  inotify_add_watch         058  inotify_init              059  inotify_init1
+060  ioct                      061  ioctl                     062  kill                      063  link
+064  listen                    065  lseek                     066  lstat                     067  madvise
+068  membarrier                069  mkdir                     070  mmap                      071  mmap2
+072  mount                     073  mprotect                  074  mremap                    075  munmap
+076  na                        077  nanosleep                 078  open                      079  openat
+080  pause                     081  pipe                      082  pipe2                     083  poll
+084  prctl                     085  pread                     086  prlimit                   087  ptrace
+088  pwrite                    089  r                         090  re                        091  read
+092  readlin                   093  readlink                  094  readv                     095  recv
+096  recvfrom                  097  recvmsg                   098  rename                    099  restart_syscall
+100  rmdir                     101  rt_                       102  rt_si                     103  rt_sig
+104  rt_sigact                 105  rt_sigaction              106  rt_sigprocmask            107  rt_sigreturn
+108  rt_sigsuspend             109  s                         110  sched_getaffinity         111  sched_setaffinity
+112  sched_yield               113  select                    114  send                      115  sendfile
+116  sendmsg                   117  sendto                    118  set_robust_list           119  set_thread_area
+120  set_tid_address           121  set_tls                   122  setgid                    123  setitimer
+124  setpgid                   125  setpriority               126  setresuid                 127  setrlimit
+128  setsid                    129  setso                     130  setsockopt                131  setuid
+132  shmat                     133  shmget                    134  shutdown                  135  sigaltstack
+136  sigreturn                 137  socke                     138  socket                    139  stat
+140  statfs                    141  statx                     142  swapoff                   143  symlink
+144  sync                      145  syscall_0x193             146  sysinfo                   147  syslog
+148  tgkill                    149  tim                       150  time                      151  times
+152  tkill                     153  truncate                  154  ugetrlimit                155  umask
+156  umount                    157  umount2                   158  uname                     159  unlink
+160  unlinkat                  161  utimensat                 162  vfork                     163  wait4
+164  wri                       165  write                     166  writev
+~~~
+
+For deployment validate extractor version, units, ordered names and presence semantics. Bind a schema digest to each model. A width check cannot detect a column permutation. If sites cannot align the host schema, record that limitation and evaluate traffic-only training separately.
+
+#### Feature reconstruction checks
+
+Sort programs by original hash string. For sampled windows, concatenate panels in that order, keeping ascending random key order within each. Hash the contiguous row-major little-endian bytes without a header. These SHA-256 values check the development inputs separately from split membership.
+
+| Array | Shape and type | SHA-256 |
+|---|---|---|
+| Panel lengths | 12,816 signed int64 | `05232b4e55f0ae9b2100c744569c6bed555535a2a1d40c66789aeda90f553a13` |
+| Retained windows | 205,020 × 39 float32 | `39ee3846b8aad2a3da103a2e367d78fa6ad2e3f485f4892d608617d7964e9653` |
+| Syscall totals before binarization | 12,816 × 167 float64 | `a34c0e79d5878e76e7a69593c57e51f15d0e4d2f43d9b3a1f41fb65e3c95b2e9` |
+
+For site $s$ and program $i$, write the sampled panel as $X_{si}=(x_{si1},\ldots,x_{si m_{si}})$ with $1\le m_{si}\le16$. Pair it with the presence vector $h_{si}$ by program hash. The learner uses no time order.
 
 ### 2.2 Exact partition procedure
 
-1. Build groups once within the development cache using the component builder (`research/pocs/common/cic.py`). Concatenate signed-log traffic summaries and signed-log syscall counts, with transform $\operatorname{sign}(v)\log(1+|v|)$. Normalize each row by its Euclidean norm plus $10^{-12}$, cast to float32 and connect rows whose dot product is at least 0.99. Use transitive connected components. The cache has 2,429 components. Group membership uses privileged data offline to prevent leakage. It is unavailable at inference.
-2. For each seed 41 through 45 and target in the order arm, mips, mipsel, x86, initialize NumPy default_rng with that seed. Visit programs in ascending identifier order, preserving component first-occurrence order. Draw one uniform variate for every group before making source-site choices. Follow probe.split (`research/pocs/fcr_feasibility/probe.py`) exactly.
-3. For $U<.50$, choose uniformly among sorted eligible nonrecipient sites represented in the group. For $.50\le U<.65$ assign recipient adaptation, for $.65\le U<.80$ assign recipient benign calibration, and otherwise recipient test. Discard incompatible assignments. Calibration candidates must be independently known benign. Do not resample a missing role. The adaptation rows are reserved and unused.
-4. Within the selected role retain the program with the lexicographically smallest SHA-256 hexadecimal digest of the UTF-8 string formed by seed, role and identifier joined by literal colon characters. A source role is its architecture name. Retain every cached window of that program. Sort selected rows by identifier within roles. Assert one occurrence of each retained component across all roles. Hash the JSON mapping from role to ordered identifiers with sorted keys and the default Python JSON separators for the manifest.
-5. Sort the three training names lexicographically. Treat each once as provider with the other two as peers. Compare methods using the identical manifest, training rows, seed, estimator budget and calibration groups. Preserve the unsupported rows for description. Different seeds and held architectures can reuse underlying programs.
+For each program concatenate $T_i$ and $C_i$ to obtain 285 values. Apply $L(v)=\operatorname{sign}(v)\log(1+|v|)$ elementwise using `log1p`. Divide the resulting row by its Euclidean norm plus $10^{-12}$ in float64 and cast to float32. Connect programs across all four architectures whenever the float32 dot product is at least 0.99 (reference matrix multiplication in blocks of 2,000 rows). Include isolated vertices. Take undirected connected components, including transitive links. Expect **2,429 components**. This offline benchmark design requires privileged information across sites. A real federation would need an independently justified grouping procedure.
 
-For the supported descriptive mean, require at least 20 distinct calibration groups and at least 20 test groups **in each class**. The support rule was inherited from the earlier PoC. It is not a general statistical power calculation. Each entry below gives calibration count / benign test count / positive test count.
+For each seed 41–45 and each recipient in the order above, reset the generator. The following pseudocode uses NumPy random calls and Python string order. Component labels themselves do not determine visitation order.
+
+~~~text
+groups = components ordered by smallest original Hash string
+rng = numpy.random.default_rng(seed)
+U = rng.random(len(groups))                 # draw all before any choice
+roles = sorted(architectures excluding recipient) + ["adapt", "calibration", "test"]
+parts = {role: [] for role in roles}
+for group, u in zip(groups, U):
+    if u < 0.50:
+        sites = sorted(unique architectures in group excluding recipient)
+        if len(sites) == 0: continue
+        role = str(rng.choice(sites))       # also call with one eligible site
+        candidates = group members of architecture role
+    else:
+        role = "adapt" if u < 0.65 else ("calibration" if u < 0.80 else "test")
+        candidates = group members of recipient architecture
+        if role == "calibration": keep only known benign candidates
+    if no candidates: continue              # no reassignment or replacement
+    digest(h) = SHA256(UTF8(str(seed) + ":" + role + ":" + h))
+    parts[role].append(candidate Hash minimizing digest, ties by smallest Hash)
+for role in roles: sort parts[role] lexicographically
+manifest = SHA256(UTF8(json.dumps(parts, sort_keys=True))).hexdigest()
+~~~
+
+Use ordinary decimal seed text, default Python JSON escaping and separators (`, ` and `: `), no final newline. Include empty lists. Assert that each component contributes at most one program globally within this rotation. Reserve adaptation rows unused. Retain all sampled windows of each selected program. In sorted order each training site serves once as provider while the remaining two act as peers. Reuse the same manifest and model budget across methods. Programs may recur across rotations. Section 12 gives all 20 expected digests.
+
+For the supported descriptive mean, require at least 20 distinct calibration groups and at least 20 test groups **in each class**. This descriptive cutoff has no formal power justification. Each entry below gives calibration count / benign test count / positive test count.
 
 | Recipient | 41 | 42 | 43 | 44 | 45 |
 | --- | --- | --- | --- | --- | --- |
@@ -136,7 +230,7 @@ For the supported descriptive mean, require at least 20 distinct calibration gro
 
 ### 2.3 Seed and arithmetic contract
 
-Use zero-based target index $a$ in the fixed order above and zero-based lab position $s$ in the sorted training list. Let $b$ be the rotation seed. Use a fresh default_rng for each listed permutation stream. The following seeds reproduce the code, not a claim of independent institutional replications.
+Use zero-based target index $a$ in the fixed order above and zero-based lab position $s$ in the sorted training list. Let $b$ be the rotation seed. Use a fresh NumPy default_rng for each listed permutation stream. Draw each permutation successively with rng.permutation on the original vector. These streams define repeatable development rotations. They reuse the same institutions simulated by architecture.
 
 | Operation | Seed or ordered seed vector |
 |---|---|
@@ -234,7 +328,7 @@ Use nearest-integer rounding with ties to even. The positive endpoint saturates 
 | Check | First delivery includes four planes. Then one more plane per requested round. | Stop if the certificate succeeds or at plane 24. Count one response byte per active sender at each check before plane 24, including an early stop. |
 | Output | No host examples, local score vector or peer forest is transmitted. | Apply the single provider check, choose the training target and fit the forest. |
 
-Within a plane use increasing feature index, pack the first bit in the most significant position of the first byte, and zero-pad the final byte. Each plane has its own byte boundary. The PoC uses NumPy packbits and unpackbits with their default big bit order. Status and masks are separate. The generator models control flow by advancing streams. The one-byte response is accounted for rather than sent through an actual network. Framing, authentication and transport costs are outside the simulation.
+Within a plane use increasing feature index, pack the first bit in the most significant position of the first byte, and zero-pad the final byte. Each plane has its own byte boundary. Use big bit order as in NumPy packbits and unpackbits. Status and masks are separate. The generator models control flow by advancing streams. The one-byte response is accounted for rather than sent through an actual network. Framing, authentication and transport costs are outside the simulation.
 
 For $b$ received planes and prefix integer $P_{s,k}^{(b)}$ of a nonzero coefficient, the signed lower endpoint is $-2^{23}+2^{24-b}P_{s,k}^{(b)}$. Add $2^{24-b}-1$ for the upper endpoint. It is safe to include zero in an intermediate interval even when the mask excludes it. Sum endpoints over accepted senders to give $\ell$ and $u$ in each coordinate. Write $c=\ell+u$ and $r=u-\ell$. Then every possible **doubled** sum $v$ belongs to $c+[-r,r]$. At full resolution $r=0$ and $c=2\sum_sW_s$. Positive doubling preserves all memberships and ties.
 
@@ -286,7 +380,7 @@ The exact sender streams are the reference path. A one-shot eight-plane variant 
 
 Let $n$ be the provider run count and $m=\lceil n/20\rceil$. Sort projected scores ascending. The winning gap is the earliest largest adjacent difference after any $k$ with $m\le k\le n-m$. A zero winning gap gives constant half labels. The previous proof ruled out **every** internal rival gap by requiring connectivity on both sides. An isolated extreme row can force more bits even if the only competing split it induces is too small to be admissible.
 
-The new implementation (`research/pocs/fcr_feasibility/trim_certificate.py`) treats each certified comparison as a directed implication and tests the cardinality of the remaining alternatives. It supports the same membership rule and fallback. It does not change the trained objective.
+The directed test treats each certified comparison as a directed implication and tests the cardinality of the remaining alternatives. It supports the same membership rule and fallback. It does not change the trained objective.
 
 ### Lemma and proof
 
@@ -343,7 +437,7 @@ Both senders pack a nonzero mask, then offset-binary coefficient planes. The pro
 
 ### Verification and costs
 
-Independent enumerations (`research/pocs/fcr_feasibility/check_trim.py`) checked the closure formula against brute force on 930 directed graphs. On 1,000 generated boxes with 21–24 rows, 163 certified early, including 31 additional successes relative to the untrimmed variant. All 7,277 integer completions of those accepted boxes gave the claimed partition. Ties and constant inputs were also checked. Across all development fits the decoder reproduced every fixed-point reference partition.
+Independent enumerations checked the closure formula against brute force on 930 directed graphs. On 1,000 generated boxes with 21–24 rows, 163 certified early, including 31 additional successes relative to the untrimmed variant. All 7,277 integer completions of those accepted boxes gave the claimed partition. Ties and constant inputs were also checked. Across all development fits the decoder reproduced every fixed-point reference partition.
 
 | Clean two-peer policy | Mean bytes | Mean plane rounds | Worst bytes |
 |---|---:|---:|---:|
@@ -355,30 +449,42 @@ Independent enumerations (`research/pocs/fcr_feasibility/check_trim.py`) checked
 | Above with four initial planes | **243.73** | **4.20** | 384 |
 | Fixed eight bits, no general certificate | 256.76 | 1 | 266 |
 
-These figures count masks, actual packed planes and feedback before adding sender status. Eleven of the 45 fits needed fewer planes than the old rule, and none needed more. The batched certificate saves 15.45% of mean payload versus the previous certificate. The planned four-plane opening saves six feedback bytes in this sample. The original graph always required at least five planes here. Applying the same batching to it would reduce its mean to 282.27 bytes. Most of the reduction comes from exploiting trim and direction together. Shared uncertainty contributes little here. The strengthened protocol adds two status bytes for 245.73 mean bytes on clean fits. The eight-bit version retained all observed clean decisions with a lower worst payload and fewer rounds. The adaptive approach is justified by exact reproduction, not guaranteed lower latency.
+The ablations above exclude two sender status bytes. Eleven of 45 fits required fewer planes than the prior certificate and none required more. Opening with four planes saved six feedback bytes here. The prior rule with the same batching would average 282.27 bytes before status. Most of the reduction came from combining direction and trimming.
+
+**Absolute cost on the same 45 clean fits.** Below, all policies include both statuses, both masks and any feedback. A one-shot policy sends all its planes together and requires no replies. Maxima are observed values.
+
+| Policy | Mean bytes | Maximum bytes | Mean plane rounds | Guaranteed 24-bit grouping |
+|---|---:|---:|---:|---|
+| One-shot 24-bit | 688.27 | 716 | 1 | Yes |
+| One-shot 8-bit | 258.76 | 268 | 1 | No |
+| FedCueGuard progressive | 245.73 | 386 | 4.20 | Yes |
+
+With 100 and 104 active coordinates, both senders need 13 bytes per plane. One-shot 24-bit costs $2+42+24(13+13)=668$ bytes. Progressive transmission reaching 24 planes adds 40 feedback bytes for **708 bytes**. That is a full-length session for one mask pair. Comparing means, the certificate saves **442.53 bytes** against one-shot 24-bit and **13.02 bytes** against one-shot 8-bit (differences computed before rounding).
+
+Eight bits reproduced every observed clean grouping. It also had fewer rounds and a smaller observed maximum. Prefer it when occasional disagreement is acceptable and latency matters. For exact agreement, one-shot 24-bit is simpler when a few hundred bytes are cheap. Progressive transmission buys exact agreement with a smaller mean payload in this sample. Extra round trips and framing could consume the savings. The median serialized detector was **1,582,251 bytes** on the separate provider-to-recipient path. Saving 443 bytes is about 0.028% of that size. No end-to-end bandwidth or latency advantage has been demonstrated.
 
 ## 6. Scientific novelty and claims
 
 **Defensible contribution.** A lab can determine one trimmed, oriented grouping of its own private rows from incomplete peer moment messages. The directed closure test exploits the fact that a competing prefix must contain at least a prescribed number of runs and that every distance depends on the same unknown coefficient vector. This certifies the grouping before a single provider alignment test and local network fit. The practical contribution is preserving clean results while recovering toward a local fallback under simulated linkage loss. Evidence for the certificate and for detection gain must be reported separately.
 
-The table below identifies prior operations and the narrower difference under study. Detailed reading records and source hashes are maintained in the relay prior-art audit (`research/pocs/fcr_feasibility/RELAY_PRIOR_ART.md`) and the earlier source index (`research/pocs/fcr_feasibility/RELAY.md`). This comparison does not imply a claim of worldwide priority.
+The linked sources identify prior operations and delimit the contribution. This comparison cannot establish worldwide priority.
 
 ### Prior-art comparison
 
-This is a targeted search, not a systematic review. Search families covered partial least squares (PLS) and federated PLS, cross-modal transfer with missing modalities, personalized peer selection, dependence testing, projection spacing, size-constrained clustering, directed linkage, uncertain graph queries, distributed quantization, and progressive classification. The earlier analysis (`research/pocs/fcr_feasibility/RELAY.md`) already covers Peña and Prieto, Hanna et al. and Mathwieser and Çela. Newly examined primary texts and project sources are linked alongside each claim. We inspected the mathematical operations relevant to the comparison. A paper's presence here does not imply that its full software was reproduced.
+This is a targeted search, not a systematic review. Search families covered partial least squares (PLS) and federated PLS, cross-modal transfer with missing modalities, personalized peer selection, dependence testing, projection spacing, size-constrained clustering, directed linkage, uncertain graph queries, distributed quantization, and progressive classification. Each comparison concerns the specified mathematical operation. Software replication of every cited method remains outside this evaluation.
 
 | Work and location | Closest shared operation | What survives the comparison |
 |---|---|---|
-| [Druilhet and Mom, Eq. 7](https://lmbp.uca.fr/~druilhet/PLS.pdf) · relay_pls | Maximizing covariance of the projected predictor and scalar response under a unit norm constraint gives the normalized cross-product. | Take syscall presence as predictor and the local SYN cue as response. The peer direction before rounding is exactly first-component PLS on weighted, site-centered blocks. Neither a new projection nor a fundamentally new spectral learner is defensible. |
-| [P3LS, Algorithms 1–2](https://arxiv.org/abs/2401.14884) · relay_p3ls | SVD of cross-products, masks and distributed regression. | Sending sufficient statistics for PLS is not the distinction. Relay reconstructs a particular local pseudo-label partition without needing all coefficient digits. P3LS addresses a different confidentiality objective. We provide no cryptographic substitute. |
-| [Barshan et al.](https://uwaterloo.ca/data-analytics/sites/default/files/uploads/documents/barshan_supervised_preprint.pdf) · barshan2011spca and [Ren et al., empirical HSIC](https://proceedings.mlr.press/v238/ren24a/ren24a.pdf) · ren2024hsic | Hilbert–Schmidt independence criterion with linear kernels. | The squared norm of the sender moment is biased empirical linear HSIC with the $n^{-2}$ convention. For a scalar cue the dependence matrix is rank at most one. Its leading direction is also the linear supervised PCA direction up to sign when nonzero. Thus the earlier aspiration to escape supervised PCA by changing just the direction fails. |
-| [Peña and Prieto, spacing procedure](https://halweb.uc3m.es/esp/personal/personas/dpena/publications/ingles/2001JASA_prieto.pdf) · clusterproject and [Zadeh and Ben-David, single linkage](https://web.stanford.edu/~rezab/papers/slunique.pdf) · relay_uniqueness | Gaps in one-dimensional projections and edge-order clustering. | At minimum size one, splitting at the largest consecutive gap is cutting a longest edge of a one-dimensional minimum spanning tree. Orientation and deterministic tie handling specify an implementation. |
-| [Laber and Murtinho, Algorithm 1 and Theorem 4.1](https://arxiv.org/abs/2401.07091) · relay_size | Minimum spacing under minimum cluster size and bicriteria clustering. | Minimum size is established. Our two blocks must be a prefix and a suffix of an unknown scalar projection. We certify the winner for a family of projections. Their general metric optimization problem must not be conflated with our restriction. |
-| [Carlsson et al., nonreciprocal clustering and Proposition 2](https://arxiv.org/abs/1301.7724) · relay_asym | Directed paths with bounded edge costs allow mutual reachability. | Strong components are standard. Our directed edges are logical implications about any rival prefix. The smallest source component determines the largest proper closed subset allowed by those implications. We need neither mutual reachability of every vertex nor a whole hierarchy. |
-| [Mathwieser and Çela, MST uncertainty and verification](https://arxiv.org/abs/2211.15611) · mstuncertain | Adaptive information queries for graph problems with uncertain weights. | A peer bit plane changes a common coefficient box for every row pair. The stopping predicate is invariant membership in one trimmed split. Independent edge uncertainty discards cancellation. No competitive ratio or optimal query policy is claimed. |
-| [Hanna et al., system model](https://arxiv.org/abs/1911.00216) · quantclass and [Daumé et al., §4](https://proceedings.mlr.press/v22/daume12/daume12.pdf) · relay_distributed | Distributed quantization for classification and interactive communication for learning. | Task-sensitive compression and adaptive learning exchanges are established. Here the provider holds the private design matrix. The unknown quantities are remote training coefficients. Partial reconstruction suffices before a local forest is fit. |
-| [FedFomo, §3](https://arxiv.org/abs/2012.08565) · relay_fomo and [FedMIR](https://www.mdpi.com/1424-8220/26/10/2954) · fedmir2026 | Local evaluation of remote models or missing-modality completion and routing. | The proposed check uses no validation verdicts, transferred detector or imputed host at the recipient. It can test only association with a proxy. These methods use different information and are conceptual comparisons, not measured wins. |
-| [Phipson and Smyth, §6](https://gksmyth.github.io/pubs/PermPValuesPreprint.pdf) · relay_perm | Monte Carlo permutations with replacement. | The observed-assignment-inclusive tail fraction is a conservative randomization construction under the stated null. It is not an original statistical test. |
+| [Druilhet and Mom, Eq. 7](https://lmbp.uca.fr/~druilhet/PLS.pdf) | Maximizing covariance of the projected predictor and scalar response under a unit norm constraint gives the normalized cross-product. | Take syscall presence as predictor and the local SYN cue as response. The peer direction before rounding is exactly first-component PLS on weighted, site-centered blocks. Neither a new projection nor a fundamentally new spectral learner is defensible. |
+| [P3LS, Algorithms 1–2](https://arxiv.org/abs/2401.14884) | SVD of cross-products, masks and distributed regression. | Sending sufficient statistics for PLS is not the distinction. Relay reconstructs a particular local pseudo-label partition without needing all coefficient digits. P3LS addresses a different confidentiality objective. We provide no cryptographic substitute. |
+| [Barshan et al.](https://uwaterloo.ca/data-analytics/sites/default/files/uploads/documents/barshan_supervised_preprint.pdf) and [Ren et al., empirical HSIC](https://proceedings.mlr.press/v238/ren24a/ren24a.pdf) | Hilbert–Schmidt independence criterion with linear kernels. | The squared norm of the sender moment is biased empirical linear HSIC with the $n^{-2}$ convention. For a scalar cue the dependence matrix is rank at most one. Its leading direction is also the linear supervised PCA direction up to sign when nonzero. Thus the earlier aspiration to escape supervised PCA by changing just the direction fails. |
+| [Peña and Prieto, spacing procedure](https://halweb.uc3m.es/esp/personal/personas/dpena/publications/ingles/2001JASA_prieto.pdf) and [Zadeh and Ben-David, single linkage](https://web.stanford.edu/~rezab/papers/slunique.pdf) | Gaps in one-dimensional projections and edge-order clustering. | At minimum size one, splitting at the largest consecutive gap is cutting a longest edge of a one-dimensional minimum spanning tree. Orientation and deterministic tie handling specify an implementation. |
+| [Laber and Murtinho, Algorithm 1 and Theorem 4.1](https://arxiv.org/abs/2401.07091) | Minimum spacing under minimum cluster size and bicriteria clustering. | Minimum size is established. Our two blocks must be a prefix and a suffix of an unknown scalar projection. We certify the winner for a family of projections. Their general metric optimization problem must not be conflated with our restriction. |
+| [Carlsson et al., nonreciprocal clustering and Proposition 2](https://arxiv.org/abs/1301.7724) | Directed paths with bounded edge costs allow mutual reachability. | Strong components are standard. Our directed edges are logical implications about any rival prefix. The smallest source component determines the largest proper closed subset allowed by those implications. We need neither mutual reachability of every vertex nor a whole hierarchy. |
+| [Mathwieser and Çela, MST uncertainty and verification](https://arxiv.org/abs/2211.15611) | Adaptive information queries for graph problems with uncertain weights. | A peer bit plane changes a common coefficient box for every row pair. The stopping predicate is invariant membership in one trimmed split. Independent edge uncertainty discards cancellation. No competitive ratio or optimal query policy is claimed. |
+| [Hanna et al., system model](https://arxiv.org/abs/1911.00216) and [Daumé et al., §4](https://proceedings.mlr.press/v22/daume12/daume12.pdf) | Distributed quantization for classification and interactive communication for learning. | Task-sensitive compression and adaptive learning exchanges are established. Here the provider holds the private design matrix. The unknown quantities are remote training coefficients. Partial reconstruction suffices before a local forest is fit. |
+| [FedFomo, §3](https://arxiv.org/abs/2012.08565) and [FedMIR](https://www.mdpi.com/1424-8220/26/10/2954) | Local evaluation of remote models or missing-modality completion and routing. | The proposed check uses no validation verdicts, transferred detector or imputed host at the recipient. It can test only association with a proxy. These methods use different information and are conceptual comparisons, not measured wins. |
+| [Phipson and Smyth, §6](https://gksmyth.github.io/pubs/PermPValuesPreprint.pdf) | Monte Carlo permutations with replacement. | The observed-assignment-inclusive tail fraction is a conservative randomization construction under the stated null. It is not an original statistical test. |
 
 ### Exact reductions and limits
 
@@ -401,7 +507,7 @@ C(\tau)=\frac{1}{|I_+|}\sum_{i\in I_+}\frac{1}{m_i}\sum_{\ell=1}^{m_i}d_\tau(s_{
 
 $$A(\tau)=\frac{1}{|I_+|}\sum_{i\in I_+}d_\tau(M_i).$$
 
-The primary endpoint is $C$ at matched $F=.05$. Use all threshold points, without dropping intermediate points. If .05 is between two adjacent false-positive rates, interpolate coverage linearly at that boundary. A probabilistic interpretation uses one common randomized decision for all tied windows within a run. Retain the highest attained recall at repeated false-positive rates. The scoring code (`research/pocs/fcr_feasibility/run_risk.py`) duplicates each benign maximum across its windows with weight $1/m_i$ and keeps each positive window's own score at the same weight. This produces the desired run-weighted ROC. The rule uses test truth for **retrospective comparison only**. It is not the threshold installed on a device.
+The primary endpoint is $C$ at matched $F=.05$. Use all threshold points, without dropping intermediate points. If .05 is between two adjacent false-positive rates, interpolate coverage linearly at that boundary. A probabilistic interpretation uses one common randomized decision for all tied windows within a run. Retain the highest attained recall at repeated false-positive rates. The scoring code duplicates each benign maximum across its windows with weight $1/m_i$ and keeps each positive window's own score at the same weight. This produces the desired run-weighted ROC. The rule uses test truth for **retrospective comparison only**. It is not the threshold installed on a device.
 
 The secondary endpoint is $A$ at matched $F=.05$. The ordinary window endpoint instead gives each window equal weight and matches benign **window** false positives at .05. ROC AUC and average precision use ordinary window scores and inherited execution labels. Calibrated columns use $F,C,A$ at the threshold selected in §9, with no interpolation. For example, a run with four positive windows and one alert contributes .25 to $C$ and one to $A$. Reducing coverage can leave any-hit detection almost unchanged. Tests on up to 16 unordered windows cannot estimate time to detection, alerts per day or the probability of an alert over an unbounded stream.
 
@@ -413,51 +519,53 @@ For the local and peer ablations, use the same learner, same weights, same panel
 
 | Rule | Precisely what changes |
 |---|---|
-| Peer | Use the sum of the two external host moments. The guarded and unscreened methods have identical clean outcomes here. |
-| Local gap | Use only the provider's own host moment in the same gap rule. This isolates importing a direction. |
-| One peer | Use only the other lab with the largest training run count. Resolve ties in the sorted lab order. |
-| Local rank | Fit on local cue midranks alone. This is the actual fallback. |
-| Wide traffic | Replace binary syscall presence by 39 positive-mean indicators and three within-site quartile exceedances per feature, for 156 binary coordinates. Compute peer moments and apply them to the provider in this representation. |
+| FedCueGuard | Use the sum of the two external host moments. The guarded and unscreened methods have identical clean outcomes here. |
+| Local host grouping | Use only the provider's own host moment in the same gap rule. This isolates importing a direction. |
+| Largest peer only | Use only the other lab with the largest training run count. Resolve ties in the sorted lab order. |
+| Local traffic ranks | Fit on local cue midranks alone. This is the actual fallback. |
+| Traffic summaries (156 indicators) | Replace binary syscall presence by 39 positive-mean indicators and three within-site quartile exceedances per feature, for 156 binary coordinates. Compute peer moments and apply them to the provider in this representation. |
 | Pooled | Include the provider's moment with both peers. This changes the direction, independently of the screening question. |
 | Fully supervised diagnostic | Replace the binary proxy with verified run labels while retaining the local cue. Extra information makes this an unequal-budget reference. |
-| Shared 16 | Fit each provider with peer assistance and average predictions from its first 6, 5 or 5 trees in sorted lab order. This assumes full model exchange. |
+| Shared ensemble (16 trees) | Fit each provider with peer assistance and average predictions from its first 6, 5 or 5 trees in sorted lab order. This assumes full model exchange. |
 | Linkage controls | Replace whole host profiles by permutations within site after selecting one representative per component. Hold cues and the remaining sites fixed. No individual windows are separately shuffled. |
 
-The reference procedure does not average trained peer forests. The shared comparator uses multiple training corpora and extra training work, even though its deployed tree count is identical. The 156-indicator control is a specific traffic representation. Its performance does not bound all network-only methods. The larger matched suite (`research/pocs/fcr_feasibility/MIX_TABLES.md`) includes raw cues, alternative transformations, the pooled projection, single-peer selection, different fixed-bit schemes and verified labels.
+The reference procedure does not average trained peer forests. The shared comparator uses multiple training corpora and extra training work, even though its deployed tree count is identical. The 156-indicator control is a specific traffic representation. Its performance does not bound all network-only methods. It exchanges summary statistics. Training a federated network-only model, personalizing a federated detector and distilling a privileged teacher remain untested.
 
 ### 7.3 Main measurements
 
-Percentages below come from the stored supported rotations. Matched, Any and Window use the three definitions above. CalFPR, CalCov and CalAny use the original marginal rule. The comparison is on intact links. In the clean sample the guarded method retains both peers, so the original peer row is also the final method's clean result.
+Percentages below come from the stored supported rotations. Matched, Any and Window use the three definitions above. CalFPR, CalCov and CalAny use the original marginal rule. The comparison is on intact links. In the clean sample the guarded method retains both peers, so the unscreened sum and FedCueGuard yield identical metrics.
 
 | Rule | Matched | Any | Window | AUC | AP | CalFPR | CalCov | CalAny |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| peer | 88.51 | 98.21 | 93.35 | 97.55 | 96.83 | 3.92 | 87.54 | 97.85 |
-| local_gap | 86.77 | 98.04 | 92.62 | 97.47 | 96.64 | 4.32 | 85.75 | 97.68 |
-| rank | 86.23 | 97.21 | 91.81 | 96.90 | 96.00 | 4.53 | 85.61 | 97.16 |
-| wide | 84.53 | 97.43 | 91.56 | 97.00 | 95.98 | 4.66 | 82.88 | 96.94 |
-| one | 88.20 | 98.15 | 93.30 | 97.58 | 96.83 | 4.13 | 87.31 | 97.73 |
-| shared16 | 90.67 | 98.84 | 93.65 | 97.63 | 96.95 | 3.48 | 89.91 | 98.49 |
+| FedCueGuard | 88.51 | 98.21 | 93.35 | 97.55 | 96.83 | 3.92 | 87.54 | 97.85 |
+| Local host grouping | 86.77 | 98.04 | 92.62 | 97.47 | 96.64 | 4.32 | 85.75 | 97.68 |
+| Local traffic ranks | 86.23 | 97.21 | 91.81 | 96.90 | 96.00 | 4.53 | 85.61 | 97.16 |
+| Traffic summaries (156 indicators) | 84.53 | 97.43 | 91.56 | 97.00 | 95.98 | 4.66 | 82.88 | 96.94 |
+| Largest peer only | 88.20 | 98.15 | 93.30 | 97.58 | 96.83 | 4.13 | 87.31 | 97.73 |
+| Shared ensemble (16 trees) | 90.67 | 98.84 | 93.65 | 97.63 | 96.95 | 3.48 | 89.91 | 98.49 |
 
 **Interpretation.** Against the equivalent local host rule, ARM gains 4.97 percentage points, with median gain 4.86 and 14 wins out of 15. Against local SYN ranks it gains 2.43 points. The other providers together gain just 0.13 points over local host fitting. Across all providers the mean gain is 1.74 points, the median zero. The second peer adds 0.31 points on average over one, also median zero. One ARM-to-x86 rotation accounts for much of that difference. Dropping that rotation as a sensitivity check reduces the mean incremental gain to 0.10 points. It remains in all primary results.
 
+**ARM was the lowest-scoring provider in all 15 supported rotations**, strictly below both others on matched coverage for FedCueGuard, local host grouping, local traffic ranks, the largest peer and the 156-indicator traffic control separately. The ARM comparison and the minimum-provider comparison therefore reuse the same outcomes. The ARM focus was chosen after seeing these results. Processor architecture, workload and site identity are confounded.
+
 The mean minimum coverage over the three providers was 84.02% for the relay, 79.05% for local gap and 81.59% for local rank. In 45 paired comparisons against local gap, the relay won 19, lost 10 and tied 16. Against local ranks it won 43 and lost two. Against one peer it won eight, lost eight and tied 29. Among providers other than ARM the local gap comparison produced five wins, nine losses and 16 ties. This is a concentrated benefit, not evidence that every provider improves.
 
-The original teacher ablations (`research/pocs/fcr_feasibility/RELAY_TABLES.md`) also explain why the traffic term stayed. Hard peer groups alone reached 87.63% matched coverage and 98.85% matched any-hit versus 88.51% and 98.21% with the sum. Combining the fields lifted calibrated coverage from 83.11% to 87.54% but cost 0.64 points of matched any-hit. The ARM provider's calibrated mean rose from 69.15% to 82.31%. In the original hard-label diagnosis, three ARM-to-MIPS fits fell below 15% calibrated coverage. The minimum over supported ARM-provider outcomes after combining signals was 69.06%. This is development-guided selection. The evidence identifies sensitivity to the field construction without isolating a causal mechanism.
+The original teacher ablations also explain why the traffic term stayed. Hard peer groups alone reached 87.63% matched coverage and 98.85% matched any-hit versus 88.51% and 98.21% with the sum. Combining the fields lifted calibrated coverage from 83.11% to 87.54% but cost 0.64 points of matched any-hit. The ARM provider's calibrated mean rose from 69.15% to 82.31%. In the original hard-label diagnosis, three ARM-to-MIPS fits fell below 15% calibrated coverage. The minimum over supported ARM-provider outcomes after combining signals was 69.06%. This is development-guided selection. The evidence identifies sensitivity to the field construction without isolating a causal mechanism.
 
 ### 7.4 Architecture and seed breakdown
 
-In the next table “provider ARM” means models trained on ARM for other recipients. “Recipient ARM” means detectors trained elsewhere evaluated on ARM. The latter has no supported calibration estimate. All mean metrics in the recipient table average the three providers and five seeds. The ARM row is excluded from the supported mean.
+In the next table “provider ARM” means models trained on ARM for other recipients. “Recipient ARM” means detectors trained elsewhere evaluated on ARM. The latter has no supported calibration estimate. All mean metrics in the recipient table average the three providers and five seeds. The ARM row is excluded from the supported mean. Here n/a means the calibration rank is unavailable. The retrospective ranking metrics remain descriptive.
 
 | Recipient | Use | Matched | Any | Window | AUC | AP | CalFPR | CalCov | CalAny |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ARM | descriptive | 67.98 | 90.45 | 73.39 | 87.14 | 97.38 | 0.00 | 0.00 | 0.00 |
+| ARM | descriptive | 67.98 | 90.45 | 73.39 | 87.14 | 97.38 | n/a | n/a | n/a |
 | MIPS | supported | 91.20 | 99.01 | 94.53 | 97.97 | 97.32 | 3.04 | 89.82 | 98.43 |
 | MIPSel | supported | 91.46 | 99.44 | 95.08 | 98.31 | 97.55 | 4.46 | 90.71 | 99.44 |
 | x86 | supported | 82.87 | 96.18 | 90.44 | 96.37 | 95.62 | 4.27 | 82.09 | 95.67 |
 
-For each supported rotation, the first four scores below use ARM as provider. The final two entries average all three providers for that recipient. All are matched coverage percentages. The unrounded per-fit evidence (`research/pocs/fcr_feasibility/audit_relay.json`) and stress data (`research/pocs/fcr_feasibility/stress_cells.csv`) allow inspection of each case.
+For each supported rotation, the first four scores below use ARM as provider. The final two entries average all three providers for that recipient. All are matched coverage percentages. The unrounded per-fit evidence and stress data allow inspection of each case.
 
-| Seed | Recipient | ARM local gap | ARM ranks | ARM one peer | ARM relay | All local gap | All relay |
+| Seed | Recipient | ARM local host | ARM ranks | ARM largest peer | ARM FedCueGuard | All local host | All FedCueGuard |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 41 | MIPS | 85.97 | 87.12 | 90.69 | 90.69 | 89.41 | 90.86 |
 | 41 | MIPSel | 86.92 | 88.66 | 92.15 | 92.15 | 92.83 | 94.57 |
@@ -477,35 +585,32 @@ For each supported rotation, the first four scores below use ARM as provider. Th
 
 ### 7.5 What the uncertainty ranges mean
 
-In the table, “arm” identifies the provider and “others” pools the two non-ARM providers within each supported rotation. Differences subtract the named comparator from the relay. Mean and median refer to the observed paired differences across fits. P2.5 and P97.5 are quantiles of the reweighted mean differences. All four columns use percentage points.
+The table reports FedCueGuard minus each comparator. The “Other providers” category pools the two non-ARM providers in each supported rotation. Mean and median refer to the observed paired differences across fits. P2.5 and P97.5 are quantiles of the reweighted mean differences. All four columns use percentage points.
 
-The paired reweighting (`research/pocs/fcr_feasibility/audit_relay.py`) uses 400 draws with a common exponential weight per global component ID across rotations and recalculates the matched operating point. Conditional central 95% ranges for peer minus local host are +0.98 to +2.09 points overall, +2.77 to +6.27 with ARM training and −0.35 to +0.31 elsewhere. Peer minus one peer ranges from −0.07 to +0.49 overall. These describe sensitivity of fixed scores to test-group weighting. They omit training variation, repeated design choices, family dependence and site sampling. They are not confirmation intervals.
+The paired reweighting uses 400 draws with a common exponential weight per global component ID across rotations and recalculates the matched operating point. Conditional central 95% ranges for FedCueGuard minus local host are +0.98 to +2.09 points overall, +2.77 to +6.27 with ARM training and −0.35 to +0.31 elsewhere. FedCueGuard minus the largest peer ranges from −0.07 to +0.49 overall. These describe sensitivity of fixed scores to test-group weighting. They omit training variation, repeated design choices, family dependence and site sampling. They are not confirmation intervals.
 
 | Provider | Comparator | Fits | Mean | Median | P2.5 | P97.5 |
 | --- | --- | --- | --- | --- | --- | --- |
-| all | peer | 45 | 0.00 | 0.00 | 0.00 | 0.00 |
-| all | local_gap | 45 | 1.74 | 0.00 | 0.98 | 2.09 |
-| all | one | 45 | 0.31 | 0.00 | -0.07 | 0.49 |
-| all | rank | 45 | 2.28 | 2.12 | 1.35 | 2.86 |
-| all | wide | 45 | 3.98 | 2.50 | 3.11 | 5.39 |
-| arm | peer | 15 | 0.00 | 0.00 | 0.00 | 0.00 |
-| arm | local_gap | 15 | 4.97 | 4.86 | 2.77 | 6.27 |
-| arm | one | 15 | 0.68 | 0.00 | 0.11 | 1.09 |
-| arm | rank | 15 | 2.43 | 2.75 | 0.36 | 3.46 |
-| arm | wide | 15 | 8.31 | 8.54 | 6.04 | 10.67 |
-| others | peer | 30 | 0.00 | 0.00 | 0.00 | 0.00 |
-| others | local_gap | 30 | 0.13 | 0.00 | -0.35 | 0.31 |
-| others | one | 30 | 0.12 | 0.00 | -0.28 | 0.30 |
-| others | rank | 30 | 2.21 | 2.12 | 1.64 | 2.85 |
-| others | wide | 30 | 1.82 | 1.51 | 1.30 | 3.08 |
+| All providers | Local host grouping | 45 | 1.74 | 0.00 | 0.98 | 2.09 |
+| All providers | Largest peer only | 45 | 0.31 | 0.00 | -0.07 | 0.49 |
+| All providers | Local traffic ranks | 45 | 2.28 | 2.12 | 1.35 | 2.86 |
+| All providers | Traffic summaries (156 indicators) | 45 | 3.98 | 2.50 | 3.11 | 5.39 |
+| ARM | Local host grouping | 15 | 4.97 | 4.86 | 2.77 | 6.27 |
+| ARM | Largest peer only | 15 | 0.68 | 0.00 | 0.11 | 1.09 |
+| ARM | Local traffic ranks | 15 | 2.43 | 2.75 | 0.36 | 3.46 |
+| ARM | Traffic summaries (156 indicators) | 15 | 8.31 | 8.54 | 6.04 | 10.67 |
+| Other providers | Local host grouping | 30 | 0.13 | 0.00 | -0.35 | 0.31 |
+| Other providers | Largest peer only | 30 | 0.12 | 0.00 | -0.28 | 0.30 |
+| Other providers | Local traffic ranks | 30 | 2.21 | 2.12 | 1.64 | 2.85 |
+| Other providers | Traffic summaries (156 indicators) | 30 | 1.82 | 1.51 | 1.30 | 3.08 |
 
 For each replicate, the same component receives the same exponential weight wherever it appears, preserving pairing across compared models. Multiply test windows by that component weight and inverse panel length, recompute the empirical ROC boundary, then average paired differences. The extra deterministic unit-weight row in the bootstrap helper checks its ordinary metric implementation. It is not an extra draw. No tests were used to select a “significant” recipient. The ARM-provider emphasis arose after observing development results. With only a few proxy sites, neither a narrow conditional range nor a large number of repeated fits demonstrates site-population validity.
 
 ## 8. Pairing faults and ablations
 
-The original permutation broke the provider and both peers together. The new comparison (`research/pocs/fcr_feasibility/audit_relay.py`) holds the provider fixed while shuffling whole host profiles within each peer, then reverses that intervention. Each group contributes one representative. A traffic-only counterpart uses positive presence and within-lab quartiles on all 39 network features, yielding 156 binary coordinates alongside the 167 host coordinates. This is a closer capacity control than 39 presence bits, although its features are correlated and it is not an upper bound on traffic-only methods.
+The site-specific intervention holds the provider fixed while shuffling whole host profiles within each peer, then reverses that intervention. Each group contributes one representative. A traffic-only counterpart uses positive presence and within-lab quartiles on all 39 network features, yielding 156 binary coordinates alongside the 167 host coordinates. This is a closer capacity control than 39 presence bits, although its features are correlated and it is not an upper bound on traffic-only methods.
 
-The following are stress experiments, **not measured linkage error rates**. For each supported provider fit, repeat each imposed fault with three seeded whole-group permutations. Each condition therefore has 135 fits, compared with 45 clean fits. “Both checks” denotes sender-side dependence screening and one provider-side alignment test on the retained sum. The sender addition followed inspection of receiver failures and is therefore exploratory.
+The following are stress experiments, **not measured linkage error rates**. For each supported provider fit, repeat each imposed fault with three seeded whole-group permutations. Each condition therefore has 135 fits, compared with 45 clean fits. “Both checks” denotes sender-side dependence screening and one provider-side alignment test on the retained sum. The stress results are exploratory.
 
 | Condition | Original sum | Provider checks sum | Sender check only | Both checks | Rank fallback alone | Mean two-check bytes |
 |---|---:|---:|---:|---:|---:|---:|
@@ -517,13 +622,13 @@ The following are stress experiments, **not measured linkage error rates**. For 
 
 This is recovery toward a good local fallback under severe linkage loss. Saying that the checks improve normal detection by 20 points would be misleading. The receiver-only check already recovers much of the damage. The sender check primarily saves messages on damaged links. With both peers shuffled the dual rule used the fallback 133/135 times. When only the provider was shuffled it used the fallback 126/135 times. With clean records every supported fit retained both peers. A wrong pairing may occur gradually or systematically rather than as a uniform permutation. None of these cases tests malicious manipulation, partial linkage, natural temporal drift or confidentiality.
 
-An additional alternative tested all three candidate partitions at the provider with a Bonferroni adjustment and selected among them. It reached 85.96% with both peers shuffled and 86.20% with provider shuffling. It needs individual sender partitions as well as their sum. The final version certifies only one sum and can avoid sending uninformative summaries. The strongest simpler implementation may be one peer plus an alignment check where bandwidth is scarce. Its clean matched coverage is 88.20%. All variants (`research/pocs/fcr_feasibility/RELAY_AUDIT_TABLES.md`) report the other endpoints.
+An additional alternative tested all three candidate partitions at the provider with a Bonferroni adjustment and selected among them. It reached 85.96% with both peers shuffled and 86.20% with provider shuffling. It needs individual sender partitions as well as their sum. The final version certifies only one sum and can avoid sending uninformative summaries. The largest-peer control achieved 88.20% on clean data. Its clean score alone cannot establish fault tolerance.
 
 **Reproduction of the stress arms.** The larger and smaller peer are defined by local training run counts excluding the current provider, in stable descending order. For each repetition use one permutation of complete host rows per affected lab. The original cues, network learner, data roles, and calibration examples stay fixed. When the provider alone is disrupted, recalculating the sender tests cannot detect that local mismatch. This is why a separate receiver check is useful.
 
 Each supported stress condition contains 15 rotations × 3 providers × 3 repetitions. Under only the larger peer's fault, the dual rule used the smaller peer alone in 134/135 fits. Under only the smaller peer's fault it used the larger peer alone in 132/135. With both senders mispaired, calibrated coverage rose from 64.25% to 85.58% and realized benign alerts moved from 4.33% to 4.49%. With only provider mispairing calibrated coverage rose from 79.99% to 85.18%, and benign alerts moved from 4.34% to 4.42%. Local ranks alone were competitive in both severe cases. Reliability means recovery toward a local baseline here. It does not mean that every unusable link can be detected.
 
-The two-check proposal was developed after inspecting earlier stress failures. It was not locked before all data were observed. Compare the initial audit plan (`research/pocs/fcr_feasibility/RELAY_AUDIT_PROTOCOL.md`), receiver stress plan (`research/pocs/fcr_feasibility/RELAY_STRESS_PROTOCOL.md`), full tables (`research/pocs/fcr_feasibility/RELAY_AUDIT_TABLES.md`) and direct protocol replay (`research/pocs/fcr_feasibility/guarded_replay.json`). No effect from the artificial shuffles should be quoted as a field improvement without the condition and baseline.
+The sender check was added after observing provider-only screening failures. When both peers were mispaired, adding it improved the provider-only result by 0.54 points. When the provider was mispaired it added zero. The respective two-check results remained **0.04 and 0.33 points below** using local ranks alone. These comparisons show recovery toward baseline under simulated faults. Independent tests with naturally occurring errors remain necessary.
 
 ## 9. Calibration and deployment policy
 
@@ -535,7 +640,7 @@ Under exchangeability of the calibration maxima and the next benign maximum, con
 
 ### 9.2 Optional population-tail policy
 
-Here $n=n_0$ is the calibration count. The original threshold is the $\lceil .95(n+1)\rceil$th smallest benign calibration maximum, or infinity if unavailable. Strict exceedance targets marginal false-alert control under exchangeability for a fixed scorer. In these evaluations the mean was 3.92%, yet **14/45** supported fits had empirical benign test rates above 5%. Maximum observed rate was 8.47%. This does not by itself refute marginal control.
+Under §9.1 the mean benign test alert rate was 3.92%, yet **14/45** supported fits exceeded 5% and the maximum was 8.47%. To limit the chance of selecting a threshold with excessive population risk, use the following alternative with $n=n_0$.
 
 A stricter alternative follows the [Neyman–Pearson order-statistic framework](https://www.jmlr.org/papers/volume25/22-0795/22-0795.pdf). For a fixed scorer independent of i.i.d. benign calibration maxima, set the smallest $k$ satisfying
 
@@ -554,11 +659,11 @@ For instance, with 90 calibration runs the default uses the 87th maximum. The st
 
 ## 10. Engineering evidence and limitations
 
-`research/pocs/fcr_feasibility/guarded_relay.py` exposes separate sender, receiver, fitting and inference functions. Peers yield only status, mask and requested bit-plane bytes. The provider reconstructs a partition without reading their full vectors. The simulator controls continuation by advancing generators and counts a one-byte response per active peer for each nonfinal request or stop. No real network transport was measured. The test harness has ground truth for evaluation. Neither training function receives verdicts. An extra inference column is rejected. Protocol costs assume a common, already aligned 167-column syscall dictionary. Cross-architecture syscall semantics and dictionary agreement require validation at new sites. The PoC makes no formal privacy claim. Per-coordinate summaries, masks, status and reply counts can disclose local properties.
+The development simulation separated sender, receiver, fitting and inference. Peers yield only status, mask and requested bit-plane bytes. The provider reconstructs a partition without reading their full vectors. The simulator controls continuation by advancing generators and counts a one-byte response per active peer for each nonfinal request or stop. No real network transport was measured. The test harness has ground truth for evaluation. Neither training function receives verdicts. An extra inference column is rejected. Protocol costs assume a common, already aligned 167-column syscall dictionary. Cross-architecture syscall semantics and dictionary agreement require validation at new sites. These messages have no formal privacy protection. Per-coordinate summaries, masks, status and reply counts can disclose local properties.
 
 The end-to-end replay recalculated sender decisions and receiver fields from cached data and refit each distinct provider target. Identical targets within a provider rotation reuse their fitted model. The replay checked message counts, acceptance or fallback and every metric against all **780** records, including unsupported recipients. These are 20 rotations × 3 providers × (one clean case + four stresses × three permutations), not 780 independent tests. Prediction equivalence for certified splits follows from identical targets and seeds. Direct assertions compare all eight metrics, not every raw predicted value.
 
-For the 45 supported clean fits, median in-process protocol plus local fitting time was 69.8 ms with a 37.5–132.1 ms range, excluding cache loading, initial cue computation and calibration. The serialized scikit-learn regressor took a median 1,582,251 bytes. Median batch throughput corresponded to 0.94 microseconds per window over five prediction calls per fit. This is workstation batch timing, not single-sample latency on a constrained endpoint. Peak process RSS across the replay was about 523 MiB including the dataset and harness. The model is much larger than the earlier compact tree experiment. Hardware suitability remains open.
+For the 45 supported clean fits, median in-process protocol plus local fitting time was 69.8 ms with a 37.5–132.1 ms range, excluding cache loading, initial cue computation and calibration. The serialized scikit-learn regressor took a median 1,582,251 bytes. Median batch throughput corresponded to 0.94 microseconds per window over five prediction calls per fit. This is workstation batch timing, not single-sample latency on a constrained endpoint. Peak process RSS across the replay was about 523 MiB including the dataset and harness. Hardware suitability remains open.
 
 ### 10.1 Computational costs
 
@@ -589,7 +694,7 @@ Raw records stay local in the mathematical protocol. The simulator does not impl
 
 ### 11.1 What to build first
 
-The following are prospective engineering choices. They describe the next implementation, not features already demonstrated in the PoC.
+The following layers are prospective implementation work.
 
 1. **Data and assignment layer.** Create a versioned schema for the network vector, syscall dictionary and owner mapping. Give each role an explicit view. Keep evaluation labels and family metadata outside training objects. Validate row counts, finite values, duplicate groups, component ownership and split digests before fitting.
 2. **Reference solver.** Implement uncompressed fixed-point teaching, both statistical checks, rank fallback, deterministic cut, run weighting and the 16-tree scorer. Reproduce the model inputs and reference metrics before adding communication optimizations. Retain the ungated variants as tests.
@@ -609,7 +714,7 @@ The following are prospective engineering choices. They describe the next implem
 | Identical top gaps | Earliest feasible gap wins at full precision. A tie cannot be certified by replacing strict comparisons with non-strict ones. |
 | Small samples | Trim is ceil(n/20). Check the discontinuity at 20 to 21 and 40 to 41. Fewer than two provider runs cannot support a split. |
 | Correlated coefficient uncertainty | Compare each certified candidate against all completions on small boxes. Verify the upper-side edge orientation explicitly. |
-| Input boundary | Reject host columns, reordered or nonfinite network input, mismatched schema and missing owner rows. The current PoC tests width but cannot detect a concealed reorder. |
+| Input boundary | Reject host columns, reordered or nonfinite network input, mismatched schema and missing owner rows. Width alone cannot detect a concealed reorder. |
 | Calibration | Scores equal to the threshold are not alerts. Missing rank yields abstention. No recipient test labels enter selection. |
 | Reproducibility | Recreate the existing manifests, reference group fields and all eight metrics. For a new numerical backend, explain any rounding differences before interpreting detection changes. |
 
@@ -617,48 +722,40 @@ The following are prospective engineering choices. They describe the next implem
 
 The most defensible paper concerns **local learning from externally checked host summaries with an exact, communication-aware training decision**. Present the directed trim theorem and counterexample alongside provider-specific outcomes. Claim recovery under the tested linkage interventions and report the simple fixed-eight-bit and one-peer alternatives. Quantify the price of exactness. Do not describe the whole pipeline as a new spectral estimator, infer formal privacy from data locality, or use a 20-point stress recovery as the expected clean benefit.
 
-Before a new confirmation evaluation, record in the research decision ledger the exact question, grouping keys, split digest, provider eligibility, label costs, method variant, threshold policy, primary endpoint, baselines, seeds, hardware and aggregation rule. The primary proposed contrast is paired matched coverage against the same local host learner for a provider defined by operational constraints in advance. Local ranks and one peer test whether extra information or coordination is justified. Include a matched traffic representation, the unrestricted equal-tree ensemble and the full-precision teacher. Use reference and adaptive versions on identical records to verify grouping equality. Report average and worst-provider behavior, per-recipient outcomes, fallback rates and the deployment threshold trade-off.
+Before a new confirmation evaluation, record in a dated protocol the exact question, grouping keys, split digest, provider eligibility, label costs, method variant, threshold policy, primary endpoint, baselines, seeds, hardware and aggregation rule. The primary proposed contrast is paired matched coverage against the same local host learner for a provider defined by operational constraints in advance. Local ranks and one peer test whether extra information or coordination is justified. Include a matched traffic representation, the unrestricted equal-tree ensemble and the full-precision teacher. Use reference and adaptive versions on identical records to verify grouping equality. Report average and worst-provider behavior, per-recipient outcomes, fallback rates and the deployment threshold trade-off.
 
 A new study should test whether the provider advantage persists under independent data rather than require a prescribed gain. If model sharing is allowed and the equal-size ensemble remains better, prefer it for that setting. If the fixed-bit method meets the application's fidelity and latency needs, the certificate's value lies in the explicit guarantee. If a second peer adds little, report the simpler one-peer protocol as a viable deployment. These decisions keep scientific claims tied to what practitioners gain.
 
 ## 12. Reproduction and evidence map
 
-**Scope of the commands.** The FedCueGuard repository starts with this research specification. The following paths, scripts and saved results belong to the separate development workspace used for the proof of concept. In the standalone edition, file references identify provenance. A clone of the design repository alone cannot reproduce these experiments.
+The repository supplies design checks and aggregate measurements. It contains no training package, source telemetry, fitted estimators or per-fit predictions. The observed replay environment used Python 3.12.3, NumPy 2.3.5, SciPy 1.18.0 and scikit-learn 1.8.0. These versions describe one environment and do not guarantee bitwise identity across platforms.
 
-Use the existing WSL environment and the two local development caches in §2. The consolidation environment reported Python 3.12.3, NumPy 2.3.5, SciPy 1.18.0 and scikit-learn 1.8.0. These are observed replay dependencies, not a historical environment lock. Follow the project's one-heavy-job-at-a-time rule and resource checks for recomputation. Regeneration writes named result files. Preserve prior artifacts when comparing implementations.
+1. Reconstruct the two traffic views and syscall counts in §2.1. Verify the ordered names, hash restrictions, owner counts and sampled panel sizes before assigning roles.
+2. Rebuild §2.2 independently. For seed 41 with ARM held out, expect 285 MIPS, 293 MIPSel and 381 x86 training programs, 57 unused adaptation programs, 12 benign calibration programs and 107 test programs (18 benign, 89 positive). Compare all digests below. They check role membership and ordering only. They cannot detect altered feature values or different sampled windows.
+3. Fit the full 24-bit reference first. For seed 41 with MIPS held out and ARM training, both sender p-values were 0.001. Both peers passed, the progressive exchange used 218 bytes and matched coverage was 90.69%. Establish agreement of memberships, fallback decisions and targets before comparing fitted predictions.
+4. Compare the three communication policies on identical masks. Reproduce clean results for 60 fits, report the 45 supported fits separately and mark unavailable calibration as n/a. Then repeat the four faults with three permutations each. Log per-fit counts and all eight metrics. Report discrepancies before interpreting pooled scores.
 
-Run from the root of the original development workspace. For verification using existing relay outputs, the final six commands are the audit sequence. For a complete development checkout with authorized caches and no saved results, first run the prerequisite sequence shown here.
+### Expected split digests
 
-~~~bash
-cd research/pocs/fcr_feasibility
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
-
-# Earlier comparisons, original communication baseline and consistency checks
-python3 -B relay_compare.py
-python3 -B gap_graph.py
-python3 -B relay_guard.py
-python3 -B relay_controls.py
-python3 -B verify_relay.py
-python3 -B relay_tables.py
-python3 -B mix_tables.py
-
-# Audit, mathematical checks, stress interventions and end-to-end replay
-python3 -B audit_relay.py
-python3 -B check_trim.py
-python3 -B relay_stress.py
-python3 -B sender_check.py
-python3 -B guarded_relay.py
-python3 -B audit_tables.py
-~~~
-
-The standalone learning entry points are sender, receive, fit and predict in `research/pocs/fcr_feasibility/guarded_relay.py`. Running that file as a script invokes a verification harness which reads earlier results and checks equality. It is not a production training command. `research/pocs/fcr_feasibility/relay_cert.py` implements fixed-point moments and the cut. `research/pocs/fcr_feasibility/trim_certificate.py` implements the directed proof. `research/pocs/fcr_feasibility/run_risk.py` implements the original scoring convention. `research/pocs/fcr_feasibility/audit_relay.py` computes the alternate threshold.
-
-| Evidence | Files |
-|---|---|
-| Refits, calibration and conditional draws | code (`research/pocs/fcr_feasibility/audit_relay.py`), data (`research/pocs/fcr_feasibility/audit_relay.json`) |
-| Certificate enumeration and message replay | code (`research/pocs/fcr_feasibility/check_trim.py`), trace (`research/pocs/fcr_feasibility/trim_audit.json`) |
-| Receiver alternatives and sender screening | receiver (`research/pocs/fcr_feasibility/relay_stress.py`), sender (`research/pocs/fcr_feasibility/sender_check.py`), receiver metrics (`research/pocs/fcr_feasibility/relay_stress.json`), dual metrics (`research/pocs/fcr_feasibility/sender_results.json`) |
-| End-to-end fit and inference checks | implementation (`research/pocs/fcr_feasibility/guarded_relay.py`), measured replay (`research/pocs/fcr_feasibility/guarded_replay.json`) |
-| Summary and all clean/stress cells | tables (`research/pocs/fcr_feasibility/RELAY_AUDIT_TABLES.md`), CSV (`research/pocs/fcr_feasibility/stress_cells.csv`), generator (`research/pocs/fcr_feasibility/audit_tables.py`) |
-
-All FedCueGuard results in this document are exploratory. Full implementation, independent confirmation and publication remain future work.
+| Seed | Recipient | SHA-256 of role manifest |
+|---:|---|---|
+| 41 | arm | `0d799b77088dfffc384bc5dd1911d7362d95d343752a4c4b2e1b280ead84a7a7` |
+| 41 | mips | `89bae03921e8ccab8dc3ed3979d65f8114117a2e924a4a63979667eff5b65923` |
+| 41 | mipsel | `63b488b1d175c54a11a72bb09fa6d8ac21c9c737ad413641b4715e65f1bb6054` |
+| 41 | x86 | `51ab4d0f88892e17cd2dd03ddcd2559e9720a68f071298c5cd196733ec642c9f` |
+| 42 | arm | `d055fa32e9e6909cb6371b77feeacae7c362575977cf20661ada6bd5f4836a22` |
+| 42 | mips | `358c14c310cf79f9c984f15b346004397c41ec973d9c0d97b9fbee4fae3dfd48` |
+| 42 | mipsel | `e416de82a9062ed4fc5be05c9edf1d0220aedfe7f2b8c34f2db438afd1268bce` |
+| 42 | x86 | `3f763f4d48978884524c5f2ca9eeda0660b132b3e5f0c002901e8a675eb601bd` |
+| 43 | arm | `9bde750d24ffc42312c5c006df103601e84096baa390071b848b8bbe33734e9d` |
+| 43 | mips | `62f49aa8c569129abefbefc4b600d933e307c367828cc2b1b43478f9cdfa966a` |
+| 43 | mipsel | `3bd44bab1432641f6facba1239681966060b2cd3a9498c1657ba385cf03ebbba` |
+| 43 | x86 | `63a25cd64db1ccd001006cf312d8e2cfd514a0000154608396f815ae635f3e67` |
+| 44 | arm | `ee49f6cea55d31d37f6164f66b343b6f0804c49c9bae235e3566204e4758a909` |
+| 44 | mips | `99c0bae2b54da3021a0849e03a4b25cd1910f6cd0bfa020903484b52cf732b99` |
+| 44 | mipsel | `d98f1d36358f19fb088f2eb403ee76fc2a8f2f1d5a09363fa61b7665546dd542` |
+| 44 | x86 | `318864d4dcf4fdff715054b6b1088e62621de7abbb9f10ba796b3a0687eef6d5` |
+| 45 | arm | `01404e4a6eee2c11f1eb84bb443b131cd7378444bdbb3aced6cb1fd8f06096e0` |
+| 45 | mips | `fa2eee808244cdbd118ccb05e8b3312d5d6a103c6ba23f91d8ba46f920183f4e` |
+| 45 | mipsel | `eef9d7ffbcbacbb6e40f954d8640e8d8cacc7f4a382cbea6757a2880433b8542` |
+| 45 | x86 | `f489a25b6c549541bd43f3cf9ea6921b53b091d719816683dbb1e4789fad9bef` |

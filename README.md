@@ -8,7 +8,7 @@ FedCueGuard studies how a laboratory can train a malware detector with help from
 
 > **Research status**
 >
-> This repository contains the design and exploratory findings from a separate proof of concept. The full implementation is pending. No runnable package, training data, model weights, or experiment outputs are included here.
+> This repository contains the research specification and exploratory results. The full implementation is pending. No runnable package, training data, model weights, or experiment outputs are included here.
 
 ## The research question
 
@@ -40,7 +40,7 @@ flowchart TD
 
 The certificate concerns agreement with the training groups obtained from the complete 24-bit summaries. It does not certify malware labels, detection accuracy, privacy, or a deployment false-alert rate.
 
-## What the proof of concept found
+## Development results
 
 The study used the development portion of [CIC-YNU-IoTMal 2026](https://www.unb.ca/cic/datasets/ynu-iot-2026.html). Processor architectures simulated separate labs. Five development seeds produced 15 supported recipient rotations and 45 individual provider fits.
 
@@ -54,7 +54,7 @@ The primary measure is **malicious-window coverage at a matched 5% benign-run al
 | **FedCueGuard** | **88.51%** | **84.02%** |
 | Unrestricted sharing of 16 trees across three providers | 90.67% | Multiple providers |
 
-The clearest gain came when ARM supplied the training data. FedCueGuard improved coverage by **4.97 percentage points** over the equivalent local host method in that subset, winning 14 of 15 paired comparisons. For other providers the mean gain was 0.13 points. When sharing complete models is feasible, the unrestricted ensemble remains a strong alternative.
+ARM was the weakest provider in every supported rotation. The ARM subgroup was selected after reviewing results. FedCueGuard improved coverage by **4.97 percentage points** over the equivalent local host method in that subset, winning 14 of 15 paired comparisons. For other providers the mean gain was 0.13 points. Across all 45 fits the median gain over local host fitting was zero. Adding a second peer improved the mean by 0.31 points. When sharing complete models is feasible, the unrestricted ensemble remains a strong alternative.
 
 ### Reliability and communication
 
@@ -66,13 +66,17 @@ The clearest gain came when ARM supplied the training data. FedCueGuard improved
 | Clean training exchange | Mean simulated payload was 245.73 bytes per provider, including status and feedback. This excludes transport overhead and delivery of the trained model. |
 | Practical one-shot alternative | Eight-bit summaries reproduced all observed clean partitions in one round. They have no general guarantee of exact recovery. |
 
-The linkage tests used deliberately shuffled host profiles. They measure recovery under a controlled disruption. The checks do not establish resilience to every real-world pairing error.
+The sender check was added after earlier failures. In the two severe shuffle conditions, the checks recovered to within 0.04 and 0.33 percentage points of local ranks, respectively. Both results fell below that baseline.
+
+On the same clean fits, one-shot 24-bit and 8-bit exchanges averaged 688.27 and 258.76 bytes including status. Progressive transmission saved just **13.02 bytes** on average over 8-bit transmission and required 4.2 rounds versus one. Its maximum was 386 bytes versus 268. The certificate guarantees exact grouping. End-to-end savings remain unmeasured, and the separate model delivery involves a median 1,582,251 bytes.
 
 ### Calibration and limits
 
 Using the independent benign calibration panels, the reference model reached **87.54% coverage** with a mean benign-run alert rate of **3.92%**. Fourteen of 45 fits exceeded 5% individually. A stricter threshold reduced that count to one and lowered coverage to 79.19%.
 
 The study used known benign calibration data and a development-informed assumption about SYN activity. Generated benign workloads, repeated use of programs across seeds, and the concentration of positive examples in one family limit generalization. ARM as a **recipient** lacked enough calibration groups and was excluded from the supported mean. ARM as a **training provider** is included.
+
+Network-only federated model training, personalized federated learning and privileged distillation remain untested. Keeping telemetry local provides no formal privacy guarantee.
 
 ## Read the design
 
@@ -84,7 +88,7 @@ The study used known benign calibration data and a development-informed assumpti
 | Evaluation and trade-offs | [Results](docs/FINAL_RESEARCH_DESIGN.md#73-main-measurements) · [Pairing faults](docs/FINAL_RESEARCH_DESIGN.md#8-pairing-faults-and-ablations) · [Calibration](docs/FINAL_RESEARCH_DESIGN.md#9-calibration-and-deployment-policy) |
 | Implementation and verification | [Roadmap](docs/FINAL_RESEARCH_DESIGN.md#11-implementation-roadmap-and-research-decision) · [Evidence map](docs/FINAL_RESEARCH_DESIGN.md#12-reproduction-and-evidence-map) |
 
-The reproduction commands and file paths in the design refer to the original development workspace. They document the provenance of the results and cannot be run from this repository alone.
+Section 2 specifies the source tables, all 39 network columns and 167 syscall coordinates, preprocessing, window sampling and split algorithm. Section 12 provides checks for independent implementations, including all 20 split digests.
 
 ## Implementation roadmap
 
