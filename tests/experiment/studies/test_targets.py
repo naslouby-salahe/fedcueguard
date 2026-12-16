@@ -61,6 +61,7 @@ def test_each_teaching_rule_is_the_cue_mixed_with_the_field_it_names(own: int) -
     expected = {
         TeachingRule.CUE: standardize(standardize(cue)),
         TeachingRule.RANKS: standardize(mean_ranks(cue)),
+        TeachingRule.HYBRID: _mixed(cue, mean_ranks(cue)),
         TeachingRule.LOCAL: _mixed(cue, gap_cut(local)),
         TeachingRule.PEER: _mixed(cue, gap_cut(first + second)),
         TeachingRule.LARGEST: _mixed(cue, gap_cut(_projection(sites, own, largest))),

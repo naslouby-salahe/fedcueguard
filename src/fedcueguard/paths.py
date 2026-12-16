@@ -56,6 +56,14 @@ def forest_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.FOREST_REPORT
 
 
+def attribution_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.ATTRIBUTION_REPORT
+
+
+def federated_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.FEDERATED_REPORT
+
+
 def budget_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.BUDGET_REPORT
 

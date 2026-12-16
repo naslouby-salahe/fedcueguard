@@ -67,20 +67,30 @@ def _field(field: DonorField, index: SiteIndex, rule: TeachingRule) -> FloatVect
     match rule:
         case TeachingRule.PEER | TeachingRule.LARGEST | TeachingRule.INTERSECT | TeachingRule.SOFT:
             return _paired(field, index, rule)
-        case TeachingRule.CUE | TeachingRule.RANKS:
+        case TeachingRule.CUE | TeachingRule.RANKS | TeachingRule.HYBRID:
             raise DataIntegrityError(f"The {rule} target has no host field to mix in")
         case _:
             return _own(field, index, rule)
 
 
 @step
+def cue_target(cue: FloatVector, rule: TeachingRule) -> FloatVector:
+    match rule:
+        case TeachingRule.RANKS:
+            target = standardize(mean_ranks(cue))
+        case TeachingRule.HYBRID:
+            target = _mixed(cue, mean_ranks(cue))
+        case _:
+            target = standardize(standardize(cue))
+    return target
+
+
+@step
 def site_target(field: DonorField, index: SiteIndex, rule: TeachingRule) -> FloatVector:
     cue = field.views[index].cue
     match rule:
-        case TeachingRule.CUE:
-            return standardize(standardize(cue))
-        case TeachingRule.RANKS:
-            return standardize(mean_ranks(cue))
+        case TeachingRule.CUE | TeachingRule.RANKS | TeachingRule.HYBRID:
+            return cue_target(cue, rule)
         case TeachingRule.PAIR:
             return standardize(_field(field, index, rule))
         case _:

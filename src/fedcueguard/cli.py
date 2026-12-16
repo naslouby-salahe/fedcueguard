@@ -7,10 +7,12 @@ from fedcueguard.datasets.prepare import prepare_tables
 from fedcueguard.datasets.programs import load_programs, verify_development_data
 from fedcueguard.datasets.splits import reproduce_splits
 from fedcueguard.experiment.pipeline import (
+    attribution_study,
     budget_study,
     compact_study,
     evaluate_study,
     exchange_study,
+    federated_study,
     forest_study,
     screen_study,
     teach_study,
@@ -118,6 +120,20 @@ def budget() -> None:
 
 
 @stage
+def attribution() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    attribution_study(programs, reproduce_splits(programs))
+
+
+@stage
+def federated() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    federated_study(programs, reproduce_splits(programs))
+
+
+@stage
 def release(
     seed: Seed,
     recipient: Architecture,
@@ -147,6 +163,8 @@ for _command in (
     compact,
     forests,
     budget,
+    attribution,
+    federated,
     release,
     predict,
 ):

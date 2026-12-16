@@ -13,10 +13,12 @@ from fedcueguard.types import (
     ByteCount,
     CallCount,
     CellBits,
+    ClipLimit,
     ColumnIndex,
     ColumnName,
     CompactVariant,
     ConfigurationError,
+    CosineCount,
     CycleCount,
     DatasetName,
     DirectoryName,
@@ -37,18 +39,22 @@ from fedcueguard.types import (
     NormFloor,
     PairLimit,
     PassingRows,
+    Penalty,
     PermutationCount,
     PlaneCount,
     Pooling,
     PreparedTable,
     Repetition,
     RestartCount,
+    RoundCount,
+    ScaleFactor,
     ScaleFloor,
     Seed,
     SeedStride,
     Share,
     Smoothing,
     SpreadFloor,
+    StepCount,
     SupportMinimum,
     Switch,
     TeachingRule,
@@ -134,6 +140,31 @@ class ForestRules(FrozenRecord):
     seed_per_recipient: Seed
 
 
+class ScaleBlock(FrozenRecord):
+    scale: ScaleFactor
+    count: CosineCount
+
+
+class MatchedRules(FrozenRecord):
+    rules: Annotated[tuple[TeachingRule, ...], MinLen(1)]
+    adapted: Annotated[tuple[TeachingRule, ...], MinLen(1)]
+    map_seed: Seed
+    cosines: CosineCount
+    blocks: Annotated[tuple[ScaleBlock, ...], MinLen(1)]
+    deviation_floor: ScaleFloor
+    clip: ClipLimit
+    ridge: Penalty
+    personal: Penalty
+    rounds: RoundCount
+    local_steps: StepCount
+
+    @model_validator(mode="after")
+    def blocks_cover_every_cosine(self) -> Self:
+        if sum(block.count for block in self.blocks) != self.cosines:
+            raise ValueError("The cosine blocks must add up to the cosine count")
+        return self
+
+
 class BudgetRules(FrozenRecord):
     leaves: LeafCap
     header: ByteCount
@@ -153,6 +184,7 @@ class EvaluationRules(FrozenRecord):
     false_alert_rate: Share
     support_minimum: SupportMinimum
     indicator_quantiles: Annotated[tuple[Share, ...], MinLen(1)]
+    paired_tolerance: TieTolerance
 
 
 class CalibrationRules(FrozenRecord):
@@ -195,6 +227,7 @@ class StudyConfig(FrozenRecord):
     forest: ForestRules
     forest_study: ForestStudyRules
     budget: BudgetRules
+    matched: MatchedRules
     evaluation: EvaluationRules
     calibration: CalibrationRules
     protocol: ProtocolRules

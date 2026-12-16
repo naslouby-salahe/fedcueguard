@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from fedcueguard.evaluation.compact import layout_means, mean_metrics
+from fedcueguard.evaluation.compact import mean_metrics, variant_metrics
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
     FitMetrics,
@@ -35,15 +35,10 @@ class ForestReport(FrozenRecord):
     results: tuple[RotationForests, ...]
 
 
-def _rotation_metrics(result: RotationForests, variant: ForestVariant) -> FitMetrics:
-    found = next(item for item in result.results if item.variant == variant)
-    return layout_means(found.fits)
-
-
 def _summary(results: Sequence[RotationForests], variant: ForestVariant) -> ForestSummary:
     return ForestSummary(
         variant=variant,
-        means=mean_metrics([_rotation_metrics(result, variant) for result in results]),
+        means=mean_metrics([variant_metrics(result.results, variant) for result in results]),
     )
 
 

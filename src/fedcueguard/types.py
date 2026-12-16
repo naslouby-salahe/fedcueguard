@@ -269,6 +269,34 @@ class RestartCount(PositiveInt):
     pass
 
 
+class CosineCount(PositiveInt):
+    pass
+
+
+class RoundCount(PositiveInt):
+    pass
+
+
+class StepCount(PositiveInt):
+    pass
+
+
+class Penalty(PositiveFloat):
+    pass
+
+
+class ClipLimit(PositiveFloat):
+    pass
+
+
+class ScaleFactor(PositiveFloat):
+    pass
+
+
+class StepSize(PositiveFloat):
+    pass
+
+
 class SeedStride(PositiveInt):
     pass
 
@@ -366,6 +394,7 @@ class CachedStage(StrEnum):
     TARGETS = "rule_targets"
     FORESTS = "forests"
     BUDGET = "budget"
+    FEDERATED = "federated"
 
 
 class ComparisonRule(StrEnum):
@@ -387,12 +416,42 @@ class TeachingRule(StrEnum):
     INTERSECT = "intersect"
     SOFT = "soft"
     SOFT_LOCAL = "localsoft"
+    HYBRID = "hybrid"
     DONOR = "donor"
     PAIR = "pair"
 
 
 class TreeState(StrEnum):
     LEAF_VALUES = "values"
+
+
+class Contender(StrEnum):
+    COMPACT = "compact"
+    TWO_PEERS = "two_peers"
+    LOCAL_HOST = "local_host"
+    WINDOW = "window"
+    VOTE = "vote"
+    ABOVE_MEAN = "above_mean"
+    SMALL_FOREST = "small_forest"
+    FULL_FOREST = "full_forest"
+
+
+class Contrast(StrEnum):
+    COMPACT_VERSUS_SMALL_FOREST = "compact_versus_small_forest"
+    HOST_VERSUS_TRAFFIC = "host_versus_traffic"
+    EXPOSURE_VERSUS_WINDOW = "exposure_versus_window"
+    EXTERNAL_VERSUS_LOCAL = "external_versus_local"
+    ONE_VERSUS_TWO = "one_versus_two"
+    COUNTS_VERSUS_SCORES = "counts_versus_scores"
+
+
+class Learner(StrEnum):
+    AVERAGED = "avg"
+    SHARED_EXACT = "ridge"
+    LOCAL_EXACT = "localfit"
+    PRIVATE = "private"
+    PRIVATE_AVERAGED = "privateavg"
+    ADAPTED = "adapt"
 
 
 class Pooling(StrEnum):
@@ -559,6 +618,8 @@ class LogEvent(StrEnum):
     COMPACT_EVALUATED = "compact_evaluated"
     FORESTS_EVALUATED = "forests_evaluated"
     BUDGET_EVALUATED = "budget_evaluated"
+    FEDERATED_EVALUATED = "federated_evaluated"
+    ATTRIBUTION_WRITTEN = "attribution_written"
     RELEASE_WRITTEN = "release_written"
     PREDICTIONS_WRITTEN = "predictions_written"
     RESULT_REUSED = "result_reused"
@@ -636,6 +697,8 @@ class ArtifactName(StrEnum):
     COMPACT_REPORT = "compact.json"
     FOREST_REPORT = "forests.json"
     BUDGET_REPORT = "budget.json"
+    FEDERATED_REPORT = "federated.json"
+    ATTRIBUTION_REPORT = "attribution.json"
     DETECTOR_FILE = "detector.bin"
     RELEASE_MANIFEST = "release.json"
 
@@ -726,6 +789,11 @@ class CompactVariant(FrozenRecord):
 class ForestVariant(FrozenRecord):
     rule: TeachingRule
     pooling: Pooling
+
+
+class FederatedVariant(FrozenRecord):
+    learner: Learner
+    rule: TeachingRule
 
 
 class BudgetVariant(FrozenRecord):

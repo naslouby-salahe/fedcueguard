@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from statistics import fmean, median
+from typing import Protocol
 
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
@@ -67,8 +68,20 @@ def layout_means(layouts: Sequence[FitMetrics]) -> FitMetrics:
     return means
 
 
+class Measured[Variant](Protocol):
+    @property
+    def variant(self) -> Variant: ...
+
+    @property
+    def fits(self) -> tuple[FitMetrics, ...]: ...
+
+
+def variant_metrics[Variant](items: Sequence[Measured[Variant]], variant: Variant) -> FitMetrics:
+    return layout_means(next(item for item in items if item.variant == variant).fits)
+
+
 def fit_of(result: RotationCompact, variant: CompactVariant) -> VariantFit:
-    return next(fit for fit in result.fits if fit.variant is variant)
+    return next(fit for fit in result.fits if fit.variant == variant)
 
 
 def rotation_metrics(result: RotationCompact, variant: CompactVariant) -> FitMetrics:

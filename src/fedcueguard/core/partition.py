@@ -75,8 +75,12 @@ def presence(panel: Panels) -> Panels:
     return Panels(np.greater(panel.windows, 0).astype(np.float64), panel.lengths)
 
 
+def signed_log_windows(windows: FloatMatrix) -> FloatMatrix:
+    return np.sign(windows) * np.log1p(np.abs(windows))
+
+
 def signed_log(panel: Panels) -> Panels:
-    return Panels(np.sign(panel.windows) * np.log1p(np.abs(panel.windows)), panel.lengths)
+    return Panels(signed_log_windows(panel.windows), panel.lengths)
 
 
 def kmeans_groups(features: FloatMatrix, cue: FloatVector, seed: Seed) -> FloatVector:

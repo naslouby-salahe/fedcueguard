@@ -91,6 +91,21 @@ forest:
   features_per_split: sqrt
   seed_per_rotation: 100
   seed_per_recipient: 3
+matched:
+  rules: [rank, cue, hybrid, local, peer, distill]
+  adapted: [rank, cue, hybrid]
+  map_seed: 1729
+  cosines: 64
+  blocks:
+    - {scale: 0.5, count: 22}
+    - {scale: 1.0, count: 21}
+    - {scale: 2.0, count: 21}
+  deviation_floor: 0.001
+  clip: 5.0
+  ridge: 0.001
+  personal: 0.01
+  rounds: 50
+  local_steps: 5
 budget:
   leaves: 17
   header: 10
@@ -106,6 +121,7 @@ evaluation:
   false_alert_rate: 0.05
   support_minimum: 20
   indicator_quantiles: [0.25, 0.5, 0.75]
+  paired_tolerance: 1.0e-11
 calibration:
   alert_rate: 0.05
   excess_probability: 0.05

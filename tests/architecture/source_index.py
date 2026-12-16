@@ -19,6 +19,8 @@ COMMANDS = (
     "compact",
     "forests",
     "budget",
+    "attribution",
+    "federated",
     "release",
     "predict",
 )
