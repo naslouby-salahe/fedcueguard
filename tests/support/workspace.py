@@ -1,9 +1,23 @@
+from collections.abc import Mapping
+
 import pytest
+import yaml
 
-from fedcueguard.config import runtime_settings, study_config
-from fedcueguard.paths import runtime_config_path
+from fedcueguard.config import runtime_config_path, runtime_settings, study_config
 
-RUNTIME = "workers: 4\nreport_every_seconds: 3600\ncalls_logged_in_full: 20\nhash_code: false\n"
+
+def runtime_text(changes: Mapping[str, float] | None = None) -> str:
+    settings = {
+        "workers": 4,
+        "report_every_seconds": 3600,
+        "calls_logged_in_full": 20,
+        "hash_code": False,
+        "kept_run_logs": 100,
+    }
+    return yaml.safe_dump({**settings, **(changes or {})}, sort_keys=False)
+
+
+RUNTIME = runtime_text()
 
 
 def reload_configuration() -> None:

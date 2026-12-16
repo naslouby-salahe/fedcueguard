@@ -7,10 +7,18 @@ from typing import cast
 import numpy as np
 import yaml
 
+from fedcueguard.config import study_config_path
 from fedcueguard.datasets.programs import load_programs
 from fedcueguard.datasets.splits import build_components, manifest_digest, split_programs
-from fedcueguard.paths import development_file, prepared_file, study_config_path
-from fedcueguard.types import Architecture, DatasetName, FileName, PreparedTable, Rotation, Seed
+from fedcueguard.types import (
+    Architecture,
+    DatasetName,
+    FileName,
+    FloatVector,
+    PreparedTable,
+    Rotation,
+    Seed,
+)
 from tests.support.workspace import reload_configuration
 
 DATASET = DatasetName("sample")
@@ -26,6 +34,19 @@ class Program:
     family: str
     profile: int
     traffic: float = 1.0
+
+
+def source_path(name: str) -> Path:
+    return Path("data") / "raw" / DATASET / name
+
+
+def prepared_path(table: PreparedTable) -> Path:
+    return Path("data") / "prepared" / DATASET / table
+
+
+def z_scores(values: FloatVector) -> FloatVector:
+    centred = values - np.mean(values, dtype=np.float64)
+    return centred / np.std(values, dtype=np.float64)
 
 
 def population(count: int = 40) -> list[Program]:
@@ -106,7 +127,7 @@ def _file_digest(path: Path) -> str:
 def _write_prepared(copies: dict[PreparedTable, np.ndarray]) -> dict[str, str]:
     digests: dict[str, str] = {}
     for name, array in copies.items():
-        target = prepared_file(DATASET, name)
+        target = prepared_path(name)
         target.parent.mkdir(parents=True, exist_ok=True)
         np.save(target, array)
         digests[str(name)] = _file_digest(target)
@@ -123,7 +144,7 @@ def write_tables(
         damage(table, windows)
     source: dict[str, dict[str, str]] = {}
     for role, name, arrays in [("programs", PROGRAMS, table), ("windows", WINDOWS, windows)]:
-        target = development_file(DATASET, name)
+        target = source_path(name)
         target.parent.mkdir(parents=True, exist_ok=True)
         cast("Callable[..., None]", np.savez)(target, **arrays)
         source[role] = {"name": str(name), "sha256": _file_digest(target)}
@@ -186,3 +207,17 @@ def true_manifests(programs: list[Program]) -> dict[int, dict[str, str]]:
             for item in rotations
         }
     }
+
+
+def with_rules(
+    document: dict[str, object], section: str, changes: Mapping[str, object]
+) -> dict[str, object]:
+    rules = cast("dict[str, object]", document[section])
+    return {**document, section: {**rules, **changes}}
+
+
+def write_reproducible_tables() -> tuple[list[Program], dict[int, dict[str, str]]]:
+    programs = population(200)
+    manifests = true_manifests(programs)
+    write_tables(programs, settings(programs, manifests))
+    return programs, manifests

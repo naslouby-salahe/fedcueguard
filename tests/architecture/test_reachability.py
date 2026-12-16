@@ -14,10 +14,9 @@ from tests.architecture.call_graph import (
     orphans,
     reachability,
 )
-from tests.architecture.source_index import SOURCE_ROOT, production_files
+from tests.architecture.source_index import COMMANDS, SOURCE_ROOT, production_files
 
 PRODUCTION_ENTRY_POINTS = ("fedcueguard.cli.main",)
-COMMANDS = {"doctor", "prepare", "splits", "screen", "teach"}
 
 
 @cache
@@ -64,7 +63,7 @@ SERVICE_MODULE = (
 
 def test_every_cli_command_resolves_to_a_production_handler() -> None:
     graph, _ = _production()
-    assert set(graph.roots) >= COMMANDS
+    assert set(graph.roots) >= set(COMMANDS)
     for command in COMMANDS:
         symbol = graph.symbols[graph.roots[command]]
         assert symbol.kind is SymbolKind.FUNCTION, command
@@ -124,35 +123,27 @@ def test_dead_code_shapes_are_detected(dead_source: str, dead_name: str) -> None
     assert all("direct callers" in line for line in found)
 
 
-def test_method_called_only_by_dead_method_is_dead() -> None:
-    graph, reached = _synthetic(
-        CLI_MODULE,
-        SERVICE_MODULE,
+@pytest.mark.parametrize(
+    ("module", "source", "dead"),
+    [
         (
             "app.dead",
-            """
-            class Dead:
-                def outer(self):
-                    return self.inner()
-                def inner(self):
-                    return 1
-            """,
+            "class Dead:\n def outer(s):\n  return s.inner()\n def inner(s):\n  return 1\n",
+            ("app.dead.Dead.outer", "app.dead.Dead.inner"),
         ),
-    )
+        (
+            "app.orphan_module",
+            "def entry():\n    return leaf()\ndef leaf():\n    return 0\n",
+            ("app.orphan_module.entry", "app.orphan_module.leaf"),
+        ),
+    ],
+)
+def test_code_reachable_only_from_dead_code_is_dead(
+    module: str, source: str, dead: tuple[str, ...]
+) -> None:
+    graph, reached = _synthetic(CLI_MODULE, SERVICE_MODULE, (module, source))
     found = " ".join(orphans(graph, reached))
-    assert "app.dead.Dead.outer" in found
-    assert "app.dead.Dead.inner" in found
-
-
-def test_dead_module_and_disconnected_helper_chain_are_detected() -> None:
-    graph, reached = _synthetic(
-        CLI_MODULE,
-        SERVICE_MODULE,
-        ("app.orphan_module", "def entry():\n    return leaf()\ndef leaf():\n    return 0\n"),
-    )
-    found = " ".join(orphans(graph, reached))
-    assert "app.orphan_module.entry" in found
-    assert "app.orphan_module.leaf" in found
+    assert all(name in found for name in dead), found
 
 
 def test_unused_enum_members_and_unused_enum_are_detected() -> None:

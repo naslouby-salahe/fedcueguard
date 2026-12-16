@@ -7,19 +7,21 @@ import yaml
 from annotated_types import MinLen
 from pydantic import ValidationError, model_validator
 
-from fedcueguard.paths import runtime_config_path, study_config_path
 from fedcueguard.types import (
+    ArtifactName,
     BlockRows,
     CallCount,
     ColumnIndex,
     ConfigurationError,
     DatasetName,
+    DirectoryName,
     FileDigest,
     FileName,
     FractionBits,
     FrozenRecord,
     IntervalSeconds,
     ItemCount,
+    LogRetention,
     ManifestDigests,
     NormFloor,
     PassingRows,
@@ -42,6 +44,7 @@ class RuntimeSettings(FrozenRecord):
     report_every_seconds: IntervalSeconds
     calls_logged_in_full: CallCount
     hash_code: Switch
+    kept_run_logs: LogRetention
 
 
 class DevelopmentFile(FrozenRecord):
@@ -118,6 +121,14 @@ def load_config[Record: FrozenRecord](path: Path, model: type[Record]) -> Record
         return model.model_validate(yaml.safe_load(text))
     except (OSError, yaml.YAMLError, ValidationError) as error:
         raise ConfigurationError(f"Invalid configuration {path}: {error}") from error
+
+
+def study_config_path() -> Path:
+    return Path(DirectoryName.CONFIGS) / ArtifactName.STUDY_CONFIG
+
+
+def runtime_config_path() -> Path:
+    return Path(DirectoryName.CONFIGS) / ArtifactName.RUNTIME_CONFIG
 
 
 @cache

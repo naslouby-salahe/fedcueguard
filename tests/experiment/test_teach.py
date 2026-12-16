@@ -6,12 +6,11 @@ from fedcueguard.config import load_config
 from fedcueguard.experiment.teach import TeachingReport
 from fedcueguard.paths import teaching_report_path
 from fedcueguard.types import LogEvent, TargetSource
-from tests.support.tables import population, settings, true_manifests, write_tables
+from tests.support.tables import write_reproducible_tables
 
 
 def test_every_provider_of_every_split_gets_one_target_and_reruns_reuse_it() -> None:
-    programs = population(200)
-    write_tables(programs, settings(programs, true_manifests(programs)))
+    _ = write_reproducible_tables()
     first = CliRunner().invoke(app, ["teach"])
     second = CliRunner().invoke(app, ["teach"])
     assert (first.exit_code, second.exit_code) == (0, 0), first.output

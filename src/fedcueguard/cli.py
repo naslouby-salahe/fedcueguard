@@ -13,7 +13,8 @@ from fedcueguard.paths import (
     teaching_report_path,
 )
 from fedcueguard.runtime.accelerator import verify_cuda
-from fedcueguard.runtime.logs import configure_logging, stage, timed_run
+from fedcueguard.runtime.logs import configure_logging, prune_run_logs, stage, timed_run
+from fedcueguard.runtime.provenance import record_run
 from fedcueguard.runtime.resources import monitored_resources
 from fedcueguard.runtime.storage import write_record
 from fedcueguard.types import FedCueGuardError, LogVerbosity
@@ -28,6 +29,8 @@ def read_configuration() -> None:
 def prepare_run(context: typer.Context, verbosity: LogVerbosity = LogVerbosity.INFO) -> None:
     configure_logging(verbosity)
     read_configuration()
+    prune_run_logs()
+    record_run()
     context.with_resource(monitored_resources())
     context.with_resource(timed_run())
 

@@ -37,15 +37,20 @@ def fingerprint(record: FrozenRecord) -> FileDigest:
 
 
 @step
+def sources_fingerprint(files: Mapping[FileName, Path]) -> FileDigest:
+    sources = {name: file_digest(path) for name, path in sorted(files.items())}
+    numpy = LibraryVersion(version(Library.NUMPY))
+    return fingerprint(_CodeState(sources=sources, numpy=numpy))
+
+
+@step
 def code_fingerprint(packages: tuple[SciencePackage, ...]) -> FileDigest | None:
     if not runtime_settings().hash_code:
         return None
     files: dict[FileName, Path] = {}
     for package in packages:
         files |= source_files(package)
-    sources = {name: file_digest(path) for name, path in sorted(files.items())}
-    numpy = LibraryVersion(version(Library.NUMPY))
-    digest = fingerprint(_CodeState(sources=sources, numpy=numpy))
+    digest = sources_fingerprint(files)
     emit(LogLevel.INFO, LogEvent.CODE_HASHED, {LogField.KEY: digest})
     return digest
 

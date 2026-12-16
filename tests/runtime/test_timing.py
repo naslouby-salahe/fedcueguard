@@ -3,15 +3,8 @@ import json
 from typer.testing import CliRunner
 
 from fedcueguard.cli import app
-from fedcueguard.paths import prepared_file
 from fedcueguard.types import LogEvent, PreparedTable
-from tests.support.tables import (
-    DATASET,
-    population,
-    settings,
-    true_manifests,
-    write_tables,
-)
+from tests.support.tables import prepared_path, write_reproducible_tables
 
 
 def _events(output: str, event: LogEvent) -> list[dict[str, str]]:
@@ -21,8 +14,7 @@ def _events(output: str, event: LogEvent) -> list[dict[str, str]]:
 
 
 def test_every_run_ends_with_the_time_spent_in_each_operation() -> None:
-    programs = population(200)
-    write_tables(programs, settings(programs, true_manifests(programs)))
+    _ = write_reproducible_tables()
     result = CliRunner().invoke(app, ["screen"])
     assert result.exit_code == 0, result.output
     timings = {entry["operation"]: entry for entry in _events(result.output, LogEvent.TIMING)}
@@ -34,7 +26,7 @@ def test_every_run_ends_with_the_time_spent_in_each_operation() -> None:
 
 
 def test_a_failed_run_is_timed_too() -> None:
-    prepared_file(DATASET, PreparedTable.HASHES).unlink()
+    prepared_path(PreparedTable.HASHES).unlink()
     result = CliRunner().invoke(app, ["doctor"])
     assert result.exit_code != 0
     assert _events(result.output, LogEvent.TIMING)

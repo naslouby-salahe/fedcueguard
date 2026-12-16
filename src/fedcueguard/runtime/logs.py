@@ -13,7 +13,7 @@ import structlog
 from structlog.stdlib import BoundLogger
 
 from fedcueguard.config import runtime_settings
-from fedcueguard.paths import run_log_path
+from fedcueguard.paths import run_log_directory, run_log_path
 from fedcueguard.types import (
     CallCount,
     DurationSeconds,
@@ -28,6 +28,7 @@ from fedcueguard.types import (
     LogTimestampFormat,
     LogVerbosity,
     OperationName,
+    SourcePattern,
     TextEncoding,
     Unit,
 )
@@ -179,6 +180,13 @@ def step[**Parameters, Result](
     operation: Callable[Parameters, Result],
 ) -> Callable[Parameters, Result]:
     return _observed(operation, LogLevel.DEBUG)
+
+
+@step
+def prune_run_logs() -> None:
+    logs = sorted(run_log_directory().glob(SourcePattern.RUN_LOG))
+    for stale in logs[: -runtime_settings().kept_run_logs]:
+        stale.unlink(missing_ok=True)
 
 
 def tracked[Item](items: Iterable[Item], total: ItemCount, label: OperationName) -> Iterator[Item]:

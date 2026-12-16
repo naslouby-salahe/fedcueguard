@@ -82,8 +82,7 @@ def assemble(tables: TableArrays) -> Programs:
 
 
 def _mapped(table: PreparedTable) -> NDArray[np.generic]:
-    path = prepared_file(study_config().dataset, table)
-    return np.asarray(open_memmap(path, mode="r"))
+    return np.asarray(open_memmap(prepared_file(table), mode="r"))
 
 
 @stage
@@ -99,10 +98,7 @@ class VerifiedData(FrozenRecord):
 @stage
 def verify_development_data() -> VerifiedData:
     config = study_config()
-    expected = {
-        prepared_file(config.dataset, table): config.tables.prepared[table]
-        for table in PreparedTable
-    }
+    expected = {prepared_file(table): config.tables.prepared[table] for table in PreparedTable}
     require_digests(expected, FailureDetail("run `fedcueguard prepare`"))
     files = tuple(FileName(table) for table in PreparedTable)
     return VerifiedData(dataset=config.dataset, files=files)

@@ -7,17 +7,18 @@ import yaml
 from typer.testing import CliRunner
 
 from fedcueguard.cli import app
+from fedcueguard.config import study_config_path
 from fedcueguard.datasets.prepare import prepare_tables
 from fedcueguard.datasets.programs import load_programs
-from fedcueguard.paths import development_file, prepared_file, study_config_path
 from fedcueguard.types import DataIntegrityError, PreparedTable
 from tests.support.tables import (
-    DATASET,
     PROGRAMS,
     Arrays,
     altered,
     population,
+    prepared_path,
     settings,
+    source_path,
     unknown_manifests,
     write_tables,
 )
@@ -25,13 +26,13 @@ from tests.support.workspace import reload_configuration
 
 
 def _prepared_bytes() -> dict[PreparedTable, bytes]:
-    return {table: prepared_file(DATASET, table).read_bytes() for table in PreparedTable}
+    return {table: prepared_path(table).read_bytes() for table in PreparedTable}
 
 
 def test_prepare_rebuilds_exactly_the_pinned_tables_from_the_source_tables() -> None:
     pinned = _prepared_bytes()
     for table in PreparedTable:
-        prepared_file(DATASET, table).unlink()
+        prepared_path(table).unlink()
     result = CliRunner().invoke(app, ["prepare"])
     assert result.exit_code == 0, result.output
     assert _prepared_bytes() == pinned
@@ -44,7 +45,7 @@ def test_prepared_tables_are_memory_mapped_rather_than_copied() -> None:
 
 
 def test_a_changed_source_table_is_not_converted() -> None:
-    _ = development_file(DATASET, PROGRAMS).write_bytes(b"changed")
+    _ = source_path(PROGRAMS).write_bytes(b"changed")
     with pytest.raises(DataIntegrityError, match="Digest mismatch"):
         prepare_tables()
 
@@ -84,10 +85,10 @@ def test_reserved_programs_are_never_written() -> None:
     programs = altered(population(), "0" * 32 + "f")
     write_tables(programs, settings(programs, unknown_manifests()))
     for table in PreparedTable:
-        prepared_file(DATASET, table).unlink()
+        prepared_path(table).unlink()
     with pytest.raises(DataIntegrityError, match="reserved"):
         prepare_tables()
-    assert not any(prepared_file(DATASET, table).exists() for table in PreparedTable)
+    assert not any(prepared_path(table).exists() for table in PreparedTable)
 
 
 def _infinite_window(table: Arrays, windows: Arrays) -> None:

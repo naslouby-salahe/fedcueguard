@@ -1,6 +1,5 @@
 from functools import partial
 from pathlib import Path
-from typing import cast
 
 import pytest
 from structlog.testing import capture_logs
@@ -16,8 +15,8 @@ from fedcueguard.types import (
     LogEvent,
     SciencePackage,
 )
-from tests.support.tables import population, settings, true_manifests, write_tables
-from tests.support.workspace import RUNTIME, write_runtime_config
+from tests.support.tables import settings, with_rules, write_reproducible_tables, write_tables
+from tests.support.workspace import runtime_text, write_runtime_config
 
 
 class _Inputs(FrozenRecord):
@@ -82,7 +81,7 @@ def _fake_package(root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_hashed_code_changes_the_key_when_it_is_edited(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    write_runtime_config(RUNTIME.replace("hash_code: false", "hash_code: true"))
+    write_runtime_config(runtime_text({"hash_code": True}))
     source = _fake_package(tmp_path / "package", monkeypatch)
     before = code_fingerprint((SciencePackage.CORE,))
     assert before is not None
@@ -92,7 +91,7 @@ def test_hashed_code_changes_the_key_when_it_is_edited(
 
 
 def test_the_real_packages_can_be_hashed() -> None:
-    write_runtime_config(RUNTIME.replace("hash_code: false", "hash_code: true"))
+    write_runtime_config(runtime_text({"hash_code": True}))
     assert code_fingerprint(tuple(SciencePackage)) != code_fingerprint((SciencePackage.CORE,))
 
 
@@ -109,9 +108,7 @@ def _reused_stages(output: str) -> set[CachedStage]:
 
 
 def test_a_second_run_reuses_results_and_a_rule_change_redoes_only_what_it_affects() -> None:
-    programs = population(200)
-    manifests = true_manifests(programs)
-    write_tables(programs, settings(programs, manifests))
+    programs, manifests = write_reproducible_tables()
     first = CliRunner().invoke(app, ["screen"])
     report = screen_report_path().read_bytes()
     second = CliRunner().invoke(app, ["screen"])
@@ -120,7 +117,6 @@ def test_a_second_run_reuses_results_and_a_rule_change_redoes_only_what_it_affec
     assert _reused_stages(second.output) == {CachedStage.SPLITS, CachedStage.SENDERS}
     assert screen_report_path().read_bytes() == report
     document = settings(programs, manifests)
-    sender = cast("dict[str, object]", document["sender"])
-    write_tables(programs, {**document, "sender": {**sender, "passing_rows": 24}})
+    write_tables(programs, with_rules(document, "sender", {"passing_rows": 24}))
     third = CliRunner().invoke(app, ["screen"])
     assert _reused_stages(third.output) == {CachedStage.SPLITS}

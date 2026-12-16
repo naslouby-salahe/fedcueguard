@@ -94,32 +94,42 @@ def _array_digest[Scalar: np.generic](array: NDArray[Scalar]) -> FileDigest:
     return FileDigest(hashlib.sha256(np.ascontiguousarray(array).tobytes()).hexdigest())
 
 
-def _require(
-    field: ContractField, found: ItemCount | FileDigest, wanted: ItemCount | FileDigest
-) -> None:
-    if found != wanted:
-        raise DataIntegrityError(f"Data contract broken for {field}: {found}, expected {wanted}")
-
-
 def _check_contract(programs: Programs, tables: TableArrays) -> None:
     contract = study_config().contract
-    _require(ContractField.PROGRAMS, ItemCount(len(programs.hashes)), contract.programs)
-    _require(
-        ContractField.BENIGN_PROGRAMS, ItemCount(len(programs.benign)), contract.benign_programs
-    )
-    for field, table, wanted in [
-        (ContractField.PANEL_LENGTHS, PreparedTable.PANEL_LENGTHS, contract.panel_lengths_sha256),
-        (ContractField.WINDOWS, PreparedTable.WINDOWS, contract.windows_sha256),
-        (ContractField.SYSCALL_TOTALS, PreparedTable.SYSCALLS, contract.syscall_totals_sha256),
+    for field, found, wanted in [
+        (ContractField.PROGRAMS, ItemCount(len(programs.hashes)), contract.programs),
+        (
+            ContractField.BENIGN_PROGRAMS,
+            ItemCount(len(programs.benign)),
+            contract.benign_programs,
+        ),
+        (
+            ContractField.PANEL_LENGTHS,
+            _array_digest(tables[PreparedTable.PANEL_LENGTHS]),
+            contract.panel_lengths_sha256,
+        ),
+        (
+            ContractField.WINDOWS,
+            _array_digest(tables[PreparedTable.WINDOWS]),
+            contract.windows_sha256,
+        ),
+        (
+            ContractField.SYSCALL_TOTALS,
+            _array_digest(tables[PreparedTable.SYSCALLS]),
+            contract.syscall_totals_sha256,
+        ),
     ]:
-        _require(field, _array_digest(tables[table]), wanted)
+        if found != wanted:
+            raise DataIntegrityError(
+                f"Data contract broken for {field}: {found}, expected {wanted}"
+            )
 
 
 @stage
 def prepare_tables() -> None:
     config = study_config()
     entries = (config.tables.source.programs, config.tables.source.windows)
-    paths = [development_file(config.dataset, entry.name) for entry in entries]
+    paths = [development_file(entry.name) for entry in entries]
     expected = {path: entry.sha256 for path, entry in zip(paths, entries, strict=True)}
     require_digests(expected, FailureDetail("restore the source tables"))
     program_path, window_path = paths
@@ -128,4 +138,4 @@ def prepare_tables() -> None:
     tables = _sorted_tables(programs, windows)
     _check_contract(assemble(tables), tables)
     for table, array in tables.items():
-        write_array(prepared_file(config.dataset, table), array)
+        write_array(prepared_file(table), array)

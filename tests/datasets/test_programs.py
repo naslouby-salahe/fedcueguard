@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import cast
 
 import pytest
 from pydantic import ValidationError
@@ -8,16 +7,13 @@ from fedcueguard.config import (
     RuntimeSettings,
     StudyConfig,
     load_config,
+    runtime_config_path,
     runtime_settings,
     study_config,
-)
-from fedcueguard.datasets.programs import verify_development_data
-from fedcueguard.paths import (
-    development_file,
-    prepared_file,
-    runtime_config_path,
     study_config_path,
 )
+from fedcueguard.datasets.programs import verify_development_data
+from fedcueguard.paths import development_file, prepared_file
 from fedcueguard.types import (
     ConfigurationError,
     DataIntegrityError,
@@ -26,8 +22,25 @@ from fedcueguard.types import (
     PreparedTable,
 )
 from tests.architecture.source_index import REPOSITORY_ROOT
-from tests.support.tables import DATASET, population, settings, unknown_manifests, write_tables
-from tests.support.workspace import RUNTIME, write_runtime_config
+from tests.support.tables import (
+    DATASET,
+    population,
+    prepared_path,
+    settings,
+    source_path,
+    unknown_manifests,
+    with_rules,
+    write_tables,
+)
+from tests.support.workspace import RUNTIME, reload_configuration, write_runtime_config
+
+
+def _use_dataset(name: str) -> None:
+    study = study_config_path().read_text(encoding="utf-8")
+    _ = study_config_path().write_text(
+        study.replace(f"dataset: {DATASET}", f"dataset: {name}"), encoding="utf-8"
+    )
+    reload_configuration()
 
 
 def _verify() -> None:
@@ -40,27 +53,29 @@ def test_files_matching_their_digests_are_accepted() -> None:
 
 @pytest.mark.parametrize("table", list(PreparedTable))
 def test_changed_bytes_in_any_loaded_table_are_rejected(table: PreparedTable) -> None:
-    _ = prepared_file(DATASET, table).write_bytes(b"changed")
+    _ = prepared_path(table).write_bytes(b"changed")
     with pytest.raises(DataIntegrityError, match="Digest mismatch"):
         _verify()
 
 
 def test_absent_file_is_rejected() -> None:
-    prepared_file(DATASET, PreparedTable.HASHES).unlink()
+    prepared_path(PreparedTable.HASHES).unlink()
     with pytest.raises(DataIntegrityError, match="fedcueguard prepare"):
         _verify()
 
 
 @pytest.mark.parametrize("dataset", ["../elsewhere", "a/b", ".."])
 def test_prepared_tables_cannot_leave_their_directory(dataset: str) -> None:
+    _use_dataset(dataset)
     with pytest.raises(DataIntegrityError, match="Refused"):
-        _ = prepared_file(DatasetName(dataset), PreparedTable.HASHES)
+        _ = prepared_file(PreparedTable.HASHES)
 
 
 @pytest.mark.parametrize(
     "name",
     [
         "sealed_windows.npz",
+        "Sealed_windows.npz",
         "../sealed_windows.npz",
         "x/../sealed_windows.npz",
         "a/b.npz",
@@ -70,13 +85,22 @@ def test_prepared_tables_cannot_leave_their_directory(dataset: str) -> None:
 )
 def test_sealed_or_escaping_file_names_are_refused(name: str) -> None:
     with pytest.raises(DataIntegrityError, match="Refused"):
-        development_file(DATASET, FileName(name))
+        development_file(FileName(name))
+
+
+def test_a_link_to_a_sealed_file_is_refused_like_the_file_itself() -> None:
+    sealed = source_path("sealed_windows.npz")
+    _ = sealed.write_bytes(b"reserved")
+    source_path("dev_link.npz").symlink_to(sealed.resolve())
+    with pytest.raises(DataIntegrityError, match="Refused"):
+        development_file(FileName("dev_link.npz"))
 
 
 @pytest.mark.parametrize("dataset", ["../elsewhere", "a/b", ".."])
 def test_dataset_names_cannot_leave_the_raw_data_directory(dataset: str) -> None:
+    _use_dataset(dataset)
     with pytest.raises(DataIntegrityError, match="Refused"):
-        development_file(DatasetName(dataset), FileName("dev.npz"))
+        development_file(FileName("dev.npz"))
 
 
 def test_valid_configuration_loads_as_a_frozen_record() -> None:
@@ -143,7 +167,6 @@ def test_a_study_that_leaves_out_a_recipient_is_refused(
 def test_a_pass_limit_that_every_result_would_meet_is_refused(side: str, limit: int) -> None:
     programs = population()
     document = settings(programs, unknown_manifests())
-    rules = cast("dict[str, object]", document[side])
-    write_tables(programs, {**document, side: {**rules, "passing_rows": limit}})
+    write_tables(programs, with_rules(document, side, {"passing_rows": limit}))
     with pytest.raises(ConfigurationError, match="passing_rows"):
         _ = study_config()

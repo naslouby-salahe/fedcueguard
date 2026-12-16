@@ -2,6 +2,7 @@ import numpy as np
 
 from fedcueguard.core.cue import mean_ranks, standardize
 from fedcueguard.core.moments import fixed_point_moment
+from tests.support.tables import z_scores
 
 
 def test_the_endpoints_saturate_where_the_design_says() -> None:
@@ -14,8 +15,7 @@ def test_a_moment_is_the_scaled_rounded_covariance_with_the_cue() -> None:
     generator = np.random.default_rng(1)
     cue = generator.random(30)
     hosts = generator.integers(0, 2, size=(30, 5)).astype(np.float64)
-    unit = (cue - np.mean(cue, dtype=np.float64)) / np.std(cue, dtype=np.float64)
-    expected = np.rint(hosts.T @ unit / 30 * 2**24).astype(np.int64)
+    expected = np.rint(hosts.T @ z_scores(cue) / 30 * 2**24).astype(np.int64)
     assert fixed_point_moment(cue, hosts).tolist() == expected.tolist()
 
 

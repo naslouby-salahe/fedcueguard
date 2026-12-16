@@ -1,5 +1,3 @@
-from typing import cast
-
 import numpy as np
 import pytest
 from typer.testing import CliRunner
@@ -24,9 +22,11 @@ from fedcueguard.types import (
 from tests.support.tables import (
     population,
     settings,
-    true_manifests,
     unknown_manifests,
+    with_rules,
+    write_reproducible_tables,
     write_tables,
+    z_scores,
 )
 
 ROTATION = Rotation(seed=Seed(41), recipient=Architecture.MIPS)
@@ -39,8 +39,7 @@ def _sender(lab: Architecture = Architecture.ARM) -> RotationLab:
 def _passing_rows(limit: int) -> None:
     programs = population()
     document = settings(programs, unknown_manifests())
-    sender = cast("dict[str, object]", document["sender"])
-    write_tables(programs, {**document, "sender": {**sender, "passing_rows": int(limit)}})
+    write_tables(programs, with_rules(document, "sender", {"passing_rows": int(limit)}))
 
 
 def _lab(programs: int, strength: float) -> tuple[FloatVector, FloatMatrix]:
@@ -89,7 +88,7 @@ def test_permutations_follow_the_seed_recipe_of_the_design(
     lab: Architecture, position: int
 ) -> None:
     cue, hosts = _lab(40, strength=0.4)
-    unit = (cue - np.mean(cue, dtype=np.float64)) / np.std(cue, dtype=np.float64)
+    unit = z_scores(cue)
     generator = np.random.default_rng([41, 1, position, 822])
     panel = [unit, *[generator.permutation(unit).astype(np.float64) for _ in range(999)]]
     energies = [np.sum(np.square(row @ hosts / len(unit)), dtype=np.float64) for row in panel]
@@ -108,8 +107,7 @@ def test_the_pass_limit_is_inclusive() -> None:
 
 
 def test_the_screen_command_tests_every_lab_of_every_split() -> None:
-    programs = population(200)
-    write_tables(programs, settings(programs, true_manifests(programs)))
+    _ = write_reproducible_tables()
     result = CliRunner().invoke(app, ["screen"])
     assert result.exit_code == 0, result.output
     report = load_config(screen_report_path(), SenderReport)

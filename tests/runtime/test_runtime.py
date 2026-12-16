@@ -24,7 +24,7 @@ from fedcueguard.types import (
     LogField,
     OperationName,
 )
-from tests.support.workspace import write_runtime_config
+from tests.support.workspace import runtime_text, write_runtime_config
 
 
 @stage
@@ -162,9 +162,7 @@ def test_a_failure_is_logged_however_late_in_the_loop_it_happens() -> None:
 def test_progress_is_reported_by_elapsed_time_not_per_item(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    write_runtime_config(
-        "workers: 1\nreport_every_seconds: 10\ncalls_logged_in_full: 20\nhash_code: false\n"
-    )
+    write_runtime_config(runtime_text({"report_every_seconds": 10}))
     clock = itertools.count()
     monkeypatch.setattr(time, "perf_counter", lambda: float(next(clock)))
     with capture_logs() as captured:
@@ -193,9 +191,7 @@ def test_the_number_of_calls_logged_in_full_comes_from_configuration() -> None:
     def tick() -> None:
         return None
 
-    write_runtime_config(
-        "workers: 1\nreport_every_seconds: 5\ncalls_logged_in_full: 2\nhash_code: false\n"
-    )
+    write_runtime_config(runtime_text({"calls_logged_in_full": 2}))
     with capture_logs() as captured:
         for _ in range(9):
             tick()

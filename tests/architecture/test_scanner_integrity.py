@@ -36,9 +36,18 @@ def test_scanner_discovery_agrees_with_independent_filesystem_walk() -> None:
     assert set(scan_production().parsed) == set(production_files())
 
 
-def test_scanner_rejects_unparsable_production_file(tmp_path: Path) -> None:
-    package = _package(tmp_path, {"__init__.py": "", "broken.py": "def (:\n"})
-    with pytest.raises(ScanError, match="Cannot parse"):
+@pytest.mark.parametrize(
+    ("files", "complaint"),
+    [
+        ({"__init__.py": "", "broken.py": "def (:\n"}, "Cannot parse"),
+        ({"__init__.py": "", "sub/module.py": "x = 1\n"}, "no package marker"),
+    ],
+)
+def test_scanner_rejects_a_broken_production_tree(
+    tmp_path: Path, files: dict[str, str], complaint: str
+) -> None:
+    package = _package(tmp_path, files)
+    with pytest.raises(ScanError, match=complaint):
         scan_production(package, (package,))
 
 
@@ -54,12 +63,6 @@ def test_scanner_rejects_a_new_unscanned_source_root(tmp_path: Path) -> None:
     other.mkdir()
     (other / "__init__.py").write_text("", encoding="utf-8")
     with pytest.raises(ScanError, match="outside the scanner"):
-        scan_production(package, (package,))
-
-
-def test_scanner_rejects_directories_without_package_markers(tmp_path: Path) -> None:
-    package = _package(tmp_path, {"__init__.py": "", "sub/module.py": "x = 1\n"})
-    with pytest.raises(ScanError, match="no package marker"):
         scan_production(package, (package,))
 
 

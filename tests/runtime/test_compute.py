@@ -16,7 +16,7 @@ from fedcueguard.types import (
     LogField,
     OperationName,
 )
-from tests.support.workspace import write_runtime_config
+from tests.support.workspace import runtime_text, write_runtime_config
 
 LABEL = OperationName("work")
 GIBIBYTE = 1024**3
@@ -53,13 +53,8 @@ def fake_gpu(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _settings(workers: int, report_every_seconds: float = 3600) -> None:
-    lines = (
-        f"workers: {workers}",
-        f"report_every_seconds: {report_every_seconds}",
-        "calls_logged_in_full: 20",
-        "hash_code: false",
-    )
-    write_runtime_config("\n".join(lines))
+    changes = {"workers": workers, "report_every_seconds": report_every_seconds}
+    write_runtime_config(runtime_text(changes))
 
 
 @pytest.mark.parametrize("workers", [1, 8])
@@ -159,3 +154,22 @@ def test_a_vanished_child_process_does_not_stop_the_monitor(
         pass
     assert _events(captured, LogEvent.RESOURCE_UNREADABLE)
     assert _events(captured, LogEvent.RESOURCE_SUMMARY)
+
+
+def test_the_gpu_library_is_released_even_when_a_reading_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    released: list[ItemCount] = []
+
+    def release() -> None:
+        released.append(ItemCount(1))
+
+    def fail(_index: int) -> object:
+        raise pynvml.NVMLError(12)
+
+    monkeypatch.setattr(pynvml, "nvmlInit", _no_op)
+    monkeypatch.setattr(pynvml, "nvmlShutdown", release)
+    monkeypatch.setattr(pynvml, "nvmlDeviceGetHandleByIndex", fail)
+    with monitored_resources():
+        pass
+    assert released

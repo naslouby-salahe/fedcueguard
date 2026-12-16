@@ -2,3 +2,4 @@ workers: 10
 report_every_seconds: 5
 calls_logged_in_full: 20
 hash_code: false
+kept_run_logs: 100

@@ -1,6 +1,6 @@
 import math
 from collections.abc import Mapping
-from enum import IntEnum, StrEnum
+from enum import Enum, IntEnum, StrEnum
 from typing import Annotated, ClassVar, NewType, Self
 
 import numpy as np
@@ -18,6 +18,7 @@ FileName = NewType("FileName", str)
 OperationName = NewType("OperationName", str)
 ProgramHash = NewType("ProgramHash", str)
 LibraryVersion = NewType("LibraryVersion", str)
+CommitId = NewType("CommitId", str)
 
 
 class FedCueGuardError(Exception):
@@ -95,6 +96,10 @@ class CallCount(NonNegativeInt):
 
 
 class WorkerCount(PositiveInt):
+    pass
+
+
+class LogRetention(PositiveInt):
     pass
 
 
@@ -189,6 +194,10 @@ class LogLevel(IntEnum):
     ERROR = 40
 
 
+class Membership(float, Enum):
+    UNDECIDED = 0.5
+
+
 class Unit(IntEnum):
     BYTES_PER_GIBIBYTE = 1073741824
     DECADE = 10
@@ -255,6 +264,13 @@ class SourcePattern(StrEnum):
     PYTHON = "*.py"
     TYPES = "types.py"
     CACHED = "{key}.json"
+    RUN_LOG = "*.jsonl"
+
+
+class GitRecord(StrEnum):
+    HEAD = "HEAD"
+    PACKED_REFS = "packed-refs"
+    SYMBOLIC = "ref: "
 
 
 class PreparedTable(StrEnum):
@@ -308,6 +324,7 @@ class LogEvent(StrEnum):
     OPERATION_FINISHED = "operation_finished"
     OPERATION_FAILED = "operation_failed"
     PROGRESS = "progress"
+    RUN_STARTED = "run_started"
     SENDERS_SCREENED = "senders_screened"
     TARGETS_BUILT = "targets_built"
     RESULT_REUSED = "result_reused"
@@ -334,6 +351,10 @@ class LogField(StrEnum):
     ACCEPTED = "accepted"
     FALLBACKS = "fallbacks"
     KEY = "key"
+    COMMIT = "commit"
+    CODE = "code"
+    STUDY_CONFIG = "study_config"
+    RUNTIME_CONFIG = "runtime_config"
     CPU_PERCENT = "cpu_percent"
     MEMORY_GIB = "memory_gib"
     SYSTEM_MEMORY_PERCENT = "system_memory_percent"
@@ -354,6 +375,7 @@ class DirectoryName(StrEnum):
     LOGS = "logs"
     CACHE = "cache"
     REPORTS = "reports"
+    GIT = ".git"
 
 
 class ArtifactName(StrEnum):
@@ -389,7 +411,8 @@ type LogFields = Mapping[
     | Percent
     | Gibibytes
     | DeviceName
-    | FileDigest,
+    | FileDigest
+    | CommitId,
 ]
 type ResourceReading = dict[LogField, Percent | Gibibytes]
 

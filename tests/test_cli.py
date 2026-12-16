@@ -5,10 +5,9 @@ import pytest
 from typer.testing import CliRunner
 
 from fedcueguard.cli import app, main
+from fedcueguard.config import study_config_path
 from fedcueguard.paths import (
     doctor_report_path,
-    prepared_file,
-    study_config_path,
 )
 from fedcueguard.types import (
     AcceleratorError,
@@ -17,7 +16,7 @@ from fedcueguard.types import (
     LogEvent,
     PreparedTable,
 )
-from tests.support.tables import DATASET
+from tests.support.tables import prepared_path
 from tests.support.workspace import reload_configuration, write_runtime_config
 
 DEBUG_LINE = '"level": "debug"'
@@ -61,7 +60,7 @@ def test_doctor_stops_when_cuda_does_not_work(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_doctor_surfaces_a_domain_failure_without_writing_a_report() -> None:
-    prepared_file(DATASET, PreparedTable.HASHES).unlink()
+    prepared_path(PreparedTable.HASHES).unlink()
     result = CliRunner().invoke(app, ["doctor"])
     assert isinstance(result.exception, DataIntegrityError)
     assert LogEvent.OPERATION_FAILED in result.output

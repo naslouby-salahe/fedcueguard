@@ -2,11 +2,11 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+from fedcueguard.config import study_config
 from fedcueguard.types import (
     ArtifactName,
     CachedStage,
     DataIntegrityError,
-    DatasetName,
     DirectoryName,
     FileDigest,
     FileName,
@@ -16,14 +16,6 @@ from fedcueguard.types import (
     SciencePackage,
     SourcePattern,
 )
-
-
-def study_config_path() -> Path:
-    return Path(DirectoryName.CONFIGS) / ArtifactName.STUDY_CONFIG
-
-
-def runtime_config_path() -> Path:
-    return Path(DirectoryName.CONFIGS) / ArtifactName.RUNTIME_CONFIG
 
 
 def screen_report_path() -> Path:
@@ -69,18 +61,34 @@ def run_log_path(started: datetime) -> Path:
     return run_log_directory() / started.strftime(LogFileFormat.RUN_STAMP)
 
 
-def _data_file(area: DirectoryName, dataset: DatasetName, name: FileName) -> Path:
+def _data_file(area: DirectoryName, name: FileName) -> Path:
     root = Path(DirectoryName.DATA) / area
-    target = root / dataset / name
+    target = root / study_config().dataset / name
     escapes = Path(os.path.normpath(target)) != target or target.parent.parent != root
-    if escapes or target.name.startswith(ReservedPrefix.SEALED):
+    reserved = any(
+        candidate.name.lower().startswith(ReservedPrefix.SEALED)
+        for candidate in (target, target.resolve())
+    )
+    if escapes or reserved:
         raise DataIntegrityError(f"Refused to open a reserved or nested data file: {target}")
     return target
 
 
-def development_file(dataset: DatasetName, name: FileName) -> Path:
-    return _data_file(DirectoryName.RAW, dataset, name)
+def development_file(name: FileName) -> Path:
+    return _data_file(DirectoryName.RAW, name)
 
 
-def prepared_file(dataset: DatasetName, table: PreparedTable) -> Path:
-    return _data_file(DirectoryName.PREPARED, dataset, FileName(table))
+def prepared_file(table: PreparedTable) -> Path:
+    return _data_file(DirectoryName.PREPARED, FileName(table))
+
+
+def git_file(name: FileName) -> Path:
+    return Path(DirectoryName.GIT) / name
+
+
+def every_source_file() -> dict[FileName, Path]:
+    root = package_root()
+    return {
+        FileName(module.relative_to(root).as_posix()): module
+        for module in sorted(root.rglob(SourcePattern.PYTHON))
+    }

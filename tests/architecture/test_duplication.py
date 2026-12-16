@@ -263,3 +263,10 @@ def test_class_variables_are_not_record_fields() -> None:
             version: ClassVar[Version]
         """
     assert not record_clones(_sample(source))
+
+
+def test_the_tests_have_no_cloned_functions_or_blocks() -> None:
+    files = tuple(sorted((REPOSITORY_ROOT / "tests").rglob("*.py")))
+    units = read_units(files, REPOSITORY_ROOT, TYPE_MODULE)
+    assert not function_clones(units)
+    assert not block_clones(units)

@@ -44,10 +44,12 @@ def _host_reading() -> ResourceReading:
 def _gpu_reading() -> ResourceReading:
     try:
         pynvml.nvmlInit()
-        handle = pynvml.nvmlDeviceGetHandleByIndex(DeviceIndex.PRIMARY)
-        usage = pynvml.nvmlDeviceGetUtilizationRates(handle)
-        memory = pynvml.nvmlDeviceGetMemoryInfo(handle)
-        pynvml.nvmlShutdown()
+        try:
+            handle = pynvml.nvmlDeviceGetHandleByIndex(DeviceIndex.PRIMARY)
+            usage = pynvml.nvmlDeviceGetUtilizationRates(handle)
+            memory = pynvml.nvmlDeviceGetMemoryInfo(handle)
+        finally:
+            pynvml.nvmlShutdown()
     except pynvml.NVMLError as error:
         detail = {LogField.DETAIL: FailureDetail(f"nvml: {error}")}
         emit(LogLevel.DEBUG, LogEvent.RESOURCE_UNREADABLE, detail)

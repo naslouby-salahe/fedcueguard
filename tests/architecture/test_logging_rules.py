@@ -15,16 +15,17 @@ from tests.architecture.logging_rules import (
 )
 from tests.architecture.rules import SourceUnit, read_units, rule_exception_handling, rule_print
 from tests.architecture.source_index import (
+    COMMANDS,
     REPOSITORY_ROOT,
     SOURCE_ROOT,
     TYPE_MODULE,
     production_files,
 )
 
-COMMANDS = ("doctor", "prepare", "splits", "screen", "teach")
 LAYERS = (
     "fedcueguard.runtime.accelerator",
     "fedcueguard.runtime.parallel",
+    "fedcueguard.runtime.provenance",
     "fedcueguard.runtime.reuse",
     "fedcueguard.runtime.resources",
     "fedcueguard.runtime.storage",

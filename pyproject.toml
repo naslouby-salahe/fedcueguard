@@ -104,7 +104,7 @@ strictSetInference = true
 
 [tool.deptry]
 known_first_party = ["fedcueguard"]
-per_rule_ignores = { DEP002 = ["numpy", "basedpyright", "complexipy", "deptry", "import-linter", "pip-audit", "pre-commit", "pytest", "pytest-cov", "pytest-randomly", "pytest-timeout", "ruff", "types-pyyaml", "vulture"] }
+per_rule_ignores = { DEP002 = ["basedpyright", "complexipy", "deptry", "import-linter", "pip-audit", "pre-commit", "pytest", "pytest-cov", "pytest-randomly", "pytest-timeout", "ruff", "types-pyyaml", "vulture"] }
 
 [tool.importlinter]
 root_package = "fedcueguard"
@@ -119,8 +119,8 @@ layers = [
   "fedcueguard.experiment",
   "fedcueguard.core | fedcueguard.datasets",
   "fedcueguard.runtime",
-  "fedcueguard.config",
   "fedcueguard.paths",
+  "fedcueguard.config",
   "fedcueguard.types",
 ]
 

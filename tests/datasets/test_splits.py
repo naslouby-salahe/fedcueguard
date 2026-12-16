@@ -1,5 +1,4 @@
 from dataclasses import replace
-from typing import cast
 
 import numpy as np
 import pytest
@@ -24,6 +23,7 @@ from tests.support.tables import (
     population,
     settings,
     unknown_manifests,
+    with_rules,
     write_tables,
 )
 
@@ -97,8 +97,7 @@ def test_the_splits_command_writes_the_verified_manifests() -> None:
 def test_a_cue_column_outside_the_window_table_is_refused() -> None:
     programs = population()
     document = settings(programs, unknown_manifests())
-    cue = cast("dict[str, object]", document["cue"])
-    write_tables(programs, {**document, "cue": {**cue, "column": 7}})
+    write_tables(programs, with_rules(document, "cue", {"column": 7}))
     with pytest.raises(DataIntegrityError, match="cue column"):
         _ = load_programs()
 

@@ -1,6 +1,10 @@
 SEMGREP = semgrep@1.188.0
 
-.PHONY: check fast format test build
+.PHONY: setup check fast format test build
+
+setup:
+	uv sync --locked
+	uv run --locked pre-commit install
 
 check:
 	uv run --locked ruff check .

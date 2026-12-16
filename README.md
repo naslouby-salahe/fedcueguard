@@ -8,7 +8,7 @@ FedCueGuard studies how a laboratory can train a malware detector with help from
 
 > **Research status**
 >
-> This repository contains the research specification and exploratory results. The full implementation is pending. No runnable package, training data, model weights, or experiment outputs are included here.
+> This repository contains the research specification, exploratory results and a partial implementation. The commands below cover data preparation, the group-disjoint splits, the sender check and the training targets. Model training, the progressive protocol and its certificate, calibration and evaluation are not implemented yet. No training data, model weights or experiment outputs are included here.
 
 ## The research question
 
@@ -39,6 +39,18 @@ flowchart TD
 4. **Train and deploy.** The reference learner fits 16 randomized trees. The recipient calibrates a threshold using distinct known-benign executions. Each inference uses one window with 39 network features.
 
 The certificate concerns agreement with the training groups obtained from the complete 24-bit summaries. It does not certify malware labels, detection accuracy, privacy, or a deployment false-alert rate.
+
+## Running what exists
+
+The development source tables are not distributed here. Place them in `data/raw/cic_ynu_iotmal_2026/`; their names and SHA-256 digests are listed in [configs/study.yaml](configs/study.yaml).
+
+```bash
+make setup
+uv run fedcueguard prepare
+uv run fedcueguard teach
+```
+
+`prepare` writes hash-checked tables once. `splits`, `screen` and `teach` each verify them, reuse earlier results and write reports under `outputs/`. `doctor` checks the data and the CUDA device. `make check` runs every quality gate.
 
 ## Development results
 
