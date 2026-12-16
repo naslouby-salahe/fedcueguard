@@ -52,6 +52,10 @@ def manifest_path(directory: Path) -> Path:
     return directory / ArtifactName.RELEASE_MANIFEST
 
 
+def forest_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.FOREST_REPORT
+
+
 def split_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.SPLIT_REPORT
 

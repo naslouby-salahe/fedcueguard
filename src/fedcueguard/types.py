@@ -224,6 +224,10 @@ class Repetition(NonNegativeInt):
     pass
 
 
+class SiteIndex(NonNegativeInt):
+    pass
+
+
 class CellBits(PositiveInt):
     pass
 
@@ -332,6 +336,7 @@ class SciencePackage(StrEnum):
     EXPERIMENT = "experiment"
     LEARNING = "learning"
     PROTOCOL = "protocol"
+    STUDIES = "experiment/studies"
 
 
 class CachedStage(StrEnum):
@@ -342,6 +347,7 @@ class CachedStage(StrEnum):
     EXCHANGES = "exchanges"
     COMPACT = "compact"
     TARGETS = "rule_targets"
+    FORESTS = "forests"
 
 
 class ComparisonRule(StrEnum):
@@ -351,6 +357,25 @@ class ComparisonRule(StrEnum):
     LOCAL_RANKS = "local_traffic_ranks"
     TRAFFIC_SUMMARIES = "traffic_summaries"
     SHARED_ENSEMBLE = "shared_ensemble"
+
+
+class TeachingRule(StrEnum):
+    CUE = "cue"
+    RANKS = "rank"
+    LOCAL = "local"
+    PEER = "peer"
+    LARGEST = "one"
+    DISTILL = "distill"
+    INTERSECT = "intersect"
+    SOFT = "soft"
+    SOFT_LOCAL = "localsoft"
+
+
+class Pooling(StrEnum):
+    INDIVIDUAL = "individual"
+    SHARED = "fed"
+    PERSONALIZED = "personal"
+    POOLED = "all48"
 
 
 class GroupRule(StrEnum):
@@ -506,6 +531,7 @@ class LogEvent(StrEnum):
     RULE_SUMMARY = "rule_summary"
     EXCHANGES_COMPLETED = "exchanges_completed"
     COMPACT_EVALUATED = "compact_evaluated"
+    FORESTS_EVALUATED = "forests_evaluated"
     RELEASE_WRITTEN = "release_written"
     PREDICTIONS_WRITTEN = "predictions_written"
     RESULT_REUSED = "result_reused"
@@ -581,6 +607,7 @@ class ArtifactName(StrEnum):
     EVALUATION_REPORT = "evaluation.json"
     EXCHANGE_REPORT = "exchange.json"
     COMPACT_REPORT = "compact.json"
+    FOREST_REPORT = "forests.json"
     DETECTOR_FILE = "detector.bin"
     RELEASE_MANIFEST = "release.json"
 
@@ -666,6 +693,11 @@ class CompactVariant(FrozenRecord):
         if (self.rule is GroupRule.DONOR) != (self.donors > 0):
             raise ValueError("Only the donor rule names a positive number of donors")
         return self
+
+
+class ForestVariant(FrozenRecord):
+    rule: TeachingRule
+    pooling: Pooling
 
 
 @dataclass(frozen=True, slots=True)

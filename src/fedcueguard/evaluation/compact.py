@@ -75,8 +75,7 @@ def rotation_metrics(result: RotationCompact, variant: CompactVariant) -> FitMet
     return layout_means([layout.metrics for layout in fit_of(result, variant).layouts])
 
 
-def _means(results: Sequence[RotationCompact], variant: CompactVariant) -> Means:
-    rotations = [rotation_metrics(result, variant) for result in results]
+def mean_metrics(rotations: Sequence[FitMetrics]) -> Means:
     return {
         point: {
             metric: Share(
@@ -87,6 +86,10 @@ def _means(results: Sequence[RotationCompact], variant: CompactVariant) -> Means
         }
         for point, metrics in rotations[0].items()
     }
+
+
+def _means(results: Sequence[RotationCompact], variant: CompactVariant) -> Means:
+    return mean_metrics([rotation_metrics(result, variant) for result in results])
 
 
 def _size(results: Sequence[RotationCompact], variant: CompactVariant) -> DetectorSize:

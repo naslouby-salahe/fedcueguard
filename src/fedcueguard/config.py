@@ -37,6 +37,7 @@ from fedcueguard.types import (
     PassingRows,
     PermutationCount,
     PlaneCount,
+    Pooling,
     PreparedTable,
     Repetition,
     Seed,
@@ -46,6 +47,7 @@ from fedcueguard.types import (
     SpreadFloor,
     SupportMinimum,
     Switch,
+    TeachingRule,
     TextEncoding,
     TieTolerance,
     TreeCount,
@@ -128,6 +130,13 @@ class ForestRules(FrozenRecord):
     seed_per_recipient: Seed
 
 
+class ForestStudyRules(FrozenRecord):
+    rules: Annotated[tuple[TeachingRule, ...], MinLen(1)]
+    poolings: Annotated[tuple[Pooling, ...], MinLen(1)]
+    own_trees: TreeCount
+    other_trees: TreeCount
+
+
 class EvaluationRules(FrozenRecord):
     false_alert_rate: Share
     support_minimum: SupportMinimum
@@ -170,6 +179,7 @@ class StudyConfig(FrozenRecord):
     receiver: PermutationRules
     teacher: TeacherRules
     forest: ForestRules
+    forest_study: ForestStudyRules
     evaluation: EvaluationRules
     calibration: CalibrationRules
     protocol: ProtocolRules

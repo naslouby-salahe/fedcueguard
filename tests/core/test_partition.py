@@ -5,6 +5,7 @@ from fedcueguard.core.partition import (
     above_mean_groups,
     above_median_groups,
     gap_cut,
+    peer_agreement,
     traffic_groups,
 )
 from fedcueguard.types import DataIntegrityError
@@ -53,3 +54,19 @@ def test_the_traffic_rules_split_at_the_mean_and_at_the_median_rank() -> None:
     np.testing.assert_array_equal(above_mean_groups(cue), [0, 0, 0, 0, 1])
     np.testing.assert_array_equal(above_median_groups(cue), [0, 0, 1, 1, 1])
     np.testing.assert_array_equal(above_median_groups(np.array([1.0, 1.0, 2.0, 2.0])), [0, 0, 1, 1])
+
+
+def test_peer_agreement_keeps_the_group_and_adds_the_rank_both_peers_share_inside_it() -> None:
+    first = np.array([0, 1, 2, 3, 30, 31, 32, 33], dtype=np.int64)
+    second = np.array([0, 1, 3, 2, 30, 32, 31, 33], dtype=np.int64)
+    found = peer_agreement(first, second)
+    groups = gap_cut(first + second)
+    np.testing.assert_array_equal(groups, [0, 0, 0, 0, 1, 1, 1, 1])
+    expected = [-0.375, -0.125, 0.125, 0.125, -0.375, 0.0, 0.0, 0.375]
+    np.testing.assert_allclose(found - groups, expected, atol=1e-15)
+
+
+def test_peer_agreement_is_zero_inside_a_group_where_the_peers_disagree_on_the_order() -> None:
+    first = np.array([0, 1, 2, 3, 30, 31, 32, 33], dtype=np.int64)
+    second = np.array([3, 2, 1, 0, 33, 32, 31, 30], dtype=np.int64)
+    np.testing.assert_array_equal(peer_agreement(first, second), gap_cut(first + second))

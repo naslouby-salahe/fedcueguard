@@ -10,6 +10,7 @@ from fedcueguard.experiment.pipeline import (
     compact_study,
     evaluate_study,
     exchange_study,
+    forest_study,
     screen_study,
     teach_study,
 )
@@ -102,6 +103,13 @@ def compact() -> None:
 
 
 @stage
+def forests() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    forest_study(programs, reproduce_splits(programs))
+
+
+@stage
 def release(
     seed: Seed,
     recipient: Architecture,
@@ -129,6 +137,7 @@ for _command in (
     evaluate,
     exchange,
     compact,
+    forests,
     release,
     predict,
 ):

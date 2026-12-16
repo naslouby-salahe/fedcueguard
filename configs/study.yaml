@@ -91,6 +91,11 @@ forest:
   features_per_split: sqrt
   seed_per_rotation: 100
   seed_per_recipient: 3
+forest_study:
+  rules: [rank, cue, local, peer, one, distill, intersect, soft, localsoft]
+  poolings: [individual, fed, personal, all48]
+  own_trees: 8
+  other_trees: 4
 evaluation:
   false_alert_rate: 0.05
   support_minimum: 20

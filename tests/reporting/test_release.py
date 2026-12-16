@@ -49,11 +49,7 @@ def _predict(directory: Path, request: Path, output: Path) -> tuple[int, BaseExc
     return result.exit_code, result.exception
 
 
-def test_a_release_is_the_calibrated_detector_the_evaluation_measured(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    write_signed_tables(monkeypatch, {"alert_rate": 0.5})
-    directory = _release()
+def _equals_the_evaluation(directory: Path) -> None:
     manifest = load_config(manifest_path(directory), ReleaseManifest)
     data = DetectorBytes(detector_path(directory).read_bytes())
     detector = decode_detector(data)
@@ -74,16 +70,12 @@ def test_a_release_is_the_calibrated_detector_the_evaluation_measured(
     assert measured.fits[0].layouts[0].detector_bytes == len(data)
 
 
-def test_predictions_equal_the_detector_scores_and_alert_strictly_above_the_threshold(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    write_signed_tables(monkeypatch, {"alert_rate": 0.5})
-    directory = _release()
+def _predicts_the_scores(directory: Path, folder: Path) -> None:
     programs = load_programs()
     split = next(item for item in reproduce_splits(programs).manifests if item.rotation == ROTATION)
     windows = held_out(programs, split).windows.astype(np.float32)
-    request = _request(tmp_path / "request.csv", "cue", windows)
-    output = tmp_path / "predictions.csv"
+    request = _request(folder / "request.csv", "cue", windows)
+    output = folder / "predictions.csv"
     assert _predict(directory, request, output) == (0, None)
     detector = decode_detector(DetectorBytes(detector_path(directory).read_bytes()))
     scores = detector_scores(detector, windows.astype(np.float64))
@@ -93,6 +85,32 @@ def test_predictions_equal_the_detector_scores_and_alert_strictly_above_the_thre
     assert detector.threshold is not None
     alerts = [line.endswith(Verdict.ALERT) for line in lines[1:]]
     assert alerts == (scores > detector.threshold).tolist()
+
+
+def _refuses_damage(directory: Path, folder: Path) -> None:
+    request = _request(folder / "small.csv", "cue", np.array([[1.0]]))
+    output = folder / "none.csv"
+    renamed = _request(folder / "renamed.csv", "host", np.array([[1.0]]))
+    assert isinstance(_predict(directory, renamed, output)[1], ProtocolError)
+    assert isinstance(_predict(directory, folder / "absent.csv", output)[1], DataIntegrityError)
+    data = detector_path(directory).read_bytes()
+    detector_path(directory).write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    assert isinstance(_predict(directory, request, output)[1], DataIntegrityError)
+    assert not output.exists()
+
+
+def test_a_release_is_the_measured_detector_that_predicts_its_scores_and_refuses_damage(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    write_signed_tables(monkeypatch, {"alert_rate": 0.5})
+    directory = _release()
+    _equals_the_evaluation(directory)
+    _predicts_the_scores(directory, tmp_path)
+    _refuses_damage(directory, tmp_path)
+    result = CliRunner().invoke(app, ["release", "7", "arm"])
+    assert isinstance(result.exception, DataIntegrityError)
+    other = _release(["--layout", str(Repetition(6))])
+    assert load_config(manifest_path(other), ReleaseManifest).layout == 6
 
 
 def test_a_release_with_too_few_calibration_runs_abstains_on_every_window(
@@ -107,29 +125,3 @@ def test_a_release_with_too_few_calibration_runs_abstains_on_every_window(
     output = tmp_path / "predictions.csv"
     assert _predict(directory, request, output) == (0, None)
     assert {line.split(",")[1] for line in output.read_text().splitlines()[1:]} == {"abstain"}
-
-
-def test_a_tampered_detector_or_a_changed_schema_stops_the_prediction(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    write_signed_tables(monkeypatch, {"alert_rate": 0.5})
-    directory = _release()
-    request = _request(tmp_path / "request.csv", "cue", np.array([[1.0]]))
-    output = tmp_path / "predictions.csv"
-    renamed = _request(tmp_path / "renamed.csv", "host", np.array([[1.0]]))
-    assert isinstance(_predict(directory, renamed, output)[1], ProtocolError)
-    missing = tmp_path / "absent.csv"
-    assert isinstance(_predict(directory, missing, output)[1], DataIntegrityError)
-    data = detector_path(directory).read_bytes()
-    detector_path(directory).write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
-    assert isinstance(_predict(directory, request, output)[1], DataIntegrityError)
-    assert not output.exists()
-
-
-def test_an_unknown_rotation_or_layout_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    write_signed_tables(monkeypatch, {"alert_rate": 0.5})
-    result = CliRunner().invoke(app, ["release", "7", "arm"])
-    assert isinstance(result.exception, DataIntegrityError)
-    other = _release(["--layout", str(Repetition(6))])
-    manifest = load_config(manifest_path(other), ReleaseManifest)
-    assert manifest.layout == 6

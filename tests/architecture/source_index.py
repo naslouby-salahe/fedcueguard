@@ -17,6 +17,7 @@ COMMANDS = (
     "evaluate",
     "exchange",
     "compact",
+    "forests",
     "release",
     "predict",
 )

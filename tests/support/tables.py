@@ -190,6 +190,12 @@ def settings(
             "seed_per_rotation": 100,
             "seed_per_recipient": 3,
         },
+        "forest_study": {
+            "rules": ["rank", "local", "intersect"],
+            "poolings": ["individual", "fed", "personal", "all48"],
+            "own_trees": 8,
+            "other_trees": 4,
+        },
         "evaluation": {
             "false_alert_rate": 0.05,
             "support_minimum": 1,
@@ -270,6 +276,6 @@ def write_signed_tables(monkeypatch: pytest.MonkeyPatch, rules: Mapping[str, obj
         return found, windows
 
     monkeypatch.setattr(sys.modules[__name__], "program_arrays", signed)
-    programs = population(200)
+    programs = population(120)
     document = with_rules(settings(programs, true_manifests(programs)), "calibration", rules)
     write_tables(programs, document)

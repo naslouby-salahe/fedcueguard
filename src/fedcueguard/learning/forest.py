@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 
@@ -10,6 +10,7 @@ from fedcueguard.types import (
     FloatVector,
     ItemCount,
     Panels,
+    Pooling,
     RotationLab,
     Seed,
 )
@@ -30,7 +31,7 @@ def _shared_trees(provider: RotationLab) -> ItemCount:
 
 
 @step
-def forest_scores(
+def tree_scores(
     training: Panels, target: FloatVector, scored: FloatMatrix, provider: RotationLab
 ) -> FloatMatrix:
     from sklearn.ensemble import ExtraTreesRegressor
@@ -47,9 +48,16 @@ def forest_scores(
         np.repeat(target, training.lengths),
         sample_weight=np.repeat(1 / training.lengths, training.lengths),
     )
-    leading = [tree.predict(scored) for tree in fitted.estimators_[: _shared_trees(provider)]]
-    shared: FloatVector = np.mean(leading, axis=0, dtype=np.float64)
-    return np.stack([fitted.predict(scored), shared])
+    return np.stack([tree.predict(scored) for tree in fitted.estimators_])
+
+
+@step
+def forest_scores(
+    training: Panels, target: FloatVector, scored: FloatMatrix, provider: RotationLab
+) -> FloatMatrix:
+    trees = tree_scores(training, target, scored, provider)
+    shared: FloatVector = np.mean(trees[: _shared_trees(provider)], axis=0, dtype=np.float64)
+    return np.stack([np.sum(trees, axis=0) / len(trees), shared])
 
 
 @step
@@ -80,3 +88,44 @@ def cross_fitted_scores(
         )
         predicted[held] = model.fit(features[kept], cue[kept]).predict(features[held])
     return predicted
+
+
+def _blend(sites: Sequence[FloatMatrix], sizes: Sequence[ItemCount]) -> FloatVector:
+    parts = [
+        np.mean(trees[:size], axis=0, dtype=np.float64)
+        for trees, size in zip(sites, sizes, strict=True)
+    ]
+    return np.asarray(np.average(parts, axis=0, weights=sizes), dtype=np.float64)
+
+
+def _personalized(sites: Sequence[FloatMatrix]) -> tuple[FloatVector, ...]:
+    study = study_config().forest_study
+    return tuple(
+        _blend(
+            sites,
+            [
+                ItemCount(study.own_trees if site == lab else study.other_trees)
+                for site in range(len(sites))
+            ],
+        )
+        for lab in range(len(sites))
+    )
+
+
+def _leading(sites: Sequence[FloatMatrix]) -> list[ItemCount]:
+    parts = np.array_split(np.arange(study_config().forest.trees), len(sites))
+    return [ItemCount(part.size) for part in parts]
+
+
+@step
+def pool_trees(sites: Sequence[FloatMatrix], pooling: Pooling) -> tuple[FloatVector, ...]:
+    means = [np.mean(trees, axis=0, dtype=np.float64) for trees in sites]
+    match pooling:
+        case Pooling.INDIVIDUAL:
+            return tuple(means)
+        case Pooling.SHARED:
+            return (_blend(sites, _leading(sites)),)
+        case Pooling.PERSONALIZED:
+            return _personalized(sites)
+        case Pooling.POOLED:
+            return (np.mean(means, axis=0),)

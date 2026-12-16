@@ -42,3 +42,21 @@ def above_mean_groups(cue: FloatVector) -> FloatVector:
 
 def above_median_groups(cue: FloatVector) -> FloatVector:
     return (mean_ranks(standardize(cue)) > cue.size / 2).astype(np.float64)
+
+
+def _centered(scores: IntVector, groups: FloatVector) -> FloatVector:
+    centered = np.zeros(scores.size, dtype=np.float64)
+    half = 1 / 2
+    labels = np.unique(groups)
+    for position in range(labels.size):
+        members = np.equal(groups, labels.item(position))
+        ranks = mean_ranks(scores[members].astype(np.float64))
+        centered[members] = (ranks - half) / np.count_nonzero(members) - half
+    return centered
+
+
+def peer_agreement(first: IntVector, second: IntVector) -> FloatVector:
+    groups = gap_cut(first + second)
+    one, two = _centered(first, groups), _centered(second, groups)
+    shared = np.sign(one) * np.minimum(np.abs(one), np.abs(two))
+    return groups + np.where(one * two > 0, shared, 0.0)
