@@ -140,6 +140,12 @@ class ForestRules(FrozenRecord):
     seed_per_recipient: Seed
 
 
+class FaultRules(FrozenRecord):
+    stream: Seed
+    repetitions: ItemCount
+    corrupted: Annotated[tuple[ItemCount, ...], MinLen(1)]
+
+
 class ScaleBlock(FrozenRecord):
     scale: ScaleFactor
     count: CosineCount
@@ -228,6 +234,7 @@ class StudyConfig(FrozenRecord):
     forest_study: ForestStudyRules
     budget: BudgetRules
     matched: MatchedRules
+    faults: FaultRules
     evaluation: EvaluationRules
     calibration: CalibrationRules
     protocol: ProtocolRules

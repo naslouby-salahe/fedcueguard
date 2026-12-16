@@ -3,7 +3,7 @@ from typer.testing import CliRunner
 
 from fedcueguard.cli import app
 from fedcueguard.config import load_config, study_config
-from fedcueguard.evaluation.forests import ForestReport
+from fedcueguard.evaluation.studies.forests import ForestReport
 from fedcueguard.evaluation.summary import EvaluationReport
 from fedcueguard.paths import evaluation_report_path, forest_report_path
 from fedcueguard.types import (

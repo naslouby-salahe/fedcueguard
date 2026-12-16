@@ -3,7 +3,7 @@ from typer.testing import CliRunner
 
 from fedcueguard.cli import app
 from fedcueguard.config import load_config, study_config
-from fedcueguard.evaluation.budget import BudgetReport
+from fedcueguard.evaluation.studies.budget import BudgetReport
 from fedcueguard.paths import budget_report_path
 from fedcueguard.types import BudgetVariant, LogEvent
 from tests.support.tables import write_signed_tables

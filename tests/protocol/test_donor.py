@@ -18,6 +18,7 @@ from fedcueguard.protocol.donor import (
     SiteView,
     guarded_group,
     proxy_groups,
+    ungated_groups,
 )
 from fedcueguard.types import (
     Accounting,
@@ -158,3 +159,16 @@ def test_a_teacher_rule_gives_binary_groups_of_the_site_size(rule: GroupRule) ->
     for view, item in zip(views, proxy_groups(field, _variant(rule), _panels(views)), strict=True):
         assert item.groups.shape == view.cue.shape
         assert np.all(np.isin(item.groups, [0.0, 1.0]))
+
+
+def test_the_ungated_rule_always_follows_the_largest_other_site_without_any_check() -> None:
+    views = _views((60, 70, 90))
+    found = ungated_groups(views, ROTATION)
+    expected = [
+        gap_cut(views[0].hosts.astype(np.int64) @ views[2].moment),
+        gap_cut(views[1].hosts.astype(np.int64) @ views[2].moment),
+        gap_cut(views[2].hosts.astype(np.int64) @ views[1].moment),
+    ]
+    for item, groups in zip(found, expected, strict=True):
+        np.testing.assert_array_equal(item.groups, groups)
+        assert item.accepted

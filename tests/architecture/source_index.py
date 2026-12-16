@@ -20,6 +20,7 @@ COMMANDS = (
     "forests",
     "budget",
     "attribution",
+    "faults",
     "federated",
     "release",
     "predict",

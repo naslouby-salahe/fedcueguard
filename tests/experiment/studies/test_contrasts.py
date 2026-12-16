@@ -3,8 +3,8 @@ from typer.testing import CliRunner
 
 from fedcueguard.cli import app
 from fedcueguard.config import load_config
-from fedcueguard.evaluation.attribution import AttributionReport
 from fedcueguard.evaluation.compact import CompactReport
+from fedcueguard.evaluation.studies.attribution import AttributionReport
 from fedcueguard.paths import attribution_report_path, compact_report_path
 from fedcueguard.types import (
     Accounting,

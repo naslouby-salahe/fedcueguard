@@ -1,12 +1,17 @@
 from fedcueguard.config import study_config
-from fedcueguard.evaluation.attribution import attribute
-from fedcueguard.evaluation.budget import BudgetFit, BudgetReport, RotationBudget, summarize_budget
 from fedcueguard.evaluation.compact import (
     CompactReport,
     LayoutFit,
     RotationCompact,
     VariantFit,
     summarize_compact,
+)
+from fedcueguard.evaluation.studies.attribution import attribute
+from fedcueguard.evaluation.studies.budget import (
+    BudgetFit,
+    BudgetReport,
+    RotationBudget,
+    summarize_budget,
 )
 from fedcueguard.types import (
     Accounting,

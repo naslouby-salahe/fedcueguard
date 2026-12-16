@@ -12,7 +12,7 @@ from fedcueguard.config import (
 )
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
-from fedcueguard.evaluation.forests import (
+from fedcueguard.evaluation.studies.forests import (
     ForestFits,
     ForestReport,
     RotationForests,

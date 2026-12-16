@@ -98,7 +98,7 @@ class _CompactInputs(FrozenRecord):
 
 
 @dataclass(frozen=True, slots=True)
-class _Rotation:
+class CompactContext:
     rotation: Rotation
     sites: Sites
     held: HeldOut
@@ -106,36 +106,36 @@ class _Rotation:
 
 
 @dataclass(frozen=True, slots=True)
-class _Layout:
+class LayoutData:
     layout: IntMatrix
     coverage: tuple[Coverage, ...]
     scored: IntMatrix
 
 
 @dataclass(frozen=True, slots=True)
-class _Fitted:
+class Fitted:
     fit: LayoutFit
     detector: Detector
     scores: FloatVector
 
 
-def _proxies(context: _Rotation, variant: CompactVariant) -> tuple[Proxy, ...]:
+def _proxies(context: CompactContext, variant: CompactVariant) -> tuple[Proxy, ...]:
     field = DonorField(context.sites.views, context.passed, context.rotation)
     return proxy_groups(field, variant, context.sites.panels)
 
 
-def _layout(context: _Rotation, repetition: Repetition) -> _Layout:
+def layout_data(context: CompactContext, repetition: Repetition) -> LayoutData:
     windows = [panel.windows for panel in context.sites.panels]
     layout = cyclic_layout(active_columns(windows), context.rotation.seed, repetition)
     coverage = tuple(
         run_cells(cell_ids(project(panel.windows, layout)), panel.lengths)
         for panel in context.sites.panels
     )
-    return _Layout(layout, coverage, cell_ids(project(context.held.windows, layout)))
+    return LayoutData(layout, coverage, cell_ids(project(context.held.windows, layout)))
 
 
 def _evidence(
-    data: _Layout, groups: Sequence[FloatVector], accounting: Accounting
+    data: LayoutData, groups: Sequence[FloatVector], accounting: Accounting
 ) -> tuple[FloatVector, ByteCount]:
     summarize = window_histogram if accounting is Accounting.WINDOW else histogram
     uploads = [
@@ -157,9 +157,9 @@ def _verified(detector: Detector, held: HeldOut, scores: FloatVector) -> None:
         raise DataIntegrityError("The serialized detector does not reproduce its scores")
 
 
-def _fit(
-    context: _Rotation, data: _Layout, proxies: tuple[Proxy, ...], variant: CompactVariant
-) -> _Fitted:
+def fit_proxies(
+    context: CompactContext, data: LayoutData, proxies: tuple[Proxy, ...], variant: CompactVariant
+) -> Fitted:
     weights, upload = _evidence(data, [proxy.groups for proxy in proxies], variant.accounting)
     levels = quantize(weights)
     scores = score_windows(data.scored, levels.values())
@@ -170,21 +170,21 @@ def _fit(
         detector_bytes=ByteCount(len(encode_detector(detector))),
         upload_bytes=upload,
     )
-    return _Fitted(fit, detector, scores)
+    return Fitted(fit, detector, scores)
 
 
 def _layout_fits(
-    context: _Rotation, data: _Layout, proxies: dict[CompactVariant, tuple[Proxy, ...]]
+    context: CompactContext, data: LayoutData, proxies: dict[CompactVariant, tuple[Proxy, ...]]
 ) -> tuple[LayoutFit, ...]:
-    found = [_fit(context, data, proxy, variant) for variant, proxy in proxies.items()]
+    found = [fit_proxies(context, data, proxy, variant) for variant, proxy in proxies.items()]
     _verified(found[0].detector, context.held, found[0].scores)
     return tuple(item.fit for item in found)
 
 
-def _rotation(
+def rotation_context(
     programs: Programs, manifest: SplitManifest, passed: frozenset[Architecture]
-) -> _Rotation:
-    return _Rotation(
+) -> CompactContext:
+    return CompactContext(
         manifest.rotation,
         training_sites(programs, manifest),
         held_out(programs, manifest),
@@ -196,11 +196,11 @@ def _rotation_fit(
     programs: Programs, manifest: SplitManifest, passed: frozenset[Architecture]
 ) -> RotationCompact:
     config = study_config()
-    context = _rotation(programs, manifest, passed)
+    context = rotation_context(programs, manifest, passed)
     proxies = {variant: _proxies(context, variant) for variant in config.compact.variants}
     first = config.compact.first_layout
     layouts = [
-        _layout_fits(context, _layout(context, Repetition(first + step)), proxies)
+        _layout_fits(context, layout_data(context, Repetition(first + step)), proxies)
         for step in range(config.compact.layouts)
     ]
     fits = tuple(
@@ -257,9 +257,11 @@ class Released:
 def release_detector(
     programs: Programs, manifest: SplitManifest, screen: SenderReport, layout: Repetition
 ) -> Released:
-    context = _rotation(programs, manifest, frozenset(passed_senders(screen, manifest.rotation)))
+    context = rotation_context(
+        programs, manifest, frozenset(passed_senders(screen, manifest.rotation))
+    )
     variant = study_config().compact.released
-    fitted = _fit(context, _layout(context, layout), _proxies(context, variant), variant)
+    fitted = fit_proxies(context, layout_data(context, layout), _proxies(context, variant), variant)
     return Released(fitted.detector, ItemCount(len(context.held.calibration)))
 
 

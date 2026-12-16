@@ -1,4 +1,4 @@
-from fedcueguard.evaluation.budget import BudgetFit, RotationBudget, summarize_budget
+from fedcueguard.evaluation.studies.budget import BudgetFit, RotationBudget, summarize_budget
 from fedcueguard.types import (
     Architecture,
     BudgetVariant,

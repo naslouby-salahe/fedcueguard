@@ -93,6 +93,18 @@ class Proxy:
     accepted: Switch
 
 
+@step
+def ungated_groups(views: Sequence[SiteView], rotation: Rotation) -> tuple[Proxy, ...]:
+    field = DonorField(views, frozenset(view.lab for view in views), rotation)
+    return tuple(
+        Proxy(
+            gap_cut(site.hosts.astype(np.int64) @ _donors(site, field, ItemCount(1))[0].moment),
+            Switch(1),
+        )
+        for site in views
+    )
+
+
 def _teacher(site: SiteView, rule: GroupRule, panel: Panels, provider: RotationLab) -> FloatVector:
     features = site.hosts if rule is GroupRule.PRIVILEGED_TEACHER else program_means(panel)
     return cross_fitted_scores(features, standardize(site.cue), provider)

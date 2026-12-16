@@ -28,7 +28,7 @@ from fedcueguard.core.federated import (
 )
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
-from fedcueguard.evaluation.federated import (
+from fedcueguard.evaluation.studies.federated import (
     FederatedFits,
     FederatedReport,
     RotationFederated,

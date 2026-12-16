@@ -3,8 +3,8 @@ from dataclasses import dataclass
 from statistics import fmean, median
 
 from fedcueguard.config import study_config
-from fedcueguard.evaluation.budget import BudgetReport
 from fedcueguard.evaluation.compact import CompactReport, rotation_metrics
+from fedcueguard.evaluation.studies.budget import BudgetReport
 from fedcueguard.evaluation.summary import PairedGain
 from fedcueguard.runtime.logs import emit, step
 from fedcueguard.types import (

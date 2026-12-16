@@ -3,7 +3,7 @@ from typer.testing import CliRunner
 
 from fedcueguard.cli import app
 from fedcueguard.config import load_config, study_config
-from fedcueguard.evaluation.federated import FederatedReport
+from fedcueguard.evaluation.studies.federated import FederatedReport
 from fedcueguard.paths import federated_report_path
 from fedcueguard.types import FederatedVariant, Learner, LogEvent
 from tests.support.tables import write_signed_tables

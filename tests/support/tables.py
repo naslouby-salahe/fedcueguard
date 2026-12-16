@@ -190,6 +190,7 @@ def settings(
             "seed_per_rotation": 100,
             "seed_per_recipient": 3,
         },
+        "faults": {"stream": 661, "repetitions": 3, "corrupted": [1, 2, 3]},
         "matched": {
             "rules": ["rank", "cue", "hybrid", "local", "peer", "distill"],
             "adapted": ["rank", "cue", "hybrid"],

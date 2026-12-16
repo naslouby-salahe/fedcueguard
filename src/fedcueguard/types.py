@@ -395,6 +395,7 @@ class CachedStage(StrEnum):
     FORESTS = "forests"
     BUDGET = "budget"
     FEDERATED = "federated"
+    FAULTS = "faults"
 
 
 class ComparisonRule(StrEnum):
@@ -619,6 +620,7 @@ class LogEvent(StrEnum):
     FORESTS_EVALUATED = "forests_evaluated"
     BUDGET_EVALUATED = "budget_evaluated"
     FEDERATED_EVALUATED = "federated_evaluated"
+    FAULTS_EVALUATED = "faults_evaluated"
     ATTRIBUTION_WRITTEN = "attribution_written"
     RELEASE_WRITTEN = "release_written"
     PREDICTIONS_WRITTEN = "predictions_written"
@@ -698,6 +700,7 @@ class ArtifactName(StrEnum):
     FOREST_REPORT = "forests.json"
     BUDGET_REPORT = "budget.json"
     FEDERATED_REPORT = "federated.json"
+    FAULT_REPORT = "faults.json"
     ATTRIBUTION_REPORT = "attribution.json"
     DETECTOR_FILE = "detector.bin"
     RELEASE_MANIFEST = "release.json"
@@ -789,6 +792,16 @@ class CompactVariant(FrozenRecord):
 class ForestVariant(FrozenRecord):
     rule: TeachingRule
     pooling: Pooling
+
+
+class FaultArm(StrEnum):
+    UNGATED = "raw"
+    SCREENED = "bad"
+
+
+class FaultVariant(FrozenRecord):
+    arm: FaultArm
+    corrupted: ItemCount
 
 
 class FederatedVariant(FrozenRecord):

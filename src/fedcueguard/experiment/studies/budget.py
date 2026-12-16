@@ -16,7 +16,7 @@ from fedcueguard.config import (
 )
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
-from fedcueguard.evaluation.budget import (
+from fedcueguard.evaluation.studies.budget import (
     BudgetFit,
     BudgetReport,
     RotationBudget,
