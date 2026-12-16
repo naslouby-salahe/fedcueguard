@@ -1,5 +1,3 @@
-import torch
-
 from fedcueguard.runtime.logs import emit, stage
 from fedcueguard.types import (
     AcceleratorError,
@@ -14,6 +12,8 @@ from fedcueguard.types import (
 
 @stage
 def verify_cuda() -> None:
+    import torch
+
     if not torch.cuda.is_available():
         raise AcceleratorError("PyTorch cannot see a CUDA device")
     size = Unit.DECADE

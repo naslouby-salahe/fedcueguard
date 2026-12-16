@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
 from typing import Annotated
@@ -6,7 +7,7 @@ import yaml
 from annotated_types import MinLen
 from pydantic import ValidationError
 
-from fedcueguard.paths import data_config_path, design_config_path, runtime_config_path
+from fedcueguard.paths import runtime_config_path, study_config_path
 from fedcueguard.types import (
     BlockRows,
     CallCount,
@@ -15,6 +16,7 @@ from fedcueguard.types import (
     DatasetName,
     FileDigest,
     FileName,
+    FractionBits,
     FrozenRecord,
     IntervalSeconds,
     ItemCount,
@@ -22,11 +24,14 @@ from fedcueguard.types import (
     NormFloor,
     PassingRows,
     PermutationCount,
+    PreparedTable,
     Seed,
     Share,
     SpreadFloor,
+    Switch,
     TextEncoding,
     TieTolerance,
+    TrimDivisor,
     WindowCount,
     WorkerCount,
 )
@@ -36,6 +41,7 @@ class RuntimeSettings(FrozenRecord):
     workers: WorkerCount
     report_every_seconds: IntervalSeconds
     calls_logged_in_full: CallCount
+    hash_code: Switch
 
 
 class DevelopmentFile(FrozenRecord):
@@ -43,9 +49,14 @@ class DevelopmentFile(FrozenRecord):
     sha256: FileDigest
 
 
-class DataConfig(FrozenRecord):
-    dataset: DatasetName
-    development_files: Annotated[tuple[DevelopmentFile, ...], MinLen(1)]
+class SourceTables(FrozenRecord):
+    programs: DevelopmentFile
+    windows: DevelopmentFile
+
+
+class DevelopmentTables(FrozenRecord):
+    source: SourceTables
+    prepared: Annotated[Mapping[PreparedTable, FileDigest], MinLen(len(PreparedTable))]
 
 
 class DataContract(FrozenRecord):
@@ -66,22 +77,33 @@ class SplitRules(FrozenRecord):
     calibration_below: Share
 
 
-class SenderRules(FrozenRecord):
-    cue_column: ColumnIndex
+class CueRules(FrozenRecord):
+    column: ColumnIndex
+    spread_floor: SpreadFloor
+
+
+class PermutationRules(FrozenRecord):
     permutations: PermutationCount
     passing_rows: PassingRows
     stream: Seed
     tie_tolerance: TieTolerance
-    spread_floor: SpreadFloor
 
 
-class DesignConfig(FrozenRecord):
-    program_table: FileName
-    window_table: FileName
+class TeacherRules(FrozenRecord):
+    fraction_bits: FractionBits
+    trim_divisor: TrimDivisor
+
+
+class StudyConfig(FrozenRecord):
+    dataset: DatasetName
+    tables: DevelopmentTables
     contract: DataContract
     split: SplitRules
-    sender: SenderRules
-    expected_manifests: ManifestDigests
+    cue: CueRules
+    sender: PermutationRules
+    receiver: PermutationRules
+    teacher: TeacherRules
+    expected_manifests: Annotated[ManifestDigests, MinLen(1)]
 
 
 def load_config[Record: FrozenRecord](path: Path, model: type[Record]) -> Record:
@@ -98,10 +120,5 @@ def runtime_settings() -> RuntimeSettings:
 
 
 @cache
-def data_config() -> DataConfig:
-    return load_config(data_config_path(), DataConfig)
-
-
-@cache
-def design_config() -> DesignConfig:
-    return load_config(design_config_path(), DesignConfig)
+def study_config() -> StudyConfig:
+    return load_config(study_config_path(), StudyConfig)

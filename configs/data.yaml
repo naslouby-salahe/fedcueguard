@@ -1,6 +1,0 @@
-dataset: cic_ynu_iotmal_2026
-development_files:
-  - name: dev_per_binary.npz
-    sha256: 7a911cc7a8b2fe8eaa05af0ade045aa3ae6f88898500e428df04e5542099dadf
-  - name: dev_windows16.npz
-    sha256: 8b30aa8947da2e06a1f6963abd9b88b0c836e5ef9e6e5751d5cecd60714d68bd

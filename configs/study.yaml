@@ -1,5 +1,20 @@
-program_table: dev_per_binary.npz
-window_table: dev_windows16.npz
+dataset: cic_ynu_iotmal_2026
+tables:
+  source:
+    programs:
+      name: dev_per_binary.npz
+      sha256: 7a911cc7a8b2fe8eaa05af0ade045aa3ae6f88898500e428df04e5542099dadf
+    windows:
+      name: dev_windows16.npz
+      sha256: 8b30aa8947da2e06a1f6963abd9b88b0c836e5ef9e6e5751d5cecd60714d68bd
+  prepared:
+    hashes.npy: bb1f19329fce10b3c540d8764e5a07133e8e6f974bf30f1c50fd7a7acbc824c2
+    architectures.npy: d547d7fdbb05f0d6290cc44135cad325533b15a6f9743288d0f560cb6e90e52d
+    families.npy: 63df34a339f1ea40e6e619860af425241fbf5e4e17ff0be0a908fe4d57cace9c
+    traffic.npy: bf5a4e4eb962500dcf9e02cc0660bdc8b124f38b404a5b0b41ee985deb38fc62
+    syscalls.npy: 5609027d293c5a57fbfc84f982fa0f27c529e986ed8641fe6ca0675334c68847
+    windows.npy: e4ce5949d618cce51acb79db6a08b8ff691c33ccc60011234796927e6305ffff
+    panel_lengths.npy: 580673a19a80756dfab1593de77de252c4e57c3dc8d945c13eea1674e66bc41f
 contract:
   programs: 12816
   benign_programs: 6998
@@ -7,13 +22,22 @@ contract:
   panel_lengths_sha256: 05232b4e55f0ae9b2100c744569c6bed555535a2a1d40c66789aeda90f553a13
   windows_sha256: 39ee3846b8aad2a3da103a2e367d78fa6ad2e3f485f4892d608617d7964e9653
   syscall_totals_sha256: a34c0e79d5878e76e7a69593c57e51f15d0e4d2f43d9b3a1f41fb65e3c95b2e9
+cue:
+  column: 5
+  spread_floor: 1.0e-14
 sender:
-  cue_column: 5
   permutations: 1000
   passing_rows: 25
   stream: 822
   tie_tolerance: 1.0e-12
-  spread_floor: 1.0e-14
+receiver:
+  permutations: 1000
+  passing_rows: 50
+  stream: 500
+  tie_tolerance: 1.0e-10
+teacher:
+  fraction_bits: 24
+  trim_divisor: 20
 split:
   similarity: 0.99
   norm_floor: 1.0e-12

@@ -16,6 +16,7 @@ FileDigest = NewType("FileDigest", str)
 FileName = NewType("FileName", str)
 OperationName = NewType("OperationName", str)
 ProgramHash = NewType("ProgramHash", str)
+LibraryVersion = NewType("LibraryVersion", str)
 
 
 class FedCueGuardError(Exception):
@@ -67,6 +68,13 @@ class NonNegativeInt(int):
 
 class PositiveInt(NonNegativeInt):
     lowest: ClassVar[int] = 1
+
+
+class Switch(NonNegativeInt):
+    def __new__(cls, value: int) -> Self:
+        if value > 1:
+            raise InvalidValueError(f"{cls.__name__} must be true or false, not {value}")
+        return super().__new__(cls, value)
 
 
 class ByteCount(NonNegativeInt):
@@ -125,6 +133,10 @@ class ProgramIndex(NonNegativeInt):
     pass
 
 
+class TargetValue(FiniteFloat):
+    pass
+
+
 class ColumnIndex(NonNegativeInt):
     pass
 
@@ -142,6 +154,14 @@ class TieTolerance(NonNegativeFloat):
 
 
 class SpreadFloor(PositiveFloat):
+    pass
+
+
+class TrimDivisor(PositiveInt):
+    pass
+
+
+class FractionBits(PositiveInt):
     pass
 
 
@@ -164,6 +184,7 @@ class FrozenRecord(BaseModel):
 class LogLevel(IntEnum):
     DEBUG = 10
     INFO = 20
+    WARNING = 30
     ERROR = 40
 
 
@@ -208,9 +229,52 @@ class ArrayKey(StrEnum):
     ROWS = "length"
 
 
-class SenderStatus(StrEnum):
+class PermutationStatus(StrEnum):
     PASSED = "passed"
     REJECTED = "rejected"
+
+
+class SciencePackage(StrEnum):
+    DATASETS = "datasets"
+    CORE = "core"
+    EXPERIMENT = "experiment"
+
+
+class CachedStage(StrEnum):
+    SPLITS = "splits"
+    SENDERS = "senders"
+    TEACHING = "teaching"
+
+
+class Library(StrEnum):
+    NUMPY = "numpy"
+
+
+class SourcePattern(StrEnum):
+    PYTHON = "*.py"
+    TYPES = "types.py"
+    CACHED = "{key}.json"
+
+
+class PreparedTable(StrEnum):
+    HASHES = "hashes.npy"
+    ARCHITECTURES = "architectures.npy"
+    FAMILIES = "families.npy"
+    TRAFFIC = "traffic.npy"
+    SYSCALLS = "syscalls.npy"
+    WINDOWS = "windows.npy"
+    PANEL_LENGTHS = "panel_lengths.npy"
+
+
+class TestSide(StrEnum):
+    SENDER = "sender"
+    RECEIVER = "receiver"
+
+
+class TargetSource(StrEnum):
+    PARTITION = "partition"
+    NO_PEER = "no_accepted_peer"
+    REJECTED = "partition_rejected"
 
 
 class ContractField(StrEnum):
@@ -244,6 +308,12 @@ class LogEvent(StrEnum):
     OPERATION_FAILED = "operation_failed"
     PROGRESS = "progress"
     SENDERS_SCREENED = "senders_screened"
+    TARGETS_BUILT = "targets_built"
+    RESULT_REUSED = "result_reused"
+    RESULT_UNREADABLE = "result_unreadable"
+    CODE_HASHED = "code_hashed"
+    TIMING = "operation_timing"
+    RUN_FINISHED = "run_finished"
     CUDA_VERIFIED = "cuda_verified"
     RESOURCE_SAMPLE = "resource_sample"
     RESOURCE_SUMMARY = "resource_summary"
@@ -260,6 +330,9 @@ class LogField(StrEnum):
     DONE = "done"
     TOTAL = "total"
     PASSED = "passed"
+    ACCEPTED = "accepted"
+    FALLBACKS = "fallbacks"
+    KEY = "key"
     CPU_PERCENT = "cpu_percent"
     MEMORY_GIB = "memory_gib"
     SYSTEM_MEMORY_PERCENT = "system_memory_percent"
@@ -275,17 +348,21 @@ class DirectoryName(StrEnum):
     CONFIGS = "configs"
     DATA = "data"
     RAW = "raw"
+    PREPARED = "prepared"
     OUTPUTS = "outputs"
     LOGS = "logs"
+    CACHE = "cache"
+    REPORTS = "reports"
 
 
 class ArtifactName(StrEnum):
-    DATA_CONFIG = "data.yaml"
+    STUDY_CONFIG = "study.yaml"
     RUNTIME_CONFIG = "runtime.yaml"
     DOCTOR_REPORT = "doctor.json"
-    DESIGN_CONFIG = "design.yaml"
     SPLIT_REPORT = "splits.json"
+    PARTIAL_SUFFIX = ".partial"
     SCREEN_REPORT = "senders.json"
+    TEACHING_REPORT = "teaching.json"
 
 
 class ReservedPrefix(StrEnum):
@@ -310,12 +387,15 @@ type LogFields = Mapping[
     | ItemCount
     | Percent
     | Gibibytes
-    | DeviceName,
+    | DeviceName
+    | FileDigest,
 ]
 type ResourceReading = dict[LogField, Percent | Gibibytes]
 
+type TableArrays = Mapping[PreparedTable, NDArray[np.generic]]
 type FloatMatrix = NDArray[np.float64]
 type FloatVector = NDArray[np.float64]
+type IntVector = NDArray[np.int64]
 type Components = tuple[tuple[ProgramIndex, ...], ...]
 type RoleName = Architecture | SplitRole
 type RoleMembers = Mapping[RoleName, tuple[ProgramHash, ...]]
@@ -327,6 +407,6 @@ class Rotation(FrozenRecord):
     recipient: Architecture
 
 
-class Sender(FrozenRecord):
+class RotationLab(FrozenRecord):
     rotation: Rotation
     lab: Architecture

@@ -6,9 +6,9 @@ from typing import Protocol, cast
 import pytest
 import structlog
 
-from fedcueguard.runtime.logs import close_logging
-from tests.tables import population, settings, unknown_manifests, write_tables
-from tests.workspace import fake_cuda, write_runtime_config
+from fedcueguard.runtime.logs import close_logging, configure_logging
+from tests.support.tables import population, settings, unknown_manifests, write_tables
+from tests.support.workspace import fake_cuda, write_runtime_config
 
 ARCHITECTURE_ROOT = Path(__file__).resolve().parent / "architecture"
 
@@ -19,6 +19,7 @@ def isolated_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[No
     write_runtime_config()
     write_tables(population(), settings(population(), unknown_manifests()))
     fake_cuda(monkeypatch)
+    configure_logging()
     yield
     close_logging()
     structlog.reset_defaults()

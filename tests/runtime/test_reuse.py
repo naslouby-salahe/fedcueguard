@@ -1,0 +1,124 @@
+from functools import partial
+from pathlib import Path
+from typing import cast
+
+import pytest
+from structlog.testing import capture_logs
+from typer.testing import CliRunner
+
+from fedcueguard.cli import app
+from fedcueguard.paths import screen_report_path
+from fedcueguard.runtime.reuse import code_fingerprint, reuse
+from fedcueguard.types import (
+    CachedStage,
+    FrozenRecord,
+    ItemCount,
+    LogEvent,
+    SciencePackage,
+)
+from tests.support.tables import population, settings, true_manifests, write_tables
+from tests.support.workspace import RUNTIME, write_runtime_config
+
+
+class _Inputs(FrozenRecord):
+    size: ItemCount
+
+
+class _Answer(FrozenRecord):
+    size: ItemCount
+    doubled: ItemCount
+
+
+def _double(calls: list[ItemCount], size: ItemCount) -> _Answer:
+    calls.append(size)
+    return _Answer(size=size, doubled=ItemCount(2 * size))
+
+
+def _ask(calls: list[ItemCount], size: int) -> _Answer:
+    inputs = _Inputs(size=ItemCount(size))
+    return reuse(CachedStage.SPLITS, inputs, _Answer, partial(_double, calls, inputs.size))
+
+
+def test_the_same_inputs_are_computed_once() -> None:
+    calls: list[ItemCount] = []
+    with capture_logs() as logs:
+        assert _ask(calls, 3) == _ask(calls, 3)
+    assert calls == [3]
+    assert LogEvent.RESULT_REUSED in [entry["event"] for entry in logs]
+
+
+def test_different_inputs_are_computed_again() -> None:
+    calls: list[ItemCount] = []
+    assert (_ask(calls, 3).doubled, _ask(calls, 4).doubled) == (6, 8)
+    assert calls == [3, 4]
+
+
+def test_a_damaged_cache_entry_is_reported_and_rebuilt() -> None:
+    calls: list[ItemCount] = []
+    _ = _ask(calls, 3)
+    (entry,) = Path("outputs/cache").rglob("*.json")
+    _ = entry.write_text("{", encoding="utf-8")
+    with capture_logs() as logs:
+        assert _ask(calls, 3).doubled == 6
+    assert calls == [3, 3]
+    assert LogEvent.RESULT_UNREADABLE in [item["event"] for item in logs]
+
+
+def _fake_package(root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    (root / "core").mkdir(parents=True)
+    _ = (root / "types.py").write_text("", encoding="utf-8")
+    source = root / "core" / "maths.py"
+    _ = source.write_text("one", encoding="utf-8")
+
+    def fake_root() -> Path:
+        return root
+
+    monkeypatch.setattr("fedcueguard.paths.package_root", fake_root)
+    return source
+
+
+def test_hashed_code_changes_the_key_when_it_is_edited(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_runtime_config(RUNTIME.replace("hash_code: false", "hash_code: true"))
+    source = _fake_package(tmp_path / "package", monkeypatch)
+    before = code_fingerprint((SciencePackage.CORE,))
+    assert before is not None
+    assert code_fingerprint((SciencePackage.CORE,)) == before
+    _ = source.write_text("two", encoding="utf-8")
+    assert code_fingerprint((SciencePackage.CORE,)) != before
+
+
+def test_the_real_packages_can_be_hashed() -> None:
+    write_runtime_config(RUNTIME.replace("hash_code: false", "hash_code: true"))
+    assert code_fingerprint(tuple(SciencePackage)) != code_fingerprint((SciencePackage.CORE,))
+
+
+def test_development_runs_do_not_hash_the_code(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ = _fake_package(tmp_path / "package", monkeypatch)
+    assert code_fingerprint((SciencePackage.CORE,)) is None
+
+
+def _reused_stages(output: str) -> set[CachedStage]:
+    lines = [line for line in output.splitlines() if LogEvent.RESULT_REUSED in line]
+    return {stage for stage in CachedStage if any(f'"{stage}"' in line for line in lines)}
+
+
+def test_a_second_run_reuses_results_and_a_rule_change_redoes_only_what_it_affects() -> None:
+    programs = population(200)
+    manifests = true_manifests(programs)
+    write_tables(programs, settings(programs, manifests))
+    first = CliRunner().invoke(app, ["screen"])
+    report = screen_report_path().read_bytes()
+    second = CliRunner().invoke(app, ["screen"])
+    assert (first.exit_code, second.exit_code) == (0, 0), second.output
+    assert _reused_stages(first.output) == set()
+    assert _reused_stages(second.output) == {CachedStage.SPLITS, CachedStage.SENDERS}
+    assert screen_report_path().read_bytes() == report
+    document = settings(programs, manifests)
+    sender = cast("dict[str, object]", document["sender"])
+    write_tables(programs, {**document, "sender": {**sender, "passing_rows": 24}})
+    third = CliRunner().invoke(app, ["screen"])
+    assert _reused_stages(third.output) == {CachedStage.SPLITS}

@@ -122,9 +122,10 @@ def test_ci_and_make_run_every_quality_tool_including_architecture_tests() -> No
         "pip-audit",
         "pytest",
     )
-    for text in (workflow, makefile):
-        for tool in tools:
-            assert tool in text, tool
+    check = makefile.split("\ncheck:\n")[1].split("\n\n")[0]
+    assert "run: make check\n" in workflow
+    for tool in tools:
+        assert tool in check, tool
     assert not (REPOSITORY_ROOT / "rules" / "vulture_whitelist.py").exists()
 
 

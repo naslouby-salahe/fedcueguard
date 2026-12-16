@@ -1,11 +1,23 @@
 import hashlib
+from collections.abc import Generator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
+import numpy as np
+from numpy.typing import NDArray
 from pydantic import BaseModel
 
-from fedcueguard.runtime.logs import step
-from fedcueguard.types import DigestAlgorithm, FileDigest, TextEncoding
+from fedcueguard.paths import partial_path
+from fedcueguard.runtime.logs import stage, step
+from fedcueguard.runtime.parallel import in_parallel
+from fedcueguard.types import (
+    DataIntegrityError,
+    DigestAlgorithm,
+    FailureDetail,
+    FileDigest,
+    OperationName,
+    TextEncoding,
+)
 
 
 @step
@@ -14,14 +26,37 @@ def file_digest(path: Path) -> FileDigest:
         return FileDigest(hashlib.file_digest(handle, DigestAlgorithm.SHA256).hexdigest())
 
 
+@contextmanager
+def _atomic(path: Path) -> Generator[Path]:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = partial_path(path)
+    try:
+        yield partial
+        _ = partial.replace(path)
+    finally:
+        partial.unlink(missing_ok=True)
+
+
 @step
 def write_record(path: Path, record: BaseModel) -> None:
     payload = record.model_dump_json()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, delete=False) as handle:
-        partial = Path(handle.name)
-    try:
-        partial.write_text(payload, encoding=TextEncoding.UTF8)
-        partial.replace(path)
-    finally:
-        partial.unlink(missing_ok=True)
+    with _atomic(path) as partial:
+        _ = partial.write_text(payload, encoding=TextEncoding.UTF8)
+
+
+@step
+def write_array[Scalar: np.generic](path: Path, array: NDArray[Scalar]) -> None:
+    with _atomic(path) as partial, partial.open("wb") as handle:
+        np.save(handle, array, allow_pickle=False)
+
+
+@stage
+def require_digests(expected: Mapping[Path, FileDigest], remedy: FailureDetail) -> None:
+    missing = [f"{path}" for path in expected if not path.is_file()]
+    if missing:
+        raise DataIntegrityError(f"Data files are missing: {missing}; {remedy}")
+    paths = list(expected)
+    digests = in_parallel(file_digest, paths, OperationName(file_digest.__qualname__))
+    for path, digest in zip(paths, digests, strict=True):
+        if digest != expected[path]:
+            raise DataIntegrityError(f"Digest mismatch for {path}; {remedy}")

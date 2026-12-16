@@ -21,14 +21,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --locked
-      - run: uv run --locked ruff check .
-      - run: uv run --locked ruff format --check .
-      - run: uv run --locked basedpyright
-      - run: uvx semgrep@1.188.0 --config tests/architecture/semgrep.yml --error --no-git-ignore src
-      - run: uv run --locked lint-imports --cache-dir .cache/import-linter
-      - run: uv run --locked vulture src --min-confidence 80
-      - run: uv run --locked deptry src
-      - run: uv run --locked complexipy
-      - run: uv run --locked pip-audit --skip-editable --timeout 60
-      - run: uv run --locked pytest
-      - run: uv build
+      - run: make check
+      - run: make build

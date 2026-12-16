@@ -1,0 +1,106 @@
+from dataclasses import dataclass
+
+import numpy as np
+from numpy.lib.format import open_memmap
+from numpy.typing import NDArray
+
+from fedcueguard.config import study_config
+from fedcueguard.paths import prepared_file
+from fedcueguard.runtime.logs import stage
+from fedcueguard.runtime.storage import require_digests
+from fedcueguard.types import (
+    Architecture,
+    DataIntegrityError,
+    DatasetName,
+    FailureDetail,
+    FileName,
+    FloatMatrix,
+    FloatVector,
+    FrozenRecord,
+    PreparedTable,
+    ProgramHash,
+    ReservedHashSuffix,
+    TableArrays,
+    TrafficFamily,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Programs:
+    hashes: tuple[ProgramHash, ...]
+    architectures: tuple[Architecture, ...]
+    benign: frozenset[ProgramHash]
+    traffic: FloatMatrix
+    syscalls: FloatMatrix
+    cues: FloatVector
+
+    def __post_init__(self) -> None:
+        if len(set(self.hashes)) != len(self.hashes):
+            raise DataIntegrityError("Program table holds duplicate hashes")
+        reserved = [
+            name for name in self.hashes if name[-1:].lower() in ReservedHashSuffix.HELD_OUT
+        ]
+        if reserved:
+            raise DataIntegrityError(f"Program table holds reserved hashes: {reserved[:3]}")
+        if not all(np.isfinite(array).all() for array in (self.traffic, self.syscalls, self.cues)):
+            raise DataIntegrityError("Program features must be finite")
+
+    def host_presence(self) -> FloatMatrix:
+        return (self.syscalls > 0).astype(np.float64)
+
+    def rows_of(self, names: tuple[ProgramHash, ...]) -> NDArray[np.intp]:
+        index = {name: row for row, name in enumerate(self.hashes)}
+        return np.array([index[name] for name in names], dtype=np.intp)
+
+
+def assemble(tables: TableArrays) -> Programs:
+    lengths = np.asarray(tables[PreparedTable.PANEL_LENGTHS], dtype=np.int64)
+    windows = np.asarray(tables[PreparedTable.WINDOWS], dtype=np.float32)
+    column = study_config().cue.column
+    if column >= windows.shape[1]:
+        raise DataIntegrityError(f"The window table has no cue column: {windows.shape[1]} columns")
+    owners = np.repeat(np.arange(lengths.size), lengths)
+    cue = windows[:, column].astype(np.float64)
+    names = np.asarray(tables[PreparedTable.HASHES], dtype=np.str_)
+    architectures = np.asarray(tables[PreparedTable.ARCHITECTURES], dtype=np.str_)
+    families = np.asarray(tables[PreparedTable.FAMILIES], dtype=np.str_)
+    hashes = tuple(ProgramHash(item.item()) for item in names.flat)
+    return Programs(
+        hashes=hashes,
+        architectures=tuple(Architecture(item.item()) for item in architectures.flat),
+        benign=frozenset(
+            name
+            for name, family in zip(hashes, families.flat, strict=True)
+            if family.item() == TrafficFamily.BENIGN
+        ),
+        traffic=np.asarray(tables[PreparedTable.TRAFFIC], dtype=np.float64),
+        syscalls=np.asarray(tables[PreparedTable.SYSCALLS], dtype=np.float64),
+        cues=np.bincount(owners, weights=cue) / lengths,
+    )
+
+
+def _mapped(table: PreparedTable) -> NDArray[np.generic]:
+    path = prepared_file(study_config().dataset, table)
+    return np.asarray(open_memmap(path, mode="r"))
+
+
+@stage
+def load_programs() -> Programs:
+    return assemble({table: _mapped(table) for table in PreparedTable})
+
+
+class VerifiedData(FrozenRecord):
+    dataset: DatasetName
+    files: tuple[FileName, ...]
+
+
+@stage
+def verify_development_data() -> VerifiedData:
+    config = study_config()
+    expected = {
+        prepared_file(config.dataset, table): config.tables.prepared[table]
+        for table in PreparedTable
+    }
+    require_digests(expected, FailureDetail("run `fedcueguard prepare`"))
+    files = tuple(FileName(table) for table in PreparedTable)
+    return VerifiedData(dataset=config.dataset, files=files)

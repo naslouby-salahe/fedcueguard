@@ -1,5 +1,7 @@
 import hashlib
 import itertools
+import os
+import stat
 import time
 from pathlib import Path
 from typing import cast
@@ -9,6 +11,7 @@ from pydantic import field_serializer
 from pydantic_core import PydanticSerializationError
 from structlog.testing import capture_logs
 
+from fedcueguard.datasets.programs import VerifiedData
 from fedcueguard.paths import run_log_directory
 from fedcueguard.runtime.logs import configure_logging, stage, step, tracked
 from fedcueguard.runtime.storage import file_digest, write_record
@@ -21,7 +24,7 @@ from fedcueguard.types import (
     LogField,
     OperationName,
 )
-from tests.workspace import write_runtime_config
+from tests.support.workspace import write_runtime_config
 
 
 @stage
@@ -158,7 +161,9 @@ def test_a_failure_is_logged_however_late_in_the_loop_it_happens() -> None:
 def test_progress_is_reported_by_elapsed_time_not_per_item(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    write_runtime_config("workers: 1\nreport_every_seconds: 10\ncalls_logged_in_full: 20\n")
+    write_runtime_config(
+        "workers: 1\nreport_every_seconds: 10\ncalls_logged_in_full: 20\nhash_code: false\n"
+    )
     clock = itertools.count()
     monkeypatch.setattr(time, "perf_counter", lambda: float(next(clock)))
     with capture_logs() as captured:
@@ -174,7 +179,7 @@ def test_every_run_keeps_a_full_log_file_while_the_console_stays_quiet(
     _quiet()
     _double(1)
     console = capsys.readouterr().err
-    (run_log,) = run_log_directory().glob("*.jsonl")
+    run_log = max(run_log_directory().glob("*.jsonl"))
     kept = run_log.read_text(encoding="utf-8")
     assert "_quiet" in kept
     assert "_double" in kept
@@ -187,7 +192,9 @@ def test_the_number_of_calls_logged_in_full_comes_from_configuration() -> None:
     def tick() -> None:
         return None
 
-    write_runtime_config("workers: 1\nreport_every_seconds: 5\ncalls_logged_in_full: 2\n")
+    write_runtime_config(
+        "workers: 1\nreport_every_seconds: 5\ncalls_logged_in_full: 2\nhash_code: false\n"
+    )
     with capture_logs() as captured:
         for _ in range(9):
             tick()
@@ -195,3 +202,14 @@ def test_the_number_of_calls_logged_in_full_comes_from_configuration() -> None:
         entry for entry in _events(captured) if entry["event"] == LogEvent.OPERATION_FINISHED
     ]
     assert len(finished) == 2
+
+
+def test_written_records_follow_the_usual_file_permissions() -> None:
+    previous = os.umask(0o022)
+    try:
+        target = Path("results") / "record.json"
+        write_record(target, VerifiedData(dataset=DatasetName("sample"), files=()))
+    finally:
+        _ = os.umask(previous)
+    assert stat.S_IMODE(target.stat().st_mode) == 0o644
+    assert list(target.parent.iterdir()) == [target]

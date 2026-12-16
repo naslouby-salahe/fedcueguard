@@ -1,14 +1,17 @@
 import hashlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import cast
 
 import numpy as np
 import yaml
 
-from fedcueguard.paths import data_config_path, design_config_path, development_file
-from fedcueguard.types import Architecture, DatasetName, FileName
-from tests.workspace import reload_configuration
+from fedcueguard.datasets.programs import load_programs
+from fedcueguard.datasets.splits import build_components, manifest_digest, split_programs
+from fedcueguard.paths import development_file, prepared_file, study_config_path
+from fedcueguard.types import Architecture, DatasetName, FileName, PreparedTable, Rotation, Seed
+from tests.support.workspace import reload_configuration
 
 DATASET = DatasetName("sample")
 PROGRAMS = FileName("programs.npz")
@@ -79,27 +82,60 @@ def contract(programs: list[Program]) -> dict[str, object]:
     }
 
 
+type Arrays = dict[str, np.ndarray]
+
+
+def _sorted_copies(table: Arrays, windows: Arrays) -> dict[PreparedTable, np.ndarray]:
+    order = np.argsort(table["md5"])
+    rank = np.argsort(order)
+    return {
+        PreparedTable.HASHES: table["md5"][order],
+        PreparedTable.ARCHITECTURES: table["arch"][order],
+        PreparedTable.FAMILIES: table["family"][order],
+        PreparedTable.TRAFFIC: table["X"][order].astype("<f8"),
+        PreparedTable.SYSCALLS: table["Hs"][order].astype("<f8"),
+        PreparedTable.WINDOWS: windows["W"][np.argsort(rank[windows["who"]], kind="stable")],
+        PreparedTable.PANEL_LENGTHS: np.full(len(order), PER_PROGRAM, dtype="<i8"),
+    }
+
+
+def _file_digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _write_prepared(copies: dict[PreparedTable, np.ndarray]) -> dict[str, str]:
+    digests: dict[str, str] = {}
+    for name, array in copies.items():
+        target = prepared_file(DATASET, name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        np.save(target, array)
+        digests[str(name)] = _file_digest(target)
+    return digests
+
+
 def write_tables(
-    programs: list[Program], settings: dict[str, object], window_value: float | None = None
+    programs: list[Program],
+    settings: dict[str, object],
+    damage: Callable[[Arrays, Arrays], None] | None = None,
 ) -> None:
     table, windows = _arrays(programs)
-    if window_value is not None:
-        windows["W"][0] = window_value
-    files = {PROGRAMS: table, WINDOWS: windows}
-    for name, arrays in files.items():
+    if damage is not None:
+        damage(table, windows)
+    source: dict[str, dict[str, str]] = {}
+    for role, name, arrays in [("programs", PROGRAMS, table), ("windows", WINDOWS, windows)]:
         target = development_file(DATASET, name)
         target.parent.mkdir(parents=True, exist_ok=True)
         cast("Callable[..., None]", np.savez)(target, **arrays)
-    entries = [{"name": name, "sha256": _digest_file(name)} for name in files]
-    data_config_path().write_text(
-        yaml.safe_dump({"dataset": DATASET, "development_files": entries}), encoding="utf-8"
-    )
-    design_config_path().write_text(yaml.safe_dump(settings), encoding="utf-8")
+        source[role] = {"name": str(name), "sha256": _file_digest(target)}
+    if damage is None:
+        prepared = _write_prepared(_sorted_copies(table, windows))
+    else:
+        prepared = {str(name): "0" * 64 for name in PreparedTable}
+    tables = {"source": source, "prepared": prepared}
+    study = {"dataset": str(DATASET), "tables": tables, **settings}
+    study_config_path().parent.mkdir(exist_ok=True)
+    study_config_path().write_text(yaml.safe_dump(study), encoding="utf-8")
     reload_configuration()
-
-
-def _digest_file(name: FileName) -> str:
-    return hashlib.sha256(development_file(DATASET, name).read_bytes()).hexdigest()
 
 
 def settings(
@@ -108,17 +144,21 @@ def settings(
     changes: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     return {
-        "program_table": str(PROGRAMS),
-        "window_table": str(WINDOWS),
         "contract": {**contract(programs), **(changes or {})},
+        "cue": {"column": 0, "spread_floor": 1e-14},
         "sender": {
-            "cue_column": 0,
             "permutations": 1000,
             "passing_rows": 25,
             "stream": 822,
             "tie_tolerance": 1e-12,
-            "spread_floor": 1e-14,
         },
+        "receiver": {
+            "permutations": 1000,
+            "passing_rows": 50,
+            "stream": 500,
+            "tie_tolerance": 1e-10,
+        },
+        "teacher": {"fraction_bits": 24, "trim_divisor": 20},
         "split": {
             "similarity": 0.99,
             "norm_floor": 1e-12,
@@ -133,3 +173,16 @@ def settings(
 
 def unknown_manifests() -> dict[int, dict[str, str]]:
     return {41: {str(recipient): "0" * 64 for recipient in Architecture}}
+
+
+def true_manifests(programs: list[Program]) -> dict[int, dict[str, str]]:
+    write_tables(programs, settings(programs, unknown_manifests()))
+    loaded = load_programs()
+    groups = build_components(loaded)
+    rotations = [Rotation(seed=Seed(41), recipient=recipient) for recipient in Architecture]
+    return {
+        41: {
+            str(item.recipient): manifest_digest(split_programs(loaded, groups, item))
+            for item in rotations
+        }
+    }

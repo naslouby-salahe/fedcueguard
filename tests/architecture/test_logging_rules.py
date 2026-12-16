@@ -21,15 +21,21 @@ from tests.architecture.source_index import (
     production_files,
 )
 
-COMMANDS = ("doctor", "splits", "screen")
+COMMANDS = ("doctor", "prepare", "splits", "screen", "teach")
 LAYERS = (
     "fedcueguard.runtime.accelerator",
     "fedcueguard.runtime.parallel",
+    "fedcueguard.runtime.reuse",
     "fedcueguard.runtime.resources",
     "fedcueguard.runtime.storage",
-    "fedcueguard.datasets",
-    "fedcueguard.splits",
-    "fedcueguard.sender",
+    "fedcueguard.datasets.prepare",
+    "fedcueguard.datasets.programs",
+    "fedcueguard.datasets.splits",
+    "fedcueguard.core.moments",
+    "fedcueguard.core.receiver",
+    "fedcueguard.core.sender",
+    "fedcueguard.experiment.teach",
+    "fedcueguard.experiment.screen",
     "fedcueguard.experiment",
     "fedcueguard.reporting",
     "fedcueguard.cli",

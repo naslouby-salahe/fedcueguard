@@ -2,9 +2,12 @@ import itertools
 import logging
 import sys
 import time
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Generator, Iterable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime
-from functools import wraps
+from functools import cache, wraps
+from threading import Lock
 
 import structlog
 from structlog.stdlib import BoundLogger
@@ -30,12 +33,58 @@ from fedcueguard.types import (
 )
 
 
+@dataclass(frozen=True, slots=True)
+class _Timing:
+    calls: CallCount
+    seconds: DurationSeconds
+
+
+@cache
+def _timings() -> dict[OperationName, _Timing]:
+    return {}
+
+
+@cache
+def _timing_lock() -> Lock:
+    return Lock()
+
+
+def _add_time(name: OperationName, seconds: DurationSeconds) -> None:
+    with _timing_lock():
+        spent = _timings().get(name, _Timing(CallCount(0), DurationSeconds(0)))
+        total = DurationSeconds(spent.seconds + seconds)
+        _timings()[name] = _Timing(CallCount(spent.calls + 1), total)
+
+
+def _seconds_spent(name: OperationName) -> DurationSeconds:
+    return _timings()[name].seconds
+
+
+@contextmanager
+def timed_run() -> Generator[None]:
+    started = time.perf_counter()
+    try:
+        yield
+    finally:
+        for name in sorted(_timings(), key=_seconds_spent, reverse=True):
+            spent = _timings()[name]
+            fields: LogFields = {
+                LogField.OPERATION: name,
+                LogField.CALLS: spent.calls,
+                LogField.SECONDS: spent.seconds,
+            }
+            emit(LogLevel.INFO, LogEvent.TIMING, fields)
+        total = DurationSeconds(time.perf_counter() - started)
+        emit(LogLevel.INFO, LogEvent.RUN_FINISHED, {LogField.SECONDS: total})
+
+
 def configure_logging(verbosity: LogVerbosity = LogVerbosity.INFO) -> None:
     target = run_log_path(datetime.now(UTC))
     target.parent.mkdir(parents=True, exist_ok=True)
     console = logging.StreamHandler(sys.stderr)
     console.setLevel(LogLevel.DEBUG if verbosity is LogVerbosity.DEBUG else LogLevel.INFO)
     close_logging()
+    _timings().clear()
     logger = logging.getLogger(LoggerName.APPLICATION)
     logger.addHandler(console)
     logger.addHandler(logging.FileHandler(target, encoding=TextEncoding.UTF8))
@@ -104,10 +153,12 @@ def _observed[**Parameters, Result](
             result = operation(*args, **kwargs)
             succeeded = True
         finally:
+            elapsed = DurationSeconds(time.perf_counter() - started)
+            _add_time(name, elapsed)
             fields: LogFields = {
                 LogField.OPERATION: name,
                 LogField.CALLS: call,
-                LogField.SECONDS: DurationSeconds(time.perf_counter() - started),
+                LogField.SECONDS: elapsed,
             }
             if not succeeded:
                 _emit_failure(fields)

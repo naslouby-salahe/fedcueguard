@@ -16,7 +16,7 @@ from fedcueguard.types import (
     LogField,
     OperationName,
 )
-from tests.workspace import write_runtime_config
+from tests.support.workspace import write_runtime_config
 
 LABEL = OperationName("work")
 GIBIBYTE = 1024**3
@@ -57,6 +57,7 @@ def _settings(workers: int, report_every_seconds: float = 3600) -> None:
         f"workers: {workers}",
         f"report_every_seconds: {report_every_seconds}",
         "calls_logged_in_full: 20",
+        "hash_code: false",
     )
     write_runtime_config("\n".join(lines))
 

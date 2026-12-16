@@ -1,20 +1,22 @@
 from dataclasses import replace
+from typing import cast
 
 import pytest
 from typer.testing import CliRunner
 
 from fedcueguard.cli import app
-from fedcueguard.datasets import Programs, load_programs
+from fedcueguard.datasets.programs import Programs, load_programs
+from fedcueguard.datasets.splits import build_components, manifest_digest, split_programs
 from fedcueguard.paths import split_report_path
-from fedcueguard.splits import build_components, manifest_digest, split_programs
 from fedcueguard.types import (
     Architecture,
+    ConfigurationError,
     DataIntegrityError,
     Rotation,
     Seed,
     SplitRole,
 )
-from tests.tables import (
+from tests.support.tables import (
     Program,
     altered,
     population,
@@ -45,23 +47,6 @@ def test_programs_come_back_in_hash_order_whatever_the_file_order() -> None:
 def test_data_that_breaks_the_contract_is_refused(programs: list[Program], message: str) -> None:
     with pytest.raises(DataIntegrityError, match=message):
         _ = _load(programs)
-
-
-@pytest.mark.parametrize(
-    "field",
-    ["programs", "benign_programs"],
-)
-def test_wrong_program_counts_are_refused(field: str) -> None:
-    with pytest.raises(DataIntegrityError, match=field):
-        _ = _load(population(), {field: 1})
-
-
-@pytest.mark.parametrize(
-    "field", ["panel_lengths_sha256", "windows_sha256", "syscall_totals_sha256"]
-)
-def test_arrays_that_differ_from_their_digest_are_refused(field: str) -> None:
-    with pytest.raises(DataIntegrityError, match=field):
-        _ = _load(population(), {field: "0" * 64})
 
 
 def test_programs_with_the_same_behaviour_form_one_component() -> None:
@@ -107,10 +92,19 @@ def test_the_splits_command_writes_the_verified_manifests() -> None:
     assert split_report_path().is_file()
 
 
-def test_non_finite_traffic_windows_are_refused() -> None:
+def test_a_cue_column_outside_the_window_table_is_refused() -> None:
     programs = population()
-    write_tables(programs, settings(programs, unknown_manifests()), window_value=float("inf"))
-    with pytest.raises(DataIntegrityError, match="windows must be finite"):
+    document = settings(programs, unknown_manifests())
+    cue = cast("dict[str, object]", document["cue"])
+    write_tables(programs, {**document, "cue": {**cue, "column": 7}})
+    with pytest.raises(DataIntegrityError, match="cue column"):
+        _ = load_programs()
+
+
+def test_a_study_that_expects_no_splits_is_refused() -> None:
+    programs = population()
+    write_tables(programs, settings(programs, {}))
+    with pytest.raises(ConfigurationError, match="expected_manifests"):
         _ = load_programs()
 
 

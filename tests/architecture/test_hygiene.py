@@ -394,9 +394,9 @@ def test_configuration_is_read_globally_and_never_passed_around() -> None:
 @pytest.mark.parametrize(
     "source",
     [
-        "def run(settings: SenderRules) -> None: ...\n",
-        "def run(*, config: DataConfig | None) -> None: ...\n",
-        "value = load_config(path, DataConfig)\n",
+        "def run(settings: PermutationRules) -> None: ...\n",
+        "def run(*, config: StudyConfig | None) -> None: ...\n",
+        "value = load_config(path, StudyConfig)\n",
     ],
 )
 def test_threading_or_reloading_configuration_is_rejected(source: str) -> None:

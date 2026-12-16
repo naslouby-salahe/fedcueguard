@@ -17,7 +17,7 @@ from tests.architecture.call_graph import (
 from tests.architecture.source_index import SOURCE_ROOT, production_files
 
 PRODUCTION_ENTRY_POINTS = ("fedcueguard.cli.main",)
-COMMANDS = {"doctor", "splits", "screen"}
+COMMANDS = {"doctor", "prepare", "splits", "screen", "teach"}
 
 
 @cache
