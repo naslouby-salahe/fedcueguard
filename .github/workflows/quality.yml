@@ -1,0 +1,34 @@
+name: quality
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked basedpyright
+      - run: uvx semgrep@1.188.0 --config rules/semgrep --error --no-git-ignore src
+      - run: uv run --locked lint-imports --config rules/import-linter/contracts.ini
+      - run: uv run --locked vulture src --min-confidence 80
+      - run: uv run --locked deptry src
+      - run: uv run --locked complexipy
+      - run: uv run --locked pip-audit --skip-editable --timeout 60
+      - run: uv run --locked pytest
+      - run: uv build

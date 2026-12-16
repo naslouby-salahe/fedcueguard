@@ -18,6 +18,10 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.import_linter_cache/
+.complexipy_cache/
+.hypothesis/
+coverage.xml
 .coverage
 htmlcov/
 build/
@@ -25,9 +29,9 @@ dist/
 .ipynb_checkpoints/
 
 # Local telemetry, cached arrays and training outputs
-/data/raw/
-/data/private/
-/data/processed/
+/data/*
+!/data/.gitkeep
+/outputs/
 /datasets/
 /artifacts/
 /checkpoints/
