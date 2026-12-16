@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import numpy as np
 import pytest
 from pydantic import ValidationError
 
@@ -12,7 +13,7 @@ from fedcueguard.config import (
     study_config,
     study_config_path,
 )
-from fedcueguard.datasets.programs import verify_development_data
+from fedcueguard.datasets.programs import load_programs, verify_development_data
 from fedcueguard.paths import development_file, prepared_file
 from fedcueguard.types import (
     ConfigurationError,
@@ -170,3 +171,9 @@ def test_a_pass_limit_that_every_result_would_meet_is_refused(side: str, limit: 
     write_tables(programs, with_rules(document, side, {"passing_rows": limit}))
     with pytest.raises(ConfigurationError, match="passing_rows"):
         _ = study_config()
+
+
+def test_panels_hold_each_programs_own_windows_in_the_order_asked() -> None:
+    panels = load_programs().panels_of(np.array([3, 0], dtype=np.intp))
+    assert panels.lengths.tolist() == [2, 2]
+    assert panels.windows[:, 0].tolist() == [6, 7, 0, 1]

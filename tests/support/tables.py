@@ -180,6 +180,19 @@ def settings(
             "tie_tolerance": 1e-10,
         },
         "teacher": {"fraction_bits": 24, "trim_divisor": 20},
+        "forest": {
+            "trees": 16,
+            "leaf_windows": 2,
+            "features_per_split": "sqrt",
+            "seed_per_rotation": 100,
+            "seed_per_recipient": 3,
+        },
+        "evaluation": {
+            "false_alert_rate": 0.05,
+            "support_minimum": 1,
+            "indicator_quantiles": [0.25, 0.5, 0.75],
+        },
+        "calibration": {"alert_rate": 0.05, "excess_probability": 0.05},
         "split": {
             "similarity": 0.99,
             "norm_floor": 1e-12,

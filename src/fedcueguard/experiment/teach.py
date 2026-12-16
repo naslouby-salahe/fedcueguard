@@ -101,7 +101,9 @@ def teach_providers(
 ) -> TeachingReport:
     config = study_config()
     inputs = _TeachInputs(
-        code=code_fingerprint(tuple(SciencePackage)),
+        code=code_fingerprint(
+            (SciencePackage.DATASETS, SciencePackage.CORE, SciencePackage.EXPERIMENT)
+        ),
         splits=fingerprint(splits),
         screen=fingerprint(screen),
         tables=config.tables,

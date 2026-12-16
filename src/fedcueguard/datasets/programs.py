@@ -18,11 +18,14 @@ from fedcueguard.types import (
     FloatMatrix,
     FloatVector,
     FrozenRecord,
+    IntVector,
+    Panels,
     PreparedTable,
     ProgramHash,
     ReservedHashSuffix,
     TableArrays,
     TrafficFamily,
+    WindowMatrix,
 )
 
 
@@ -36,6 +39,8 @@ class Programs:
     cues: FloatVector
     hosts: FloatMatrix
     positions: Mapping[ProgramHash, np.intp]
+    windows: WindowMatrix
+    lengths: IntVector
 
     def __post_init__(self) -> None:
         if len(self.positions) != len(self.hashes):
@@ -50,6 +55,12 @@ class Programs:
 
     def rows_of(self, names: tuple[ProgramHash, ...]) -> NDArray[np.intp]:
         return np.array([self.positions[name] for name in names], dtype=np.intp)
+
+    def panels_of(self, rows: NDArray[np.intp]) -> Panels:
+        lengths = self.lengths[rows]
+        first = np.cumsum(self.lengths)[rows] - np.cumsum(lengths)
+        index = np.repeat(first, lengths) + np.arange(lengths.sum(dtype=np.int64))
+        return Panels(np.asarray(self.windows[index], dtype=np.float64), lengths)
 
 
 def assemble(tables: TableArrays) -> Programs:
@@ -78,6 +89,8 @@ def assemble(tables: TableArrays) -> Programs:
         cues=np.bincount(owners, weights=cue) / lengths,
         hosts=(syscalls > 0).astype(np.float64),
         positions=dict(zip(hashes, np.arange(len(hashes), dtype=np.intp), strict=True)),
+        windows=windows,
+        lengths=lengths,
     )
 
 

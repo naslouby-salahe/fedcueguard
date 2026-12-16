@@ -2,7 +2,6 @@ import numpy as np
 
 from fedcueguard.config import PermutationRules, study_config
 from fedcueguard.types import (
-    Architecture,
     ExchangeSide,
     FloatMatrix,
     FloatVector,
@@ -24,12 +23,10 @@ def _rules(side: ExchangeSide) -> PermutationRules:
 
 def permuted_panel(values: FloatVector, member: RotationLab, side: ExchangeSide) -> FloatMatrix:
     rules = _rules(side)
-    architectures = list(Architecture)
-    trained = [lab for lab in architectures if lab is not member.rotation.recipient]
     seed = [
         member.rotation.seed,
-        architectures.index(member.rotation.recipient),
-        trained.index(member.lab),
+        member.recipient_position(),
+        member.lab_position(),
         rules.stream,
     ]
     generator = np.random.default_rng(seed)

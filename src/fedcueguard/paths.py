@@ -26,6 +26,10 @@ def teaching_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.TEACHING_REPORT
 
 
+def evaluation_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.EVALUATION_REPORT
+
+
 def split_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.SPLIT_REPORT
 
@@ -40,6 +44,11 @@ def partial_path(target: Path) -> Path:
 
 def cached_result_path(kind: CachedStage, key: FileDigest) -> Path:
     name = SourcePattern.CACHED.format(key=key)
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.CACHE / kind / name
+
+
+def cached_array_path(kind: CachedStage, key: FileDigest) -> Path:
+    name = SourcePattern.CACHED_ARRAY.format(key=key)
     return Path(DirectoryName.OUTPUTS) / DirectoryName.CACHE / kind / name
 
 

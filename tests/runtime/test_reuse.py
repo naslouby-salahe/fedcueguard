@@ -1,15 +1,17 @@
 from functools import partial
 from pathlib import Path
 
+import numpy as np
 import pytest
 from structlog.testing import capture_logs
 from typer.testing import CliRunner
 
 from fedcueguard.cli import app
 from fedcueguard.paths import screen_report_path
-from fedcueguard.runtime.reuse import code_fingerprint, reuse
+from fedcueguard.runtime.reuse import code_fingerprint, reuse, reuse_array
 from fedcueguard.types import (
     CachedStage,
+    FloatMatrix,
     FrozenRecord,
     ItemCount,
     LogEvent,
@@ -120,3 +122,26 @@ def test_a_second_run_reuses_results_and_a_rule_change_redoes_only_what_it_affec
     write_tables(programs, with_rules(document, "sender", {"passing_rows": 24}))
     third = CliRunner().invoke(app, ["screen"])
     assert _reused_stages(third.output) == {CachedStage.SPLITS}
+
+
+def _grid(calls: list[ItemCount], size: ItemCount) -> FloatMatrix:
+    calls.append(size)
+    return np.arange(2 * size, dtype=np.float64).reshape(2, -1)
+
+
+def _ask_array(calls: list[ItemCount], size: ItemCount) -> FloatMatrix:
+    inputs = _Inputs(size=size)
+    return reuse_array(CachedStage.FITS, inputs, partial(_grid, calls, size))
+
+
+def test_an_array_result_is_computed_once_and_rebuilt_if_damaged() -> None:
+    calls: list[ItemCount] = []
+    first = _ask_array(calls, ItemCount(3))
+    assert np.array_equal(_ask_array(calls, ItemCount(3)), first)
+    assert calls == [3]
+    (entry,) = Path("outputs/cache/fits").glob("*.npy")
+    _ = entry.write_bytes(b"damaged")
+    with capture_logs() as logs:
+        assert np.array_equal(_ask_array(calls, ItemCount(3)), first)
+    assert calls == [3, 3]
+    assert LogEvent.RESULT_UNREADABLE in [entry["event"] for entry in logs]

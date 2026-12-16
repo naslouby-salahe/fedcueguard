@@ -3,17 +3,20 @@ from collections.abc import Callable, Mapping
 from importlib.metadata import version
 from pathlib import Path
 
+import numpy as np
+from numpy.lib.format import open_memmap
 from pydantic import ValidationError
 
 from fedcueguard.config import runtime_settings
-from fedcueguard.paths import cached_result_path, source_files
+from fedcueguard.paths import cached_array_path, cached_result_path, source_files
 from fedcueguard.runtime.logs import emit, step
-from fedcueguard.runtime.storage import file_digest, write_record
+from fedcueguard.runtime.storage import file_digest, write_array, write_record
 from fedcueguard.types import (
     CachedStage,
     FailureDetail,
     FileDigest,
     FileName,
+    FloatMatrix,
     FrozenRecord,
     Library,
     LibraryVersion,
@@ -74,3 +77,24 @@ def reuse[Record: FrozenRecord](
     record = compute()
     write_record(path, record)
     return record
+
+
+@step
+def reuse_array(
+    kind: CachedStage, inputs: FrozenRecord, compute: Callable[[], FloatMatrix]
+) -> FloatMatrix:
+    key = fingerprint(inputs)
+    path = cached_array_path(kind, key)
+    fields = {LogField.OPERATION: OperationName(kind), LogField.KEY: key}
+    if path.is_file():
+        try:
+            array = np.asarray(open_memmap(path, mode="r"), dtype=np.float64)
+        except (OSError, ValueError) as error:
+            detail = {LogField.DETAIL: FailureDetail(f"{path}: {error}")}
+            emit(LogLevel.WARNING, LogEvent.RESULT_UNREADABLE, fields | detail)
+        else:
+            emit(LogLevel.INFO, LogEvent.RESULT_REUSED, fields)
+            return array
+    array = compute()
+    write_array(path, array)
+    return array

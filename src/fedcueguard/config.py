@@ -15,12 +15,14 @@ from fedcueguard.types import (
     ConfigurationError,
     DatasetName,
     DirectoryName,
+    FeatureSampling,
     FileDigest,
     FileName,
     FractionBits,
     FrozenRecord,
     IntervalSeconds,
     ItemCount,
+    LeafWindows,
     LogRetention,
     ManifestDigests,
     NormFloor,
@@ -30,9 +32,11 @@ from fedcueguard.types import (
     Seed,
     Share,
     SpreadFloor,
+    SupportMinimum,
     Switch,
     TextEncoding,
     TieTolerance,
+    TreeCount,
     TrimDivisor,
     WindowCount,
     WorkerCount,
@@ -103,6 +107,25 @@ class TeacherRules(FrozenRecord):
     trim_divisor: TrimDivisor
 
 
+class ForestRules(FrozenRecord):
+    trees: TreeCount
+    leaf_windows: LeafWindows
+    features_per_split: FeatureSampling
+    seed_per_rotation: Seed
+    seed_per_recipient: Seed
+
+
+class EvaluationRules(FrozenRecord):
+    false_alert_rate: Share
+    support_minimum: SupportMinimum
+    indicator_quantiles: Annotated[tuple[Share, ...], MinLen(1)]
+
+
+class CalibrationRules(FrozenRecord):
+    alert_rate: Share
+    excess_probability: Share
+
+
 class StudyConfig(FrozenRecord):
     dataset: DatasetName
     tables: DevelopmentTables
@@ -112,6 +135,9 @@ class StudyConfig(FrozenRecord):
     sender: PermutationRules
     receiver: PermutationRules
     teacher: TeacherRules
+    forest: ForestRules
+    evaluation: EvaluationRules
+    calibration: CalibrationRules
     expected_manifests: Annotated[ManifestDigests, MinLen(1)]
 
 

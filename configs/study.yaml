@@ -45,6 +45,19 @@ split:
   training_below: 0.5
   adaptation_below: 0.65
   calibration_below: 0.8
+forest:
+  trees: 16
+  leaf_windows: 2
+  features_per_split: sqrt
+  seed_per_rotation: 100
+  seed_per_recipient: 3
+evaluation:
+  false_alert_rate: 0.05
+  support_minimum: 20
+  indicator_quantiles: [0.25, 0.5, 0.75]
+calibration:
+  alert_rate: 0.05
+  excess_probability: 0.05
 expected_manifests:
   41:
     arm: 0d799b77088dfffc384bc5dd1911d7362d95d343752a4c4b2e1b280ead84a7a7

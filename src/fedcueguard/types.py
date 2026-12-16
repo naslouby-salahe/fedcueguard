@@ -1,5 +1,6 @@
 import math
 from collections.abc import Mapping
+from dataclasses import dataclass
 from enum import Enum, IntEnum, StrEnum
 from typing import Annotated, ClassVar, NewType, Self
 
@@ -143,6 +144,27 @@ class TargetValue(FiniteFloat):
     pass
 
 
+class ScoreValue(FiniteFloat):
+    pass
+
+
+class CoverageDifference(FiniteFloat):
+    lowest: ClassVar[float] = -1
+    highest: ClassVar[float] = 1
+
+
+class TreeCount(PositiveInt):
+    pass
+
+
+class LeafWindows(PositiveInt):
+    pass
+
+
+class SupportMinimum(PositiveInt):
+    pass
+
+
 class ColumnIndex(NonNegativeInt):
     pass
 
@@ -248,22 +270,52 @@ class SciencePackage(StrEnum):
     DATASETS = "datasets"
     CORE = "core"
     EXPERIMENT = "experiment"
+    LEARNING = "learning"
 
 
 class CachedStage(StrEnum):
     SPLITS = "splits"
     SENDERS = "senders"
     TEACHING = "teaching"
+    FITS = "fits"
+
+
+class ComparisonRule(StrEnum):
+    FEDCUEGUARD = "fedcueguard"
+    SHARED_ENSEMBLE = "shared_ensemble"
+
+
+class OperatingPoint(StrEnum):
+    RANKING = "ranking"
+    MARGINAL = "marginal"
+    POPULATION_TAIL = "population_tail"
+
+
+class Metric(StrEnum):
+    MATCHED_COVERAGE = "matched_coverage"
+    MATCHED_ANY_HIT = "matched_any_hit"
+    WINDOW_COVERAGE = "window_coverage"
+    ROC_AUC = "roc_auc"
+    AVERAGE_PRECISION = "average_precision"
+    FALSE_ALERTS = "false_alerts"
+    COVERAGE = "coverage"
+    ANY_HIT = "any_hit"
+
+
+class FeatureSampling(StrEnum):
+    SQRT = "sqrt"
 
 
 class Library(StrEnum):
     NUMPY = "numpy"
+    SCIKIT_LEARN = "scikit-learn"
 
 
 class SourcePattern(StrEnum):
     PYTHON = "*.py"
     TYPES = "types.py"
     CACHED = "{key}.json"
+    CACHED_ARRAY = "{key}.npy"
     RUN_LOG = "*.jsonl"
 
 
@@ -327,6 +379,8 @@ class LogEvent(StrEnum):
     RUN_STARTED = "run_started"
     SENDERS_SCREENED = "senders_screened"
     TARGETS_BUILT = "targets_built"
+    DETECTORS_EVALUATED = "detectors_evaluated"
+    RULE_SUMMARY = "rule_summary"
     RESULT_REUSED = "result_reused"
     RESULT_UNREADABLE = "result_unreadable"
     CODE_HASHED = "code_hashed"
@@ -350,6 +404,12 @@ class LogField(StrEnum):
     PASSED = "passed"
     ACCEPTED = "accepted"
     FALLBACKS = "fallbacks"
+    SUPPORTED = "supported"
+    RULE = "rule"
+    CALIBRATED_COVERAGE = "calibrated_coverage"
+    FALSE_ALERTS = "false_alerts"
+    MEAN_COVERAGE = "mean_coverage"
+    WEAKEST_COVERAGE = "weakest_provider_coverage"
     KEY = "key"
     COMMIT = "commit"
     CODE = "code"
@@ -386,6 +446,7 @@ class ArtifactName(StrEnum):
     PARTIAL_SUFFIX = ".partial"
     SCREEN_REPORT = "senders.json"
     TEACHING_REPORT = "teaching.json"
+    EVALUATION_REPORT = "evaluation.json"
 
 
 class ReservedPrefix(StrEnum):
@@ -409,6 +470,8 @@ type LogFields = Mapping[
     | CallCount
     | ItemCount
     | Percent
+    | Share
+    | ComparisonRule
     | Gibibytes
     | DeviceName
     | FileDigest
@@ -416,10 +479,15 @@ type LogFields = Mapping[
 ]
 type ResourceReading = dict[LogField, Percent | Gibibytes]
 
+type FitMetrics = Mapping[OperatingPoint, Mapping[Metric, Share | None]]
+type Means = Mapping[OperatingPoint, Mapping[Metric, Share]]
+type Thresholds = Mapping[OperatingPoint, ScoreValue | None]
 type TableArrays = Mapping[PreparedTable, NDArray[np.generic]]
 type FloatMatrix = NDArray[np.float64]
 type FloatVector = NDArray[np.float64]
 type IntVector = NDArray[np.int64]
+type BoolVector = NDArray[np.bool_]
+type WindowMatrix = NDArray[np.float32]
 type Components = tuple[tuple[ProgramIndex, ...], ...]
 type RoleName = Architecture | SplitRole
 type RoleMembers = Mapping[RoleName, tuple[ProgramHash, ...]]
@@ -436,3 +504,16 @@ class Rotation(FrozenRecord):
 class RotationLab(FrozenRecord):
     rotation: Rotation
     lab: Architecture
+
+    def recipient_position(self) -> ItemCount:
+        return ItemCount(list(Architecture).index(self.rotation.recipient))
+
+    def lab_position(self) -> ItemCount:
+        trained = [lab for lab in Architecture if lab is not self.rotation.recipient]
+        return ItemCount(trained.index(self.lab))
+
+
+@dataclass(frozen=True, slots=True)
+class Panels:
+    windows: FloatMatrix
+    lengths: IntVector

@@ -58,7 +58,9 @@ def _screen_all(programs: Programs, splits: SplitReport) -> SenderReport:
 def screen_senders(programs: Programs, splits: SplitReport) -> SenderReport:
     config = study_config()
     inputs = _ScreenInputs(
-        code=code_fingerprint(tuple(SciencePackage)),
+        code=code_fingerprint(
+            (SciencePackage.DATASETS, SciencePackage.CORE, SciencePackage.EXPERIMENT)
+        ),
         splits=fingerprint(splits),
         tables=config.tables,
         contract=config.contract,
