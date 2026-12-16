@@ -1,0 +1,92 @@
+import hashlib
+import json
+from collections.abc import Sequence
+
+from fedcueguard.config import study_config
+from fedcueguard.learning.calibration import calibration_rank
+from fedcueguard.protocol.detector import Detector, decode_detector
+from fedcueguard.runtime.logs import step
+from fedcueguard.types import (
+    ByteCount,
+    ColumnName,
+    CompactVariant,
+    Comparison,
+    DataIntegrityError,
+    DetectorBytes,
+    FileDigest,
+    FrozenRecord,
+    ItemCount,
+    OperatingPoint,
+    Repetition,
+    Rotation,
+    SchemaBytes,
+    ScoreValue,
+    TextEncoding,
+)
+
+
+class ReleaseContext(FrozenRecord):
+    rotation: Rotation
+    layout: Repetition
+    variant: CompactVariant
+    calibration_sha256: FileDigest
+    calibration_runs: ItemCount
+
+
+class ReleaseManifest(ReleaseContext):
+    detector_sha256: FileDigest
+    detector_bytes: ByteCount
+    schema_sha256: FileDigest
+    rank: ItemCount | None
+    threshold: ScoreValue | None
+    comparison: Comparison
+
+
+def _digest(data: DetectorBytes | SchemaBytes) -> FileDigest:
+    return FileDigest(hashlib.sha256(data).hexdigest())
+
+
+@step
+def schema_digest(columns: Sequence[ColumnName]) -> FileDigest:
+    return _digest(SchemaBytes(json.dumps(list(columns)).encode(TextEncoding.UTF8)))
+
+
+def _consistent(runs: ItemCount, threshold: ScoreValue | None) -> ItemCount | None:
+    rank = calibration_rank(runs, OperatingPoint.MARGINAL)
+    if (rank is None) != (threshold is None):
+        raise DataIntegrityError(
+            f"A threshold of {threshold} does not match rank {rank} of {runs} calibration runs"
+        )
+    return rank
+
+
+@step
+def bind_release(data: DetectorBytes, context: ReleaseContext) -> ReleaseManifest:
+    detector = decode_detector(data)
+    return ReleaseManifest(
+        rotation=context.rotation,
+        layout=context.layout,
+        variant=context.variant,
+        calibration_sha256=context.calibration_sha256,
+        calibration_runs=context.calibration_runs,
+        detector_sha256=_digest(data),
+        detector_bytes=ByteCount(len(data)),
+        schema_sha256=schema_digest(study_config().contract.network_columns),
+        rank=_consistent(context.calibration_runs, detector.threshold),
+        threshold=detector.threshold,
+        comparison=Comparison.STRICTLY_ABOVE,
+    )
+
+
+@step
+def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector:
+    if len(data) != manifest.detector_bytes or _digest(data) != manifest.detector_sha256:
+        raise DataIntegrityError("The detector does not match the digest in its release manifest")
+    if manifest.schema_sha256 != schema_digest(study_config().contract.network_columns):
+        raise DataIntegrityError("The release was built for another network schema")
+    detector = decode_detector(data)
+    if detector.threshold != manifest.threshold:
+        raise DataIntegrityError("The threshold in the manifest differs from the detector")
+    if _consistent(manifest.calibration_runs, detector.threshold) != manifest.rank:
+        raise DataIntegrityError("The calibration rank in the manifest is not the one required")
+    return detector

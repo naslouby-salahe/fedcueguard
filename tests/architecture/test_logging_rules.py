@@ -44,6 +44,8 @@ LAYERS = (
     "fedcueguard.learning.ferns",
     "fedcueguard.protocol.detector",
     "fedcueguard.protocol.donor",
+    "fedcueguard.protocol.release",
+    "fedcueguard.protocol.request",
     "fedcueguard.protocol.session",
     "fedcueguard.protocol.wire",
     "fedcueguard.learning.forest",
@@ -56,6 +58,7 @@ LAYERS = (
     "fedcueguard.experiment.teach",
     "fedcueguard.experiment.screen",
     "fedcueguard.experiment",
+    "fedcueguard.reporting.release",
     "fedcueguard.reporting",
     "fedcueguard.cli",
 )

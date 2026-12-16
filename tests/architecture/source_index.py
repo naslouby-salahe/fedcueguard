@@ -8,7 +8,18 @@ from typing import cast
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 SOURCE_ROOT = REPOSITORY_ROOT / "src" / "fedcueguard"
 TYPE_MODULE = SOURCE_ROOT / "types.py"
-COMMANDS = ("doctor", "prepare", "splits", "screen", "teach", "evaluate", "exchange", "compact")
+COMMANDS = (
+    "doctor",
+    "prepare",
+    "splits",
+    "screen",
+    "teach",
+    "evaluate",
+    "exchange",
+    "compact",
+    "release",
+    "predict",
+)
 
 
 class ScanError(AssertionError):

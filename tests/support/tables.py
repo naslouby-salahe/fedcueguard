@@ -1,10 +1,12 @@
 import hashlib
+import sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import cast
 
 import numpy as np
+import pytest
 import yaml
 
 from fedcueguard.config import study_config_path
@@ -100,6 +102,7 @@ def contract(programs: list[Program]) -> dict[str, object]:
         "panel_lengths_sha256": _digest(np.full(len(programs), PER_PROGRAM, dtype="<i8")),
         "windows_sha256": _digest(ordered.astype("<f4")),
         "syscall_totals_sha256": _digest(table["Hs"][order].astype("<f8")),
+        "network_columns": ["cue"],
     }
 
 
@@ -205,6 +208,7 @@ def settings(
             "smoothing": 0.001,
             "level_bits": 8,
             "teacher_folds": 4,
+            "released": {"rule": "donor", "accounting": "exposure", "donors": 1},
             "variants": [
                 {"rule": "donor", "accounting": "exposure", "donors": 1},
                 {"rule": "local_host", "accounting": "exposure", "donors": 0},
@@ -255,3 +259,17 @@ def write_reproducible_tables() -> tuple[list[Program], dict[int, dict[str, str]
     manifests = true_manifests(programs)
     write_tables(programs, settings(programs, manifests))
     return programs, manifests
+
+
+def write_signed_tables(monkeypatch: pytest.MonkeyPatch, rules: Mapping[str, object]) -> None:
+    original = program_arrays
+
+    def signed(programs: list[Program]) -> tuple[Arrays, Arrays]:
+        found, windows = original(programs)
+        windows["W"] = windows["W"] - len(programs)
+        return found, windows
+
+    monkeypatch.setattr(sys.modules[__name__], "program_arrays", signed)
+    programs = population(200)
+    document = with_rules(settings(programs, true_manifests(programs)), "calibration", rules)
+    write_tables(programs, document)

@@ -22,6 +22,46 @@ contract:
   panel_lengths_sha256: 05232b4e55f0ae9b2100c744569c6bed555535a2a1d40c66789aeda90f553a13
   windows_sha256: 39ee3846b8aad2a3da103a2e367d78fa6ad2e3f485f4892d608617d7964e9653
   syscall_totals_sha256: a34c0e79d5878e76e7a69593c57e51f15d0e4d2f43d9b3a1f41fb65e3c95b2e9
+  network_columns:
+    - Header_Length
+    - Protocol Type
+    - Time_To_Live
+    - Rate
+    - fin_flag_number
+    - syn_flag_number
+    - rst_flag_number
+    - psh_flag_number
+    - ack_flag_number
+    - ece_flag_number
+    - cwr_flag_number
+    - ack_count
+    - syn_count
+    - fin_count
+    - rst_count
+    - HTTP
+    - HTTPS
+    - DNS
+    - Telnet
+    - SMTP
+    - SSH
+    - IRC
+    - TCP
+    - UDP
+    - DHCP
+    - ARP
+    - ICMP
+    - IGMP
+    - IPv
+    - LLC
+    - Tot sum
+    - Min
+    - Max
+    - AVG
+    - Std
+    - Tot size
+    - IAT
+    - Number
+    - Variance
 cue:
   column: 5
   spread_floor: 1.0e-14
@@ -73,6 +113,7 @@ compact:
   cycle_stride: 1000
   smoothing: 0.001
   level_bits: 8
+  released: {rule: donor, accounting: exposure, donors: 1}
   variants:
     - {rule: donor, accounting: exposure, donors: 1}
     - {rule: donor, accounting: exposure, donors: 2}

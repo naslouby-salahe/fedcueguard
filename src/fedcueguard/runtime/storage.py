@@ -5,17 +5,19 @@ from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from fedcueguard.paths import partial_path
 from fedcueguard.runtime.logs import stage, step
 from fedcueguard.runtime.parallel import in_parallel
 from fedcueguard.types import (
     DataIntegrityError,
+    DetectorBytes,
     DigestAlgorithm,
     FailureDetail,
     FileDigest,
     OperationName,
+    TableText,
     TextEncoding,
 )
 
@@ -42,6 +44,26 @@ def write_record(path: Path, record: BaseModel) -> None:
     payload = record.model_dump_json()
     with _atomic(path) as partial:
         _ = partial.write_text(payload, encoding=TextEncoding.UTF8)
+
+
+@step
+def read_record[Record: BaseModel](path: Path, model: type[Record]) -> Record:
+    try:
+        return model.model_validate_json(path.read_text(encoding=TextEncoding.UTF8))
+    except (OSError, ValidationError) as error:
+        raise DataIntegrityError(f"The record {path} cannot be read: {error}") from error
+
+
+@step
+def write_bytes(path: Path, data: DetectorBytes) -> None:
+    with _atomic(path) as partial:
+        _ = partial.write_bytes(data)
+
+
+@step
+def write_text(path: Path, text: TableText) -> None:
+    with _atomic(path) as partial:
+        _ = partial.write_text(text, encoding=TextEncoding.UTF8)
 
 
 @step

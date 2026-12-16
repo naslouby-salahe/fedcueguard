@@ -24,6 +24,7 @@ from fedcueguard.types import (
     Seed,
     UploadBytes,
 )
+from tests.support.detectors import sample_detector
 
 
 def _summary() -> FloatMatrix:
@@ -31,13 +32,6 @@ def _summary() -> FloatMatrix:
     summary = generator.random((2, 128))
     summary[generator.random((2, 128)) < 0.6] = 0
     return summary
-
-
-def _detector(threshold: ScoreValue | None) -> Detector:
-    layout = cyclic_layout(np.arange(7), Seed(41), Repetition(5))
-    weights = np.random.default_rng(4).normal(size=len(layout.T) * 64)
-    weights[np.random.default_rng(5).random(len(weights)) < 0.7] = 0
-    return Detector(layout, quantize(weights), threshold)
 
 
 def test_an_upload_keeps_only_nonzero_values_in_single_precision() -> None:
@@ -67,7 +61,7 @@ def test_uploads_are_averaged_after_the_single_precision_round_trip() -> None:
 
 
 def test_a_detector_round_trips_with_its_exact_size_and_scores() -> None:
-    detector = _detector(ScoreValue(0.25))
+    detector = sample_detector(ScoreValue(0.25))
     data = encode_detector(detector)
     groups = len(detector.layout.T)
     kept = np.count_nonzero(detector.levels.codes)
@@ -85,20 +79,20 @@ def test_a_detector_round_trips_with_its_exact_size_and_scores() -> None:
 
 
 def test_an_uncalibrated_detector_keeps_an_infinite_threshold_and_abstains() -> None:
-    data = encode_detector(_detector(None))
+    data = encode_detector(sample_detector(None))
     assert struct.unpack_from("<Hd", data)[1] == math.inf
     assert decode_detector(data).threshold is None
 
 
 @pytest.mark.parametrize("cut", [0, 5, 20, -1])
 def test_a_truncated_detector_is_refused(cut: int) -> None:
-    data = encode_detector(_detector(ScoreValue(0.25)))
+    data = encode_detector(sample_detector(ScoreValue(0.25)))
     with pytest.raises(ProtocolError):
         decode_detector(DetectorBytes(data[:cut]))
 
 
 def test_a_detector_with_surplus_bytes_or_a_wrong_group_count_is_refused() -> None:
-    data = encode_detector(_detector(ScoreValue(0.25)))
+    data = encode_detector(sample_detector(ScoreValue(0.25)))
     with pytest.raises(ProtocolError):
         decode_detector(DetectorBytes(data + b"\x00"))
     groups = struct.unpack_from("<Hd", data)[0]

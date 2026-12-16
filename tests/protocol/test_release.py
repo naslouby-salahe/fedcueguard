@@ -1,0 +1,88 @@
+import hashlib
+import json
+
+import pytest
+
+from fedcueguard.config import study_config
+from fedcueguard.protocol.detector import encode_detector
+from fedcueguard.protocol.release import (
+    ReleaseContext,
+    bind_release,
+    schema_digest,
+    verify_release,
+)
+from fedcueguard.types import (
+    ByteCount,
+    Comparison,
+    DataIntegrityError,
+    DetectorBytes,
+    FileDigest,
+    ScoreValue,
+)
+from tests.support.detectors import CALIBRATION, release_context, sample_detector
+
+
+def _released(threshold: ScoreValue | None, runs: int = 90) -> tuple[DetectorBytes, ReleaseContext]:
+    return encode_detector(sample_detector(threshold)), release_context(runs)
+
+
+def test_the_schema_digest_depends_on_the_names_and_their_order() -> None:
+    names = study_config().contract.network_columns
+    text = json.dumps(list(names)).encode()
+    assert schema_digest(names) == FileDigest(hashlib.sha256(text).hexdigest())
+    assert schema_digest(tuple(reversed(names + names))) != schema_digest(names)
+
+
+def test_a_release_binds_the_model_schema_calibration_rank_and_threshold() -> None:
+    data, context = _released(ScoreValue(0.25))
+    manifest = bind_release(data, context)
+    assert manifest.detector_sha256 == FileDigest(hashlib.sha256(data).hexdigest())
+    assert manifest.detector_bytes == ByteCount(len(data))
+    assert manifest.schema_sha256 == schema_digest(study_config().contract.network_columns)
+    assert manifest.calibration_sha256 == CALIBRATION
+    assert manifest.rank == 87
+    assert manifest.threshold == 0.25
+    assert manifest.comparison is Comparison.STRICTLY_ABOVE
+    assert verify_release(manifest, data).threshold == 0.25
+
+
+def test_too_few_calibration_runs_give_an_explicit_abstention() -> None:
+    data, context = _released(None, runs=3)
+    manifest = bind_release(data, context)
+    assert manifest.rank is None
+    assert manifest.threshold is None
+    assert verify_release(manifest, data).threshold is None
+
+
+def test_a_threshold_without_a_rank_or_a_rank_without_a_threshold_cannot_be_bound() -> None:
+    with pytest.raises(DataIntegrityError):
+        bind_release(*_released(ScoreValue(0.25), runs=3))
+    with pytest.raises(DataIntegrityError):
+        bind_release(*_released(None, runs=90))
+
+
+def test_a_changed_model_is_refused_even_with_the_original_threshold() -> None:
+    data, context = _released(ScoreValue(0.25))
+    manifest = bind_release(data, context)
+    other = encode_detector(sample_detector(ScoreValue(0.25), width=5))
+    with pytest.raises(DataIntegrityError):
+        verify_release(manifest, other)
+    flipped = DetectorBytes(data[:-1] + bytes([data[-1] ^ 1]))
+    with pytest.raises(DataIntegrityError):
+        verify_release(manifest, flipped)
+
+
+def test_a_manifest_for_another_schema_is_refused() -> None:
+    data, context = _released(ScoreValue(0.25))
+    manifest = bind_release(data, context)
+    forged = manifest.model_copy(update={"schema_sha256": CALIBRATION})
+    with pytest.raises(DataIntegrityError):
+        verify_release(forged, data)
+
+
+def test_a_manifest_whose_threshold_differs_from_the_model_is_refused() -> None:
+    data, context = _released(ScoreValue(0.25))
+    manifest = bind_release(data, context)
+    forged = manifest.model_copy(update={"threshold": ScoreValue(0.5)})
+    with pytest.raises(DataIntegrityError):
+        verify_release(forged, data)

@@ -13,6 +13,7 @@ from fedcueguard.types import (
     LogFileFormat,
     PreparedTable,
     ReservedPrefix,
+    Rotation,
     SciencePackage,
     SourcePattern,
 )
@@ -36,6 +37,19 @@ def exchange_report_path() -> Path:
 
 def compact_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.COMPACT_REPORT
+
+
+def release_directory(rotation: Rotation) -> Path:
+    name = SourcePattern.RELEASE.format(seed=rotation.seed, recipient=rotation.recipient)
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.RELEASES / name
+
+
+def detector_path(directory: Path) -> Path:
+    return directory / ArtifactName.DETECTOR_FILE
+
+
+def manifest_path(directory: Path) -> Path:
+    return directory / ArtifactName.RELEASE_MANIFEST
 
 
 def split_report_path() -> Path:

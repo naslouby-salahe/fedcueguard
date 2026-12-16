@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import typer
 
 from fedcueguard.config import runtime_settings, study_config
@@ -12,12 +14,20 @@ from fedcueguard.experiment.pipeline import (
     teach_study,
 )
 from fedcueguard.paths import doctor_report_path, split_report_path
+from fedcueguard.reporting.release import predict_windows, release_model
 from fedcueguard.runtime.accelerator import verify_cuda
 from fedcueguard.runtime.logs import configure_logging, prune_run_logs, stage, timed_run
 from fedcueguard.runtime.provenance import record_run
 from fedcueguard.runtime.resources import monitored_resources
 from fedcueguard.runtime.storage import write_record
-from fedcueguard.types import FedCueGuardError, LogVerbosity
+from fedcueguard.types import (
+    Architecture,
+    FedCueGuardError,
+    LogVerbosity,
+    Repetition,
+    Rotation,
+    Seed,
+)
 
 
 @stage
@@ -91,7 +101,37 @@ def compact() -> None:
     compact_study(programs, reproduce_splits(programs))
 
 
-for _command in (doctor, prepare, splits, screen, teach, evaluate, exchange, compact):
+@stage
+def release(
+    seed: Seed,
+    recipient: Architecture,
+    layout: Repetition | None = None,
+) -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    chosen = study_config().compact.first_layout if layout is None else layout
+    _ = release_model(
+        programs, reproduce_splits(programs), Rotation(seed=seed, recipient=recipient), chosen
+    )
+
+
+@stage
+def predict(directory: Path, request: Path, output: Path) -> None:
+    _ = predict_windows(directory, request, output)
+
+
+for _command in (
+    doctor,
+    prepare,
+    splits,
+    screen,
+    teach,
+    evaluate,
+    exchange,
+    compact,
+    release,
+    predict,
+):
     app.command()(_command)
 
 

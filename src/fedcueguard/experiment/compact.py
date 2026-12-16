@@ -54,7 +54,7 @@ from fedcueguard.protocol.detector import (
     encode_upload,
 )
 from fedcueguard.protocol.donor import DonorField, Proxy, proxy_groups
-from fedcueguard.runtime.logs import emit, stage
+from fedcueguard.runtime.logs import emit, stage, step
 from fedcueguard.runtime.parallel import in_parallel
 from fedcueguard.runtime.reuse import code_fingerprint, fingerprint, reuse
 from fedcueguard.types import (
@@ -181,16 +181,22 @@ def _layout_fits(
     return tuple(item.fit for item in found)
 
 
-def _rotation_fit(
+def _rotation(
     programs: Programs, manifest: SplitManifest, passed: frozenset[Architecture]
-) -> RotationCompact:
-    config = study_config()
-    context = _Rotation(
+) -> _Rotation:
+    return _Rotation(
         manifest.rotation,
         training_sites(programs, manifest),
         held_out(programs, manifest),
         passed,
     )
+
+
+def _rotation_fit(
+    programs: Programs, manifest: SplitManifest, passed: frozenset[Architecture]
+) -> RotationCompact:
+    config = study_config()
+    context = _rotation(programs, manifest, passed)
     proxies = {variant: _proxies(context, variant) for variant in config.compact.variants}
     first = config.compact.first_layout
     layouts = [
@@ -210,15 +216,19 @@ def _rotation_fit(
     )
 
 
+def _passed(screen: SenderReport, rotation: Rotation) -> tuple[Architecture, ...]:
+    return tuple(
+        result.sender.lab
+        for result in screen.results
+        if result.sender.rotation == rotation and result.status is PermutationStatus.PASSED
+    )
+
+
 def _cached_rotation(
     programs: Programs, screen: SenderReport, manifest: SplitManifest
 ) -> RotationCompact:
     config = study_config()
-    passed = tuple(
-        result.sender.lab
-        for result in screen.results
-        if result.sender.rotation == manifest.rotation and result.status is PermutationStatus.PASSED
-    )
+    passed = _passed(screen, manifest.rotation)
     inputs = _CompactInputs(
         code=code_fingerprint(
             (
@@ -243,6 +253,22 @@ def _cached_rotation(
     )
     compute = partial(_rotation_fit, programs, manifest, frozenset(passed))
     return reuse(CachedStage.COMPACT, inputs, RotationCompact, compute)
+
+
+@dataclass(frozen=True, slots=True)
+class Released:
+    detector: Detector
+    calibration_runs: ItemCount
+
+
+@step
+def release_detector(
+    programs: Programs, manifest: SplitManifest, screen: SenderReport, layout: Repetition
+) -> Released:
+    context = _rotation(programs, manifest, frozenset(_passed(screen, manifest.rotation)))
+    variant = study_config().compact.released
+    fitted = _fit(context, _layout(context, layout), _proxies(context, variant), variant)
+    return Released(fitted.detector, ItemCount(len(context.held.calibration)))
 
 
 @stage

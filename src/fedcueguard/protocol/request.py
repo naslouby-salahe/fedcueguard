@@ -1,0 +1,89 @@
+from dataclasses import dataclass
+
+import numpy as np
+
+from fedcueguard.config import study_config
+from fedcueguard.protocol.detector import Detector, detector_scores
+from fedcueguard.protocol.release import ReleaseManifest, schema_digest
+from fedcueguard.runtime.logs import step
+from fedcueguard.types import (
+    ColumnName,
+    FloatVector,
+    ItemCount,
+    ProtocolError,
+    ScoreValue,
+    TableFormat,
+    TableText,
+    Verdict,
+    WindowMatrix,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Request:
+    columns: tuple[ColumnName, ...]
+    windows: WindowMatrix
+
+
+@dataclass(frozen=True, slots=True)
+class Predictions:
+    scores: FloatVector
+    verdicts: tuple[Verdict, ...]
+
+
+def _numbers(rows: list[TableText], width: ItemCount) -> WindowMatrix:
+    try:
+        windows = np.loadtxt(rows, delimiter=TableFormat.DELIMITER, dtype=np.float32, ndmin=2)
+    except (ValueError, OverflowError) as error:
+        raise ProtocolError(f"The windows are not numbers of {width} columns: {error}") from error
+    if len(windows.T) != width:
+        raise ProtocolError(f"The windows have {len(windows.T)} columns, the header {width}")
+    if not np.all(np.isfinite(windows)):
+        raise ProtocolError("The windows hold values that are not finite in single precision")
+    return windows
+
+
+@step
+def parse_request(text: TableText) -> Request:
+    header, *lines = text.splitlines() or [""]
+    rows = [TableText(line) for line in lines]
+    if not rows:
+        raise ProtocolError("A request needs a header line and at least one window")
+    columns = tuple(ColumnName(name) for name in header.split(TableFormat.DELIMITER))
+    return Request(columns, _numbers(rows, ItemCount(len(columns))))
+
+
+@step
+def validate_request(request: Request, manifest: ReleaseManifest) -> None:
+    expected = study_config().contract.network_columns
+    if request.columns != expected:
+        raise ProtocolError(f"The request columns {request.columns} are not the schema {expected}")
+    if schema_digest(request.columns) != manifest.schema_sha256:
+        raise ProtocolError("The request schema is not the one this release was built for")
+
+
+def _verdict(score: ScoreValue, detector: Detector) -> Verdict:
+    if detector.threshold is None:
+        return Verdict.ABSTAIN
+    return Verdict.ALERT if score > detector.threshold else Verdict.CLEAR
+
+
+@step
+def predict(detector: Detector, request: Request) -> Predictions:
+    if np.max(detector.layout) >= len(request.windows.T):
+        raise ProtocolError("The detector reads columns that the request does not have")
+    scores = detector_scores(detector, np.asarray(request.windows, dtype=np.float64))
+    verdicts = tuple(
+        _verdict(ScoreValue(scores.item(index)), detector) for index in range(len(scores))
+    )
+    return Predictions(scores, verdicts)
+
+
+@step
+def render_predictions(predictions: Predictions) -> TableText:
+    header = TableFormat.DELIMITER.join((TableFormat.SCORE, TableFormat.VERDICT))
+    rows = [
+        f"{predictions.scores.item(index):.17g}{TableFormat.DELIMITER}{verdict}"
+        for index, verdict in enumerate(predictions.verdicts)
+    ]
+    return TableText(TableFormat.NEWLINE.join([header, *rows, ""]))

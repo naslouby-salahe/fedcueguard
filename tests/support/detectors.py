@@ -1,0 +1,38 @@
+import numpy as np
+
+from fedcueguard.learning.ferns import cyclic_layout, quantize
+from fedcueguard.protocol.detector import Detector
+from fedcueguard.protocol.release import ReleaseContext
+from fedcueguard.types import (
+    Accounting,
+    Architecture,
+    CompactVariant,
+    FileDigest,
+    GroupRule,
+    ItemCount,
+    Repetition,
+    Rotation,
+    ScoreValue,
+    Seed,
+)
+
+CALIBRATION = FileDigest("ab" * 32)
+
+
+def sample_detector(threshold: ScoreValue | None, width: int = 7) -> Detector:
+    layout = cyclic_layout(np.arange(width), Seed(41), Repetition(5))
+    weights = np.random.default_rng(4).normal(size=len(layout.T) * 64)
+    weights[np.random.default_rng(5).random(len(weights)) < 0.7] = 0
+    return Detector(layout, quantize(weights), threshold)
+
+
+def release_context(runs: int = 90) -> ReleaseContext:
+    return ReleaseContext(
+        rotation=Rotation(seed=Seed(41), recipient=Architecture.ARM),
+        layout=Repetition(5),
+        variant=CompactVariant(
+            rule=GroupRule.DONOR, accounting=Accounting.EXPOSURE, donors=ItemCount(1)
+        ),
+        calibration_sha256=CALIBRATION,
+        calibration_runs=ItemCount(runs),
+    )

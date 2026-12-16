@@ -18,12 +18,15 @@ FileDigest = NewType("FileDigest", str)
 FileName = NewType("FileName", str)
 OperationName = NewType("OperationName", str)
 ProgramHash = NewType("ProgramHash", str)
+ColumnName = NewType("ColumnName", str)
+TableText = NewType("TableText", str)
 LibraryVersion = NewType("LibraryVersion", str)
 CommitId = NewType("CommitId", str)
 MaskBytes = NewType("MaskBytes", bytes)
 PlaneBytes = NewType("PlaneBytes", bytes)
 UploadBytes = NewType("UploadBytes", bytes)
 DetectorBytes = NewType("DetectorBytes", bytes)
+SchemaBytes = NewType("SchemaBytes", bytes)
 
 
 class FedCueGuardError(Exception):
@@ -389,6 +392,23 @@ class ExchangePolicy(StrEnum):
     ONE_SHOT_SHORT = "one_shot_short"
 
 
+class Comparison(StrEnum):
+    STRICTLY_ABOVE = "strictly_above"
+
+
+class Verdict(StrEnum):
+    ALERT = "alert"
+    CLEAR = "clear"
+    ABSTAIN = "abstain"
+
+
+class TableFormat(StrEnum):
+    DELIMITER = ","
+    NEWLINE = "\n"
+    SCORE = "score"
+    VERDICT = "verdict"
+
+
 class WireField(StrEnum):
     MASK = "mask"
     PLANE = "plane"
@@ -419,6 +439,7 @@ class SourcePattern(StrEnum):
     CACHED = "{key}.json"
     CACHED_ARRAY = "{key}.npy"
     RUN_LOG = "*.jsonl"
+    RELEASE = "seed{seed}_{recipient}"
 
 
 class GitRecord(StrEnum):
@@ -485,6 +506,8 @@ class LogEvent(StrEnum):
     RULE_SUMMARY = "rule_summary"
     EXCHANGES_COMPLETED = "exchanges_completed"
     COMPACT_EVALUATED = "compact_evaluated"
+    RELEASE_WRITTEN = "release_written"
+    PREDICTIONS_WRITTEN = "predictions_written"
     RESULT_REUSED = "result_reused"
     RESULT_UNREADABLE = "result_unreadable"
     CODE_HASHED = "code_hashed"
@@ -518,6 +541,7 @@ class LogField(StrEnum):
     MEAN_COVERAGE = "mean_coverage"
     WEAKEST_COVERAGE = "weakest_provider_coverage"
     KEY = "key"
+    ALERTS = "alerts"
     COMMIT = "commit"
     CODE = "code"
     STUDY_CONFIG = "study_config"
@@ -542,6 +566,7 @@ class DirectoryName(StrEnum):
     LOGS = "logs"
     CACHE = "cache"
     REPORTS = "reports"
+    RELEASES = "releases"
     GIT = ".git"
 
 
@@ -556,6 +581,8 @@ class ArtifactName(StrEnum):
     EVALUATION_REPORT = "evaluation.json"
     EXCHANGE_REPORT = "exchange.json"
     COMPACT_REPORT = "compact.json"
+    DETECTOR_FILE = "detector.bin"
+    RELEASE_MANIFEST = "release.json"
 
 
 class ReservedPrefix(StrEnum):

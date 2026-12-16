@@ -13,6 +13,7 @@ from fedcueguard.types import (
     CallCount,
     CellBits,
     ColumnIndex,
+    ColumnName,
     CompactVariant,
     ConfigurationError,
     CycleCount,
@@ -84,6 +85,7 @@ class DataContract(FrozenRecord):
     panel_lengths_sha256: FileDigest
     windows_sha256: FileDigest
     syscall_totals_sha256: FileDigest
+    network_columns: Annotated[tuple[ColumnName, ...], MinLen(1)]
 
 
 class SplitRules(FrozenRecord):
@@ -154,6 +156,7 @@ class CompactRules(FrozenRecord):
     cycle_stride: SeedStride
     smoothing: Smoothing
     level_bits: LevelBits
+    released: CompactVariant
     variants: Annotated[tuple[CompactVariant, ...], MinLen(1)]
 
 
