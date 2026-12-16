@@ -5,6 +5,7 @@ from typing import ClassVar, NewType
 from pydantic import BaseModel, ConfigDict
 
 DatasetName = NewType("DatasetName", str)
+DeviceName = NewType("DeviceName", str)
 DurationSeconds = NewType("DurationSeconds", float)
 FailureDetail = NewType("FailureDetail", str)
 FailureType = NewType("FailureType", str)
@@ -31,12 +32,12 @@ class DataIntegrityError(FedCueGuardError):
     pass
 
 
+class AcceleratorError(FedCueGuardError):
+    pass
+
+
 class FrozenRecord(BaseModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True, extra="forbid")
-
-
-class ExitStatus(IntEnum):
-    FAILURE = 1
 
 
 class LogLevel(IntEnum):
@@ -45,21 +46,17 @@ class LogLevel(IntEnum):
     ERROR = 40
 
 
-class LogSampling(IntEnum):
-    FIRST_CALLS = 20
-    GROWTH = 10
-    PROGRESS_SECONDS = 10
-
-
-class ComputeProfile(StrEnum):
-    LIGHT = "light"
-    FULL = "full"
-
-
-class Monitoring(IntEnum):
-    INTERVAL_SECONDS = 5
-    GPU_INDEX = 0
+class Unit(IntEnum):
     BYTES_PER_GIBIBYTE = 1073741824
+    DECADE = 10
+
+
+class DeviceIndex(IntEnum):
+    PRIMARY = 0
+
+
+class TorchDevice(StrEnum):
+    CUDA = "cuda"
 
 
 class LoggerName(StrEnum):
@@ -80,6 +77,7 @@ class LogEvent(StrEnum):
     OPERATION_FINISHED = "operation_finished"
     OPERATION_FAILED = "operation_failed"
     PROGRESS = "progress"
+    CUDA_VERIFIED = "cuda_verified"
     RESOURCE_SAMPLE = "resource_sample"
     RESOURCE_SUMMARY = "resource_summary"
     RESOURCE_UNREADABLE = "resource_unreadable"
@@ -90,6 +88,7 @@ class LogField(StrEnum):
     SECONDS = "seconds"
     FAILURE_TYPE = "failure_type"
     DETAIL = "detail"
+    DEVICE = "device"
     CALLS = "calls"
     DONE = "done"
     TOTAL = "total"
@@ -114,6 +113,7 @@ class DirectoryName(StrEnum):
 
 class ArtifactName(StrEnum):
     DATA_CONFIG = "data.yaml"
+    RUNTIME_CONFIG = "runtime.yaml"
     DOCTOR_REPORT = "doctor.json"
 
 
@@ -138,6 +138,7 @@ type LogFields = Mapping[
     | CallCount
     | ItemCount
     | Percent
-    | Gibibytes,
+    | Gibibytes
+    | DeviceName,
 ]
 type ResourceReading = dict[LogField, Percent | Gibibytes]

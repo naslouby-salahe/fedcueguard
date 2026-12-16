@@ -210,3 +210,7 @@ def test_each_semgrep_rule_flags_its_violation(tmp_path: Path) -> None:
     for rule in VIOLATIONS:
         filename = f"{rule.replace('-', '_')}.py"
         assert any(filename in line and rule in line for line in lines), (rule, result.stderr)
+
+
+def test_signatures_cannot_grow_long_parameter_lists() -> None:
+    assert project_table("tool", "ruff", "lint", "pylint")["max-args"] == 4

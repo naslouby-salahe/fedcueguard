@@ -1,20 +1,15 @@
 import sys
-from pathlib import Path
 
 import pytest
+import torch
 from typer.testing import CliRunner
 
 from fedcueguard.cli import app, main
 from fedcueguard.paths import doctor_report_path
-from fedcueguard.types import ConfigurationError, ExitStatus, LogEvent
-from tests.workspace import build_workspace
+from fedcueguard.types import AcceleratorError, ConfigurationError, LogEvent
+from tests.workspace import build_workspace, write_runtime_config
 
 DEBUG_LINE = '"level": "debug"'
-
-
-@pytest.fixture(autouse=True)
-def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.chdir(tmp_path)
 
 
 def test_doctor_verifies_the_data_and_writes_its_report() -> None:
@@ -35,9 +30,20 @@ def test_debug_steps_are_logged_only_when_asked_for() -> None:
 
 def test_every_command_ends_with_a_resource_summary() -> None:
     build_workspace("dev.npz")
-    result = CliRunner().invoke(app, ["doctor", "--compute", "light"])
+    result = CliRunner().invoke(app, ["doctor"])
     assert result.exit_code == 0, result.output
     assert LogEvent.RESOURCE_SUMMARY in result.output
+
+
+def test_doctor_stops_when_cuda_does_not_work(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unavailable() -> bool:
+        return False
+
+    build_workspace("dev.npz")
+    monkeypatch.setattr(torch.cuda, "is_available", unavailable)
+    result = CliRunner().invoke(app, ["doctor"])
+    assert isinstance(result.exception, AcceleratorError)
+    assert not doctor_report_path().exists()
 
 
 def test_doctor_surfaces_a_domain_failure_without_writing_a_report() -> None:
@@ -47,8 +53,14 @@ def test_doctor_surfaces_a_domain_failure_without_writing_a_report() -> None:
     assert not doctor_report_path().exists()
 
 
-def test_main_maps_a_domain_failure_to_the_failure_status(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_main_ends_a_failed_run_with_one_readable_line(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "argv", ["fedcueguard", "doctor"])
-    with pytest.raises(SystemExit) as stopped:
+    with pytest.raises(SystemExit, match=r"ConfigurationError: Invalid configuration"):
         main()
-    assert stopped.value.code == ExitStatus.FAILURE
+
+
+def test_an_invalid_runtime_file_is_named_in_the_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    write_runtime_config("workers: 0\n")
+    monkeypatch.setattr(sys, "argv", ["fedcueguard", "doctor"])
+    with pytest.raises(SystemExit, match=r"runtime\.yaml"):
+        main()

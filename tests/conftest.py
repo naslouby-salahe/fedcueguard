@@ -7,12 +7,16 @@ import pytest
 import structlog
 
 from fedcueguard.runtime.logs import close_logging
+from tests.workspace import fake_cuda, write_runtime_config
 
 ARCHITECTURE_ROOT = Path(__file__).resolve().parent / "architecture"
 
 
 @pytest.fixture(autouse=True)
-def default_logging() -> Iterator[None]:
+def isolated_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    monkeypatch.chdir(tmp_path)
+    write_runtime_config()
+    fake_cuda(monkeypatch)
     yield
     close_logging()
     structlog.reset_defaults()

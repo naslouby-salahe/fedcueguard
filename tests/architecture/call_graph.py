@@ -191,7 +191,7 @@ class _Indexer:
                         [statement],
                     )
                 case ast.ClassDef():
-                    self._declare_class(module, path, statement, module, None)
+                    self._declare_class(module, path, statement, None)
                 case ast.Assign() | ast.AnnAssign() if self._constant_name(statement):
                     self._declare_constant(module, path, statement)
                 case ast.For() if self._registered_commands(statement) is not None:
@@ -249,10 +249,8 @@ class _Indexer:
         names = tuple(item.id for item in statement.iter.elts if isinstance(item, ast.Name))
         return names if registers and len(names) == len(statement.iter.elts) else None
 
-    def _declare_class(
-        self, module: str, path: str, node: ast.ClassDef, prefix: str, owner: str | None
-    ) -> None:
-        qualname = f"{prefix}.{node.name}"
+    def _declare_class(self, module: str, path: str, node: ast.ClassDef, owner: str | None) -> None:
+        qualname = f"{owner or module}.{node.name}"
         header: list[ast.AST] = [*node.decorator_list, *node.bases, *node.keywords]
         class_body: list[ast.AST] = []
         members: list[str] = []
@@ -265,7 +263,7 @@ class _Indexer:
                 )
                 self.graph.method_index.setdefault(statement.name, set()).add(method)
             elif isinstance(statement, ast.ClassDef):
-                self._declare_class(module, path, statement, qualname, qualname)
+                self._declare_class(module, path, statement, qualname)
             else:
                 class_body.append(statement)
                 if isinstance(statement, ast.Assign):

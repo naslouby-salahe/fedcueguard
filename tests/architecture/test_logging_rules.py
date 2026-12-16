@@ -23,7 +23,7 @@ from tests.architecture.source_index import (
 
 COMMANDS = ("doctor",)
 LAYERS = (
-    "fedcueguard.config",
+    "fedcueguard.runtime.accelerator",
     "fedcueguard.runtime.parallel",
     "fedcueguard.runtime.resources",
     "fedcueguard.runtime.storage",

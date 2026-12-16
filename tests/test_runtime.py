@@ -21,6 +21,7 @@ from fedcueguard.types import (
     LogField,
     OperationName,
 )
+from tests.workspace import write_runtime_config
 
 
 @stage
@@ -99,7 +100,7 @@ def test_record_is_written_into_a_new_directory(tmp_path: Path) -> None:
 def test_failed_write_keeps_the_previous_record_and_leaves_no_partial_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    target = tmp_path / "note.json"
+    target = tmp_path / "records" / "note.json"
     write_record(target, _Note(dataset=DatasetName("first")))
 
     def refuse(_source: Path, _target: Path) -> Path:
@@ -109,13 +110,15 @@ def test_failed_write_keeps_the_previous_record_and_leaves_no_partial_file(
     with pytest.raises(OSError, match="disk full"):
         write_record(target, _Note(dataset=DatasetName("second")))
     assert _Note.model_validate_json(target.read_bytes()).dataset == "first"
-    assert list(tmp_path.iterdir()) == [target]
+    assert list(target.parent.iterdir()) == [target]
 
 
 def test_record_that_cannot_be_serialized_leaves_nothing_behind(tmp_path: Path) -> None:
     with pytest.raises(PydanticSerializationError):
-        write_record(tmp_path / "note.json", _Unserializable(dataset=DatasetName("first")))
-    assert not list(tmp_path.iterdir())
+        write_record(
+            tmp_path / "records" / "note.json", _Unserializable(dataset=DatasetName("first"))
+        )
+    assert not (tmp_path / "records").exists()
 
 
 def test_a_step_called_in_a_big_loop_logs_a_sample_not_every_call() -> None:
@@ -155,6 +158,7 @@ def test_a_failure_is_logged_however_late_in_the_loop_it_happens() -> None:
 def test_progress_is_reported_by_elapsed_time_not_per_item(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    write_runtime_config("workers: 1\nreport_every_seconds: 10\ncalls_logged_in_full: 20\n")
     clock = itertools.count()
     monkeypatch.setattr(time, "perf_counter", lambda: float(next(clock)))
     with capture_logs() as captured:
@@ -164,9 +168,8 @@ def test_progress_is_reported_by_elapsed_time_not_per_item(
 
 
 def test_every_run_keeps_a_full_log_file_while_the_console_stays_quiet(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.chdir(tmp_path)
     configure_logging()
     _quiet()
     _double(1)
@@ -177,3 +180,18 @@ def test_every_run_keeps_a_full_log_file_while_the_console_stays_quiet(
     assert "_double" in kept
     assert "_quiet" not in console
     assert "_double" in console
+
+
+def test_the_number_of_calls_logged_in_full_comes_from_configuration() -> None:
+    @step
+    def tick() -> None:
+        return None
+
+    write_runtime_config("workers: 1\nreport_every_seconds: 5\ncalls_logged_in_full: 2\n")
+    with capture_logs() as captured:
+        for _ in range(9):
+            tick()
+    finished = [
+        entry for entry in _events(captured) if entry["event"] == LogEvent.OPERATION_FINISHED
+    ]
+    assert len(finished) == 2

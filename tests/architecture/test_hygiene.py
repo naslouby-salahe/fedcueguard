@@ -38,6 +38,7 @@ UNFINISHED_MARKER = re.compile(
 FILE_LITERAL = re.compile(r"\.(?:csv|gz|json|npy|npz|parquet|pt|toml|yaml|yml)$|/")
 
 FROZEN_BASE = "FrozenRecord"
+FIXED_NUMBERS = frozenset({"LogLevel", "Unit", "DeviceIndex"})
 FROZEN_DATACLASS = "frozen=True, slots=True"
 
 
@@ -142,6 +143,16 @@ def record_defaults(unit: SourceUnit) -> list[str]:
     ]
 
 
+def hidden_tunables(unit: SourceUnit) -> list[str]:
+    return [
+        f"{unit.at(node)} {node.name} hides a tunable number; put it in configs/"
+        for node in ast.walk(unit.tree)
+        if isinstance(node, ast.ClassDef)
+        and node.name not in FIXED_NUMBERS
+        and "IntEnum" in {ast.unparse(base) for base in node.bases}
+    ]
+
+
 def silent_handlers(unit: SourceUnit) -> list[str]:
     return [
         f"{unit.at(node)} handler neither raises nor logs"
@@ -172,6 +183,7 @@ def _tracked_and_new_files() -> list[str]:
         silent_handlers,
         unfrozen_records,
         record_defaults,
+        hidden_tunables,
     ],
 )
 def test_production_follows_hygiene_rule(check: Callable[[SourceUnit], list[str]]) -> None:
@@ -223,6 +235,7 @@ def test_production_never_generates_narrative_markdown() -> None:
         (unfrozen_records, "class Loose(BaseModel):\n    name: Name\n"),
         (unfrozen_records, "@dataclass\nclass Loose:\n    name: Name\n"),
         (record_defaults, "class Note(FrozenRecord):\n    name: Name = fallback\n"),
+        (hidden_tunables, "class Monitoring(IntEnum):\n    INTERVAL_SECONDS = 5\n"),
         (silent_handlers, "try:\n    run()\nexcept OSError:\n    recover()\n"),
     ],
 )

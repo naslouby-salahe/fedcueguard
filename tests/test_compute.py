@@ -10,17 +10,15 @@ from structlog.testing import capture_logs
 from fedcueguard.runtime.parallel import in_parallel
 from fedcueguard.runtime.resources import monitored_resources
 from fedcueguard.types import (
-    ComputeProfile,
-    DurationSeconds,
     FedCueGuardError,
     ItemCount,
     LogEvent,
     LogField,
     OperationName,
 )
+from tests.workspace import write_runtime_config
 
 LABEL = OperationName("work")
-HOUR = DurationSeconds(3600)
 GIBIBYTE = 1024**3
 
 
@@ -54,21 +52,32 @@ def fake_gpu(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(pynvml, "nvmlDeviceGetMemoryInfo", _reading)
 
 
-@pytest.mark.parametrize("compute", list(ComputeProfile))
-def test_results_come_back_in_input_order(compute: ComputeProfile) -> None:
+def _settings(workers: int, report_every_seconds: float = 3600) -> None:
+    lines = (
+        f"workers: {workers}",
+        f"report_every_seconds: {report_every_seconds}",
+        "calls_logged_in_full: 20",
+    )
+    write_runtime_config("\n".join(lines))
+
+
+@pytest.mark.parametrize("workers", [1, 8])
+def test_results_come_back_in_input_order(workers: int) -> None:
     def square(number: int) -> int:
         time.sleep(0.001 * (number % 3))
         return number * number
 
-    assert in_parallel(square, range(20), compute, LABEL) == tuple(n * n for n in range(20))
+    _settings(workers)
+    assert in_parallel(square, range(20), LABEL) == tuple(n * n for n in range(20))
 
 
-def test_full_compute_runs_items_at_the_same_time() -> None:
+def test_several_workers_run_items_at_the_same_time() -> None:
     meeting = threading.Barrier(2, timeout=5)
-    assert len(in_parallel(lambda _: meeting.wait(), range(2), ComputeProfile.FULL, LABEL)) == 2
+    _settings(2)
+    assert len(in_parallel(lambda _: meeting.wait(), range(2), LABEL)) == 2
 
 
-def test_light_compute_runs_one_item_at_a_time() -> None:
+def test_one_worker_runs_one_item_at_a_time() -> None:
     running: list[int] = []
     overlaps: list[int] = []
 
@@ -78,7 +87,8 @@ def test_light_compute_runs_one_item_at_a_time() -> None:
         overlaps.append(len(running))
         running.remove(number)
 
-    _ = in_parallel(work, range(5), ComputeProfile.LIGHT, LABEL)
+    _settings(1)
+    _ = in_parallel(work, range(5), LABEL)
     assert overlaps == [1] * 5
 
 
@@ -91,21 +101,22 @@ def test_one_failure_stops_the_queued_work() -> None:
             raise FedCueGuardError("bad item")
         time.sleep(0.01)
 
+    _settings(1)
     with pytest.raises(FedCueGuardError, match="bad item"):
-        _ = in_parallel(work, range(200), ComputeProfile.LIGHT, LABEL)
+        _ = in_parallel(work, range(200), LABEL)
     assert len(started) < 10
 
 
 def test_parallel_work_reports_its_progress() -> None:
     with capture_logs() as captured:
-        _ = in_parallel(abs, range(8), ComputeProfile.FULL, LABEL)
+        _ = in_parallel(abs, range(8), LABEL)
     (final,) = _events(captured, LogEvent.PROGRESS)
     assert (final[LogField.DONE], final[LogField.TOTAL]) == (ItemCount(8), ItemCount(8))
 
 
 @pytest.mark.usefixtures("fake_gpu")
 def test_a_run_ends_with_its_peak_cpu_memory_and_gpu_use() -> None:
-    with capture_logs() as captured, monitored_resources(HOUR):
+    with capture_logs() as captured, monitored_resources():
         pass
     (summary,) = _events(captured, LogEvent.RESOURCE_SUMMARY)
     assert cast("float", summary[LogField.MEMORY_GIB]) > 0
@@ -116,7 +127,8 @@ def test_a_run_ends_with_its_peak_cpu_memory_and_gpu_use() -> None:
 
 @pytest.mark.usefixtures("fake_gpu")
 def test_long_runs_are_sampled_along_the_way() -> None:
-    with capture_logs() as captured, monitored_resources(DurationSeconds(0.01)):
+    _settings(4, report_every_seconds=0.01)
+    with capture_logs() as captured, monitored_resources():
         time.sleep(0.1)
     assert len(_events(captured, LogEvent.RESOURCE_SAMPLE)) >= 3
 
@@ -128,7 +140,7 @@ def test_a_machine_without_a_gpu_still_reports_cpu_and_memory(
         raise pynvml.NVMLError(12)
 
     monkeypatch.setattr(pynvml, "nvmlInit", missing)
-    with capture_logs() as captured, monitored_resources(HOUR):
+    with capture_logs() as captured, monitored_resources():
         pass
     (summary,) = _events(captured, LogEvent.RESOURCE_SUMMARY)
     assert LogField.MEMORY_GIB in summary
@@ -142,7 +154,7 @@ def test_a_vanished_child_process_does_not_stop_the_monitor(
         raise psutil.NoSuchProcess(1, msg=f"{recursive}")
 
     monkeypatch.setattr(psutil.Process, "children", gone)
-    with capture_logs() as captured, monitored_resources(HOUR):
+    with capture_logs() as captured, monitored_resources():
         pass
     assert _events(captured, LogEvent.RESOURCE_UNREADABLE)
     assert _events(captured, LogEvent.RESOURCE_SUMMARY)

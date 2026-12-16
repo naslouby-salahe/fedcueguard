@@ -9,6 +9,7 @@ from functools import wraps
 import structlog
 from structlog.stdlib import BoundLogger
 
+from fedcueguard.config import runtime_settings
 from fedcueguard.paths import run_log_path
 from fedcueguard.types import (
     CallCount,
@@ -21,11 +22,11 @@ from fedcueguard.types import (
     LogFields,
     LoggerName,
     LogLevel,
-    LogSampling,
     LogTimestampFormat,
     LogVerbosity,
     OperationName,
     TextEncoding,
+    Unit,
 )
 
 
@@ -80,10 +81,10 @@ def _emit_failure(fields: LogFields) -> None:
 
 
 def _is_sampled(call: CallCount) -> bool:
-    spacing = LogSampling.GROWTH
-    while spacing * LogSampling.GROWTH <= call:
-        spacing *= LogSampling.GROWTH
-    return call <= LogSampling.FIRST_CALLS or call % spacing == 0
+    spacing = Unit.DECADE
+    while spacing * Unit.DECADE <= call:
+        spacing *= Unit.DECADE
+    return call <= runtime_settings().calls_logged_in_full or call % spacing == 0
 
 
 def _observed[**Parameters, Result](
@@ -134,7 +135,7 @@ def tracked[Item](items: Iterable[Item], total: ItemCount, label: OperationName)
     for done, item in enumerate(items, start=1):
         yield item
         now = time.perf_counter()
-        if done == total or now - reported >= LogSampling.PROGRESS_SECONDS:
+        if done == total or now - reported >= runtime_settings().report_every_seconds:
             reported = now
             emit(
                 LogLevel.INFO,

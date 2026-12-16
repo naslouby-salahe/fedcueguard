@@ -17,6 +17,10 @@ def data_config_path() -> Path:
     return Path(DirectoryName.CONFIGS) / ArtifactName.DATA_CONFIG
 
 
+def runtime_config_path() -> Path:
+    return Path(DirectoryName.CONFIGS) / ArtifactName.RUNTIME_CONFIG
+
+
 def doctor_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / ArtifactName.DOCTOR_REPORT
 

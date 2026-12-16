@@ -5,23 +5,24 @@ from threading import Event, Thread
 import psutil
 import pynvml
 
+from fedcueguard.config import runtime_settings
 from fedcueguard.runtime.logs import emit
 from fedcueguard.types import (
     ByteCount,
-    DurationSeconds,
+    DeviceIndex,
     FailureDetail,
     Gibibytes,
     LogEvent,
     LogField,
     LogLevel,
-    Monitoring,
     Percent,
     ResourceReading,
+    Unit,
 )
 
 
 def _gibibytes(amount: ByteCount) -> Gibibytes:
-    return Gibibytes(amount / Monitoring.BYTES_PER_GIBIBYTE)
+    return Gibibytes(amount / Unit.BYTES_PER_GIBIBYTE)
 
 
 def _host_reading() -> ResourceReading:
@@ -43,7 +44,7 @@ def _host_reading() -> ResourceReading:
 def _gpu_reading() -> ResourceReading:
     try:
         pynvml.nvmlInit()
-        handle = pynvml.nvmlDeviceGetHandleByIndex(Monitoring.GPU_INDEX)
+        handle = pynvml.nvmlDeviceGetHandleByIndex(DeviceIndex.PRIMARY)
         usage = pynvml.nvmlDeviceGetUtilizationRates(handle)
         memory = pynvml.nvmlDeviceGetMemoryInfo(handle)
         pynvml.nvmlShutdown()
@@ -65,7 +66,8 @@ def _sample(peaks: ResourceReading) -> None:
 
 
 @contextmanager
-def monitored_resources(interval: DurationSeconds) -> Generator[None]:
+def monitored_resources() -> Generator[None]:
+    interval = runtime_settings().report_every_seconds
     peaks: ResourceReading = {}
     stopped = Event()
 
