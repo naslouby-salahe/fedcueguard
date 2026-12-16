@@ -58,6 +58,32 @@ evaluation:
 calibration:
   alert_rate: 0.05
   excess_probability: 0.05
+protocol:
+  initial_planes: 4
+  short_planes: 8
+  refinement_limit: 20000
+compact:
+  cell_bits: 6
+  teacher_folds: 4
+  cycles: 3
+  first_layout: 5
+  layouts: 5
+  seed_offset: 400
+  layout_stride: 100
+  cycle_stride: 1000
+  smoothing: 0.001
+  level_bits: 8
+  variants:
+    - {rule: donor, accounting: exposure, donors: 1}
+    - {rule: donor, accounting: exposure, donors: 2}
+    - {rule: local_host, accounting: exposure, donors: 0}
+    - {rule: donor, accounting: window, donors: 1}
+    - {rule: donor, accounting: vote, donors: 1}
+    - {rule: above_mean, accounting: exposure, donors: 0}
+    - {rule: two_means, accounting: exposure, donors: 0}
+    - {rule: above_median, accounting: exposure, donors: 0}
+    - {rule: privileged_teacher, accounting: exposure, donors: 0}
+    - {rule: traffic_teacher, accounting: exposure, donors: 0}
 expected_manifests:
   41:
     arm: 0d799b77088dfffc384bc5dd1911d7362d95d343752a4c4b2e1b280ead84a7a7

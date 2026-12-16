@@ -1,6 +1,6 @@
 # FedCueGuard — Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry
 
-**Controlling research design · 16 December 2026 · Pre-implementation · Development evidence only**
+**Controlling research design · 16 December 2026 · Reference implementation and exploratory extensions · Development evidence only**
 
 **Author** · Salaheddine Naslouby · [ORCID](https://orcid.org/0009-0002-7295-7816) · [FedCueGuard repository](https://github.com/naslouby-salahe/fedcueguard)
 
@@ -11,6 +11,8 @@ The strongest observed benefit was for the weakest training provider. When ARM t
 **Scope of the gain.** Architectures simulate laboratories. The ARM subgroup was selected after inspecting results. For other providers the average improvement over local host fitting was **0.13 percentage points**. Across all 45 fits the median improvement was zero. One peer achieved **88.20%**. No independent-site experiment, network-only federated model training, personalized federated learning or privileged distillation comparison establishes a broader advantage. The protocol offers no formal privacy protection.
 
 The scientific question is whether a provider can learn useful supervision from another lab, reproduce the training decision without receiving every coefficient bit, and fall back safely when the linkage between host and network records is unreliable. The evidence for these three capabilities differs. Detection gains depend on the training site. The communication proof guarantees an identical fixed-point grouping. Recovery from pairing errors was measured under controlled disruptions. No experiment establishes generalization to independent organizations.
+
+**Current research decision.** [Section 13](#13-compact-detector-and-comparison-study) evaluates a smaller detector, the missing baselines and a controlled class-mix experiment. The original forest remains the implementation reference.
 
 **Quick navigation** · [Data](#2-data-pairing-and-experimental-units) · [Learning rule](#3-from-private-panels-to-a-training-target) · [Protocol](#4-wire-protocol-and-exact-reference) · [Proof](#5-directed-certificate-for-the-trimmed-largest-gap) · [Novelty](#6-scientific-novelty-and-claims) · [Results](#73-main-measurements) · [Faults](#8-pairing-faults-and-ablations) · [Calibration](#9-calibration-and-deployment-policy) · [Roadmap](#11-implementation-roadmap-and-research-decision) · [Reproduction](#12-reproduction-and-evidence-map)
 
@@ -529,7 +531,7 @@ For the local and peer ablations, use the same learner, same weights, same panel
 | Shared ensemble (16 trees) | Fit each provider with peer assistance and average predictions from its first 6, 5 or 5 trees in sorted lab order. This assumes full model exchange. |
 | Linkage controls | Replace whole host profiles by permutations within site after selecting one representative per component. Hold cues and the remaining sites fixed. No individual windows are separately shuffled. |
 
-The reference procedure does not average trained peer forests. The shared comparator uses multiple training corpora and extra training work, even though its deployed tree count is identical. The 156-indicator control is a specific traffic representation. Its performance does not bound all network-only methods. It exchanges summary statistics. Training a federated network-only model, personalizing a federated detector and distilling a privileged teacher remain untested.
+The reference procedure does not average trained peer forests. The shared comparator uses multiple training corpora and extra training work, even though its deployed tree count is identical. The 156-indicator control is a specific traffic representation. Its performance does not bound all network-only methods. It exchanges summary statistics. Section 13 adds network-only FL, personalization and privileged proxy distillation.
 
 ### 7.3 Main measurements
 
@@ -686,7 +688,7 @@ At inference, a single window visits one path in each of 16 trees. Cost is the s
 | Positive cue orientation | A coherent but irrelevant signature can pass both checks | Evaluate across networks with different benign TCP usage and cue reversal |
 | Disclosure through the protocol | Masks, directions, test status and stopping times can reveal site characteristics | Quantify disclosure and account for the effect of any protection on the coefficient box |
 | Transfer of a forest to the recipient | Training traffic savings do not imply small inference memory | Measure full delivery, extraction, cold-start and per-window latency on target hardware |
-| Other learning paradigms | Equal local tree counts do not cover all credible alternatives | Add matched network FL, personalized learning and privileged distillation where their inputs are available |
+| Other learning paradigms | Equal local tree counts do not cover all credible alternatives | Validate the additional §13 comparisons across independent sites |
 
 Raw records stay local in the mathematical protocol. The simulator does not implement secure aggregation, differential privacy, authenticated transport, malicious-participant tolerance or protection against inference from summaries. No classifier can be assumed robust to untrusted updates. The precision proof assumes honest, internally consistent prefixes and fixed local rows. A protection mechanism changing coefficients changes the reference teacher unless its perturbation is included in the certified interval.
 
@@ -694,7 +696,7 @@ Raw records stay local in the mathematical protocol. The simulator does not impl
 
 ### 11.1 What to build first
 
-The following layers are prospective implementation work.
+These milestones describe the reference design. Some are implemented. Consult the README for current CLI coverage.
 
 1. **Data and assignment layer.** Create a versioned schema for the network vector, syscall dictionary and owner mapping. Give each role an explicit view. Keep evaluation labels and family metadata outside training objects. Validate row counts, finite values, duplicate groups, component ownership and split digests before fitting.
 2. **Reference solver.** Implement uncompressed fixed-point teaching, both statistical checks, rank fallback, deterministic cut, run weighting and the 16-tree scorer. Reproduce the model inputs and reference metrics before adding communication optimizations. Retain the ungated variants as tests.
@@ -728,7 +730,7 @@ A new study should test whether the provider advantage persists under independen
 
 ## 12. Reproduction and evidence map
 
-The repository supplies design checks and aggregate measurements. It contains no training package, source telemetry, fitted estimators or per-fit predictions. The observed replay environment used Python 3.12.3, NumPy 2.3.5, SciPy 1.18.0 and scikit-learn 1.8.0. These versions describe one environment and do not guarantee bitwise identity across platforms.
+The reference package includes development preparation, teaching, evaluation and design checks. Source telemetry, fitted estimators and per-fit predictions are excluded. Section 13 reports separate research experiments. The observed replay environment used Python 3.12.3, NumPy 2.3.5, SciPy 1.18.0 and scikit-learn 1.8.0. These versions describe one environment and do not guarantee bitwise identity across platforms.
 
 1. Reconstruct the two traffic views and syscall counts in §2.1. Verify the ordered names, hash restrictions, owner counts and sampled panel sizes before assigning roles.
 2. Rebuild §2.2 independently. For seed 41 with ARM held out, expect 285 MIPS, 293 MIPSel and 381 x86 training programs, 57 unused adaptation programs, 12 benign calibration programs and 107 test programs (18 benign, 89 positive). Compare all digests below. They check role membership and ordering only. They cannot detect altered feature values or different sampled windows.
@@ -759,3 +761,167 @@ The repository supplies design checks and aggregate measurements. It contains no
 | 45 | mips | `fa2eee808244cdbd118ccb05e8b3312d5d6a103c6ba23f91d8ba46f920183f4e` |
 | 45 | mipsel | `eef9d7ffbcbacbb6e40f954d8640e8d8cacc7f4a382cbea6757a2880433b8542` |
 | 45 | x86 | `f489a25b6c549541bd43f3cf9ea6921b53b091d719816683dbb1e4789fad9bef` |
+
+## 13. Compact detector and comparison study
+
+### 13.1 Decision and evidence boundary
+
+**Carry forward the compact detector as the preferred size-constrained research candidate.** It averaged **90.31%** matched coverage with a median **2,267 bytes** including a threshold. A small shared forest reached **88.32%** at 2,650 bytes. Where the size constraint is immaterial, the strongest tested 16-tree ensemble reached **90.74%**. The compact detector gives up some ranking quality, and the evidence does not establish superiority across independent sites.
+
+Sections 1–12 specify the archived reference and its experiments. In the new variant every rich site builds its own groups and sends traffic histograms. The server constructs a **single common detector**. One external direction per site suffices on this benchmark. The exact progressive certificate is optional for recovering a group assignment and is outside the compact model's accuracy claim. Keep the original forest as a regression reference.
+
+All results here are exploratory. The [rotation-level measurements](../results/development_comparisons.csv) include losses, unsupported recipients and stress controls. The production evaluation command implements the reference. The following experiments were run separately. No new CLI behavior is implied. The study reuses the same development programs. Subsequent random layouts and subsamples probe sensitivity, with no independent confirmation.
+
+### 13.2 What the original comparisons missed
+
+The original single-provider lift conflated two questions. Does a peer improve one source's grouping? Can a federation aggregate useful information without moving trees? To separate these, change the supervision and hold the deployed ensemble composition fixed at 6/5/5 trees. Fit 16 per source and use the leading trees, with site predictions weighted by the tree counts. Each shared result contributes once per rotation.
+
+| Supervision | Mean single-provider coverage | Shared 16 | Shared 48 |
+|---|---:|---:|---:|
+| Local network midranks | 86.23 | 86.93 | 88.02 |
+| Continuous network cue | 85.50 | 88.60 | 89.32 |
+| Local host grouping plus cue | 86.77 | 90.69 | 90.78 |
+| Largest peer plus cue | 88.20 | **90.74** | 90.86 |
+| Both peers plus cue | **88.51** | 90.67 | **90.96** |
+| Cross-fitted privileged teacher plus cue | 85.68 | 90.17 | 90.76 |
+
+External minus local host coverage changes from +1.74 points for single fits to about −0.02 with shared trees. For 14 of the 30 non-ARM fits the local and two-peer cuts were identical. Mean disagreement across the 15 ARM fits was 8.09% of training runs. It was below 1% in each other sorted source position. Identical cuts with the same cue, learner and seed imply identical fits. Within-group rank corrections using only the common signed part of two peer projections reduced single-provider coverage to 85.53%. Continuous peer projections yielded 85.79%. These results motivate changing what the sites aggregate.
+
+**Additional baselines.** All student tasks here use the same network inputs and zero training verdicts. Only the offline stress sampler in §13.6 uses class labels to choose the source mix. The comparison family includes these concrete implementations.
+
+- **Privileged distillation.** Within each source, permute programs using the forest seed and split into four folds using NumPy array_split. For each fold train a 16-tree ExtraTrees regressor on the remaining syscall presence rows to predict the standardized cue. Use square-root feature sampling, leaf minimum two and forest seed plus fold index. Predict each held-out program once. The original student receives the sum of standardized cue and standardized out-of-fold score, then standardizes that sum. The compact student uses the two-means split of the held-out predictions. Repeat with program-mean network features to check the value of privilege. This is proxy regression distillation, with 64 additional teacher trees per site. A label-trained teacher would change the supervision budget.
+- **Network FedAvg.** Use a fixed feature map with 143 coordinates. Signed-log transform each window and center and scale by the equal-site mean and standard deviation, each run weighted equally within its site. Floor the deviation at 0.001 and clip the result $z$ to $[-5,5]$. Concatenate $z/\sqrt{39}$, 39 raw positive indicators divided by $\sqrt{39}$, 64 cosine features and an intercept. For the cosine features draw a 64 by 39 standard normal matrix using NumPy default_rng(1729). Scale its rows by 0.5, 1 or 2 for blocks of 22, 21 and 21 respectively and divide by $\sqrt{39}$. Draw 64 subsequent uniform phases in $[0,2\pi)$ and use $\cos(Wz+b)/\sqrt{32}$.
+- **Optimization and personalization.** For source $s$ with design matrix $X_s$, let $D_s$ give window $i\ell$ weight $1/(n_s m_i)$. Set $A_s=X_s^\top D_sX_s+0.001I$, $b_s=X_s^\top D_s t_s$ using the run target repeated across its windows. Start at zero. Each of 50 rounds takes five full-batch local steps with gradient $A_s w-b_s$ and step size $1/\max_s\lambda_{\max}(A_s)$. Average by source run counts. The first local update from a common nonzero iterate was checked against the pooled gradient. Solve the weighted normal equations separately for an optimization control. For personalization solve $(A_s+0.01I)w_s=b_s+0.01w_{\rm global}$. Recipient adaptation uses only reserved adaptation programs, the source transform and an adaptation-local network target. It never sees calibration or test labels.
+
+| Learner | Matched | Marginal FPR | Calibrated coverage |
+|---|---:|---:|---:|
+| Network FedAvg, continuous cue | 86.07 | 3.74 | 85.40 |
+| Network ridge, exact shared solve | 86.49 | 3.48 | 85.52 |
+| Network ridge, personalized at source | 87.14 | 3.95 | 86.46 |
+| Network ridge, personalized at recipient | 87.75 | 4.55 | 87.26 |
+| Two-peer ridge, exact shared solve | 89.68 | 4.33 | 89.35 |
+| Two-peer ridge, personalized at source | 89.83 | 4.56 | 89.33 |
+
+The fixed-map methods give controlled FL comparisons. They leave neural and supervised alternatives open. Solver costs, transfer sizes, adaptation access and hypothesis classes differ. The closest controls use the same compact representation in §13.5.
+
+### 13.3 From peer groups to a traffic-only score
+
+1. **Form proxy groups.** Use §2 and the §3.1 permutation test at each source. Require the source and its donor to pass the local check. Choose the largest passing other site by number of training programs, breaking ties in sorted order. Use that site's full signed 24-bit moment and the receiver's own presence rows in the trimmed rule. Require a nonconstant cut and the §3 provider alignment check. All 45 supported clean source decisions passed. On failure use a traffic-only two-means cut. Sort standardized run cues and maximize $(\sum_{i\le k}u_{(i)})^2/[k(n-k)]$ over distinct adjacent values, choosing the first maximum. Assign the high side to group 1. A constant cue has no directional information. Treat such a source as unavailable for deployment. This compact fallback differs from the reference forest's midranks. Screening is a heuristic under adaptive selection. The individual permutation levels do not certify the joint decision.
+2. **Agree on feature groups.** Use the 39 positive indicators $b(x)=\mathbf1\{x>0\}$. Take the union of sitewise observed binary values for each coordinate. Keep sorted coordinates exhibiting both values across the training sites. Two 39-bit presence masks per site suffice. For seed $b$ and layout repetition $r=5,\ldots,9$, generate three permutations of the retained coordinates with separate NumPy default_rng seeds $b+400+100r+1000i$ for $i=0,1,2$. For each permutation of length $d$, all $d$ cyclic positions define feature groups. At position $j$ take indices $j,j-1,\ldots,j-5$ modulo $d$. Pack their positive indicators into bits 0 through 5. There are $L=3d$ groups with 64 cells each. Every active coordinate appears 18 times. Layouts 0–4 informed development. Each repetition is one detector, with no averaging of five predictions at inference.
+3. **Count coverage and exposure separately.** Denote cell membership by $c_l(x)$. For positive proxy runs count the fraction of windows in each cell. For negative proxy runs count a cell once if any of their windows reaches it. For each site and cell form
+
+$$P_{slk}=\frac{1}{n_s^+}\sum_{i:g_i=1}\frac{1}{m_i}\sum_h\mathbf1\{c_l(x_{ih})=k\},\qquad
+A_{slk}=\frac{1}{n_s^-}\sum_{i:g_i=0}\mathbf1\{\exists h:c_l(x_{ih})=k\}.$$
+
+The clean estimates require both groups. With a single group the contrast lacks identification. A production system should abstain or apply an explicit fallback and record it. The simulation divides by the larger of one and each group count, yielding zero for an absent class. Do not renormalize $A$ to sum to one. Its sum is the mean number of occupied cells per negative run.
+
+4. **Aggregate before scoring.** Each lab sends both arrays as float32 values with one nonzero bitmap. Decode and average the two arrays separately with equal site weights to obtain $P,A$. Set $\epsilon=0.001$ and $w_{lk}=\log[(P_{lk}+\epsilon)/(A_{lk}+\epsilon)]$. Round to float32. The recipient uses $S(x)=L^{-1}\sum_l w_{l,c_l(x)}$ after quantization. It needs no host record, program ID, history or access to a peer. Apply the marginal threshold in §9 to the decoded scorer and use strict exceedance.
+
+**Why these counts belong in the objective.** Write $t=w/2$ and $F$ for its average score. Let expectations first choose a site uniformly, then a run uniformly in the specified proxy class. Jensen's inequality bounds the positive mean window loss by an average of per-cell exponentials. On the negative side, the maximum of a sum is bounded by the sum of maxima. Each per-group maximum of positive exponentials is bounded by their sum over distinct occupied cells. Consequently,
+
+$$\mathbb E_+\left[\frac1m\sum_h e^{-F(x_h)}\right]+\mathbb E_-\left[\max_h e^{F(x_h)}\right]
+\le \frac1L\sum_{lk}\left[P_{lk}e^{-t_{lk}}+A_{lk}e^{t_{lk}}\right].$$
+
+Adding $\epsilon$ to both weights gives a strictly convex separable upper bound. Differentiating gives the unique minimizer $t_{lk}=\frac12\log[(P_{lk}+\epsilon)/(A_{lk}+\epsilon)]$. Doubling preserves ranking before rounding. This is an empirical proxy-risk result. It provides no 5% operating-point guarantee. The upper bound can overcharge a run that visits many cells. The observed loss of AUC is consistent with optimizing a different target. In a separate 32-group pilot, twelve rounds reallocating cost to the highest-scoring occupied cells yielded 90.13% versus 90.25% with one exposure summary. We retained the simpler exchange.
+
+**Novelty boundary.** Grouped binary tests and log evidence have established precedent in [Özuysal et al., Fast Keypoint Recognition Using Random Ferns](https://www.cse.unr.edu/~bebis/CS491Y/Papers/Ozuysal10.pdf). Multiple-instance ferns have also appeared in [visual tracking](https://www.joca.cn/EN/abstract/abstract16029.shtml). The contribution to investigate is the specific combination of externally oriented host groups, separate fractional coverage and distinct-run exposure summaries, and a common traffic scorer with a separable risk bound. The distinction from ordinary class histograms disappears for single-window runs. No priority or publication guarantee follows from this targeted check.
+
+### 13.4 Size, precision and actual costs
+
+The on-wire scorer consists of a little-endian uint16 group count, a float64 threshold, the three base permutations as one byte per coordinate, a float32 scale, a big-bit-order nonzero bitmap and signed int8 nonzero values in group-major order. Use scale $\max|w|/127$, round to nearest even and decode by multiplying by the scale. Encode a zero array with scale zero. Regenerate all five other cyclic shifts at the receiver. The exact byte count for $L$ groups and $q$ nonzero quantized cells is $14+L+8L+q$. The schema and protocol version are assumed known. Invalid or unauthenticated messages require separate handling before deployment.
+
+For weights bounded away from scale underflow, nearest rounding alone perturbs a window average by at most half a scale unit in real arithmetic. Two scores separated by more than one scale unit retain their order under that perturbation. Closer scores may tie or flip. The bound excludes floating-point evaluation and says nothing about errors in the host teacher. Calibration uses quantized scores. Compact model serialization was decoded and the threshold and all evaluated scores checked for equality with the quantized in-memory representation. Removing redundant cyclic indices left every recorded metric unchanged.
+
+| Quantity | Measurement on 15 supported rotations × 5 layouts |
+|---|---:|
+| Delivered detector, min / median / max bytes | 2,099 / 2,267 / 2,557 |
+| Decoded index matrix, float64 weights and threshold, median bytes | 45,074 |
+| Three histogram uploads together, mean bytes | 26,470.4 |
+| Median vectorized batch scoring time per window | 0.49 µs |
+| Small forest control, encoded bytes | 2,650 |
+| Unrestricted 16-tree, one-peer forest, median encoded bytes | 104,030 |
+
+The histogram total excludes donor moments, source selection, support discovery, transport, framing and model delivery. For full fixed-point messages add the actual nonzero-mask and plane costs from §4 per donor link. Site support can be represented with two packed 39-bit masks per site. A coordinator must return the global active set if it is not already shared. The compact branch exchanges substantially more during training than the original moment-only relay. It saves **delivery bytes**. The median receiver arrays exclude execution temporaries, Python overhead and feature extraction. Timings use batch operations on the development workstation. End-device memory and single-window latency are open.
+
+For a fairer encoding comparison, use preorder traversal with a one-byte feature index and float32 threshold per internal node, or marker 255 and float32 prediction per leaf. Round split thresholds down to the nearest representable float32 when needed to preserve routing on float32 inputs. The study serialized and replayed each tree and compared its outputs with float32-rounded predictions. The forest budget adds ten bytes for a count and threshold to the measured nodes. The original 1.58 MB Python object is an unsuitable denominator for this comparison. Under these formats, the compact detector is about **46 times smaller** than the unrestricted 16-tree comparator, using the ratio of medians.
+
+### 13.5 Practical comparisons and attribution
+
+For each row, average repetitions within recipient/seed first and then average the same 15 supported rotations. The new scorer was selected after comparing pilot layouts. Five further layouts per split assess layout sensitivity. The number of statistically independent data sets remains one. All units below are percent.
+
+| Detector | Matched | Any | Window | AUC | AP | CalFPR | CalCov | CalAny |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Compact, one screened peer per site** | **90.31** | 98.84 | 91.72 | 94.97 | 94.52 | 4.34 | 89.73 | 98.79 |
+| Two peers per site | 90.25 | 98.84 | 91.72 | 94.94 | 94.51 | 4.38 | 89.65 | 98.72 |
+| Local host groups, federated counts | 89.74 | 98.05 | 91.70 | 94.95 | 94.48 | 4.30 | 89.14 | 97.96 |
+| Negative window fractions in place of exposure | 89.35 | 98.67 | 91.69 | 96.50 | 95.60 | 4.27 | 88.49 | 98.33 |
+| Average site log scores after local estimation | 90.20 | 98.84 | 91.85 | 95.12 | 94.69 | 4.54 | 89.54 | 98.65 |
+| Traffic only, above local mean SYN | 87.89 | 97.59 | 91.73 | 94.77 | 94.38 | 4.25 | 87.40 | 97.45 |
+| Traffic only, two-means SYN | 87.56 | 97.57 | 91.67 | 94.73 | 94.34 | 4.25 | 87.22 | 97.50 |
+| Cross-fitted privileged teacher | 88.19 | 97.66 | 91.78 | 94.97 | 94.50 | 4.35 | 87.58 | 97.45 |
+| Shared forest, 17 leaves per tree, peer groups alone | 88.32 | 98.22 | 91.99 | 96.05 | 95.54 | 4.99 | 88.03 | 98.33 |
+| Shared forest, unrestricted depth, one peer plus cue | 90.74 | 99.07 | 93.71 | 97.60 | 96.94 | 4.14 | 90.42 | 98.92 |
+
+The small forest uses the §7 sharing allocation and at most 17 leaves per tree. It trains only 6/5/5 trees. Pure peer groups outperformed that small forest's mixed one-peer target (86.73%), local host mix (86.78%), two-peer mix (86.71%) and continuous traffic cue (84.30%). With a larger model budget the ordering changes. The measured size comparison covers these tested encodings, with no global efficiency-optimality claim.
+
+| Source of change | Mean gain in matched points | Median gain | Wins / losses / ties |
+|---|---:|---:|---:|
+| Compact versus small group-only forest | +1.98 | +1.86 | 14 / 1 / 0 |
+| Host-assisted versus above-mean traffic | +2.41 | +2.50 | 15 / 0 / 0 |
+| Exposure versus window accounting | +0.95 | +0.66 | 15 / 0 / 0 |
+| External versus local host groups | +0.56 | +0.57 | 11 / 3 / 1 |
+| One versus two external directions | +0.05 | 0.00 | 3 / 4 / 8 |
+| Aggregating counts versus averaging site scores | +0.10 | +0.03 | 9 / 5 / 1 |
+
+Differences use unrounded scores. Counts use a numerical equality tolerance of $10^{-9}$ percentage points. The strongest consistent result concerns exposure accounting and host versus traffic supervision. The incremental benefit of aggregating counts before scoring is small. The two-peer protocol did not earn its extra coordination here. The single-peer option still uses three contributing labs in the complete system.
+
+| Recipient | Compact | Local host | Above-mean traffic | Small forest | Unrestricted forest |
+|---|---:|---:|---:|---:|---:|
+| MIPS | 92.52 | 92.08 | 90.58 | 90.31 | 92.64 |
+| MIPSel | 93.16 | 92.66 | 90.49 | 90.15 | 93.41 |
+| x86 | 85.24 | 84.50 | 82.59 | 84.50 | 86.18 |
+
+The ARM recipient remains unsupported. Its retrospective matched coverage was about 68% for the first compact layout. All calibrated ARM results are n/a. For supported recipients **29/75** compact layout fits exceeded 5% benign hits, with a maximum of 12%. Five layouts on each rotation share calibration and test programs. This count cannot be compared as independent trials with the original 14/45. An operational false-alert guarantee requires further work.
+
+### 13.6 Where importing a direction helps
+
+**Remove ARM entirely.** Recompute the active vocabulary, groups and histograms using only the other two training sites. Keep test and calibration roles unchanged. Their local host groups yield 90.36% and exchanging directions yields 90.37%, an unrounded +0.0055 points with 13 ties, two wins and no losses. Above-mean traffic reaches 89.77%. A single provider in sorted training position two, using its own host grouping and its own histogram, reaches 90.48% in the original rotations. This position changes identity by recipient. These observations rule out a general claim that all sites or all collaborations improve.
+
+**Training-mix intervention.** To separate architecture from class composition, train a single compact detector on 50 programs at each non-ARM provider. Use original source pools, the largest remaining donor at its full source size and untouched recipient partitions. The donor was also non-ARM in every such comparison. For each test rotation and provider independently permute the negative and then positive source indices, taking prefixes of the requested sizes and sorting the combined indices. Use NumPy default_rng with seed vector $[b,a,j,921,k]$, with $k=0,1,2$ initially and $3,4,5$ in the repeat. Set the layout seed to $b+900+100(k\bmod3)$. Labels determine **only the offline sampling condition** and the diagnostic proxy error. The learner uses the source's own training rows. The provider and local alternatives both check alignment, with two-means traffic fallback. Only the external rule checks the donor. Each cell averages 15 rotations × 2 providers × 3 repeats.
+
+| Positives out of 50 | Initial local | Initial external | Gain | Repeat local | Repeat external | Gain |
+|---|---:|---:|---:|---:|---:|---:|
+| 5 | 89.03 | 88.85 | −0.18 | 88.94 | 88.48 | −0.46 |
+| 25 | 87.91 | 87.44 | −0.47 | 89.15 | 89.38 | +0.23 |
+| 45 | 71.46 | **77.15** | **+5.69** | 77.17 | **81.58** | **+4.41** |
+
+At 45 positives the external method reached 77.15% and 81.58% in the two series. The initial local group error was 1.82% versus 0.04% with the external direction. A small number of incorrect group assignments can strongly perturb an estimate based on only five negatives. The first-pass matched gains by provider were +7.13 points on MIPS, +0.45 on MIPSel and +9.50 on x86. Paired rotation means gave 12 wins, one loss and two ties initially, then 11 wins, two losses and two ties. The balanced and predominantly benign conditions show why collaboration should not be assumed beneficial. A follow-up heuristic accepting the peer cut only when its high group is the majority reached 88.94%, 89.15% and 81.58% in the repeat. It was developed after seeing the initial results. It is a candidate for independent testing, with no validated deployment trigger.
+
+**Fault checks.** For the first of the five later layouts, permute whole host rows independently at selected sources using §2.3. Corrupt each singleton or pair in turn for three permutations, or all three together for three permutations. Recompute local tests, donor choice, proxy groups, summaries and thresholds. The ungated comparison always uses the largest other site. The guarded system falls back to the traffic grouping whenever local or donor evidence is insufficient.
+
+| Corrupted sources | Ungated | Screened | Traffic-only fallback |
+|---|---:|---:|---:|
+| One | 58.81 | 88.53 | 87.44 |
+| Two | 27.60 | 87.43 | 87.44 |
+| Three | 1.65 | 87.44 | 87.44 |
+
+The severe cases recover to the traffic baseline. The magnitude of collapse in this compact score reflects reliance on oriented hard groups. Do not use these interventions to predict naturally occurring mismatch rates. A reader should distinguish these source-wide faults from the single-provider experiments in §8.
+
+### 13.7 Decision before implementation
+
+Preserve the verified forest experiments as the reference. Prioritize the one-peer compact branch for a prospective, independently grouped comparison when delivery size matters. Keep the small forest, unrestricted ensemble, local-host compact detector and network-only versions in that comparison. Predeclare the class-mix hypothesis, evaluate the majority rule without tuning it on the evaluation sites, include correlated pairing errors and quantify calibration failures and end-device memory. The exposure bound and byte measurements support a concrete research direction. Replication across institutions, evidence of method-level novelty relative to the closest work, privacy analysis and a credible operating point remain open. No journal acceptance or confirmation claim is warranted.
+
+### 13.8 How to read the rotation export
+
+In [development_comparisons.csv](../results/development_comparisons.csv), one row represents one study, variant, split seed and recipient. Each metric is a percentage. Filter on supported before taking a simple mean. The first five metrics are ranking measurements in §7 order. The last three use the marginal rule. The within_rotation_count column counts fits, layout repetitions or interventions averaged inside that row. Do not use it as a weight across rotations. The same programs recur across seeds. None of the files supplies independent site-level replicates.
+
+| Study | Reading the variant names |
+|---|---|
+| bridge | The base name is supervision. rank, cue, local, one, peer and distill denote traffic ranks, cue, local host, largest donor, two donors and the cross-fitted teacher. An unprefixed result averages three providers. fed means 6/5/5 trees, personal gives the designated provider eight trees and each other provider four, and all48 averages all trees. soft, localsoft and intersect check continuous scores and within-group consensus. |
+| matched_fl | avg is FedAvg, ridge is the shared exact solution, localfit is the local exact solution, private and privateavg are source personalization from the corresponding shared solution, and adapt uses the recipient adaptation partition. hybrid combines standardized cue and cue midranks. |
+| selection | one is the proposed compact branch. dual uses up to two screened donors. local keeps the same pooled histograms with locally derived cuts. net, sign and rank use two-means, above-mean and above-median-rank traffic splits. distill and traffic_teacher use host and network proxy teachers. window changes negative accounting and vote averages independently computed site log scores before quantization. bad and raw encode screened and unscreened faults with the number of disrupted sites appended. |
+| selection subsets | src0, src1 and src2 index sorted training sites. They contribute only their own histogram. The one variant still uses a donor direction. The pair prefix keeps the two later sites. In pair_two_sites they exchange directions. For supported rotations only, position zero is ARM. |
+| challenger | kmeans and far cluster syscall presence using ten-start k-means and farthest-point initialization respectively. refit reassigns by nearest local centroid once. choice compares the worst leave-one-out normalized squared-distance margin of the candidate groups. majority takes the external cut only when its high group exceeds half the source. |
+| budget | compact_pair uses the largest donor's hard groups alone in the small forest. compact_one adds the cue. full_one removes the leaf cap. binary and continuous use network-only k-means over standardized run means of presence and signed-log traffic. |
+| scarcity | The first number is the local training count and the final number is the sorted provider position. Sources are sampled without replacement irrespective of family. The donor keeps its original data. |
+| enrichment and margin | The first number is the number of positives out of 50. gate and localgate are the checked external and local cuts. peer and local omit alignment screening. anchor transfers the midpoint between the donor's two projected groups. anchorgate also checks its alignment. The repeat adds centroid, margin and majority diagnostics. Each row averages two providers and three subsamples. Unsupported rotations were skipped for these diagnostics. |

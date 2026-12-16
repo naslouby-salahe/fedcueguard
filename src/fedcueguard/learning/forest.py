@@ -58,3 +58,25 @@ def shared_ensemble(fits: Mapping[RotationLab, FloatMatrix]) -> FloatVector:
     parts = [_shared_trees(provider) * matrix[1] for provider, matrix in fits.items()]
     combined: FloatVector = np.sum(parts, axis=0, dtype=np.float64)
     return combined / total
+
+
+@step
+def cross_fitted_scores(
+    features: FloatMatrix, cue: FloatVector, provider: RotationLab
+) -> FloatVector:
+    from sklearn.ensemble import ExtraTreesRegressor
+
+    rules = study_config().forest
+    seed = _random_state(provider)
+    order = np.random.default_rng(seed).permutation(cue.size)
+    predicted = np.zeros_like(cue)
+    for fold, held in enumerate(np.array_split(order, study_config().compact.teacher_folds)):
+        kept = np.setdiff1d(np.arange(cue.size), held)
+        model = ExtraTreesRegressor(
+            n_estimators=rules.trees,
+            max_features=rules.features_per_split,
+            min_samples_leaf=rules.leaf_windows,
+            random_state=seed + fold,
+        )
+        predicted[held] = model.fit(features[kept], cue[kept]).predict(features[held])
+    return predicted

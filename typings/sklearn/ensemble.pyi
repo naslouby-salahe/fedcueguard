@@ -15,6 +15,6 @@ class ExtraTreesRegressor:
         self,
         samples: NDArray[np.float64],
         targets: NDArray[np.float64],
-        sample_weight: NDArray[np.float64],
+        sample_weight: NDArray[np.float64] | None = None,
     ) -> Self: ...
     def predict(self, samples: NDArray[np.float64]) -> NDArray[np.float64]: ...

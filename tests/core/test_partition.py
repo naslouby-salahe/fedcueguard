@@ -1,7 +1,13 @@
 import numpy as np
 import pytest
 
-from fedcueguard.core.partition import gap_cut
+from fedcueguard.core.partition import (
+    above_mean_groups,
+    above_median_groups,
+    gap_cut,
+    traffic_groups,
+)
+from fedcueguard.types import DataIntegrityError
 
 
 def _cut(scores: list[int]) -> list[float]:
@@ -32,3 +38,18 @@ def test_membership_follows_the_row_whatever_order_the_rows_arrive_in() -> None:
 @pytest.mark.parametrize("scores", [[3], [], [2, 2, 2]])
 def test_nothing_to_split_gives_every_row_one_half(scores: list[int]) -> None:
     assert _cut(scores) == [0.5] * len(scores)
+
+
+def test_traffic_fallback_minimizes_within_group_error() -> None:
+    np.testing.assert_array_equal(
+        traffic_groups(np.array([0.0, 8.0, 1.0, 2.0, 9.0])), [0, 1, 0, 0, 1]
+    )
+    with pytest.raises(DataIntegrityError):
+        traffic_groups(np.zeros(4))
+
+
+def test_the_traffic_rules_split_at_the_mean_and_at_the_median_rank() -> None:
+    cue = np.array([0.0, 1.0, 2.0, 3.0, 14.0])
+    np.testing.assert_array_equal(above_mean_groups(cue), [0, 0, 0, 0, 1])
+    np.testing.assert_array_equal(above_median_groups(cue), [0, 0, 1, 1, 1])
+    np.testing.assert_array_equal(above_median_groups(np.array([1.0, 1.0, 2.0, 2.0])), [0, 0, 1, 1])

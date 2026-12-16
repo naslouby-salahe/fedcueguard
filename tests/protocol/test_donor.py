@@ -1,0 +1,137 @@
+import numpy as np
+import pytest
+
+from fedcueguard.core.moments import fixed_point_moment
+from fedcueguard.core.partition import (
+    above_mean_groups,
+    above_median_groups,
+    gap_cut,
+    traffic_groups,
+)
+from fedcueguard.protocol.donor import (
+    DonorField,
+    ProxyGroups,
+    SiteView,
+    guarded_group,
+    proxy_groups,
+)
+from fedcueguard.types import (
+    Accounting,
+    Architecture,
+    CompactVariant,
+    FloatMatrix,
+    FloatVector,
+    GroupRule,
+    ItemCount,
+    Rotation,
+    Seed,
+    TargetSource,
+)
+
+ROTATION = Rotation(seed=Seed(41), recipient=Architecture.ARM)
+LABS = (Architecture.MIPS, Architecture.MIPSEL, Architecture.X86)
+
+
+def _lab(programs: int, strength: float, seed: int) -> tuple[FloatVector, FloatMatrix]:
+    generator = np.random.default_rng(seed)
+    hosts = generator.integers(0, 2, size=(programs, 4)).astype(np.float64)
+    return strength * hosts[:, 0] + generator.random(programs), hosts
+
+
+def _views(sizes: tuple[int, int, int], strength: float = 5.0) -> list[SiteView]:
+    views: list[SiteView] = []
+    for seed, (lab, size) in enumerate(zip(LABS, sizes, strict=True)):
+        cue, hosts = _lab(size, strength, seed)
+        views.append(SiteView(lab, cue, hosts, fixed_point_moment(cue, hosts)))
+    return views
+
+
+def guarded_groups(
+    views: list[SiteView], passed: frozenset[Architecture], rotation: Rotation, count: ItemCount
+) -> list[ProxyGroups]:
+    field = DonorField(views, passed, rotation)
+    return [guarded_group(site, field, count) for site in views]
+
+
+def test_a_site_takes_the_largest_other_site_that_passed_its_own_check() -> None:
+    views = _views((60, 70, 90))
+    found = guarded_groups(views, frozenset(LABS), ROTATION, ItemCount(1))
+    assert [item.decision.donors for item in found] == [
+        (Architecture.X86,),
+        (Architecture.X86,),
+        (Architecture.MIPSEL,),
+    ]
+    assert all(item.decision.source is TargetSource.PARTITION for item in found)
+    np.testing.assert_array_equal(found[0].groups, views[0].hosts[:, 0])
+
+
+def test_two_donors_are_used_in_order_of_size() -> None:
+    found = guarded_groups(_views((60, 70, 90)), frozenset(LABS), ROTATION, ItemCount(2))
+    assert found[0].decision.donors == (Architecture.X86, Architecture.MIPSEL)
+
+
+def test_a_site_that_failed_its_own_check_gets_no_donor_and_uses_its_traffic() -> None:
+    views = _views((60, 70, 90))
+    passed = frozenset({Architecture.MIPSEL, Architecture.X86})
+    found = guarded_groups(views, passed, ROTATION, ItemCount(1))
+    assert found[0].decision.donors == ()
+    assert found[0].decision.source is TargetSource.NO_PEER
+    np.testing.assert_array_equal(found[0].groups, traffic_groups(views[0].cue))
+    assert found[1].decision.donors == (Architecture.X86,)
+
+
+def test_a_donor_that_the_local_traffic_does_not_support_is_rejected() -> None:
+    views = _views((60, 70, 90), strength=0.0)
+    found = guarded_groups(views, frozenset(LABS), ROTATION, ItemCount(1))
+    assert all(item.decision.source is TargetSource.REJECTED for item in found)
+    np.testing.assert_array_equal(found[0].groups, traffic_groups(views[0].cue))
+
+
+def _variant(rule: GroupRule, donors: int = 0) -> CompactVariant:
+    return CompactVariant(rule=rule, accounting=Accounting.EXPOSURE, donors=ItemCount(donors))
+
+
+def _means(views: list[SiteView]) -> list[FloatMatrix]:
+    return [np.stack([view.cue, view.cue**2], axis=1) for view in views]
+
+
+def test_the_donor_variant_reports_which_sites_took_a_supported_donor() -> None:
+    views = _views((60, 70, 90))
+    field = DonorField(views, frozenset({Architecture.MIPSEL, Architecture.X86}), ROTATION)
+    found = proxy_groups(field, _variant(GroupRule.DONOR, 1), _means(views))
+    assert [item.accepted for item in found] == [0, 1, 1]
+    np.testing.assert_array_equal(found[0].groups, traffic_groups(views[0].cue))
+
+
+def _alone(rule: GroupRule, view: SiteView) -> FloatVector:
+    match rule:
+        case GroupRule.LOCAL_HOST:
+            return gap_cut(view.hosts.astype(np.int64) @ view.moment)
+        case GroupRule.TWO_MEANS:
+            return traffic_groups(view.cue)
+        case GroupRule.ABOVE_MEAN:
+            return above_mean_groups(view.cue)
+        case _:
+            return above_median_groups(view.cue)
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [GroupRule.LOCAL_HOST, GroupRule.TWO_MEANS, GroupRule.ABOVE_MEAN, GroupRule.ABOVE_MEDIAN],
+)
+def test_the_donor_free_rules_use_only_the_site_itself(rule: GroupRule) -> None:
+    views = _views((60, 70, 90))
+    field = DonorField(views, frozenset(LABS), ROTATION)
+    found = proxy_groups(field, _variant(rule), _means(views))
+    for view, item in zip(views, found, strict=True):
+        np.testing.assert_array_equal(item.groups, _alone(rule, view))
+        assert item.accepted == 0
+
+
+@pytest.mark.parametrize("rule", [GroupRule.PRIVILEGED_TEACHER, GroupRule.TRAFFIC_TEACHER])
+def test_a_teacher_rule_gives_binary_groups_of_the_site_size(rule: GroupRule) -> None:
+    views = _views((60, 70, 90))
+    field = DonorField(views, frozenset(LABS), ROTATION)
+    for view, item in zip(views, proxy_groups(field, _variant(rule), _means(views)), strict=True):
+        assert item.groups.shape == view.cue.shape
+        assert np.all(np.isin(item.groups, [0.0, 1.0]))

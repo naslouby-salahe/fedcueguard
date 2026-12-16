@@ -7,7 +7,7 @@ from typing import Annotated, ClassVar, NewType, Self
 import numpy as np
 from annotated_types import MinLen
 from numpy.typing import NDArray
-from pydantic import BaseModel, ConfigDict, GetCoreSchemaHandler
+from pydantic import BaseModel, ConfigDict, GetCoreSchemaHandler, model_validator
 from pydantic_core import CoreSchema, core_schema
 
 DatasetName = NewType("DatasetName", str)
@@ -20,6 +20,10 @@ OperationName = NewType("OperationName", str)
 ProgramHash = NewType("ProgramHash", str)
 LibraryVersion = NewType("LibraryVersion", str)
 CommitId = NewType("CommitId", str)
+MaskBytes = NewType("MaskBytes", bytes)
+PlaneBytes = NewType("PlaneBytes", bytes)
+UploadBytes = NewType("UploadBytes", bytes)
+DetectorBytes = NewType("DetectorBytes", bytes)
 
 
 class FedCueGuardError(Exception):
@@ -205,6 +209,58 @@ class AcceleratorError(FedCueGuardError):
     pass
 
 
+class ProtocolError(FedCueGuardError):
+    pass
+
+
+class PlaneCount(PositiveInt):
+    pass
+
+
+class Repetition(NonNegativeInt):
+    pass
+
+
+class CellBits(PositiveInt):
+    pass
+
+
+class CycleCount(PositiveInt):
+    pass
+
+
+class LayoutCount(PositiveInt):
+    pass
+
+
+class LevelBits(PositiveInt):
+    pass
+
+
+class FoldCount(PositiveInt):
+    pass
+
+
+class Smoothing(PositiveFloat):
+    pass
+
+
+class SeedStride(PositiveInt):
+    pass
+
+
+class PairLimit(NonNegativeInt):
+    pass
+
+
+class MeanBytes(NonNegativeFloat):
+    pass
+
+
+class MeanRounds(NonNegativeFloat):
+    pass
+
+
 class FrozenRecord(BaseModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True, extra="forbid")
 
@@ -222,6 +278,7 @@ class Membership(float, Enum):
 
 class Unit(IntEnum):
     BYTES_PER_GIBIBYTE = 1073741824
+    BITS_PER_BYTE = 8
     DECADE = 10
 
 
@@ -271,6 +328,7 @@ class SciencePackage(StrEnum):
     CORE = "core"
     EXPERIMENT = "experiment"
     LEARNING = "learning"
+    PROTOCOL = "protocol"
 
 
 class CachedStage(StrEnum):
@@ -278,6 +336,8 @@ class CachedStage(StrEnum):
     SENDERS = "senders"
     TEACHING = "teaching"
     FITS = "fits"
+    EXCHANGES = "exchanges"
+    COMPACT = "compact"
     TARGETS = "rule_targets"
 
 
@@ -288,6 +348,22 @@ class ComparisonRule(StrEnum):
     LOCAL_RANKS = "local_traffic_ranks"
     TRAFFIC_SUMMARIES = "traffic_summaries"
     SHARED_ENSEMBLE = "shared_ensemble"
+
+
+class GroupRule(StrEnum):
+    DONOR = "donor"
+    LOCAL_HOST = "local_host"
+    TWO_MEANS = "two_means"
+    ABOVE_MEAN = "above_mean"
+    ABOVE_MEDIAN = "above_median"
+    PRIVILEGED_TEACHER = "privileged_teacher"
+    TRAFFIC_TEACHER = "traffic_teacher"
+
+
+class Accounting(StrEnum):
+    EXPOSURE = "exposure"
+    WINDOW = "window"
+    VOTE = "vote"
 
 
 class OperatingPoint(StrEnum):
@@ -305,6 +381,27 @@ class Metric(StrEnum):
     FALSE_ALERTS = "false_alerts"
     COVERAGE = "coverage"
     ANY_HIT = "any_hit"
+
+
+class ExchangePolicy(StrEnum):
+    PROGRESSIVE = "progressive"
+    ONE_SHOT_FULL = "one_shot_full"
+    ONE_SHOT_SHORT = "one_shot_short"
+
+
+class WireField(StrEnum):
+    MASK = "mask"
+    PLANE = "plane"
+    UPLOAD = "upload"
+    DETECTOR = "detector"
+
+
+class WireFormat(StrEnum):
+    COUNT = "<u2"
+    THRESHOLD = "<f8"
+    SINGLE = "<f4"
+    LEVEL = "i1"
+    COLUMN = "u1"
 
 
 class FeatureSampling(StrEnum):
@@ -386,6 +483,8 @@ class LogEvent(StrEnum):
     TARGETS_BUILT = "targets_built"
     DETECTORS_EVALUATED = "detectors_evaluated"
     RULE_SUMMARY = "rule_summary"
+    EXCHANGES_COMPLETED = "exchanges_completed"
+    COMPACT_EVALUATED = "compact_evaluated"
     RESULT_REUSED = "result_reused"
     RESULT_UNREADABLE = "result_unreadable"
     CODE_HASHED = "code_hashed"
@@ -411,6 +510,9 @@ class LogField(StrEnum):
     FALLBACKS = "fallbacks"
     SUPPORTED = "supported"
     RULE = "rule"
+    POLICY = "policy"
+    MEAN_BYTES = "mean_bytes"
+    MEAN_ROUNDS = "mean_rounds"
     CALIBRATED_COVERAGE = "calibrated_coverage"
     FALSE_ALERTS = "false_alerts"
     MEAN_COVERAGE = "mean_coverage"
@@ -452,6 +554,8 @@ class ArtifactName(StrEnum):
     SCREEN_REPORT = "senders.json"
     TEACHING_REPORT = "teaching.json"
     EVALUATION_REPORT = "evaluation.json"
+    EXCHANGE_REPORT = "exchange.json"
+    COMPACT_REPORT = "compact.json"
 
 
 class ReservedPrefix(StrEnum):
@@ -477,6 +581,9 @@ type LogFields = Mapping[
     | Percent
     | Share
     | ComparisonRule
+    | ExchangePolicy
+    | MeanBytes
+    | MeanRounds
     | Gibibytes
     | DeviceName
     | FileDigest
@@ -492,6 +599,9 @@ type TableArrays = Mapping[PreparedTable, NDArray[np.generic]]
 type FloatMatrix = NDArray[np.float64]
 type FloatVector = NDArray[np.float64]
 type IntVector = NDArray[np.int64]
+type Int8Vector = NDArray[np.int8]
+type IntMatrix = NDArray[np.int64]
+type BoolMatrix = NDArray[np.bool_]
 type BoolVector = NDArray[np.bool_]
 type WindowMatrix = NDArray[np.float32]
 type Components = tuple[tuple[ProgramIndex, ...], ...]
@@ -517,6 +627,18 @@ class RotationLab(FrozenRecord):
     def lab_position(self) -> ItemCount:
         trained = [lab for lab in Architecture if lab is not self.rotation.recipient]
         return ItemCount(trained.index(self.lab))
+
+
+class CompactVariant(FrozenRecord):
+    rule: GroupRule
+    accounting: Accounting
+    donors: ItemCount
+
+    @model_validator(mode="after")
+    def donors_only_for_the_donor_rule(self) -> Self:
+        if (self.rule is GroupRule.DONOR) != (self.donors > 0):
+            raise ValueError("Only the donor rule names a positive number of donors")
+        return self
 
 
 @dataclass(frozen=True, slots=True)

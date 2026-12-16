@@ -8,7 +8,7 @@ FedCueGuard studies how a laboratory can train a malware detector with help from
 
 > **Research status**
 >
-> This repository contains the research specification, exploratory results and a partial implementation. The commands below cover data preparation, the group-disjoint splits, the sender check, the training targets and the forest detectors, calibrated and measured on development data next to five comparison methods. The progressive protocol and its certificate, the release of a calibrated model, the bootstrap ranges and the fault studies are not implemented yet. No training data, model weights or experiment outputs are included here.
+> This repository contains the research specification, exploratory results and a partial implementation. The commands below cover data preparation, the group-disjoint splits, the sender check, the training targets and the forest detectors, calibrated and measured on development data next to five comparison methods. The reference exchange checks compare progressive and fixed-precision messages. Model release, bootstrap ranges and fault studies remain outside the evaluation command. The repository includes aggregate research results. Training data and model weights are excluded.
 
 ## The research question
 
@@ -88,7 +88,19 @@ Using the independent benign calibration panels, the reference model reached **8
 
 The study used known benign calibration data and a development-informed assumption about SYN activity. Generated benign workloads, repeated use of programs across seeds, and the concentration of positive examples in one family limit generalization. ARM as a **recipient** lacked enough calibration groups and was excluded from the supported mean. ARM as a **training provider** is included.
 
-Network-only federated model training, personalized federated learning and privileged distillation remain untested. Keeping telemetry local provides no formal privacy guarantee.
+### Compact detector study
+
+The [follow-up study](docs/FINAL_RESEARCH_DESIGN.md#13-compact-detector-and-comparison-study) compares network FedAvg, personalization, privileged distillation, model sharing and a compact detector. Each source uses one screened donor to form training groups. The detector learns how often a traffic pattern occurs in positive windows and how often it appears **at least once** in a negative run.
+
+| Development comparison | Matched coverage | Encoded bytes, median |
+|---|---:|---:|
+| Compact detector | 90.31% | 2,267 |
+| Small shared forest | 88.32% | 2,650 |
+| Unrestricted shared forest with one donor per source | 90.74% | 104,030 |
+
+The compact detector had lower AUC and average precision than either forest. Its gains over local host grouping nearly vanished when ARM was removed. In a separate non-ARM simulation with 45 positives among 50 training programs, external guidance improved coverage by 5.69 points and 4.41 points in a repeat. The effect did not persist across all class mixes.
+
+These [rotation-level results](results/development_comparisons.csv) come from exploratory experiments outside the reference CLI. Training summaries have no formal privacy guarantee.
 
 ## Read the design
 

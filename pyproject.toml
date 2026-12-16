@@ -21,6 +21,8 @@ dependencies = [
   "numpy>=2,<3",
   "pydantic-core>=2.50.5",
   "scikit-learn>=1.8,<1.9",
+  "scipy>=1.16,<2",
+  "threadpoolctl>=3.8.0",
 ]
 
 [project.scripts]
@@ -76,7 +78,7 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "C90", "PL", "PERF", "RUF",
   "TID253", "TRY002", "TRY201", "TRY203", "TRY400", "TRY401"]
 
 [tool.ruff.lint.flake8-tidy-imports]
-banned-module-level-imports = ["sklearn", "torch"]
+banned-module-level-imports = ["scipy", "sklearn", "torch"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
@@ -118,6 +120,7 @@ layers = [
   "fedcueguard.cli",
   "(fedcueguard.reporting)",
   "fedcueguard.experiment",
+  "fedcueguard.protocol",
   "fedcueguard.core | fedcueguard.datasets | fedcueguard.evaluation | fedcueguard.learning",
   "fedcueguard.runtime",
   "fedcueguard.paths",

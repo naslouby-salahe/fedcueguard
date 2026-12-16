@@ -1,0 +1,47 @@
+from fedcueguard.datasets.programs import Programs
+from fedcueguard.datasets.splits import SplitReport
+from fedcueguard.experiment.compact import evaluate_compact
+from fedcueguard.experiment.evaluate import evaluate_detectors
+from fedcueguard.experiment.exchange import run_exchanges
+from fedcueguard.experiment.screen import screen_senders
+from fedcueguard.experiment.teach import TeachingReport, teach_providers
+from fedcueguard.paths import (
+    compact_report_path,
+    evaluation_report_path,
+    exchange_report_path,
+    screen_report_path,
+    teaching_report_path,
+)
+from fedcueguard.runtime.logs import stage
+from fedcueguard.runtime.storage import write_record
+
+
+@stage
+def screen_study(programs: Programs, splits_report: SplitReport) -> None:
+    write_record(screen_report_path(), screen_senders(programs, splits_report))
+
+
+@stage
+def teach_study(programs: Programs, splits_report: SplitReport) -> TeachingReport:
+    senders = screen_senders(programs, splits_report)
+    teaching = teach_providers(programs, splits_report, senders)
+    write_record(teaching_report_path(), teaching)
+    return teaching
+
+
+@stage
+def evaluate_study(programs: Programs, splits_report: SplitReport) -> None:
+    teaching = teach_study(programs, splits_report)
+    write_record(evaluation_report_path(), evaluate_detectors(programs, splits_report, teaching))
+
+
+@stage
+def exchange_study(programs: Programs, splits_report: SplitReport) -> None:
+    teaching = teach_study(programs, splits_report)
+    write_record(exchange_report_path(), run_exchanges(programs, splits_report, teaching))
+
+
+@stage
+def compact_study(programs: Programs, splits_report: SplitReport) -> None:
+    senders = screen_senders(programs, splits_report)
+    write_record(compact_report_path(), evaluate_compact(programs, splits_report, senders))

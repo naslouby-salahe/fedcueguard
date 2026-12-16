@@ -30,6 +30,14 @@ def evaluation_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.EVALUATION_REPORT
 
 
+def exchange_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.EXCHANGE_REPORT
+
+
+def compact_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.COMPACT_REPORT
+
+
 def split_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.SPLIT_REPORT
 

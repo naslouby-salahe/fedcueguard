@@ -70,7 +70,7 @@ def _digest(array: np.ndarray) -> str:
     return hashlib.sha256(np.ascontiguousarray(array).tobytes()).hexdigest()
 
 
-def _arrays(programs: list[Program]) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
+def program_arrays(programs: list[Program]) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
     profiles = np.eye(1 + max(item.profile for item in programs))
     table = {
         "md5": np.array([item.name for item in programs]),
@@ -89,7 +89,7 @@ def _arrays(programs: list[Program]) -> tuple[dict[str, np.ndarray], dict[str, n
 
 
 def contract(programs: list[Program]) -> dict[str, object]:
-    table, windows = _arrays(programs)
+    table, windows = program_arrays(programs)
     order = np.argsort(table["md5"])
     rank = np.argsort(order)
     ordered = windows["W"][np.argsort(rank[windows["who"]], kind="stable")]
@@ -139,7 +139,7 @@ def write_tables(
     settings: dict[str, object],
     damage: Callable[[Arrays, Arrays], None] | None = None,
 ) -> None:
-    table, windows = _arrays(programs)
+    table, windows = program_arrays(programs)
     if damage is not None:
         damage(table, windows)
     source: dict[str, dict[str, str]] = {}
@@ -193,6 +193,27 @@ def settings(
             "indicator_quantiles": [0.25, 0.5, 0.75],
         },
         "calibration": {"alert_rate": 0.05, "excess_probability": 0.05},
+        "protocol": {"initial_planes": 4, "short_planes": 8, "refinement_limit": 20000},
+        "compact": {
+            "cell_bits": 6,
+            "cycles": 3,
+            "first_layout": 5,
+            "layouts": 2,
+            "seed_offset": 400,
+            "layout_stride": 100,
+            "cycle_stride": 1000,
+            "smoothing": 0.001,
+            "level_bits": 8,
+            "teacher_folds": 4,
+            "variants": [
+                {"rule": "donor", "accounting": "exposure", "donors": 1},
+                {"rule": "local_host", "accounting": "exposure", "donors": 0},
+                {"rule": "donor", "accounting": "window", "donors": 1},
+                {"rule": "donor", "accounting": "vote", "donors": 1},
+                {"rule": "two_means", "accounting": "exposure", "donors": 0},
+                {"rule": "traffic_teacher", "accounting": "exposure", "donors": 0},
+            ],
+        },
         "split": {
             "similarity": 0.99,
             "norm_floor": 1e-12,

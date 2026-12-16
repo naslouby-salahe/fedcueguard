@@ -1,0 +1,145 @@
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+
+from fedcueguard.config import study_config
+from fedcueguard.learning.ferns import Quantized, cell_ids, project, score_windows
+from fedcueguard.protocol.wire import unpack_bits
+from fedcueguard.runtime.logs import step
+from fedcueguard.types import (
+    DetectorBytes,
+    FloatMatrix,
+    FloatVector,
+    IntMatrix,
+    ItemCount,
+    MaskBytes,
+    ProtocolError,
+    ScoreValue,
+    Unit,
+    UploadBytes,
+    WireField,
+    WireFormat,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Detector:
+    layout: IntMatrix
+    levels: Quantized
+    threshold: ScoreValue | None
+
+
+def _bitmap_bytes(count: ItemCount) -> ItemCount:
+    return ItemCount(-(-count // Unit.BITS_PER_BYTE))
+
+
+@step
+def encode_upload(summary: FloatMatrix) -> UploadBytes:
+    flat = np.ravel(summary)
+    used = np.not_equal(flat, 0)
+    values = np.asarray(flat[used], dtype=WireFormat.SINGLE)
+    return UploadBytes(np.packbits(used).tobytes() + values.tobytes())
+
+
+@step
+def decode_upload(data: UploadBytes, cells: ItemCount) -> FloatMatrix:
+    size = ItemCount(2 * cells)
+    head = _bitmap_bytes(size)
+    if len(data) < head:
+        raise ProtocolError(f"The upload is shorter than its bitmap: {len(data)} bytes")
+    used = np.asarray(unpack_bits(MaskBytes(data[:head]), size, WireField.UPLOAD), dtype=np.bool_)
+    marks = np.count_nonzero(used)
+    width = np.dtype(WireFormat.SINGLE).itemsize
+    if len(data) - head != width * marks:
+        raise ProtocolError(f"The upload has {len(data) - head} value bytes for {marks} marks")
+    values = np.frombuffer(data, dtype=WireFormat.SINGLE, offset=head)
+    decoded = np.zeros(size, dtype=np.float64)
+    decoded[used] = values
+    return decoded.reshape(2, cells)
+
+
+@step
+def aggregate_uploads(uploads: Sequence[UploadBytes], cells: ItemCount) -> FloatMatrix:
+    return np.mean([decode_upload(upload, cells) for upload in uploads], axis=0)
+
+
+def _levels_bytes(levels: Quantized) -> DetectorBytes:
+    scale = np.asarray(levels.scale, dtype=WireFormat.SINGLE).tobytes()
+    used = np.not_equal(levels.codes, 0)
+    return DetectorBytes(scale + np.packbits(used).tobytes() + levels.codes[used].tobytes())
+
+
+@step
+def encode_detector(detector: Detector) -> DetectorBytes:
+    groups = len(detector.layout.T)
+    columns = detector.layout[0, :]
+    if np.any(columns > np.iinfo(WireFormat.COLUMN).max):
+        raise ProtocolError("A column index does not fit one byte")
+    threshold = math.inf if detector.threshold is None else detector.threshold
+    header = np.asarray(groups, dtype=WireFormat.COUNT).tobytes()
+    header += np.asarray(threshold, dtype=WireFormat.THRESHOLD).tobytes()
+    cycles = np.asarray(columns, dtype=WireFormat.COLUMN).tobytes()
+    return DetectorBytes(header + cycles + _levels_bytes(detector.levels))
+
+
+def _need(data: DetectorBytes, length: ItemCount) -> None:
+    if len(data) < length:
+        raise ProtocolError(f"The detector is truncated: {len(data)} of {length} bytes")
+
+
+def _threshold(value: np.float64) -> ScoreValue | None:
+    if np.isnan(value):
+        raise ProtocolError("The detector threshold is not a number")
+    return None if np.isinf(value) else ScoreValue(value.item())
+
+
+def _layout(columns: IntMatrix) -> IntMatrix:
+    bits = study_config().compact.cell_bits
+    return np.stack([np.roll(columns, shift, axis=1).ravel() for shift in range(bits)])
+
+
+def _levels(data: DetectorBytes, start: ItemCount, cells: ItemCount) -> Quantized:
+    _need(data, ItemCount(start + np.dtype(WireFormat.SINGLE).itemsize))
+    raw = np.frombuffer(data, dtype=WireFormat.SINGLE, count=1, offset=start)
+    scale = np.float32(np.asarray(raw, dtype=np.float32).item(0))
+    if not np.isfinite(scale) or scale < 0:
+        raise ProtocolError(f"The detector scale is invalid: {scale}")
+    first = ItemCount(start + np.dtype(WireFormat.SINGLE).itemsize)
+    last = ItemCount(first + _bitmap_bytes(cells))
+    _need(data, last)
+    marks = unpack_bits(MaskBytes(data[first:last]), cells, WireField.DETECTOR)
+    used = np.asarray(marks, dtype=np.bool_)
+    values = np.frombuffer(data, dtype=WireFormat.LEVEL, offset=last)
+    if values.size != np.count_nonzero(used):
+        raise ProtocolError(
+            f"The detector holds {values.size} levels for {np.count_nonzero(used)} marks"
+        )
+    codes = np.zeros(cells, dtype=np.int8)
+    codes[used] = values
+    return Quantized(scale, codes)
+
+
+@step
+def decode_detector(data: DetectorBytes) -> Detector:
+    rules = study_config().compact
+    width = ItemCount(np.dtype(WireFormat.COUNT).itemsize)
+    head = ItemCount(width + np.dtype(WireFormat.THRESHOLD).itemsize)
+    _need(data, head)
+    groups = int.from_bytes(data[:width], "little")
+    raw = np.frombuffer(data, dtype=WireFormat.THRESHOLD, count=1, offset=width)
+    threshold = np.asarray(raw, dtype=np.float64).item(0)
+    if groups % rules.cycles:
+        raise ProtocolError(f"{groups} groups do not divide into {rules.cycles} cycles")
+    _need(data, ItemCount(head + groups))
+    columns = np.frombuffer(data, dtype=WireFormat.COLUMN, count=groups, offset=head)
+    levels = _levels(data, ItemCount(head + groups), ItemCount(groups << rules.cell_bits))
+    layout = _layout(np.asarray(columns, dtype=np.int64).reshape(rules.cycles, -1))
+    return Detector(layout, levels, _threshold(np.float64(threshold)))
+
+
+@step
+def detector_scores(detector: Detector, windows: FloatMatrix) -> FloatVector:
+    ids = cell_ids(project(windows, detector.layout))
+    return score_windows(ids, detector.levels.values())

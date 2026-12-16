@@ -11,26 +11,37 @@ from fedcueguard.types import (
     ArtifactName,
     BlockRows,
     CallCount,
+    CellBits,
     ColumnIndex,
+    CompactVariant,
     ConfigurationError,
+    CycleCount,
     DatasetName,
     DirectoryName,
     FeatureSampling,
     FileDigest,
     FileName,
+    FoldCount,
     FractionBits,
     FrozenRecord,
     IntervalSeconds,
     ItemCount,
+    LayoutCount,
     LeafWindows,
+    LevelBits,
     LogRetention,
     ManifestDigests,
     NormFloor,
+    PairLimit,
     PassingRows,
     PermutationCount,
+    PlaneCount,
     PreparedTable,
+    Repetition,
     Seed,
+    SeedStride,
     Share,
+    Smoothing,
     SpreadFloor,
     SupportMinimum,
     Switch,
@@ -126,6 +137,26 @@ class CalibrationRules(FrozenRecord):
     excess_probability: Share
 
 
+class ProtocolRules(FrozenRecord):
+    initial_planes: PlaneCount
+    short_planes: PlaneCount
+    refinement_limit: PairLimit
+
+
+class CompactRules(FrozenRecord):
+    cell_bits: CellBits
+    teacher_folds: FoldCount
+    cycles: CycleCount
+    first_layout: Repetition
+    layouts: LayoutCount
+    seed_offset: Seed
+    layout_stride: SeedStride
+    cycle_stride: SeedStride
+    smoothing: Smoothing
+    level_bits: LevelBits
+    variants: Annotated[tuple[CompactVariant, ...], MinLen(1)]
+
+
 class StudyConfig(FrozenRecord):
     dataset: DatasetName
     tables: DevelopmentTables
@@ -138,7 +169,16 @@ class StudyConfig(FrozenRecord):
     forest: ForestRules
     evaluation: EvaluationRules
     calibration: CalibrationRules
+    protocol: ProtocolRules
+    compact: CompactRules
     expected_manifests: Annotated[ManifestDigests, MinLen(1)]
+
+    @model_validator(mode="after")
+    def refuse_more_planes_than_a_coefficient_has(self) -> Self:
+        planes = (self.protocol.initial_planes, self.protocol.short_planes)
+        if max(planes) > self.teacher.fraction_bits:
+            raise ValueError("planes cannot exceed fraction_bits")
+        return self
 
 
 def load_config[Record: FrozenRecord](path: Path, model: type[Record]) -> Record:

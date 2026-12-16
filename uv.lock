@@ -332,7 +332,9 @@ dependencies = [
     { name = "pydantic-core" },
     { name = "pyyaml" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "structlog" },
+    { name = "threadpoolctl" },
     { name = "torch" },
     { name = "typer" },
 ]
@@ -365,7 +367,9 @@ requires-dist = [
     { name = "pydantic-core", specifier = ">=2.50.5" },
     { name = "pyyaml", specifier = ">=6,<7" },
     { name = "scikit-learn", specifier = ">=1.8,<1.9" },
+    { name = "scipy", specifier = ">=1.16,<2" },
     { name = "structlog", specifier = ">=24.4,<26" },
+    { name = "threadpoolctl", specifier = ">=3.8.0" },
     { name = "torch", specifier = ">=2.14,<3", index = "https://download.pytorch.org/whl/cu130" },
     { name = "typer", specifier = ">=0.16" },
 ]

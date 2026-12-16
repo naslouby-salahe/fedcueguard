@@ -11,6 +11,7 @@ from fedcueguard.datasets.splits import SplitManifest, SplitReport
 from fedcueguard.evaluation.metrics import fit_metrics
 from fedcueguard.evaluation.summary import EvaluationReport, FitEvaluation, summarize
 from fedcueguard.experiment.comparisons import rule_targets
+from fedcueguard.experiment.support import benign_test_runs, rotation_support
 from fedcueguard.experiment.teach import TeachingReport
 from fedcueguard.learning.calibration import calibration_thresholds
 from fedcueguard.learning.forest import forest_scores, shared_ensemble
@@ -38,7 +39,6 @@ from fedcueguard.types import (
     RotationLab,
     SciencePackage,
     SplitRole,
-    Switch,
     TargetValue,
 )
 
@@ -118,20 +118,17 @@ def _evaluation(
     provider: RotationLab,
     scores: Mapping[ComparisonRule, FloatVector],
 ) -> FitEvaluation:
-    test = manifest.roles[SplitRole.TEST]
-    lengths = programs.lengths[programs.rows_of(test)]
+    lengths = programs.lengths[programs.rows_of(manifest.roles[SplitRole.TEST])]
     calibration = programs.lengths[programs.rows_of(manifest.roles[SplitRole.CALIBRATION])]
-    benign = np.array([name in programs.benign for name in test], dtype=np.bool_)
+    benign = benign_test_runs(programs, manifest)
     windows = lengths.sum(dtype=np.int64).item()
-    benign_runs = ItemCount(benign.sum(dtype=np.int64).item())
-    positive_runs = ItemCount(len(test) - benign_runs)
-    smallest = min(calibration.size, benign_runs, positive_runs)
+    support = rotation_support(programs, manifest)
     return FitEvaluation(
         provider=provider,
-        calibration_runs=ItemCount(calibration.size),
-        benign_runs=benign_runs,
-        positive_runs=positive_runs,
-        supported=Switch(smallest >= study_config().evaluation.support_minimum),
+        calibration_runs=support.calibration_runs,
+        benign_runs=support.benign_runs,
+        positive_runs=support.positive_runs,
+        supported=support.supported,
         metrics={
             rule: fit_metrics(
                 values[:windows],
