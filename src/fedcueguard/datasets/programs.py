@@ -62,6 +62,12 @@ class Programs:
         index = np.repeat(first, lengths) + np.arange(lengths.sum(dtype=np.int64))
         return Panels(np.asarray(self.windows[index], dtype=np.float64), lengths)
 
+    def mean_windows_of(self, rows: NDArray[np.intp]) -> FloatMatrix:
+        panels = self.panels_of(rows)
+        starts = np.cumsum(panels.lengths) - panels.lengths
+        totals: FloatMatrix = np.add.reduceat(panels.windows, starts)
+        return totals / panels.lengths[:, np.newaxis]
+
 
 def assemble(tables: TableArrays) -> Programs:
     lengths = np.asarray(tables[PreparedTable.PANEL_LENGTHS], dtype=np.int64)

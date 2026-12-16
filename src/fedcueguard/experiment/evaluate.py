@@ -10,6 +10,7 @@ from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
 from fedcueguard.evaluation.metrics import fit_metrics
 from fedcueguard.evaluation.summary import EvaluationReport, FitEvaluation, summarize
+from fedcueguard.experiment.comparisons import rule_targets
 from fedcueguard.experiment.teach import TeachingReport
 from fedcueguard.learning.calibration import calibration_thresholds
 from fedcueguard.learning.forest import forest_scores, shared_ensemble
@@ -65,7 +66,7 @@ class _Plan:
     unique: Mapping[FileDigest, _Fit]
 
 
-def _plan(splits: SplitReport, teaching: TeachingReport) -> _Plan:
+def _plan(programs: Programs, splits: SplitReport, teaching: TeachingReport) -> _Plan:
     config = study_config()
     code = code_fingerprint(
         (SciencePackage.DATASETS, SciencePackage.LEARNING, SciencePackage.EXPERIMENT)
@@ -76,19 +77,21 @@ def _plan(splits: SplitReport, teaching: TeachingReport) -> _Plan:
     unique: dict[FileDigest, _Fit] = {}
     for item in teaching.results:
         manifest = manifests[item.provider.rotation]
-        inputs = _FitInputs(
-            code=code,
-            learner=learner,
-            tables=config.tables,
-            contract=config.contract,
-            forest=config.forest,
-            manifest=fingerprint(manifest),
-            provider=item.provider,
-            target=item.outcome.target,
-        )
-        key = fingerprint(inputs)
-        fits[item.provider] = {ComparisonRule.FEDCUEGUARD: key}
-        unique[key] = _Fit(manifest, inputs)
+        fits[item.provider] = {}
+        for rule, target in rule_targets(programs, manifest, item).targets.items():
+            inputs = _FitInputs(
+                code=code,
+                learner=learner,
+                tables=config.tables,
+                contract=config.contract,
+                forest=config.forest,
+                manifest=fingerprint(manifest),
+                provider=item.provider,
+                target=target,
+            )
+            key = fingerprint(inputs)
+            fits[item.provider][rule] = key
+            unique[key] = _Fit(manifest, inputs)
     return _Plan(fits, unique)
 
 
@@ -185,7 +188,7 @@ def _report_rules(report: EvaluationReport) -> None:
 def evaluate_detectors(
     programs: Programs, splits: SplitReport, teaching: TeachingReport
 ) -> EvaluationReport:
-    plan = _plan(splits, teaching)
+    plan = _plan(programs, splits, teaching)
     matrices = in_parallel(
         partial(_cached_scores, programs),
         list(plan.unique.values()),

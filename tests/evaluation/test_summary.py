@@ -38,7 +38,7 @@ def _rotation(
             supported=Switch(supported),
             metrics={
                 ComparisonRule.FEDCUEGUARD: _metrics(ours),
-                ComparisonRule.SHARED_ENSEMBLE: _metrics(theirs),
+                ComparisonRule.LOCAL_GROUPING: _metrics(theirs),
             },
         )
         for lab, (ours, theirs) in zip(labs, pairs, strict=True)
@@ -56,11 +56,11 @@ def test_only_supported_rotations_are_averaged_and_compared_fit_by_fit() -> None
     ours = report.rules[ComparisonRule.FEDCUEGUARD]
     mean = ours.means[OperatingPoint.RANKING][Metric.MATCHED_COVERAGE]
     assert (mean, ours.weakest_provider_coverage) == pytest.approx((0.7, 0.65))
-    assert set(report.gains) == {ComparisonRule.SHARED_ENSEMBLE}
-    gain = report.gains[ComparisonRule.SHARED_ENSEMBLE]
+    assert set(report.gains) == {ComparisonRule.LOCAL_GROUPING}
+    gain = report.gains[ComparisonRule.LOCAL_GROUPING]
     assert (gain.mean_difference, gain.median_difference) == pytest.approx((0.2 / 6, 0.05))
     assert (gain.wins, gain.losses, gain.ties) == (3, 1, 2)
-    weak = report.gains_by_provider[Architecture.ARM][ComparisonRule.SHARED_ENSEMBLE]
+    weak = report.gains_by_provider[Architecture.ARM][ComparisonRule.LOCAL_GROUPING]
     assert (weak.wins, weak.losses, weak.ties) == (2, 0, 0)
 
 

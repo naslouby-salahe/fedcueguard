@@ -8,7 +8,7 @@ FedCueGuard studies how a laboratory can train a malware detector with help from
 
 > **Research status**
 >
-> This repository contains the research specification, exploratory results and a partial implementation. The commands below cover data preparation, the group-disjoint splits, the sender check, the training targets and the forest detectors, calibrated and measured on development data next to the shared ensemble. The progressive protocol and its certificate, the release of a calibrated model, the bootstrap ranges and the fault studies are not implemented yet. No training data, model weights or experiment outputs are included here.
+> This repository contains the research specification, exploratory results and a partial implementation. The commands below cover data preparation, the group-disjoint splits, the sender check, the training targets and the forest detectors, calibrated and measured on development data next to five comparison methods. The progressive protocol and its certificate, the release of a calibrated model, the bootstrap ranges and the fault studies are not implemented yet. No training data, model weights or experiment outputs are included here.
 
 ## The research question
 

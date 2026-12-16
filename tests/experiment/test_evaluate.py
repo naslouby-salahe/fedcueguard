@@ -47,6 +47,7 @@ def test_every_provider_gets_a_detector_and_reruns_reuse_the_fits() -> None:
     assert set(original.recipients) == set(Architecture)
     assert LogEvent.DETECTORS_EVALUATED in first.output
     assert '"operation": "fits"' in second.output
+    assert '"operation": "rule_targets"' in second.output
 
 
 def test_a_rotation_with_too_few_groups_is_reported_but_not_averaged() -> None:

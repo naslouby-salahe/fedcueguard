@@ -278,10 +278,15 @@ class CachedStage(StrEnum):
     SENDERS = "senders"
     TEACHING = "teaching"
     FITS = "fits"
+    TARGETS = "rule_targets"
 
 
 class ComparisonRule(StrEnum):
     FEDCUEGUARD = "fedcueguard"
+    LOCAL_GROUPING = "local_host_grouping"
+    LARGEST_PEER = "largest_peer_only"
+    LOCAL_RANKS = "local_traffic_ranks"
+    TRAFFIC_SUMMARIES = "traffic_summaries"
     SHARED_ENSEMBLE = "shared_ensemble"
 
 
@@ -479,6 +484,7 @@ type LogFields = Mapping[
 ]
 type ResourceReading = dict[LogField, Percent | Gibibytes]
 
+type RuleTargets = Mapping[ComparisonRule, tuple[TargetValue, ...]]
 type FitMetrics = Mapping[OperatingPoint, Mapping[Metric, Share | None]]
 type Means = Mapping[OperatingPoint, Mapping[Metric, Share]]
 type Thresholds = Mapping[OperatingPoint, ScoreValue | None]

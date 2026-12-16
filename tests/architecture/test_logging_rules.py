@@ -39,6 +39,7 @@ LAYERS = (
     "fedcueguard.evaluation.summary",
     "fedcueguard.learning.calibration",
     "fedcueguard.learning.forest",
+    "fedcueguard.experiment.comparisons",
     "fedcueguard.experiment.evaluate",
     "fedcueguard.experiment.teach",
     "fedcueguard.experiment.screen",
