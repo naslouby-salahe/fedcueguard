@@ -17,6 +17,7 @@ from fedcueguard.types import (
     ColumnIndex,
     ColumnName,
     CompactVariant,
+    ComparisonRule,
     ConfigurationError,
     CosineCount,
     CycleCount,
@@ -140,6 +141,14 @@ class ForestRules(FrozenRecord):
     seed_per_recipient: Seed
 
 
+class UncertaintyRules(FrozenRecord):
+    seed: Seed
+    comparators: Annotated[tuple[ComparisonRule, ...], MinLen(1)]
+    draws: ItemCount
+    lower: Share
+    upper: Share
+
+
 class FaultRules(FrozenRecord):
     stream: Seed
     repetitions: ItemCount
@@ -235,6 +244,7 @@ class StudyConfig(FrozenRecord):
     budget: BudgetRules
     matched: MatchedRules
     faults: FaultRules
+    uncertainty: UncertaintyRules
     evaluation: EvaluationRules
     calibration: CalibrationRules
     protocol: ProtocolRules

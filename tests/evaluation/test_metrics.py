@@ -3,6 +3,7 @@ import pytest
 
 from fedcueguard.evaluation.metrics import fit_metrics
 from fedcueguard.types import BoolVector, FloatVector, IntVector, Metric, OperatingPoint, ScoreValue
+from tests.support.panels import scored_runs
 
 NO_THRESHOLDS = {OperatingPoint.MARGINAL: None, OperatingPoint.POPULATION_TAIL: None}
 
@@ -32,11 +33,7 @@ def test_a_false_alert_rate_that_is_exactly_reached_takes_its_highest_coverage()
 def test_ranking_metrics_equal_the_reference_curves(seed: int) -> None:
     from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
 
-    generator = np.random.default_rng(seed)
-    lengths = generator.integers(1, 9, size=60).astype(np.int64)
-    benign = generator.random(lengths.size) < 0.6
-    total = lengths.sum(dtype=np.int64).item()
-    scores = np.round(generator.random(total) + np.repeat(~benign, lengths) * 0.3, 1)
+    scores, lengths, benign = scored_runs(seed, runs=60, longest=9, lift=0.3)
     peaks = np.maximum.reduceat(scores, np.cumsum(lengths) - lengths)
     truth = np.repeat(~benign, lengths)
     weights = np.repeat(1 / lengths, lengths)
@@ -52,7 +49,7 @@ def test_ranking_metrics_equal_the_reference_curves(seed: int) -> None:
             ~benign, peaks, sample_weight=np.ones(lengths.size), drop_intermediate=False
         ),
         Metric.WINDOW_COVERAGE: roc_curve(
-            truth, scores, sample_weight=np.ones(total), drop_intermediate=False
+            truth, scores, sample_weight=np.ones(scores.size), drop_intermediate=False
         ),
     }
     for metric, (false, reached, _) in expected.items():

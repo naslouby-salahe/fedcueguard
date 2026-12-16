@@ -22,6 +22,7 @@ COMMANDS = (
     "attribution",
     "faults",
     "guards",
+    "uncertainty",
     "federated",
     "release",
     "predict",

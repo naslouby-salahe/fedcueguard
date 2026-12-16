@@ -4,6 +4,7 @@ from fedcueguard.experiment.compact import evaluate_compact
 from fedcueguard.experiment.evaluate import evaluate_detectors
 from fedcueguard.experiment.exchange import run_exchanges
 from fedcueguard.experiment.screen import screen_senders
+from fedcueguard.experiment.studies.uncertainty import evaluate_uncertainty
 from fedcueguard.experiment.teach import TeachingReport, teach_providers
 from fedcueguard.paths import (
     compact_report_path,
@@ -11,6 +12,7 @@ from fedcueguard.paths import (
     exchange_report_path,
     screen_report_path,
     teaching_report_path,
+    uncertainty_report_path,
 )
 from fedcueguard.runtime.logs import stage
 from fedcueguard.runtime.storage import write_record
@@ -39,6 +41,12 @@ def evaluate_study(programs: Programs, splits_report: SplitReport) -> None:
 def exchange_study(programs: Programs, splits_report: SplitReport) -> None:
     teaching = teach_study(programs, splits_report)
     write_record(exchange_report_path(), run_exchanges(programs, splits_report, teaching))
+
+
+@stage
+def uncertainty_study(programs: Programs, splits_report: SplitReport) -> None:
+    teaching = teach_study(programs, splits_report)
+    write_record(uncertainty_report_path(), evaluate_uncertainty(programs, splits_report, teaching))
 
 
 @stage

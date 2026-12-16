@@ -12,6 +12,7 @@ from fedcueguard.experiment.pipeline import (
     exchange_study,
     screen_study,
     teach_study,
+    uncertainty_study,
 )
 from fedcueguard.experiment.studies.reports import (
     attribution_study,
@@ -138,6 +139,13 @@ def faults() -> None:
 
 
 @stage
+def uncertainty() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    uncertainty_study(programs, reproduce_splits(programs))
+
+
+@stage
 def guards() -> None:
     _ = verify_development_data()
     programs = load_programs()
@@ -185,6 +193,7 @@ for _command in (
     federated,
     faults,
     guards,
+    uncertainty,
     release,
     predict,
 ):

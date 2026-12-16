@@ -87,6 +87,7 @@ def _sorted_tables(programs: _ProgramSource, windows: _WindowSource) -> TableArr
         PreparedTable.SYSCALLS: programs.syscalls[order],
         PreparedTable.WINDOWS: windows.windows[by_owner],
         PreparedTable.PANEL_LENGTHS: lengths,
+        PreparedTable.SOURCE_ORDER: order,
     }
 
 

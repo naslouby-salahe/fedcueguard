@@ -7,7 +7,7 @@ from numpy.typing import NDArray
 
 from fedcueguard.config import study_config
 from fedcueguard.paths import prepared_file
-from fedcueguard.runtime.logs import stage
+from fedcueguard.runtime.logs import stage, step
 from fedcueguard.runtime.storage import require_digests
 from fedcueguard.types import (
     Architecture,
@@ -102,6 +102,11 @@ def assemble(tables: TableArrays) -> Programs:
 
 def _mapped(table: PreparedTable) -> NDArray[np.generic]:
     return np.asarray(open_memmap(prepared_file(table), mode="r"))
+
+
+@step
+def source_order() -> IntVector:
+    return np.asarray(_mapped(PreparedTable.SOURCE_ORDER), dtype=np.int64)
 
 
 @stage

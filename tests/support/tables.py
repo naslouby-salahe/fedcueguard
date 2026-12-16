@@ -120,6 +120,7 @@ def _sorted_copies(table: Arrays, windows: Arrays) -> dict[PreparedTable, np.nda
         PreparedTable.SYSCALLS: table["Hs"][order].astype("<f8"),
         PreparedTable.WINDOWS: windows["W"][np.argsort(rank[windows["who"]], kind="stable")],
         PreparedTable.PANEL_LENGTHS: np.full(len(order), PER_PROGRAM, dtype="<i8"),
+        PreparedTable.SOURCE_ORDER: order.astype("<i8"),
     }
 
 
@@ -189,6 +190,18 @@ def settings(
             "features_per_split": "sqrt",
             "seed_per_rotation": 100,
             "seed_per_recipient": 3,
+        },
+        "uncertainty": {
+            "seed": 9317,
+            "comparators": [
+                "local_host_grouping",
+                "largest_peer_only",
+                "local_traffic_ranks",
+                "traffic_summaries",
+            ],
+            "draws": 12,
+            "lower": 0.025,
+            "upper": 0.975,
         },
         "faults": {"stream": 661, "repetitions": 3, "corrupted": [1, 2, 3]},
         "matched": {

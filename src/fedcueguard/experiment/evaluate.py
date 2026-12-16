@@ -43,7 +43,7 @@ from fedcueguard.types import (
 )
 
 
-class _FitInputs(FrozenRecord):
+class FitInputs(FrozenRecord):
     code: FileDigest | None
     learner: LibraryVersion
     tables: DevelopmentTables
@@ -55,18 +55,18 @@ class _FitInputs(FrozenRecord):
 
 
 @dataclass(frozen=True, slots=True)
-class _Fit:
+class PlannedFit:
     manifest: SplitManifest
-    inputs: _FitInputs
+    inputs: FitInputs
 
 
 @dataclass(frozen=True, slots=True)
-class _Plan:
+class FitPlan:
     fits: Mapping[RotationLab, Mapping[ComparisonRule, FileDigest]]
-    unique: Mapping[FileDigest, _Fit]
+    unique: Mapping[FileDigest, PlannedFit]
 
 
-def _plan(programs: Programs, splits: SplitReport, teaching: TeachingReport) -> _Plan:
+def plan_fits(programs: Programs, splits: SplitReport, teaching: TeachingReport) -> FitPlan:
     config = study_config()
     code = code_fingerprint(
         (SciencePackage.DATASETS, SciencePackage.LEARNING, SciencePackage.EXPERIMENT)
@@ -74,12 +74,12 @@ def _plan(programs: Programs, splits: SplitReport, teaching: TeachingReport) -> 
     learner = LibraryVersion(version(Library.SCIKIT_LEARN))
     manifests = {manifest.rotation: manifest for manifest in splits.manifests}
     fits: dict[RotationLab, dict[ComparisonRule, FileDigest]] = {}
-    unique: dict[FileDigest, _Fit] = {}
+    unique: dict[FileDigest, PlannedFit] = {}
     for item in teaching.results:
         manifest = manifests[item.provider.rotation]
         fits[item.provider] = {}
         for rule, target in rule_targets(programs, manifest, item).targets.items():
-            inputs = _FitInputs(
+            inputs = FitInputs(
                 code=code,
                 learner=learner,
                 tables=config.tables,
@@ -91,11 +91,11 @@ def _plan(programs: Programs, splits: SplitReport, teaching: TeachingReport) -> 
             )
             key = fingerprint(inputs)
             fits[item.provider][rule] = key
-            unique[key] = _Fit(manifest, inputs)
-    return _Plan(fits, unique)
+            unique[key] = PlannedFit(manifest, inputs)
+    return FitPlan(fits, unique)
 
 
-def _scores(programs: Programs, fit: _Fit) -> FloatMatrix:
+def _scores(programs: Programs, fit: PlannedFit) -> FloatMatrix:
     roles = fit.manifest.roles
     provider = fit.inputs.provider
     test = programs.panels_of(programs.rows_of(roles[SplitRole.TEST])).windows
@@ -108,7 +108,7 @@ def _scores(programs: Programs, fit: _Fit) -> FloatMatrix:
     )
 
 
-def _cached_scores(programs: Programs, fit: _Fit) -> FloatMatrix:
+def cached_scores(programs: Programs, fit: PlannedFit) -> FloatMatrix:
     return reuse_array(CachedStage.FITS, fit.inputs, partial(_scores, programs, fit))
 
 
@@ -144,7 +144,7 @@ def _evaluation(
 def _evaluate_rotations(
     programs: Programs,
     splits: SplitReport,
-    plan: _Plan,
+    plan: FitPlan,
     matrices: Mapping[FileDigest, FloatMatrix],
 ) -> tuple[FitEvaluation, ...]:
     manifests: dict[Rotation, SplitManifest] = {
@@ -185,9 +185,9 @@ def _report_rules(report: EvaluationReport) -> None:
 def evaluate_detectors(
     programs: Programs, splits: SplitReport, teaching: TeachingReport
 ) -> EvaluationReport:
-    plan = _plan(programs, splits, teaching)
+    plan = plan_fits(programs, splits, teaching)
     matrices = in_parallel(
-        partial(_cached_scores, programs),
+        partial(cached_scores, programs),
         list(plan.unique.values()),
         OperationName(CachedStage.FITS),
     )

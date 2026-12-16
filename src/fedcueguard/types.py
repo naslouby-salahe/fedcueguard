@@ -397,6 +397,7 @@ class CachedStage(StrEnum):
     FEDERATED = "federated"
     FAULTS = "faults"
     GUARDS = "guards"
+    UNCERTAINTY = "uncertainty"
 
 
 class ComparisonRule(StrEnum):
@@ -568,6 +569,7 @@ class PreparedTable(StrEnum):
     SYSCALLS = "syscalls.npy"
     WINDOWS = "windows.npy"
     PANEL_LENGTHS = "panel_lengths.npy"
+    SOURCE_ORDER = "source_order.npy"
 
 
 class ExchangeSide(StrEnum):
@@ -623,6 +625,7 @@ class LogEvent(StrEnum):
     FEDERATED_EVALUATED = "federated_evaluated"
     FAULTS_EVALUATED = "faults_evaluated"
     GUARDS_EVALUATED = "guards_evaluated"
+    UNCERTAINTY_EVALUATED = "uncertainty_evaluated"
     ATTRIBUTION_WRITTEN = "attribution_written"
     RELEASE_WRITTEN = "release_written"
     PREDICTIONS_WRITTEN = "predictions_written"
@@ -646,6 +649,7 @@ class LogField(StrEnum):
     CALLS = "calls"
     DONE = "done"
     TOTAL = "total"
+    DRAWS = "draws"
     PASSED = "passed"
     ACCEPTED = "accepted"
     FALLBACKS = "fallbacks"
@@ -704,6 +708,7 @@ class ArtifactName(StrEnum):
     FEDERATED_REPORT = "federated.json"
     FAULT_REPORT = "faults.json"
     GUARD_REPORT = "guards.json"
+    UNCERTAINTY_REPORT = "uncertainty.json"
     ATTRIBUTION_REPORT = "attribution.json"
     DETECTOR_FILE = "detector.bin"
     RELEASE_MANIFEST = "release.json"
@@ -796,6 +801,12 @@ class CompactVariant(FrozenRecord):
 class ForestVariant(FrozenRecord):
     rule: TeachingRule
     pooling: Pooling
+
+
+class ProviderGroup(StrEnum):
+    ALL = "all"
+    ARM = "arm"
+    OTHERS = "others"
 
 
 class GuardFault(StrEnum):
