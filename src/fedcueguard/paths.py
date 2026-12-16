@@ -21,6 +21,18 @@ def runtime_config_path() -> Path:
     return Path(DirectoryName.CONFIGS) / ArtifactName.RUNTIME_CONFIG
 
 
+def design_config_path() -> Path:
+    return Path(DirectoryName.CONFIGS) / ArtifactName.DESIGN_CONFIG
+
+
+def screen_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / ArtifactName.SCREEN_REPORT
+
+
+def split_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / ArtifactName.SPLIT_REPORT
+
+
 def doctor_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / ArtifactName.DOCTOR_REPORT
 

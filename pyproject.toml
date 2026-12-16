@@ -19,6 +19,7 @@ dependencies = [
   "structlog>=24.4,<26",
   "typer>=0.16",
   "numpy>=2,<3",
+  "pydantic-core>=2.50.5",
 ]
 
 [project.scripts]
@@ -113,6 +114,8 @@ layers = [
   "fedcueguard.cli",
   "(fedcueguard.reporting)",
   "(fedcueguard.experiment)",
+  "fedcueguard.sender",
+  "fedcueguard.splits",
   "fedcueguard.datasets",
   "(fedcueguard.core)",
   "fedcueguard.runtime",

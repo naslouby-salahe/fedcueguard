@@ -17,7 +17,7 @@ from tests.workspace import DATASET, build_workspace, write_runtime_config
 
 
 def _verify() -> None:
-    verify_development_data(load_config(data_config_path(), DataConfig))
+    _ = verify_development_data()
 
 
 def test_files_matching_their_digests_are_accepted() -> None:
@@ -85,6 +85,7 @@ def test_incomplete_unknown_or_unparsable_configuration_is_rejected(text: str) -
 
 
 def test_missing_configuration_is_rejected() -> None:
+    data_config_path().unlink()
     with pytest.raises(ConfigurationError):
         load_config(data_config_path(), DataConfig)
 

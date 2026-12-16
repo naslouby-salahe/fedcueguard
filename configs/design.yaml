@@ -1,0 +1,49 @@
+program_table: dev_per_binary.npz
+window_table: dev_windows16.npz
+contract:
+  programs: 12816
+  benign_programs: 6998
+  windows_per_program: 16
+  panel_lengths_sha256: 05232b4e55f0ae9b2100c744569c6bed555535a2a1d40c66789aeda90f553a13
+  windows_sha256: 39ee3846b8aad2a3da103a2e367d78fa6ad2e3f485f4892d608617d7964e9653
+  syscall_totals_sha256: a34c0e79d5878e76e7a69593c57e51f15d0e4d2f43d9b3a1f41fb65e3c95b2e9
+sender:
+  cue_column: 5
+  permutations: 1000
+  passing_rows: 25
+  stream: 822
+  tie_tolerance: 1.0e-12
+  spread_floor: 1.0e-14
+split:
+  similarity: 0.99
+  norm_floor: 1.0e-12
+  block_rows: 2000
+  training_below: 0.5
+  adaptation_below: 0.65
+  calibration_below: 0.8
+expected_manifests:
+  41:
+    arm: 0d799b77088dfffc384bc5dd1911d7362d95d343752a4c4b2e1b280ead84a7a7
+    mips: 89bae03921e8ccab8dc3ed3979d65f8114117a2e924a4a63979667eff5b65923
+    mipsel: 63b488b1d175c54a11a72bb09fa6d8ac21c9c737ad413641b4715e65f1bb6054
+    x86: 51ab4d0f88892e17cd2dd03ddcd2559e9720a68f071298c5cd196733ec642c9f
+  42:
+    arm: d055fa32e9e6909cb6371b77feeacae7c362575977cf20661ada6bd5f4836a22
+    mips: 358c14c310cf79f9c984f15b346004397c41ec973d9c0d97b9fbee4fae3dfd48
+    mipsel: e416de82a9062ed4fc5be05c9edf1d0220aedfe7f2b8c34f2db438afd1268bce
+    x86: 3f763f4d48978884524c5f2ca9eeda0660b132b3e5f0c002901e8a675eb601bd
+  43:
+    arm: 9bde750d24ffc42312c5c006df103601e84096baa390071b848b8bbe33734e9d
+    mips: 62f49aa8c569129abefbefc4b600d933e307c367828cc2b1b43478f9cdfa966a
+    mipsel: 3bd44bab1432641f6facba1239681966060b2cd3a9498c1657ba385cf03ebbba
+    x86: 63a25cd64db1ccd001006cf312d8e2cfd514a0000154608396f815ae635f3e67
+  44:
+    arm: ee49f6cea55d31d37f6164f66b343b6f0804c49c9bae235e3566204e4758a909
+    mips: 99c0bae2b54da3021a0849e03a4b25cd1910f6cd0bfa020903484b52cf732b99
+    mipsel: d98f1d36358f19fb088f2eb403ee76fc2a8f2f1d5a09363fa61b7665546dd542
+    x86: 318864d4dcf4fdff715054b6b1088e62621de7abbb9f10ba796b3a0687eef6d5
+  45:
+    arm: 01404e4a6eee2c11f1eb84bb443b131cd7378444bdbb3aced6cb1fd8f06096e0
+    mips: fa2eee808244cdbd118ccb05e8b3312d5d6a103c6ba23f91d8ba46f920183f4e
+    mipsel: eef9d7ffbcbacbb6e40f954d8640e8d8cacc7f4a382cbea6757a2880433b8542
+    x86: f489a25b6c549541bd43f3cf9ea6921b53b091d719816683dbb1e4789fad9bef

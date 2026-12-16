@@ -1,0 +1,141 @@
+import hashlib
+import json
+from functools import partial
+
+import numpy as np
+from numpy.typing import NDArray
+
+from fedcueguard.config import design_config
+from fedcueguard.datasets import Programs
+from fedcueguard.runtime.logs import stage, step
+from fedcueguard.types import (
+    Architecture,
+    Components,
+    DataIntegrityError,
+    FileDigest,
+    FrozenRecord,
+    ItemCount,
+    ProgramHash,
+    ProgramIndex,
+    RoleMembers,
+    RoleName,
+    Rotation,
+    Seed,
+    SplitRole,
+    TextEncoding,
+)
+
+
+class SplitManifest(FrozenRecord):
+    rotation: Rotation
+    roles: RoleMembers
+
+
+class SplitReport(FrozenRecord):
+    components: ItemCount
+    manifests: tuple[SplitManifest, ...]
+
+
+def _unit_profiles(programs: Programs) -> NDArray[np.float32]:
+    profiles = np.concatenate((programs.traffic, programs.syscalls), axis=1)
+    damped = np.sign(profiles) * np.log1p(np.abs(profiles))
+    norms = np.linalg.norm(damped, axis=1, keepdims=True) + design_config().split.norm_floor
+    return (damped / norms).astype(np.float32)
+
+
+def _root(parents: list[ProgramIndex], index: ProgramIndex) -> ProgramIndex:
+    while parents[index] != index:
+        parents[index] = parents[parents[index]]
+        index = parents[index]
+    return index
+
+
+@stage
+def build_components(programs: Programs) -> Components:
+    rules = design_config().split
+    profiles = _unit_profiles(programs)
+    indices = [ProgramIndex(position) for position in range(len(programs.hashes))]
+    parents = list(indices)
+    for start in range(0, len(indices), rules.block_rows):
+        block = profiles[start : start + rules.block_rows] @ profiles.T
+        rows, columns = np.nonzero(block >= np.float32(rules.similarity))
+        for row, column in zip(rows.flat, columns.flat, strict=True):
+            left = _root(parents, indices[start + row.item()])
+            right = _root(parents, indices[column.item()])
+            parents[max(left, right)] = min(left, right)
+    members: dict[ProgramIndex, list[ProgramIndex]] = {}
+    for index in indices:
+        members.setdefault(_root(parents, index), []).append(index)
+    return tuple(tuple(members[root]) for root in sorted(members))
+
+
+def _holdout_role(share: np.float64) -> SplitRole:
+    rules = design_config().split
+    if share < rules.adaptation_below:
+        return SplitRole.ADAPT
+    return SplitRole.CALIBRATION if share < rules.calibration_below else SplitRole.TEST
+
+
+def _rank(seed: Seed, role: RoleName, name: ProgramHash) -> tuple[FileDigest, ProgramHash]:
+    text = f"{seed}:{role}:{name}".encode(TextEncoding.UTF8)
+    return FileDigest(hashlib.sha256(text).hexdigest()), name
+
+
+def _holdout_candidates(
+    programs: Programs, group: tuple[ProgramIndex, ...], recipient: Architecture, role: SplitRole
+) -> list[ProgramHash]:
+    names = [programs.hashes[i] for i in group if programs.architectures[i] is recipient]
+    if role is SplitRole.CALIBRATION:
+        return [name for name in names if name in programs.benign]
+    return names
+
+
+def _draw(
+    programs: Programs,
+    group: tuple[ProgramIndex, ...],
+    recipient: Architecture,
+    generator: np.random.Generator,
+) -> tuple[Architecture, list[ProgramHash]] | None:
+    sites = sorted({programs.architectures[i] for i in group} - {recipient})
+    if not sites:
+        return None
+    site = sites[generator.integers(len(sites))]
+    return site, [programs.hashes[i] for i in group if programs.architectures[i] is site]
+
+
+@step
+def split_programs(programs: Programs, groups: Components, rotation: Rotation) -> SplitManifest:
+    generator = np.random.default_rng(rotation.seed)
+    shares = generator.random(len(groups))
+    sites = [site for site in Architecture if site is not rotation.recipient]
+    parts: dict[RoleName, list[ProgramHash]] = {role: [] for role in (*sites, *SplitRole)}
+    for group, share in zip(groups, shares.flat, strict=True):
+        if share < design_config().split.training_below:
+            drawn = _draw(programs, group, rotation.recipient, generator)
+        else:
+            role = _holdout_role(share)
+            drawn = role, _holdout_candidates(programs, group, rotation.recipient, role)
+        if drawn and drawn[1]:
+            chosen = min(drawn[1], key=partial(_rank, rotation.seed, drawn[0]))
+            parts[drawn[0]].append(chosen)
+    roles = {role: tuple(sorted(names)) for role, names in parts.items()}
+    return SplitManifest(rotation=rotation, roles=roles)
+
+
+def manifest_digest(manifest: SplitManifest) -> FileDigest:
+    text = json.dumps(dict(manifest.roles), sort_keys=True)
+    return FileDigest(hashlib.sha256(text.encode(TextEncoding.UTF8)).hexdigest())
+
+
+@stage
+def reproduce_splits(programs: Programs) -> SplitReport:
+    groups = build_components(programs)
+    manifests: list[SplitManifest] = []
+    for seed, expected in design_config().expected_manifests.items():
+        for recipient, digest in expected.items():
+            rotation = Rotation(seed=seed, recipient=recipient)
+            manifest = split_programs(programs, groups, rotation)
+            if manifest_digest(manifest) != digest:
+                raise DataIntegrityError(f"Split for seed {seed}, recipient {recipient} differs")
+            manifests.append(manifest)
+    return SplitReport(components=ItemCount(len(groups)), manifests=tuple(manifests))

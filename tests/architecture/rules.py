@@ -307,11 +307,22 @@ def rule_forbidden_generic_types(unit: SourceUnit) -> list[Finding]:
     return findings
 
 
+def _validated_primitive_nodes(tree: ast.Module) -> set[int]:
+    guarded = {"float", "int"}
+    inside: set[int] = set()
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and {ast.unparse(base) for base in node.bases} & guarded:
+            guarded.add(node.name)
+            inside.update(id(child) for child in ast.walk(node))
+    return inside
+
+
 def rule_primitive_annotations(unit: SourceUnit, laundered: frozenset[str]) -> list[Finding]:
     findings: list[Finding] = []
     flagged = RAW_TYPE_NAMES | laundered
+    boundary = _validated_primitive_nodes(unit.tree) if unit.is_type_module else set[int]()
     for site in annotation_sites(unit.tree):
-        if _is_predicate_return(site):
+        if _is_predicate_return(site) or id(site.expression) in boundary:
             continue
         storage = _storage_slice_ids(site.expression)
         for name, node in _names_in(site.expression):

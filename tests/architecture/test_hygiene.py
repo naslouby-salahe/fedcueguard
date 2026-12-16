@@ -153,6 +153,25 @@ def hidden_tunables(unit: SourceUnit) -> list[str]:
     ]
 
 
+def _config_records() -> frozenset[str]:
+    tree = ast.parse((SOURCE_ROOT / "config.py").read_text(encoding="utf-8"))
+    return frozenset(node.name for node in tree.body if isinstance(node, ast.ClassDef))
+
+
+def threaded_config(unit: SourceUnit) -> list[str]:
+    records = _config_records()
+    found: list[str] = []
+    for node in ast.walk(unit.tree):
+        if isinstance(node, ast.arg) and node.annotation is not None:
+            if records & {
+                name.id for name in ast.walk(node.annotation) if isinstance(name, ast.Name)
+            }:
+                found.append(f"{unit.at(node)} {node.arg} passes configuration; read it instead")
+        elif isinstance(node, ast.Name) and node.id == "load_config":
+            found.append(f"{unit.at(node)} loads configuration outside the config module")
+    return found
+
+
 def silent_handlers(unit: SourceUnit) -> list[str]:
     return [
         f"{unit.at(node)} handler neither raises nor logs"
@@ -365,3 +384,20 @@ def test_source_folders_stay_small_enough_to_scan_at_a_glance() -> None:
 
 def test_a_crowded_folder_is_rejected() -> None:
     assert crowded_folders(tuple(Path("src/pkg") / f"module_{index}.py" for index in range(9)))
+
+
+def test_configuration_is_read_globally_and_never_passed_around() -> None:
+    units = _units("config.py")
+    assert not [finding for unit in units for finding in threaded_config(unit)]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "def run(settings: SenderRules) -> None: ...\n",
+        "def run(*, config: DataConfig | None) -> None: ...\n",
+        "value = load_config(path, DataConfig)\n",
+    ],
+)
+def test_threading_or_reloading_configuration_is_rejected(source: str) -> None:
+    assert threaded_config(SourceUnit.parse("src/fedcueguard/example.py", source))

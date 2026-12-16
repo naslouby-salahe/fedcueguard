@@ -3,7 +3,7 @@ import hashlib
 import pytest
 import torch
 
-from fedcueguard.config import runtime_settings
+from fedcueguard.config import data_config, design_config, runtime_settings
 from fedcueguard.paths import data_config_path, development_file, runtime_config_path
 from fedcueguard.types import DatasetName, FileName
 
@@ -12,11 +12,16 @@ PAYLOAD = b"paired telemetry"
 RUNTIME = "workers: 4\nreport_every_seconds: 3600\ncalls_logged_in_full: 20\n"
 
 
+def reload_configuration() -> None:
+    for accessor in (runtime_settings, data_config, design_config):
+        accessor.cache_clear()
+
+
 def write_runtime_config(text: str = RUNTIME) -> None:
     config = runtime_config_path()
     config.parent.mkdir(exist_ok=True)
     config.write_text(text, encoding="utf-8")
-    runtime_settings.cache_clear()
+    reload_configuration()
 
 
 def build_workspace(*names: str, payload: bytes = PAYLOAD) -> None:
@@ -25,6 +30,7 @@ def build_workspace(*names: str, payload: bytes = PAYLOAD) -> None:
     data_config_path().write_text(
         f"dataset: {DATASET}\ndevelopment_files:\n{entries}", encoding="utf-8"
     )
+    reload_configuration()
     for name in names:
         target = development_file(DATASET, FileName(name))
         target.parent.mkdir(parents=True, exist_ok=True)

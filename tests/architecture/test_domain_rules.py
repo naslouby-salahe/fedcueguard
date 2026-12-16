@@ -624,3 +624,29 @@ def test_magic_number_rule_accepts_structural_numbers_and_named_values(source: s
 def test_magic_number_rule_ignores_the_type_module_vocabulary() -> None:
     unit = _unit("class E(Enum):\n    A = 0.8\n\ndef f():\n    return 0.8\n", types=True)
     assert not rule_magic_numbers(unit)
+
+
+BOUNDED_TYPE = """
+class Amount(float):
+    def __new__(cls, value: float) -> Self: ...
+
+class Price(Amount):
+    lowest: ClassVar[float] = 0
+"""
+
+
+def test_the_validated_base_types_may_name_the_primitive_they_guard() -> None:
+    unit = _unit(BOUNDED_TYPE, "src/fedcueguard/types.py", types=True)
+    assert not rule_primitive_annotations(unit, frozenset())
+
+
+@pytest.mark.parametrize(
+    ("source", "types"),
+    [
+        (BOUNDED_TYPE, False),
+        ("def scale(value: float) -> None: ...\n", True),
+        ("class Record:\n    amount: float\n", True),
+    ],
+)
+def test_primitives_stay_banned_everywhere_else(source: str, *, types: bool) -> None:
+    assert rule_primitive_annotations(_unit(source, types=types), frozenset())

@@ -1,26 +1,147 @@
+import math
 from collections.abc import Mapping
 from enum import IntEnum, StrEnum
-from typing import ClassVar, NewType
+from typing import ClassVar, NewType, Self
 
-from pydantic import BaseModel, ConfigDict
+import numpy as np
+from numpy.typing import NDArray
+from pydantic import BaseModel, ConfigDict, GetCoreSchemaHandler
+from pydantic_core import CoreSchema, core_schema
 
 DatasetName = NewType("DatasetName", str)
 DeviceName = NewType("DeviceName", str)
-DurationSeconds = NewType("DurationSeconds", float)
 FailureDetail = NewType("FailureDetail", str)
 FailureType = NewType("FailureType", str)
 FileDigest = NewType("FileDigest", str)
 FileName = NewType("FileName", str)
-ByteCount = NewType("ByteCount", int)
-CallCount = NewType("CallCount", int)
-ItemCount = NewType("ItemCount", int)
-WorkerCount = NewType("WorkerCount", int)
-Gibibytes = NewType("Gibibytes", float)
-Percent = NewType("Percent", float)
 OperationName = NewType("OperationName", str)
+ProgramHash = NewType("ProgramHash", str)
 
 
 class FedCueGuardError(Exception):
+    pass
+
+
+class InvalidValueError(FedCueGuardError, ValueError):
+    pass
+
+
+class FiniteFloat(float):
+    lowest: ClassVar[float] = -math.inf
+    highest: ClassVar[float] = math.inf
+
+    def __new__(cls, value: float) -> Self:
+        if not math.isfinite(value) or not cls.lowest <= value <= cls.highest:
+            raise InvalidValueError(f"{cls.__name__} cannot be {value}")
+        return super().__new__(cls, value)
+
+    @classmethod
+    def __get_pydantic_core_schema__(
+        cls, _source: type[Self], handler: GetCoreSchemaHandler
+    ) -> CoreSchema:
+        return core_schema.no_info_after_validator_function(cls, handler(float))
+
+
+class NonNegativeFloat(FiniteFloat):
+    lowest: ClassVar[float] = 0
+
+
+class PositiveFloat(FiniteFloat):
+    lowest: ClassVar[float] = math.ulp(0)
+
+
+class NonNegativeInt(int):
+    lowest: ClassVar[int] = 0
+
+    def __new__(cls, value: int) -> Self:
+        if value % 1 or value < cls.lowest:
+            raise InvalidValueError(f"{cls.__name__} cannot be {value}")
+        return super().__new__(cls, value)
+
+    @classmethod
+    def __get_pydantic_core_schema__(
+        cls, _source: type[Self], handler: GetCoreSchemaHandler
+    ) -> CoreSchema:
+        return core_schema.no_info_after_validator_function(cls, handler(int))
+
+
+class PositiveInt(NonNegativeInt):
+    lowest: ClassVar[int] = 1
+
+
+class ByteCount(NonNegativeInt):
+    pass
+
+
+class ItemCount(NonNegativeInt):
+    pass
+
+
+class Seed(NonNegativeInt):
+    pass
+
+
+class CallCount(NonNegativeInt):
+    pass
+
+
+class WorkerCount(PositiveInt):
+    pass
+
+
+class DurationSeconds(NonNegativeFloat):
+    pass
+
+
+class IntervalSeconds(PositiveFloat):
+    pass
+
+
+class Gibibytes(NonNegativeFloat):
+    pass
+
+
+class Percent(NonNegativeFloat):
+    highest: ClassVar[float] = 100
+
+
+class Share(NonNegativeFloat):
+    highest: ClassVar[float] = 1
+
+
+class NormFloor(PositiveFloat):
+    pass
+
+
+class BlockRows(PositiveInt):
+    pass
+
+
+class WindowCount(PositiveInt):
+    pass
+
+
+class ProgramIndex(NonNegativeInt):
+    pass
+
+
+class ColumnIndex(NonNegativeInt):
+    pass
+
+
+class PassingRows(NonNegativeInt):
+    pass
+
+
+class PermutationCount(PositiveInt):
+    pass
+
+
+class TieTolerance(NonNegativeFloat):
+    pass
+
+
+class SpreadFloor(PositiveFloat):
     pass
 
 
@@ -59,6 +180,51 @@ class TorchDevice(StrEnum):
     CUDA = "cuda"
 
 
+class Architecture(StrEnum):
+    ARM = "arm"
+    MIPS = "mips"
+    MIPSEL = "mipsel"
+    X86 = "x86"
+
+
+class SplitRole(StrEnum):
+    ADAPT = "adapt"
+    CALIBRATION = "calibration"
+    TEST = "test"
+
+
+class TrafficFamily(StrEnum):
+    BENIGN = "Benign"
+
+
+class ArrayKey(StrEnum):
+    HASH = "md5"
+    ARCHITECTURE = "arch"
+    FAMILY = "family"
+    TRAFFIC = "X"
+    SYSCALLS = "Hs"
+    WINDOWS = "W"
+    OWNER = "who"
+    ROWS = "length"
+
+
+class SenderStatus(StrEnum):
+    PASSED = "passed"
+    REJECTED = "rejected"
+
+
+class ContractField(StrEnum):
+    PROGRAMS = "programs"
+    BENIGN_PROGRAMS = "benign_programs"
+    PANEL_LENGTHS = "panel_lengths_sha256"
+    WINDOWS = "windows_sha256"
+    SYSCALL_TOTALS = "syscall_totals_sha256"
+
+
+class ReservedHashSuffix(StrEnum):
+    HELD_OUT = "cdef"
+
+
 class LoggerName(StrEnum):
     APPLICATION = "fedcueguard"
 
@@ -77,6 +243,7 @@ class LogEvent(StrEnum):
     OPERATION_FINISHED = "operation_finished"
     OPERATION_FAILED = "operation_failed"
     PROGRESS = "progress"
+    SENDERS_SCREENED = "senders_screened"
     CUDA_VERIFIED = "cuda_verified"
     RESOURCE_SAMPLE = "resource_sample"
     RESOURCE_SUMMARY = "resource_summary"
@@ -92,6 +259,7 @@ class LogField(StrEnum):
     CALLS = "calls"
     DONE = "done"
     TOTAL = "total"
+    PASSED = "passed"
     CPU_PERCENT = "cpu_percent"
     MEMORY_GIB = "memory_gib"
     SYSTEM_MEMORY_PERCENT = "system_memory_percent"
@@ -115,6 +283,9 @@ class ArtifactName(StrEnum):
     DATA_CONFIG = "data.yaml"
     RUNTIME_CONFIG = "runtime.yaml"
     DOCTOR_REPORT = "doctor.json"
+    DESIGN_CONFIG = "design.yaml"
+    SPLIT_REPORT = "splits.json"
+    SCREEN_REPORT = "senders.json"
 
 
 class ReservedPrefix(StrEnum):
@@ -142,3 +313,20 @@ type LogFields = Mapping[
     | DeviceName,
 ]
 type ResourceReading = dict[LogField, Percent | Gibibytes]
+
+type FloatMatrix = NDArray[np.float64]
+type FloatVector = NDArray[np.float64]
+type Components = tuple[tuple[ProgramIndex, ...], ...]
+type RoleName = Architecture | SplitRole
+type RoleMembers = Mapping[RoleName, tuple[ProgramHash, ...]]
+type ManifestDigests = Mapping[Seed, Mapping[Architecture, FileDigest]]
+
+
+class Rotation(FrozenRecord):
+    seed: Seed
+    recipient: Architecture
+
+
+class Sender(FrozenRecord):
+    rotation: Rotation
+    lab: Architecture
