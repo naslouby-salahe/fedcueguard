@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from fedcueguard.core.moments import fixed_point_moment
-from fedcueguard.core.receiver import receive
+from fedcueguard.core.receiver import pooled_target, rank_target, receive
 from fedcueguard.types import (
     Architecture,
     FloatMatrix,
@@ -74,3 +74,18 @@ def test_provider_permutations_follow_the_seed_recipe_of_the_design() -> None:
     expected = sum(value >= statistics[0] - 1e-10 for value in statistics)
     assert 1 < expected < 1000
     assert result.qualifying_rows == expected
+
+
+def test_the_unchecked_target_is_the_accepted_target_without_the_alignment_test() -> None:
+    cue, hosts = _lab(60, strength=5)
+    accepted = receive(cue, hosts, _peers(5), PROVIDER)
+    assert pooled_target(cue, hosts, _peers(5)) == accepted.target
+    weak_cue, weak_hosts = _lab(60, strength=0)
+    rejected = receive(weak_cue, weak_hosts, _peers(5), PROVIDER)
+    assert rejected.source is TargetSource.REJECTED
+    assert pooled_target(weak_cue, weak_hosts, _peers(5)) != rejected.target
+
+
+def test_the_rank_target_is_what_a_provider_without_peers_receives() -> None:
+    cue, hosts = _lab(30, strength=1)
+    assert rank_target(cue) == receive(cue, hosts, [], PROVIDER).target

@@ -60,6 +60,10 @@ def attribution_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.ATTRIBUTION_REPORT
 
 
+def guard_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.GUARD_REPORT
+
+
 def fault_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.FAULT_REPORT
 

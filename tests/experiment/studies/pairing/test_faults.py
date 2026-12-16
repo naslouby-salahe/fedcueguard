@@ -6,7 +6,7 @@ from fedcueguard.cli import app
 from fedcueguard.config import load_config, study_config
 from fedcueguard.core.moments import fixed_point_moment
 from fedcueguard.evaluation.studies.faults import FaultReport
-from fedcueguard.experiment.studies.faults import corrupted_view
+from fedcueguard.experiment.studies.pairing.faults import corrupted_view
 from fedcueguard.paths import fault_report_path
 from fedcueguard.protocol.donor import SiteView
 from fedcueguard.types import (

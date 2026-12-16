@@ -19,6 +19,7 @@ from fedcueguard.experiment.studies.reports import (
     fault_study,
     federated_study,
     forest_study,
+    guard_study,
 )
 from fedcueguard.paths import doctor_report_path, split_report_path
 from fedcueguard.reporting.release import predict_windows, release_model
@@ -137,6 +138,13 @@ def faults() -> None:
 
 
 @stage
+def guards() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    guard_study(programs, reproduce_splits(programs))
+
+
+@stage
 def federated() -> None:
     _ = verify_development_data()
     programs = load_programs()
@@ -176,6 +184,7 @@ for _command in (
     attribution,
     federated,
     faults,
+    guards,
     release,
     predict,
 ):

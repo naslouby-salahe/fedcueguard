@@ -21,6 +21,7 @@ COMMANDS = (
     "budget",
     "attribution",
     "faults",
+    "guards",
     "federated",
     "release",
     "predict",

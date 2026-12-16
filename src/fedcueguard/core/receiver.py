@@ -28,6 +28,10 @@ class ReceiverResult(FrozenRecord):
     target: tuple[TargetValue, ...]
 
 
+def _values(target: FloatVector) -> tuple[TargetValue, ...]:
+    return tuple(TargetValue(value.item()) for value in standardize(target).flat)
+
+
 def _result(
     source: TargetSource, rows: ItemCount, groups: FloatVector, target: FloatVector
 ) -> ReceiverResult:
@@ -35,8 +39,25 @@ def _result(
         source=source,
         qualifying_rows=rows,
         groups=tuple(Share(value.item()) for value in groups.flat),
-        target=tuple(TargetValue(value.item()) for value in standardize(target).flat),
+        target=_values(target),
     )
+
+
+def _pooled(hosts: FloatMatrix, moments: Sequence[IntVector]) -> FloatVector:
+    total = np.stack(moments).sum(axis=0, dtype=np.int64)
+    return gap_cut(hosts.astype(np.int64) @ total)
+
+
+@step
+def pooled_target(
+    cue: FloatVector, hosts: FloatMatrix, moments: Sequence[IntVector]
+) -> tuple[TargetValue, ...]:
+    return _values(standardize(_pooled(hosts, moments)) + standardize(standardize(cue)))
+
+
+@step
+def rank_target(cue: FloatVector) -> tuple[TargetValue, ...]:
+    return _values(mean_ranks(standardize(cue)))
 
 
 @step
@@ -47,8 +68,7 @@ def receive(
     ranks = mean_ranks(unit)
     if not moments:
         return _result(TargetSource.NO_PEER, ItemCount(0), np.empty(0), ranks)
-    total = np.stack(moments).sum(axis=0, dtype=np.int64)
-    groups = gap_cut(hosts.astype(np.int64) @ total)
+    groups = _pooled(hosts, moments)
     field = standardize(groups)
     panel = permuted_panel(unit, provider, ExchangeSide.RECEIVER)
     outcome = tail_test(panel @ field, ExchangeSide.RECEIVER)

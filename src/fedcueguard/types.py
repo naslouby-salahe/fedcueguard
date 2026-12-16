@@ -396,6 +396,7 @@ class CachedStage(StrEnum):
     BUDGET = "budget"
     FEDERATED = "federated"
     FAULTS = "faults"
+    GUARDS = "guards"
 
 
 class ComparisonRule(StrEnum):
@@ -621,6 +622,7 @@ class LogEvent(StrEnum):
     BUDGET_EVALUATED = "budget_evaluated"
     FEDERATED_EVALUATED = "federated_evaluated"
     FAULTS_EVALUATED = "faults_evaluated"
+    GUARDS_EVALUATED = "guards_evaluated"
     ATTRIBUTION_WRITTEN = "attribution_written"
     RELEASE_WRITTEN = "release_written"
     PREDICTIONS_WRITTEN = "predictions_written"
@@ -701,6 +703,7 @@ class ArtifactName(StrEnum):
     BUDGET_REPORT = "budget.json"
     FEDERATED_REPORT = "federated.json"
     FAULT_REPORT = "faults.json"
+    GUARD_REPORT = "guards.json"
     ATTRIBUTION_REPORT = "attribution.json"
     DETECTOR_FILE = "detector.bin"
     RELEASE_MANIFEST = "release.json"
@@ -741,6 +744,7 @@ type ResourceReading = dict[LogField, Percent | Gibibytes]
 
 type RuleTargets = Mapping[ComparisonRule, tuple[TargetValue, ...]]
 type FitMetrics = Mapping[OperatingPoint, Mapping[Metric, Share | None]]
+type FitMemo = dict[tuple[Architecture, tuple[TargetValue, ...]], FitMetrics]
 type Means = Mapping[OperatingPoint, Mapping[Metric, Share]]
 type Thresholds = Mapping[OperatingPoint, ScoreValue | None]
 type TableArrays = Mapping[PreparedTable, NDArray[np.generic]]
@@ -792,6 +796,25 @@ class CompactVariant(FrozenRecord):
 class ForestVariant(FrozenRecord):
     rule: TeachingRule
     pooling: Pooling
+
+
+class GuardFault(StrEnum):
+    CLEAN = "clean"
+    LARGER = "larger"
+    SMALLER = "smaller"
+    BOTH = "both"
+    PROVIDER = "provider"
+
+
+class GuardArm(StrEnum):
+    SUM = "sum"
+    ONE = "one"
+    SUM_TEST = "sum_test"
+    ONE_TEST = "one_test"
+    INDIVIDUAL_TEST = "individual_test"
+    RANK = "rank"
+    SENDER_ONLY = "sender_only"
+    BOTH_CHECKS = "both_checks"
 
 
 class FaultArm(StrEnum):
