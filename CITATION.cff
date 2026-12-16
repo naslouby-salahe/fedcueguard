@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use the FedCueGuard design or report its exploratory results, cite this repository and identify the commit you consulted."
+title: "FedCueGuard — Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry"
+type: software
+authors:
+  - family-names: Naslouby
+    given-names: Salaheddine
+    orcid: "https://orcid.org/0009-0002-7295-7816"
+repository-code: "https://github.com/naslouby-salahe/fedcueguard"
+abstract: >-
+  FedCueGuard is a research framework for training a network-only malware
+  detector using compressed host and network associations from peer laboratories.
+  Sender and provider checks assess whether paired observations support transfer.
+  A directed graph certificate determines when partial messages suffice to
+  reproduce a fixed-point training partition. This repository documents the
+  design, mathematical analysis, and exploratory evaluation.
+license: MIT
+keywords:
+  - federated learning
+  - malware detection
+  - cross-modal supervision
+  - learning with privileged information
+  - network security
+  - distributed learning

@@ -1,0 +1,114 @@
+# FedCueGuard
+
+**Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry**
+
+[Full research design](docs/FINAL_RESEARCH_DESIGN.md) · [Experimental results](docs/FINAL_RESEARCH_DESIGN.md#73-main-measurements) · [Citation](CITATION.cff) · [MIT license](LICENSE)
+
+FedCueGuard studies how a laboratory can train a malware detector with help from other labs when the device running the detector will **only ever see network traffic**. Peers contribute small summaries of how host behavior relates to traffic. The training lab checks that those summaries are useful on its own records before using them to supervise a local model.
+
+> **Research status**
+>
+> This repository contains the design and exploratory findings from a separate proof of concept. The full implementation is pending. No runnable package, training data, model weights, or experiment outputs are included here.
+
+## The research question
+
+A lab can record system calls while a program runs. A network sensor deployed elsewhere may never have access to the host. Can the sensor benefit from those system calls without requiring the labs to exchange raw telemetry or entire detectors?
+
+Consider a training lab whose own data make it difficult to distinguish two groups of programs. Another lab may see a clearer relationship between system calls and network behavior. FedCueGuard lets the training lab apply that relationship to **its own** host records, then train a model that needs only traffic at inference.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["Peer A · paired host and traffic records"] --> C["Check pairing at each peer"]
+    B["Peer B · paired host and traffic records"] --> C
+    C -->|Eligible summaries| D["Provider · reconstruct local training groups"]
+    D --> E{"Do groups align with local traffic?"}
+    E -->|Yes| F["Combine group assignments and traffic scores"]
+    C -->|No eligible peer| G["Use local traffic ranks"]
+    E -->|No| G
+    F --> H["Fit one network model at the provider"]
+    G --> H
+    H --> I["Recipient · calibrate with known benign traffic"]
+    I --> J["Score each network window locally"]
+```
+
+1. **Check each sender.** Each peer tests the association between syscall presence and a traffic cue derived from SYN activity. A peer whose records fail the check sends only its status.
+2. **Recover the training groups.** The provider receives the most significant bits of the eligible summaries first. A directed graph test determines when further bits cannot change the grouping of its local runs.
+3. **Check the provider.** The provider tests the grouping against its own traffic. If no peer qualifies or this check fails, training falls back to local traffic ranks.
+4. **Train and deploy.** The reference learner fits 16 randomized trees. The recipient calibrates a threshold using distinct known-benign executions. Each inference uses one window with 39 network features.
+
+The certificate concerns agreement with the training groups obtained from the complete 24-bit summaries. It does not certify malware labels, detection accuracy, privacy, or a deployment false-alert rate.
+
+## What the proof of concept found
+
+The study used the development portion of [CIC-YNU-IoTMal 2026](https://www.unb.ca/cic/datasets/ynu-iot-2026.html). Processor architectures simulated separate labs. Five development seeds produced 15 supported recipient rotations and 45 individual provider fits.
+
+The primary measure is **malicious-window coverage at a matched 5% benign-run alert rate**. For each malicious execution, measure the fraction of its windows flagged and then average over executions. A benign execution counts as alerted if any retained window triggers. The matched threshold is a retrospective comparison of rankings.
+
+| Training method | All supported provider fits | ARM as training provider |
+|---|---:|---:|
+| Local traffic ranks | 86.23% | 81.59% |
+| Same learner with local host statistics | 86.77% | 79.05% |
+| Largest external peer only | 88.20% | 83.34% |
+| **FedCueGuard** | **88.51%** | **84.02%** |
+| Unrestricted sharing of 16 trees across three providers | 90.67% | Multiple providers |
+
+The clearest gain came when ARM supplied the training data. FedCueGuard improved coverage by **4.97 percentage points** over the equivalent local host method in that subset, winning 14 of 15 paired comparisons. For other providers the mean gain was 0.13 points. When sharing complete models is feasible, the unrestricted ensemble remains a strong alternative.
+
+### Reliability and communication
+
+| Development observation | Result |
+|---|---|
+| Clean pairing | Both checks preserved matched coverage at 88.51%. |
+| Both peers deliberately mispaired | Coverage rose from 66.00% without the checks to 86.19% with them. Local traffic ranks alone reached 86.23%. |
+| Provider deliberately mispaired | Coverage rose from 81.33% to 85.90%. |
+| Clean training exchange | Mean simulated payload was 245.73 bytes per provider, including status and feedback. This excludes transport overhead and delivery of the trained model. |
+| Practical one-shot alternative | Eight-bit summaries reproduced all observed clean partitions in one round. They have no general guarantee of exact recovery. |
+
+The linkage tests used deliberately shuffled host profiles. They measure recovery under a controlled disruption. The checks do not establish resilience to every real-world pairing error.
+
+### Calibration and limits
+
+Using the independent benign calibration panels, the reference model reached **87.54% coverage** with a mean benign-run alert rate of **3.92%**. Fourteen of 45 fits exceeded 5% individually. A stricter threshold reduced that count to one and lowered coverage to 79.19%.
+
+The study used known benign calibration data and a development-informed assumption about SYN activity. Generated benign workloads, repeated use of programs across seeds, and the concentration of positive examples in one family limit generalization. ARM as a **recipient** lacked enough calibration groups and was excluded from the supported mean. ARM as a **training provider** is included.
+
+## Read the design
+
+| Topic | Design section |
+|---|---|
+| Roles, allowed information and data splits | [Problem](docs/FINAL_RESEARCH_DESIGN.md#1-problem-roles-and-fixed-decisions) · [Data contract](docs/FINAL_RESEARCH_DESIGN.md#2-data-pairing-and-experimental-units) |
+| Mathematical learning rule and message format | [Training target](docs/FINAL_RESEARCH_DESIGN.md#3-from-private-panels-to-a-training-target) · [Wire protocol](docs/FINAL_RESEARCH_DESIGN.md#4-wire-protocol-and-exact-reference) |
+| Stopping proof and comparison with earlier methods | [Directed certificate](docs/FINAL_RESEARCH_DESIGN.md#5-directed-certificate-for-the-trimmed-largest-gap) · [Scientific novelty](docs/FINAL_RESEARCH_DESIGN.md#6-scientific-novelty-and-claims) |
+| Evaluation and trade-offs | [Results](docs/FINAL_RESEARCH_DESIGN.md#73-main-measurements) · [Pairing faults](docs/FINAL_RESEARCH_DESIGN.md#8-pairing-faults-and-ablations) · [Calibration](docs/FINAL_RESEARCH_DESIGN.md#9-calibration-and-deployment-policy) |
+| Implementation and verification | [Roadmap](docs/FINAL_RESEARCH_DESIGN.md#11-implementation-roadmap-and-research-decision) · [Evidence map](docs/FINAL_RESEARCH_DESIGN.md#12-reproduction-and-evidence-map) |
+
+The reproduction commands and file paths in the design refer to the original development workspace. They document the provenance of the results and cannot be run from this repository alone.
+
+## Implementation roadmap
+
+- Establish the network feature schema, syscall dictionary, pairing checks, and group-disjoint data interfaces.
+- Reproduce the full-precision reference and traffic-only fallback before implementing progressive transmission.
+- Verify the directed certificate against the reference grouping and independent small-instance checks.
+- Evaluate on independently collected telemetry and measure end-to-end communication, model size, and inference latency on the intended hardware.
+
+## Citation
+
+If you use this design or its exploratory findings, cite the repository and include the commit you consulted. Machine-readable metadata is available in [CITATION.cff](CITATION.cff).
+
+```bibtex
+@misc{naslouby2026fedcueguard,
+  author = {Naslouby, Salaheddine},
+  title  = {{FedCueGuard} --- Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry},
+  year   = {2026},
+  url    = {https://github.com/naslouby-salahe/fedcueguard},
+  note   = {Research design}
+}
+```
+
+## Author and license
+
+[Salaheddine Naslouby](https://orcid.org/0009-0002-7295-7816) · [GitHub](https://github.com/naslouby-salahe)
+
+The original work in this repository is licensed under the [MIT License](LICENSE). Referenced datasets and third-party publications retain their own terms.
