@@ -1,9 +1,10 @@
 import math
 from collections.abc import Mapping
 from enum import IntEnum, StrEnum
-from typing import ClassVar, NewType, Self
+from typing import Annotated, ClassVar, NewType, Self
 
 import numpy as np
+from annotated_types import MinLen
 from numpy.typing import NDArray
 from pydantic import BaseModel, ConfigDict, GetCoreSchemaHandler
 from pydantic_core import CoreSchema, core_schema
@@ -266,7 +267,7 @@ class PreparedTable(StrEnum):
     PANEL_LENGTHS = "panel_lengths.npy"
 
 
-class TestSide(StrEnum):
+class ExchangeSide(StrEnum):
     SENDER = "sender"
     RECEIVER = "receiver"
 
@@ -399,7 +400,9 @@ type IntVector = NDArray[np.int64]
 type Components = tuple[tuple[ProgramIndex, ...], ...]
 type RoleName = Architecture | SplitRole
 type RoleMembers = Mapping[RoleName, tuple[ProgramHash, ...]]
-type ManifestDigests = Mapping[Seed, Mapping[Architecture, FileDigest]]
+type ManifestDigests = Mapping[
+    Seed, Annotated[Mapping[Architecture, FileDigest], MinLen(len(Architecture))]
+]
 
 
 class Rotation(FrozenRecord):

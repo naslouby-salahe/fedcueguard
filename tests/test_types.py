@@ -48,8 +48,9 @@ class _Limits(FrozenRecord):
     ],
 )
 def test_a_value_outside_its_range_cannot_be_constructed(kind: type, value: float) -> None:
+    constructor = cast("type[FiniteFloat]", kind)
     with pytest.raises(InvalidValueError, match=kind.__name__):
-        _ = cast("type[FiniteFloat]", kind)(value)
+        _ = constructor(value)
 
 
 def test_valid_values_still_behave_like_numbers() -> None:

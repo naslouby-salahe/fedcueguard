@@ -42,7 +42,6 @@ class _ScreenInputs(FrozenRecord):
 
 
 def _screen_all(programs: Programs, splits: SplitReport) -> SenderReport:
-    hosts = programs.host_presence()
     results: list[SenderResult] = []
     for manifest in splits.manifests:
         for lab in Architecture:
@@ -50,7 +49,7 @@ def _screen_all(programs: Programs, splits: SplitReport) -> SenderReport:
                 continue
             rows = programs.rows_of(manifest.roles[lab])
             sender = RotationLab(rotation=manifest.rotation, lab=lab)
-            results.append(screen_sender(programs.cues[rows], hosts[rows], sender))
+            results.append(screen_sender(programs.cues[rows], programs.hosts[rows], sender))
     passed = ItemCount(sum(result.status is PermutationStatus.PASSED for result in results))
     return SenderReport(passed=passed, results=tuple(results))
 

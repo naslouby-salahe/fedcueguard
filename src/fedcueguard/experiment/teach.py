@@ -57,11 +57,10 @@ class _TeachInputs(FrozenRecord):
 def _teach_rotation(
     programs: Programs, manifest: SplitManifest, passed: frozenset[RotationLab]
 ) -> list[ProviderTeaching]:
-    hosts = programs.host_presence()
     trained = [lab for lab in Architecture if lab is not manifest.rotation.recipient]
     members = {lab: programs.rows_of(manifest.roles[lab]) for lab in trained}
     moments = {
-        lab: fixed_point_moment(programs.cues[members[lab]], hosts[members[lab]])
+        lab: fixed_point_moment(programs.cues[members[lab]], programs.hosts[members[lab]])
         for lab in trained
         if RotationLab(rotation=manifest.rotation, lab=lab) in passed
     }
@@ -71,7 +70,7 @@ def _teach_rotation(
         peers = tuple(peer for peer in moments if peer is not lab)
         outcome = receive(
             programs.cues[members[lab]],
-            hosts[members[lab]],
+            programs.hosts[members[lab]],
             [moments[peer] for peer in peers],
             provider,
         )

@@ -1,11 +1,11 @@
 from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Self
 
 import yaml
 from annotated_types import MinLen
-from pydantic import ValidationError
+from pydantic import ValidationError, model_validator
 
 from fedcueguard.paths import runtime_config_path, study_config_path
 from fedcueguard.types import (
@@ -87,6 +87,12 @@ class PermutationRules(FrozenRecord):
     passing_rows: PassingRows
     stream: Seed
     tie_tolerance: TieTolerance
+
+    @model_validator(mode="after")
+    def refuse_a_limit_that_always_passes(self) -> Self:
+        if self.passing_rows >= self.permutations:
+            raise ValueError("passing_rows must be below permutations")
+        return self
 
 
 class TeacherRules(FrozenRecord):

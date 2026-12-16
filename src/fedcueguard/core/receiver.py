@@ -7,6 +7,7 @@ from fedcueguard.core.partition import gap_cut
 from fedcueguard.core.permutation import permuted_panel, tail_test
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
+    ExchangeSide,
     FloatMatrix,
     FloatVector,
     FrozenRecord,
@@ -17,7 +18,6 @@ from fedcueguard.types import (
     Share,
     TargetSource,
     TargetValue,
-    TestSide,
 )
 
 
@@ -50,8 +50,8 @@ def receive(
     total = np.stack(moments).sum(axis=0, dtype=np.int64)
     groups = gap_cut(hosts.astype(np.int64) @ total)
     field = standardize(groups)
-    panel = permuted_panel(unit, provider, TestSide.RECEIVER)
-    outcome = tail_test(panel @ field, TestSide.RECEIVER)
+    panel = permuted_panel(unit, provider, ExchangeSide.RECEIVER)
+    outcome = tail_test(panel @ field, ExchangeSide.RECEIVER)
     if outcome.status is PermutationStatus.PASSED:
         target = field + standardize(unit)
         return _result(TargetSource.PARTITION, outcome.qualifying_rows, groups, target)

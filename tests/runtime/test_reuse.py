@@ -42,7 +42,9 @@ def _ask(calls: list[ItemCount], size: int) -> _Answer:
 def test_the_same_inputs_are_computed_once() -> None:
     calls: list[ItemCount] = []
     with capture_logs() as logs:
-        assert _ask(calls, 3) == _ask(calls, 3)
+        first = _ask(calls, 3)
+        second = _ask(calls, 3)
+    assert second == first
     assert calls == [3]
     assert LogEvent.RESULT_REUSED in [entry["event"] for entry in logs]
 

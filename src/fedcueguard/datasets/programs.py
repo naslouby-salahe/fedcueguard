@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import numpy as np
@@ -33,9 +34,11 @@ class Programs:
     traffic: FloatMatrix
     syscalls: FloatMatrix
     cues: FloatVector
+    hosts: FloatMatrix
+    positions: Mapping[ProgramHash, np.intp]
 
     def __post_init__(self) -> None:
-        if len(set(self.hashes)) != len(self.hashes):
+        if len(self.positions) != len(self.hashes):
             raise DataIntegrityError("Program table holds duplicate hashes")
         reserved = [
             name for name in self.hashes if name[-1:].lower() in ReservedHashSuffix.HELD_OUT
@@ -45,12 +48,8 @@ class Programs:
         if not all(np.isfinite(array).all() for array in (self.traffic, self.syscalls, self.cues)):
             raise DataIntegrityError("Program features must be finite")
 
-    def host_presence(self) -> FloatMatrix:
-        return (self.syscalls > 0).astype(np.float64)
-
     def rows_of(self, names: tuple[ProgramHash, ...]) -> NDArray[np.intp]:
-        index = {name: row for row, name in enumerate(self.hashes)}
-        return np.array([index[name] for name in names], dtype=np.intp)
+        return np.array([self.positions[name] for name in names], dtype=np.intp)
 
 
 def assemble(tables: TableArrays) -> Programs:
@@ -65,6 +64,7 @@ def assemble(tables: TableArrays) -> Programs:
     architectures = np.asarray(tables[PreparedTable.ARCHITECTURES], dtype=np.str_)
     families = np.asarray(tables[PreparedTable.FAMILIES], dtype=np.str_)
     hashes = tuple(ProgramHash(item.item()) for item in names.flat)
+    syscalls = np.asarray(tables[PreparedTable.SYSCALLS], dtype=np.float64)
     return Programs(
         hashes=hashes,
         architectures=tuple(Architecture(item.item()) for item in architectures.flat),
@@ -74,8 +74,10 @@ def assemble(tables: TableArrays) -> Programs:
             if family.item() == TrafficFamily.BENIGN
         ),
         traffic=np.asarray(tables[PreparedTable.TRAFFIC], dtype=np.float64),
-        syscalls=np.asarray(tables[PreparedTable.SYSCALLS], dtype=np.float64),
+        syscalls=syscalls,
         cues=np.bincount(owners, weights=cue) / lengths,
+        hosts=(syscalls > 0).astype(np.float64),
+        positions=dict(zip(hashes, np.arange(len(hashes), dtype=np.intp), strict=True)),
     )
 
 

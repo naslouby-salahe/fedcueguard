@@ -110,17 +110,18 @@ def test_failed_write_keeps_the_previous_record_and_leaves_no_partial_file(
         raise OSError("disk full")
 
     monkeypatch.setattr(Path, "replace", refuse)
+    second = _Note(dataset=DatasetName("second"))
     with pytest.raises(OSError, match="disk full"):
-        write_record(target, _Note(dataset=DatasetName("second")))
+        write_record(target, second)
     assert _Note.model_validate_json(target.read_bytes()).dataset == "first"
     assert list(target.parent.iterdir()) == [target]
 
 
 def test_record_that_cannot_be_serialized_leaves_nothing_behind(tmp_path: Path) -> None:
+    target = tmp_path / "records" / "note.json"
+    record = _Unserializable(dataset=DatasetName("first"))
     with pytest.raises(PydanticSerializationError):
-        write_record(
-            tmp_path / "records" / "note.json", _Unserializable(dataset=DatasetName("first"))
-        )
+        write_record(target, record)
     assert not (tmp_path / "records").exists()
 
 

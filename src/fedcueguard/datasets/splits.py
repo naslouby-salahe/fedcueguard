@@ -60,30 +60,37 @@ def _unit_profiles(programs: Programs) -> NDArray[np.float32]:
     return (damped / norms).astype(np.float32)
 
 
-def _root(parents: list[ProgramIndex], index: ProgramIndex) -> ProgramIndex:
-    while parents[index] != index:
-        parents[index] = parents[parents[index]]
-        index = parents[index]
-    return index
+def _lowest_connected(
+    rows: NDArray[np.intp], columns: NDArray[np.intp], size: ItemCount
+) -> NDArray[np.intp]:
+    lowest = np.arange(size, dtype=np.intp)
+    while True:
+        before = lowest.copy()
+        np.minimum.at(lowest, rows, lowest[columns])
+        lowest = lowest[lowest]
+        if np.array_equal(before, lowest):
+            return lowest
 
 
 @stage
 def build_components(programs: Programs) -> Components:
     rules = study_config().split
     profiles = _unit_profiles(programs)
-    indices = [ProgramIndex(position) for position in range(len(programs.hashes))]
-    parents = list(indices)
-    for start in range(0, len(indices), rules.block_rows):
+    rows: list[NDArray[np.intp]] = []
+    columns: list[NDArray[np.intp]] = []
+    for start in range(0, len(programs.hashes), rules.block_rows):
         block = profiles[start : start + rules.block_rows] @ profiles.T
-        rows, columns = np.nonzero(block >= np.float32(rules.similarity))
-        for row, column in zip(rows.flat, columns.flat, strict=True):
-            left = _root(parents, indices[start + row.item()])
-            right = _root(parents, indices[column.item()])
-            parents[max(left, right)] = min(left, right)
-    members: dict[ProgramIndex, list[ProgramIndex]] = {}
-    for index in indices:
-        members.setdefault(_root(parents, index), []).append(index)
-    return tuple(tuple(members[root]) for root in sorted(members))
+        near, other = np.nonzero(block >= np.float32(rules.similarity))
+        rows.append(near + start)
+        columns.append(other)
+    size = ItemCount(len(programs.hashes))
+    lowest = _lowest_connected(np.concatenate(rows), np.concatenate(columns), size)
+    order = np.argsort(lowest, kind="stable")
+    starts = np.flatnonzero(np.diff(lowest[order])) + 1
+    return tuple(
+        tuple(ProgramIndex(member.item()) for member in part.flat)
+        for part in np.split(order, starts)
+    )
 
 
 def _holdout_role(share: np.float64) -> SplitRole:

@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import cast
 
 import pytest
 from pydantic import ValidationError
@@ -25,7 +26,7 @@ from fedcueguard.types import (
     PreparedTable,
 )
 from tests.architecture.source_index import REPOSITORY_ROOT
-from tests.support.tables import DATASET
+from tests.support.tables import DATASET, population, settings, unknown_manifests, write_tables
 from tests.support.workspace import RUNTIME, write_runtime_config
 
 
@@ -125,3 +126,24 @@ def test_the_committed_configuration_files_are_valid(
     path: Path, model: type[StudyConfig | RuntimeSettings]
 ) -> None:
     assert load_config(REPOSITORY_ROOT / path, model)
+
+
+@pytest.mark.parametrize("manifests", [{41: {}}, {41: {"arm": "0" * 64}}])
+def test_a_study_that_leaves_out_a_recipient_is_refused(
+    manifests: dict[int, dict[str, str]],
+) -> None:
+    programs = population()
+    write_tables(programs, settings(programs, manifests))
+    with pytest.raises(ConfigurationError, match="expected_manifests"):
+        _ = study_config()
+
+
+@pytest.mark.parametrize("side", ["sender", "receiver"])
+@pytest.mark.parametrize("limit", [1000, 5000])
+def test_a_pass_limit_that_every_result_would_meet_is_refused(side: str, limit: int) -> None:
+    programs = population()
+    document = settings(programs, unknown_manifests())
+    rules = cast("dict[str, object]", document[side])
+    write_tables(programs, {**document, side: {**rules, "passing_rows": limit}})
+    with pytest.raises(ConfigurationError, match="passing_rows"):
+        _ = study_config()

@@ -1,17 +1,19 @@
 from dataclasses import replace
 from typing import cast
 
+import numpy as np
 import pytest
 from typer.testing import CliRunner
 
 from fedcueguard.cli import app
-from fedcueguard.datasets.programs import Programs, load_programs
+from fedcueguard.datasets.programs import Programs, assemble, load_programs
 from fedcueguard.datasets.splits import build_components, manifest_digest, split_programs
 from fedcueguard.paths import split_report_path
 from fedcueguard.types import (
     Architecture,
     ConfigurationError,
     DataIntegrityError,
+    PreparedTable,
     Rotation,
     Seed,
     SplitRole,
@@ -116,3 +118,24 @@ def test_behaviour_seen_only_at_the_recipient_never_becomes_training_data() -> N
     manifest = split_programs(programs, groups, rotation)
     assert not any(manifest.roles[site] for site in Architecture if site in manifest.roles)
     assert manifest.roles[SplitRole.TEST]
+
+
+def _at_angles(degrees: list[int]) -> Programs:
+    radians = np.radians(degrees)
+    count = len(degrees)
+    return assemble(
+        {
+            PreparedTable.HASHES: np.array([f"{index:032x}0" for index in range(count)]),
+            PreparedTable.ARCHITECTURES: np.array([Architecture.ARM] * count),
+            PreparedTable.FAMILIES: np.array(["Benign"] * count),
+            PreparedTable.TRAFFIC: np.expm1(3 * np.cos(radians)).reshape(-1, 1),
+            PreparedTable.SYSCALLS: np.expm1(3 * np.sin(radians)).reshape(-1, 1),
+            PreparedTable.WINDOWS: np.zeros((count, 1), dtype=np.float32),
+            PreparedTable.PANEL_LENGTHS: np.ones(count, dtype=np.int64),
+        }
+    )
+
+
+def test_a_chain_of_near_duplicates_is_one_component_in_first_member_order() -> None:
+    programs = _at_angles([30, 0, 90, 48, 12, 54, 6, 36, 18, 42, 24, 84])
+    assert build_components(programs) == ((0, 1, 3, 4, 5, 6, 7, 8, 9, 10), (2, 11))
