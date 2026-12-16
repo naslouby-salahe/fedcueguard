@@ -4,11 +4,21 @@ import numpy as np
 
 from fedcueguard.learning.forest import (
     cross_fitted_scores,
+    deployed_forest,
     forest_scores,
     pool_trees,
     tree_scores,
 )
-from fedcueguard.types import Architecture, Panels, Pooling, Rotation, RotationLab, Seed
+from fedcueguard.types import (
+    Architecture,
+    LeafCap,
+    Lesson,
+    Panels,
+    Pooling,
+    Rotation,
+    RotationLab,
+    Seed,
+)
 
 PROVIDER = RotationLab(
     rotation=Rotation(seed=Seed(42), recipient=Architecture.MIPS), lab=Architecture.X86
@@ -22,24 +32,38 @@ class _Reference:
     scored: np.ndarray
     trees: np.ndarray
     mean: np.ndarray
+    nodes: list[int]
 
 
-def _reference() -> _Reference:
+def _reference(trees: int = 16, leaves: int | None = None) -> _Reference:
     from sklearn.ensemble import ExtraTreesRegressor
 
     generator = np.random.default_rng(3)
     lengths = generator.integers(1, 6, size=30).astype(np.int64)
-    windows = generator.random((lengths.sum(dtype=np.int64).item(), 5))
+    windows = (
+        generator.random((lengths.sum(dtype=np.int64).item(), 5))
+        .astype(np.float32)
+        .astype(np.float64)
+    )
     target = generator.random(lengths.size)
     forest = ExtraTreesRegressor(
-        n_estimators=16,
+        n_estimators=trees,
         max_features="sqrt",
+        max_leaf_nodes=leaves,
         min_samples_leaf=2,
         random_state=100 * 42 + 3 * 1 + 2,
     ).fit(windows, np.repeat(target, lengths), np.repeat(1 / lengths, lengths))
-    scored = generator.random((40, 5))
-    trees = np.stack([tree.predict(scored) for tree in forest.estimators_])
-    return _Reference(Panels(windows, lengths), target, scored, trees, forest.predict(scored))
+    scored = generator.random((40, 5)).astype(np.float32).astype(np.float64)
+    predicted = np.stack([tree.predict(scored) for tree in forest.estimators_])
+    sizes = [tree.tree_.node_count for tree in forest.estimators_]
+    return _Reference(
+        Panels(windows.astype(np.float64), lengths),
+        target,
+        scored,
+        predicted,
+        forest.predict(scored),
+        sizes,
+    )
 
 
 def test_the_detector_is_the_forest_the_design_specifies_with_run_balanced_weights() -> None:
@@ -110,3 +134,21 @@ def test_pooled_pooling_averages_the_site_forests_equally() -> None:
     sites = _sites()
     (found,) = pool_trees(sites, Pooling.POOLED)
     np.testing.assert_allclose(found, np.mean([site.mean(0) for site in sites], axis=0), atol=1e-15)
+
+
+def test_a_deployed_forest_scores_with_its_encoded_trees_and_costs_what_they_take_to_write() -> (
+    None
+):
+    case = _reference()
+    found = deployed_forest(Lesson(case.training, case.target), case.scored, PROVIDER, None)
+    assert found.scores.shape == (5, 40)
+    np.testing.assert_array_equal(found.scores, case.trees[:5].astype(np.float32))
+    assert found.size == 5 * sum(case.nodes[:5])
+
+
+def test_a_leaf_cap_bounds_every_tree_and_the_encoding_stays_equivalent() -> None:
+    case = _reference(5, 4)
+    found = deployed_forest(Lesson(case.training, case.target), case.scored, PROVIDER, LeafCap(4))
+    np.testing.assert_array_equal(found.scores, case.trees.astype(np.float32))
+    assert found.size == 5 * sum(case.nodes)
+    assert max(case.nodes) <= 2 * 4 - 1

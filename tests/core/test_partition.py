@@ -5,10 +5,14 @@ from fedcueguard.core.partition import (
     above_mean_groups,
     above_median_groups,
     gap_cut,
+    kmeans_groups,
     peer_agreement,
+    presence,
+    program_means,
+    signed_log,
     traffic_groups,
 )
-from fedcueguard.types import DataIntegrityError
+from fedcueguard.types import DataIntegrityError, FloatVector, Panels, Seed
 
 
 def _cut(scores: list[int]) -> list[float]:
@@ -70,3 +74,50 @@ def test_peer_agreement_is_zero_inside_a_group_where_the_peers_disagree_on_the_o
     first = np.array([0, 1, 2, 3, 30, 31, 32, 33], dtype=np.int64)
     second = np.array([3, 2, 1, 0, 33, 32, 31, 30], dtype=np.int64)
     np.testing.assert_array_equal(peer_agreement(first, second), gap_cut(first + second))
+
+
+def _panels() -> Panels:
+    windows = np.array([[0.0, -3.0], [2.0, 1.0], [0.0, 0.0], [4.0, 7.0], [8.0, -1.0]])
+    return Panels(windows, np.array([2, 1, 2], dtype=np.int64))
+
+
+def test_program_means_average_the_windows_of_each_program_in_order() -> None:
+    np.testing.assert_array_equal(program_means(_panels()), [[1.0, -1.0], [0.0, 0.0], [6.0, 3.0]])
+
+
+def test_presence_marks_positive_values_and_keeps_the_program_lengths() -> None:
+    found = presence(_panels())
+    np.testing.assert_array_equal(found.windows, [[0, 0], [1, 1], [0, 0], [1, 1], [1, 0]])
+    np.testing.assert_array_equal(found.lengths, [2, 1, 2])
+
+
+def test_the_signed_log_keeps_the_sign_and_compresses_the_magnitude() -> None:
+    found = signed_log(_panels())
+    np.testing.assert_allclose(
+        found.windows[:, 1], [-np.log(4.0), np.log(2.0), 0.0, np.log(8.0), -np.log(2.0)]
+    )
+    np.testing.assert_array_equal(found.lengths, [2, 1, 2])
+
+
+def test_two_means_follow_the_cue_whichever_label_the_clusters_get() -> None:
+    low = np.zeros((6, 3)) + np.arange(6)[:, np.newaxis] * 0.01
+    features = np.concatenate([low, low + 5.0])
+    rising: FloatVector = np.asarray(
+        np.repeat([0.0, 1.0], 6) + np.arange(12) * 0.001, dtype=np.float64
+    )
+    falling: FloatVector = np.asarray(-rising, dtype=np.float64)
+    np.testing.assert_array_equal(
+        kmeans_groups(features, rising, Seed(3)), np.repeat([0.0, 1.0], 6)
+    )
+    np.testing.assert_array_equal(
+        kmeans_groups(features, falling, Seed(3)), np.repeat([1.0, 0.0], 6)
+    )
+
+
+def test_a_constant_feature_does_not_move_the_two_means() -> None:
+    features = np.concatenate([np.zeros((5, 2)), np.ones((5, 2)) * 4.0])
+    constant = np.concatenate([features, np.full((10, 1), 7.0)], axis=1)
+    cue = np.repeat([0.0, 1.0], 5)
+    np.testing.assert_array_equal(
+        kmeans_groups(constant, cue, Seed(3)), kmeans_groups(features, cue, Seed(3))
+    )

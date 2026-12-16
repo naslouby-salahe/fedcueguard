@@ -4,9 +4,11 @@ from fedcueguard.experiment.compact import evaluate_compact
 from fedcueguard.experiment.evaluate import evaluate_detectors
 from fedcueguard.experiment.exchange import run_exchanges
 from fedcueguard.experiment.screen import screen_senders
+from fedcueguard.experiment.studies.budget import evaluate_budget
 from fedcueguard.experiment.studies.forests import evaluate_forests
 from fedcueguard.experiment.teach import TeachingReport, teach_providers
 from fedcueguard.paths import (
+    budget_report_path,
     compact_report_path,
     evaluation_report_path,
     exchange_report_path,
@@ -41,6 +43,12 @@ def evaluate_study(programs: Programs, splits_report: SplitReport) -> None:
 def exchange_study(programs: Programs, splits_report: SplitReport) -> None:
     teaching = teach_study(programs, splits_report)
     write_record(exchange_report_path(), run_exchanges(programs, splits_report, teaching))
+
+
+@stage
+def budget_study(programs: Programs, splits_report: SplitReport) -> None:
+    senders = screen_senders(programs, splits_report)
+    write_record(budget_report_path(), evaluate_budget(programs, splits_report, senders))
 
 
 @stage

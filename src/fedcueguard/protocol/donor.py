@@ -8,6 +8,10 @@ from fedcueguard.core.partition import (
     above_mean_groups,
     above_median_groups,
     gap_cut,
+    kmeans_groups,
+    presence,
+    program_means,
+    signed_log,
     traffic_groups,
 )
 from fedcueguard.core.receiver import receive
@@ -23,6 +27,7 @@ from fedcueguard.types import (
     GroupRule,
     IntVector,
     ItemCount,
+    Panels,
     Rotation,
     RotationLab,
     Switch,
@@ -88,9 +93,19 @@ class Proxy:
     accepted: Switch
 
 
-def _alone(
-    site: SiteView, rule: GroupRule, means: FloatMatrix, provider: RotationLab
+def _teacher(site: SiteView, rule: GroupRule, panel: Panels, provider: RotationLab) -> FloatVector:
+    features = site.hosts if rule is GroupRule.PRIVILEGED_TEACHER else program_means(panel)
+    return cross_fitted_scores(features, standardize(site.cue), provider)
+
+
+def _summarized(
+    site: SiteView, rule: GroupRule, panel: Panels, provider: RotationLab
 ) -> FloatVector:
+    shaped = presence(panel) if rule is GroupRule.BINARY_KMEANS else signed_log(panel)
+    return kmeans_groups(program_means(shaped), site.cue, provider.rotation.seed)
+
+
+def _alone(site: SiteView, rule: GroupRule, panel: Panels, provider: RotationLab) -> FloatVector:
     match rule:
         case GroupRule.LOCAL_HOST:
             return gap_cut(site.hosts.astype(np.int64) @ site.moment)
@@ -100,18 +115,17 @@ def _alone(
             return above_mean_groups(site.cue)
         case GroupRule.ABOVE_MEDIAN:
             return above_median_groups(site.cue)
-        case GroupRule.PRIVILEGED_TEACHER:
-            scores = cross_fitted_scores(site.hosts, standardize(site.cue), provider)
-        case GroupRule.TRAFFIC_TEACHER:
-            scores = cross_fitted_scores(means, standardize(site.cue), provider)
+        case GroupRule.PRIVILEGED_TEACHER | GroupRule.TRAFFIC_TEACHER:
+            return traffic_groups(_teacher(site, rule, panel, provider))
+        case GroupRule.BINARY_KMEANS | GroupRule.CONTINUOUS_KMEANS:
+            return _summarized(site, rule, panel, provider)
         case GroupRule.DONOR:
             raise DataIntegrityError("A donor rule needs the donor protocol")
-    return traffic_groups(scores)
 
 
 @step
 def proxy_groups(
-    field: DonorField, variant: CompactVariant, means: Sequence[FloatMatrix]
+    field: DonorField, variant: CompactVariant, panels: Sequence[Panels]
 ) -> tuple[Proxy, ...]:
     if variant.rule is GroupRule.DONOR:
         found = [guarded_group(site, field, variant.donors) for site in field.views]
@@ -121,8 +135,8 @@ def proxy_groups(
         )
     return tuple(
         Proxy(
-            _alone(site, variant.rule, mean, RotationLab(rotation=field.rotation, lab=site.lab)),
+            _alone(site, variant.rule, panel, RotationLab(rotation=field.rotation, lab=site.lab)),
             Switch(0),
         )
-        for site, mean in zip(field.views, means, strict=True)
+        for site, panel in zip(field.views, panels, strict=True)
     )

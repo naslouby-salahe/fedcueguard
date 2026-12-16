@@ -18,6 +18,7 @@ COMMANDS = (
     "exchange",
     "compact",
     "forests",
+    "budget",
     "release",
     "predict",
 )

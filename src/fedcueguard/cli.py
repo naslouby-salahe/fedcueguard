@@ -7,6 +7,7 @@ from fedcueguard.datasets.prepare import prepare_tables
 from fedcueguard.datasets.programs import load_programs, verify_development_data
 from fedcueguard.datasets.splits import reproduce_splits
 from fedcueguard.experiment.pipeline import (
+    budget_study,
     compact_study,
     evaluate_study,
     exchange_study,
@@ -110,6 +111,13 @@ def forests() -> None:
 
 
 @stage
+def budget() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    budget_study(programs, reproduce_splits(programs))
+
+
+@stage
 def release(
     seed: Seed,
     recipient: Architecture,
@@ -138,6 +146,7 @@ for _command in (
     exchange,
     compact,
     forests,
+    budget,
     release,
     predict,
 ):

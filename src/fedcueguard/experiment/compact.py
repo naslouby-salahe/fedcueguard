@@ -29,6 +29,7 @@ from fedcueguard.experiment.support import (
     Sites,
     held_out,
     measure,
+    passed_senders,
     rotation_support,
     training_sites,
 )
@@ -75,7 +76,6 @@ from fedcueguard.types import (
     LogLevel,
     OperatingPoint,
     OperationName,
-    PermutationStatus,
     Repetition,
     Rotation,
     SciencePackage,
@@ -121,7 +121,7 @@ class _Fitted:
 
 def _proxies(context: _Rotation, variant: CompactVariant) -> tuple[Proxy, ...]:
     field = DonorField(context.sites.views, context.passed, context.rotation)
-    return proxy_groups(field, variant, context.sites.means)
+    return proxy_groups(field, variant, context.sites.panels)
 
 
 def _layout(context: _Rotation, repetition: Repetition) -> _Layout:
@@ -216,19 +216,11 @@ def _rotation_fit(
     )
 
 
-def _passed(screen: SenderReport, rotation: Rotation) -> tuple[Architecture, ...]:
-    return tuple(
-        result.sender.lab
-        for result in screen.results
-        if result.sender.rotation == rotation and result.status is PermutationStatus.PASSED
-    )
-
-
 def _cached_rotation(
     programs: Programs, screen: SenderReport, manifest: SplitManifest
 ) -> RotationCompact:
     config = study_config()
-    passed = _passed(screen, manifest.rotation)
+    passed = passed_senders(screen, manifest.rotation)
     inputs = _CompactInputs(
         code=code_fingerprint(
             (
@@ -265,7 +257,7 @@ class Released:
 def release_detector(
     programs: Programs, manifest: SplitManifest, screen: SenderReport, layout: Repetition
 ) -> Released:
-    context = _rotation(programs, manifest, frozenset(_passed(screen, manifest.rotation)))
+    context = _rotation(programs, manifest, frozenset(passed_senders(screen, manifest.rotation)))
     variant = study_config().compact.released
     fitted = _fit(context, _layout(context, layout), _proxies(context, variant), variant)
     return Released(fitted.detector, ItemCount(len(context.held.calibration)))

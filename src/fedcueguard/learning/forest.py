@@ -1,18 +1,25 @@
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 
 from fedcueguard.config import study_config
+from fedcueguard.learning.trees import TreeArrays, encode_tree, replay_tree
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
     Architecture,
+    ByteCount,
+    DataIntegrityError,
     FloatMatrix,
     FloatVector,
     ItemCount,
+    LeafCap,
+    Lesson,
     Panels,
     Pooling,
     RotationLab,
     Seed,
+    TreeState,
 )
 
 
@@ -129,3 +136,48 @@ def pool_trees(sites: Sequence[FloatMatrix], pooling: Pooling) -> tuple[FloatVec
             return _personalized(sites)
         case Pooling.POOLED:
             return (np.mean(means, axis=0),)
+
+
+@dataclass(frozen=True, slots=True)
+class DeployedForest:
+    scores: FloatMatrix
+    size: ByteCount
+
+
+@step
+def deployed_forest(
+    lesson: Lesson, scored: FloatMatrix, provider: RotationLab, leaves: LeafCap | None
+) -> DeployedForest:
+    from sklearn.ensemble import ExtraTreesRegressor
+
+    rules = study_config().forest
+    panels = lesson.panels
+    model = ExtraTreesRegressor(
+        n_estimators=_shared_trees(provider),
+        max_features=rules.features_per_split,
+        max_leaf_nodes=leaves,
+        min_samples_leaf=rules.leaf_windows,
+        random_state=_random_state(provider),
+    )
+    fitted = model.fit(
+        panels.windows,
+        np.repeat(lesson.target, panels.lengths),
+        sample_weight=np.repeat(1 / panels.lengths, panels.lengths),
+    )
+    packets = [
+        encode_tree(
+            TreeArrays(
+                tree.tree_.children_left,
+                tree.tree_.children_right,
+                tree.tree_.feature,
+                tree.tree_.threshold,
+                tree.tree_.__getstate__()[TreeState.LEAF_VALUES].reshape(len(tree.tree_.feature)),
+            )
+        )
+        for tree in fitted.estimators_
+    ]
+    replayed = np.stack([replay_tree(packet, scored) for packet in packets])
+    expected = np.stack([tree.predict(scored) for tree in fitted.estimators_])
+    if not np.array_equal(replayed, expected.astype(np.float32)):
+        raise DataIntegrityError("The encoded trees do not reproduce the fitted forest")
+    return DeployedForest(replayed, ByteCount(sum(len(packet) for packet in packets)))

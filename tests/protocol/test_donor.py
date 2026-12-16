@@ -6,6 +6,10 @@ from fedcueguard.core.partition import (
     above_mean_groups,
     above_median_groups,
     gap_cut,
+    kmeans_groups,
+    presence,
+    program_means,
+    signed_log,
     traffic_groups,
 )
 from fedcueguard.protocol.donor import (
@@ -23,6 +27,7 @@ from fedcueguard.types import (
     FloatVector,
     GroupRule,
     ItemCount,
+    Panels,
     Rotation,
     Seed,
     TargetSource,
@@ -91,19 +96,25 @@ def _variant(rule: GroupRule, donors: int = 0) -> CompactVariant:
     return CompactVariant(rule=rule, accounting=Accounting.EXPOSURE, donors=ItemCount(donors))
 
 
-def _means(views: list[SiteView]) -> list[FloatMatrix]:
-    return [np.stack([view.cue, view.cue**2], axis=1) for view in views]
+def _panels(views: list[SiteView]) -> list[Panels]:
+    return [
+        Panels(
+            np.stack([view.cue - view.cue.mean(), view.cue**2], axis=1),
+            np.ones(len(view.cue), dtype=np.int64),
+        )
+        for view in views
+    ]
 
 
 def test_the_donor_variant_reports_which_sites_took_a_supported_donor() -> None:
     views = _views((60, 70, 90))
     field = DonorField(views, frozenset({Architecture.MIPSEL, Architecture.X86}), ROTATION)
-    found = proxy_groups(field, _variant(GroupRule.DONOR, 1), _means(views))
+    found = proxy_groups(field, _variant(GroupRule.DONOR, 1), _panels(views))
     assert [item.accepted for item in found] == [0, 1, 1]
     np.testing.assert_array_equal(found[0].groups, traffic_groups(views[0].cue))
 
 
-def _alone(rule: GroupRule, view: SiteView) -> FloatVector:
+def _alone(rule: GroupRule, view: SiteView, panel: Panels) -> FloatVector:
     match rule:
         case GroupRule.LOCAL_HOST:
             return gap_cut(view.hosts.astype(np.int64) @ view.moment)
@@ -111,20 +122,32 @@ def _alone(rule: GroupRule, view: SiteView) -> FloatVector:
             return traffic_groups(view.cue)
         case GroupRule.ABOVE_MEAN:
             return above_mean_groups(view.cue)
+        case GroupRule.BINARY_KMEANS:
+            return kmeans_groups(program_means(presence(panel)), view.cue, ROTATION.seed)
+        case GroupRule.CONTINUOUS_KMEANS:
+            return kmeans_groups(program_means(signed_log(panel)), view.cue, ROTATION.seed)
         case _:
             return above_median_groups(view.cue)
 
 
 @pytest.mark.parametrize(
     "rule",
-    [GroupRule.LOCAL_HOST, GroupRule.TWO_MEANS, GroupRule.ABOVE_MEAN, GroupRule.ABOVE_MEDIAN],
+    [
+        GroupRule.LOCAL_HOST,
+        GroupRule.TWO_MEANS,
+        GroupRule.ABOVE_MEAN,
+        GroupRule.ABOVE_MEDIAN,
+        GroupRule.BINARY_KMEANS,
+        GroupRule.CONTINUOUS_KMEANS,
+    ],
 )
 def test_the_donor_free_rules_use_only_the_site_itself(rule: GroupRule) -> None:
     views = _views((60, 70, 90))
     field = DonorField(views, frozenset(LABS), ROTATION)
-    found = proxy_groups(field, _variant(rule), _means(views))
-    for view, item in zip(views, found, strict=True):
-        np.testing.assert_array_equal(item.groups, _alone(rule, view))
+    panels = _panels(views)
+    found = proxy_groups(field, _variant(rule), panels)
+    for view, panel, item in zip(views, panels, found, strict=True):
+        np.testing.assert_array_equal(item.groups, _alone(rule, view, panel))
         assert item.accepted == 0
 
 
@@ -132,6 +155,6 @@ def test_the_donor_free_rules_use_only_the_site_itself(rule: GroupRule) -> None:
 def test_a_teacher_rule_gives_binary_groups_of_the_site_size(rule: GroupRule) -> None:
     views = _views((60, 70, 90))
     field = DonorField(views, frozenset(LABS), ROTATION)
-    for view, item in zip(views, proxy_groups(field, _variant(rule), _means(views)), strict=True):
+    for view, item in zip(views, proxy_groups(field, _variant(rule), _panels(views)), strict=True):
         assert item.groups.shape == view.cue.shape
         assert np.all(np.isin(item.groups, [0.0, 1.0]))

@@ -1,16 +1,15 @@
 import numpy as np
 
+from fedcueguard.config import study_config
 from fedcueguard.core.cue import mean_ranks, standardize
 from fedcueguard.core.partition import gap_cut, peer_agreement
-from fedcueguard.experiment.support import Sites
 from fedcueguard.learning.forest import cross_fitted_scores
-from fedcueguard.protocol.donor import SiteView
+from fedcueguard.protocol.donor import DonorField, SiteView, guarded_group
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
     DataIntegrityError,
     FloatVector,
     IntVector,
-    Rotation,
     RotationLab,
     SiteIndex,
     TeachingRule,
@@ -25,46 +24,64 @@ def _project(view: SiteView, source: SiteView) -> IntVector:
     return view.hosts.astype(np.int64) @ source.moment
 
 
-def _peers(sites: Sites, index: SiteIndex) -> list[SiteView]:
-    return [view for position, view in enumerate(sites.views) if position != index]
+def _peers(field: DonorField, index: SiteIndex) -> list[SiteView]:
+    return [view for position, view in enumerate(field.views) if position != index]
 
 
-def _field(sites: Sites, index: SiteIndex, rule: TeachingRule, rotation: Rotation) -> FloatVector:
-    view = sites.views[index]
-    first, second = (_project(view, peer) for peer in _peers(sites, index))
+def _largest(peers: list[SiteView], projections: tuple[IntVector, IntVector]) -> IntVector:
+    sizes = [len(peer.cue) for peer in peers]
+    return projections[sizes.index(max(sizes))]
+
+
+def _own(field: DonorField, index: SiteIndex, rule: TeachingRule) -> FloatVector:
+    view = field.views[index]
     local = _project(view, view)
     match rule:
         case TeachingRule.LOCAL:
-            field = gap_cut(local)
-        case TeachingRule.PEER:
-            field = gap_cut(first + second)
-        case TeachingRule.LARGEST:
-            peers = _peers(sites, index)
-            largest = max(range(len(peers)), key=lambda position: len(peers[position].cue))
-            field = gap_cut((first, second)[largest])
-        case TeachingRule.DISTILL:
-            provider = RotationLab(rotation=rotation, lab=view.lab)
-            field = cross_fitted_scores(view.hosts, standardize(view.cue), provider)
-        case TeachingRule.INTERSECT:
-            field = peer_agreement(first, second)
-        case TeachingRule.SOFT:
-            field = (first + second).astype(np.float64)
+            groups = gap_cut(local)
         case TeachingRule.SOFT_LOCAL:
-            field = local.astype(np.float64)
+            groups = local.astype(np.float64)
+        case TeachingRule.DISTILL:
+            provider = RotationLab(rotation=field.rotation, lab=view.lab)
+            groups = cross_fitted_scores(view.hosts, standardize(view.cue), provider)
+        case _:
+            groups = guarded_group(view, field, study_config().budget.donors).groups
+    return groups
+
+
+def _paired(field: DonorField, index: SiteIndex, rule: TeachingRule) -> FloatVector:
+    first, second = (_project(field.views[index], peer) for peer in _peers(field, index))
+    match rule:
+        case TeachingRule.PEER:
+            groups = gap_cut(first + second)
+        case TeachingRule.LARGEST:
+            groups = gap_cut(_largest(_peers(field, index), (first, second)))
+        case TeachingRule.INTERSECT:
+            groups = peer_agreement(first, second)
+        case _:
+            groups = (first + second).astype(np.float64)
+    return groups
+
+
+def _field(field: DonorField, index: SiteIndex, rule: TeachingRule) -> FloatVector:
+    match rule:
+        case TeachingRule.PEER | TeachingRule.LARGEST | TeachingRule.INTERSECT | TeachingRule.SOFT:
+            return _paired(field, index, rule)
         case TeachingRule.CUE | TeachingRule.RANKS:
             raise DataIntegrityError(f"The {rule} target has no host field to mix in")
-    return field
+        case _:
+            return _own(field, index, rule)
 
 
 @step
-def site_target(
-    sites: Sites, index: SiteIndex, rule: TeachingRule, rotation: Rotation
-) -> FloatVector:
-    cue = sites.views[index].cue
+def site_target(field: DonorField, index: SiteIndex, rule: TeachingRule) -> FloatVector:
+    cue = field.views[index].cue
     match rule:
         case TeachingRule.CUE:
             return standardize(standardize(cue))
         case TeachingRule.RANKS:
             return standardize(mean_ranks(cue))
+        case TeachingRule.PAIR:
+            return standardize(_field(field, index, rule))
         case _:
-            return _mixed(cue, _field(sites, index, rule, rotation))
+            return _mixed(cue, _field(field, index, rule))

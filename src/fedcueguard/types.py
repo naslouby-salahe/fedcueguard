@@ -26,6 +26,7 @@ MaskBytes = NewType("MaskBytes", bytes)
 PlaneBytes = NewType("PlaneBytes", bytes)
 UploadBytes = NewType("UploadBytes", bytes)
 DetectorBytes = NewType("DetectorBytes", bytes)
+TreeBytes = NewType("TreeBytes", bytes)
 SchemaBytes = NewType("SchemaBytes", bytes)
 
 
@@ -92,6 +93,10 @@ class ByteCount(NonNegativeInt):
 
 
 class ItemCount(NonNegativeInt):
+    pass
+
+
+class NodeIndex(NonNegativeInt):
     pass
 
 
@@ -248,7 +253,19 @@ class FoldCount(PositiveInt):
     pass
 
 
+class LeafCap(PositiveInt):
+    pass
+
+
 class Smoothing(PositiveFloat):
+    pass
+
+
+class ScaleFloor(PositiveFloat):
+    pass
+
+
+class RestartCount(PositiveInt):
     pass
 
 
@@ -348,6 +365,7 @@ class CachedStage(StrEnum):
     COMPACT = "compact"
     TARGETS = "rule_targets"
     FORESTS = "forests"
+    BUDGET = "budget"
 
 
 class ComparisonRule(StrEnum):
@@ -369,6 +387,12 @@ class TeachingRule(StrEnum):
     INTERSECT = "intersect"
     SOFT = "soft"
     SOFT_LOCAL = "localsoft"
+    DONOR = "donor"
+    PAIR = "pair"
+
+
+class TreeState(StrEnum):
+    LEAF_VALUES = "values"
 
 
 class Pooling(StrEnum):
@@ -386,6 +410,8 @@ class GroupRule(StrEnum):
     ABOVE_MEDIAN = "above_median"
     PRIVILEGED_TEACHER = "privileged_teacher"
     TRAFFIC_TEACHER = "traffic_teacher"
+    BINARY_KMEANS = "binary_kmeans"
+    CONTINUOUS_KMEANS = "continuous_kmeans"
 
 
 class Accounting(StrEnum):
@@ -532,6 +558,7 @@ class LogEvent(StrEnum):
     EXCHANGES_COMPLETED = "exchanges_completed"
     COMPACT_EVALUATED = "compact_evaluated"
     FORESTS_EVALUATED = "forests_evaluated"
+    BUDGET_EVALUATED = "budget_evaluated"
     RELEASE_WRITTEN = "release_written"
     PREDICTIONS_WRITTEN = "predictions_written"
     RESULT_REUSED = "result_reused"
@@ -608,6 +635,7 @@ class ArtifactName(StrEnum):
     EXCHANGE_REPORT = "exchange.json"
     COMPACT_REPORT = "compact.json"
     FOREST_REPORT = "forests.json"
+    BUDGET_REPORT = "budget.json"
     DETECTOR_FILE = "detector.bin"
     RELEASE_MANIFEST = "release.json"
 
@@ -700,7 +728,18 @@ class ForestVariant(FrozenRecord):
     pooling: Pooling
 
 
+class BudgetVariant(FrozenRecord):
+    rule: TeachingRule
+    leaves: LeafCap | None
+
+
 @dataclass(frozen=True, slots=True)
 class Panels:
     windows: FloatMatrix
     lengths: IntVector
+
+
+@dataclass(frozen=True, slots=True)
+class Lesson:
+    panels: Panels
+    target: FloatVector

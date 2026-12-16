@@ -10,6 +10,7 @@ from pydantic import ValidationError, model_validator
 from fedcueguard.types import (
     ArtifactName,
     BlockRows,
+    ByteCount,
     CallCount,
     CellBits,
     ColumnIndex,
@@ -28,6 +29,7 @@ from fedcueguard.types import (
     IntervalSeconds,
     ItemCount,
     LayoutCount,
+    LeafCap,
     LeafWindows,
     LevelBits,
     LogRetention,
@@ -40,6 +42,8 @@ from fedcueguard.types import (
     Pooling,
     PreparedTable,
     Repetition,
+    RestartCount,
+    ScaleFloor,
     Seed,
     SeedStride,
     Share,
@@ -130,6 +134,14 @@ class ForestRules(FrozenRecord):
     seed_per_recipient: Seed
 
 
+class BudgetRules(FrozenRecord):
+    leaves: LeafCap
+    header: ByteCount
+    donors: ItemCount
+    capped: Annotated[tuple[TeachingRule, ...], MinLen(1)]
+    uncapped: Annotated[tuple[TeachingRule, ...], MinLen(1)]
+
+
 class ForestStudyRules(FrozenRecord):
     rules: Annotated[tuple[TeachingRule, ...], MinLen(1)]
     poolings: Annotated[tuple[Pooling, ...], MinLen(1)]
@@ -164,6 +176,8 @@ class CompactRules(FrozenRecord):
     layout_stride: SeedStride
     cycle_stride: SeedStride
     smoothing: Smoothing
+    scale_floor: ScaleFloor
+    kmeans_restarts: RestartCount
     level_bits: LevelBits
     released: CompactVariant
     variants: Annotated[tuple[CompactVariant, ...], MinLen(1)]
@@ -180,6 +194,7 @@ class StudyConfig(FrozenRecord):
     teacher: TeacherRules
     forest: ForestRules
     forest_study: ForestStudyRules
+    budget: BudgetRules
     evaluation: EvaluationRules
     calibration: CalibrationRules
     protocol: ProtocolRules

@@ -28,6 +28,7 @@ from fedcueguard.experiment.support import (
     training_sites,
 )
 from fedcueguard.learning.forest import pool_trees, tree_scores
+from fedcueguard.protocol.donor import DonorField
 from fedcueguard.runtime.logs import emit, stage
 from fedcueguard.runtime.parallel import in_parallel
 from fedcueguard.runtime.reuse import code_fingerprint, fingerprint, reuse
@@ -44,7 +45,6 @@ from fedcueguard.types import (
     LogField,
     LogLevel,
     OperationName,
-    Rotation,
     RotationLab,
     SciencePackage,
     SiteIndex,
@@ -65,14 +65,14 @@ class _ForestInputs(FrozenRecord):
 
 
 def _site_trees(
-    sites: Sites, held: HeldOut, rotation: Rotation, rule: TeachingRule
+    sites: Sites, held: HeldOut, field: DonorField, rule: TeachingRule
 ) -> list[FloatMatrix]:
     return [
         tree_scores(
             sites.panels[index],
-            site_target(sites, SiteIndex(index), rule, rotation),
+            site_target(field, SiteIndex(index), rule),
             held.windows,
-            RotationLab(rotation=rotation, lab=sites.views[index].lab),
+            RotationLab(rotation=field.rotation, lab=sites.views[index].lab),
         )
         for index in range(len(sites.views))
     ]
@@ -81,9 +81,10 @@ def _site_trees(
 def _rotation_forests(programs: Programs, manifest: SplitManifest) -> RotationForests:
     study = study_config().forest_study
     sites, held = training_sites(programs, manifest), held_out(programs, manifest)
+    field = DonorField(sites.views, frozenset(), manifest.rotation)
     results: list[ForestFits] = []
     for rule in study.rules:
-        trees = _site_trees(sites, held, manifest.rotation, rule)
+        trees = _site_trees(sites, held, field, rule)
         results.extend(
             ForestFits(
                 variant=ForestVariant(rule=rule, pooling=pooling),

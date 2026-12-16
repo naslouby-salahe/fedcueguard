@@ -7,6 +7,7 @@ from fedcueguard.core.moments import fixed_point_moment
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest
 from fedcueguard.evaluation.metrics import fit_metrics
+from fedcueguard.experiment.screen import SenderReport
 from fedcueguard.learning.calibration import calibration_thresholds
 from fedcueguard.protocol.donor import SiteView
 from fedcueguard.runtime.logs import step
@@ -20,6 +21,8 @@ from fedcueguard.types import (
     IntVector,
     ItemCount,
     Panels,
+    PermutationStatus,
+    Rotation,
     SplitRole,
     Switch,
     Thresholds,
@@ -31,6 +34,14 @@ class RotationSupport(FrozenRecord):
     benign_runs: ItemCount
     positive_runs: ItemCount
     supported: Switch
+
+
+def passed_senders(screen: SenderReport, rotation: Rotation) -> tuple[Architecture, ...]:
+    return tuple(
+        result.sender.lab
+        for result in screen.results
+        if result.sender.rotation == rotation and result.status is PermutationStatus.PASSED
+    )
 
 
 def benign_test_runs(programs: Programs, manifest: SplitManifest) -> BoolVector:
@@ -57,7 +68,6 @@ def rotation_support(programs: Programs, manifest: SplitManifest) -> RotationSup
 class Sites:
     views: tuple[SiteView, ...]
     panels: tuple[Panels, ...]
-    means: tuple[FloatMatrix, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,7 +94,6 @@ def training_sites(programs: Programs, manifest: SplitManifest) -> Sites:
     return Sites(
         views,
         tuple(programs.panels_of(found) for found in rows),
-        tuple(programs.mean_windows_of(found) for found in rows),
     )
 
 

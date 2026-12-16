@@ -4,10 +4,13 @@ from fedcueguard.config import study_config
 from fedcueguard.core.cue import mean_ranks, standardize
 from fedcueguard.types import (
     DataIntegrityError,
+    FloatMatrix,
     FloatVector,
     IntVector,
     ItemCount,
     Membership,
+    Panels,
+    Seed,
 )
 
 
@@ -60,3 +63,29 @@ def peer_agreement(first: IntVector, second: IntVector) -> FloatVector:
     one, two = _centered(first, groups), _centered(second, groups)
     shared = np.sign(one) * np.minimum(np.abs(one), np.abs(two))
     return groups + np.where(one * two > 0, shared, 0.0)
+
+
+def program_means(panel: Panels) -> FloatMatrix:
+    starts = np.cumsum(panel.lengths) - panel.lengths
+    totals: FloatMatrix = np.add.reduceat(panel.windows, starts)
+    return totals / panel.lengths[:, np.newaxis]
+
+
+def presence(panel: Panels) -> Panels:
+    return Panels(np.greater(panel.windows, 0).astype(np.float64), panel.lengths)
+
+
+def signed_log(panel: Panels) -> Panels:
+    return Panels(np.sign(panel.windows) * np.log1p(np.abs(panel.windows)), panel.lengths)
+
+
+def kmeans_groups(features: FloatMatrix, cue: FloatVector, seed: Seed) -> FloatVector:
+    from sklearn.cluster import KMeans
+
+    rules = study_config().compact
+    scaled = (features - features.mean(axis=0)) / np.maximum(
+        features.std(axis=0), rules.scale_floor
+    )
+    clusters = KMeans(n_clusters=2, n_init=rules.kmeans_restarts, random_state=seed)
+    labels = clusters.fit_predict(scaled).astype(np.float64)
+    return labels if labels @ standardize(cue) >= 0 else 1 - labels

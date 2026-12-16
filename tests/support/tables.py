@@ -190,6 +190,13 @@ def settings(
             "seed_per_rotation": 100,
             "seed_per_recipient": 3,
         },
+        "budget": {
+            "leaves": 4,
+            "header": 10,
+            "donors": 1,
+            "capped": ["local", "pair"],
+            "uncapped": ["donor"],
+        },
         "forest_study": {
             "rules": ["rank", "local", "intersect"],
             "poolings": ["individual", "fed", "personal", "all48"],
@@ -212,6 +219,8 @@ def settings(
             "layout_stride": 100,
             "cycle_stride": 1000,
             "smoothing": 0.001,
+            "scale_floor": 0.001,
+            "kmeans_restarts": 2,
             "level_bits": 8,
             "teacher_folds": 4,
             "released": {"rule": "donor", "accounting": "exposure", "donors": 1},
