@@ -1,30 +1,13 @@
 repos:
   - repo: local
     hooks:
-      - id: ruff-format
-        name: ruff format
-        entry: uv run ruff format --check
-        language: system
-        types: [python]
       - id: ruff-check
         name: ruff check
-        entry: uv run ruff check
+        entry: uv run ruff check --fix
         language: system
         types: [python]
-      - id: basedpyright
-        name: basedpyright
-        entry: uv run basedpyright
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
         language: system
         types: [python]
-        pass_filenames: false
-      - id: semgrep
-        name: semgrep project rules
-        entry: uvx semgrep@1.188.0 --config rules/semgrep --error --no-git-ignore src
-        language: system
-        types: [python]
-        pass_filenames: false
-      - id: architecture
-        name: architecture tests
-        entry: uv run pytest tests/architecture -q
-        language: system
-        pass_filenames: false

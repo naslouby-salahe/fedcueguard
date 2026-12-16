@@ -24,8 +24,8 @@ jobs:
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .
       - run: uv run --locked basedpyright
-      - run: uvx semgrep@1.188.0 --config rules/semgrep --error --no-git-ignore src
-      - run: uv run --locked lint-imports --config rules/import-linter/contracts.ini
+      - run: uvx semgrep@1.188.0 --config tests/architecture/semgrep.yml --error --no-git-ignore src
+      - run: uv run --locked lint-imports --cache-dir .cache/import-linter
       - run: uv run --locked vulture src --min-confidence 80
       - run: uv run --locked deptry src
       - run: uv run --locked complexipy

@@ -72,7 +72,7 @@ SUPPRESSION_PATTERN = re.compile(
     r"#\s*(type:\s*ignore|noqa|pyright:|pylint:|fmt:|nosec|pragma)", re.IGNORECASE
 )
 LOG_METHODS = frozenset({"debug", "info", "warning", "error", "exception", "critical"})
-LOG_SETUP_CALLS = frozenset({"get_logger", "configure_logging"})
+LOG_SETUP_CALLS = frozenset({"get_logger", "configure_logging", "emit"})
 LOG_DECORATORS = frozenset({"stage", "step"})
 FILESYSTEM_METHODS = frozenset(
     {

@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 from pathlib import Path
 
 from fedcueguard.types import (
@@ -7,6 +8,7 @@ from fedcueguard.types import (
     DatasetName,
     DirectoryName,
     FileName,
+    LogFileFormat,
     ReservedPrefix,
 )
 
@@ -17,6 +19,14 @@ def data_config_path() -> Path:
 
 def doctor_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / ArtifactName.DOCTOR_REPORT
+
+
+def run_log_directory() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.LOGS
+
+
+def run_log_path(started: datetime) -> Path:
+    return run_log_directory() / started.strftime(LogFileFormat.RUN_STAMP)
 
 
 def development_file(dataset: DatasetName, name: FileName) -> Path:

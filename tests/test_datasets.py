@@ -1,11 +1,18 @@
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from fedcueguard.config import load_data_config
 from fedcueguard.datasets import verify_development_data
 from fedcueguard.paths import data_config_path, development_file
-from fedcueguard.types import DataIntegrityError, DatasetName, FileName
+from fedcueguard.types import (
+    ComputeProfile,
+    ConfigurationError,
+    DataIntegrityError,
+    DatasetName,
+    FileName,
+)
 from tests.workspace import DATASET, build_workspace
 
 
@@ -15,7 +22,7 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _verify() -> None:
-    verify_development_data(load_data_config(data_config_path()))
+    verify_development_data(load_data_config(data_config_path()), ComputeProfile.FULL)
 
 
 def test_files_matching_their_digests_are_accepted() -> None:
@@ -56,3 +63,32 @@ def test_sealed_or_escaping_file_names_are_refused(name: str) -> None:
 def test_dataset_names_cannot_leave_the_raw_data_directory(dataset: str) -> None:
     with pytest.raises(DataIntegrityError, match="Refused"):
         development_file(DatasetName(dataset), FileName("dev.npz"))
+
+
+def test_valid_configuration_loads_as_a_frozen_record() -> None:
+    build_workspace("dev.npz")
+    config = load_data_config(data_config_path())
+    assert config.dataset == DATASET
+    with pytest.raises(ValidationError):
+        config.dataset = DatasetName("other")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "dataset: sample\n",
+        "dataset: sample\ndevelopment_files: []\n",
+        "dataset: sample\ndevelopment_files: [{name: a, sha256: b}]\nextra: 1\n",
+        ": :\n",
+    ],
+)
+def test_incomplete_unknown_or_unparsable_configuration_is_rejected(text: str) -> None:
+    data_config_path().parent.mkdir()
+    data_config_path().write_text(text, encoding="utf-8")
+    with pytest.raises(ConfigurationError):
+        load_data_config(data_config_path())
+
+
+def test_missing_configuration_is_rejected() -> None:
+    with pytest.raises(ConfigurationError):
+        load_data_config(data_config_path())

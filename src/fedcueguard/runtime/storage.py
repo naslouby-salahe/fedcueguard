@@ -4,7 +4,7 @@ from tempfile import NamedTemporaryFile
 
 from pydantic import BaseModel
 
-from fedcueguard.logs import step
+from fedcueguard.runtime.logs import step
 from fedcueguard.types import DigestAlgorithm, FileDigest, TextEncoding
 
 

@@ -11,6 +11,8 @@ requires-python = ">=3.12,<3.13"
 license = { file = "LICENSE" }
 dependencies = [
   "annotated-types>=0.7,<1",
+  "nvidia-ml-py>=12",
+  "psutil>=6,<8",
   "pydantic>=2.9,<3",
   "pyyaml>=6,<7",
   "structlog>=24.4,<26",
@@ -33,6 +35,7 @@ dev = [
   "pytest-randomly>=3.16,<5",
   "pytest-timeout>=2.4,<3",
   "ruff>=0.14,<1",
+  "types-psutil>=7.2.2.20261216",
   "types-pyyaml",
   "vulture>=2.14,<3",
 ]
@@ -42,10 +45,14 @@ packages = ["src/fedcueguard"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+cache_dir = ".cache/pytest"
 pythonpath = ["."]
-addopts = "--strict-config --strict-markers --timeout=120 --cov=fedcueguard --cov-report=term-missing --cov-fail-under=90"
+timeout = 20
+session_timeout = 60
+addopts = "--strict-config --strict-markers --cov=fedcueguard --cov-report=term-missing --cov-fail-under=90"
 
 [tool.coverage.run]
+data_file = ".cache/coverage"
 branch = true
 source = ["fedcueguard"]
 
@@ -54,6 +61,7 @@ show_missing = true
 skip_covered = false
 
 [tool.ruff]
+cache-dir = ".cache/ruff"
 line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
@@ -71,12 +79,14 @@ max-args = 7
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["C901", "PLR0911", "PLR0912", "PLR0915", "PLR2004", "S101", "S603", "S607"]
+"typings/**" = ["N801", "N802"]
 
 [tool.complexipy]
 paths = ["src/fedcueguard"]
 max_complexity = 10
 
 [tool.basedpyright]
+pythonPlatform = "Linux"
 include = ["src", "tests"]
 typeCheckingMode = "all"
 failOnWarnings = true
@@ -89,3 +99,22 @@ strictSetInference = true
 [tool.deptry]
 known_first_party = ["fedcueguard"]
 per_rule_ignores = { DEP002 = ["basedpyright", "complexipy", "deptry", "import-linter", "pip-audit", "pre-commit", "pytest", "pytest-cov", "pytest-randomly", "pytest-timeout", "ruff", "types-pyyaml", "vulture"] }
+
+[tool.importlinter]
+root_package = "fedcueguard"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Application layers only depend inward"
+type = "layers"
+layers = [
+  "fedcueguard.cli",
+  "(fedcueguard.reporting)",
+  "(fedcueguard.experiment)",
+  "fedcueguard.datasets",
+  "(fedcueguard.core)",
+  "fedcueguard.config",
+  "fedcueguard.runtime",
+  "fedcueguard.paths",
+  "fedcueguard.types",
+]

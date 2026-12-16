@@ -6,12 +6,15 @@ from typing import Protocol, cast
 import pytest
 import structlog
 
+from fedcueguard.runtime.logs import close_logging
+
 ARCHITECTURE_ROOT = Path(__file__).resolve().parent / "architecture"
 
 
 @pytest.fixture(autouse=True)
 def default_logging() -> Iterator[None]:
     yield
+    close_logging()
     structlog.reset_defaults()
 
 

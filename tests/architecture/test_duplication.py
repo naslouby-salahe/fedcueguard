@@ -1,93 +1,25 @@
-import ast
 import textwrap
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 
 import pytest
 
+from tests.architecture.duplication import (
+    block_clones,
+    duplicate_enums,
+    function_clones,
+    record_clones,
+    wrapper_only_classes,
+    wrapper_only_functions,
+)
 from tests.architecture.rules import (
-    ENUM_BASE_NAMES,
     SourceUnit,
-    function_nodes,
     read_units,
-    record_fields,
 )
 from tests.architecture.source_index import (
     REPOSITORY_ROOT,
     TYPE_MODULE,
     production_files,
 )
-
-
-def _units() -> tuple[SourceUnit, ...]:
-    return read_units(production_files(), REPOSITORY_ROOT, TYPE_MODULE)
-
-
-def _classes(unit: SourceUnit) -> Iterator[ast.ClassDef]:
-    return (node for node in ast.walk(unit.tree) if isinstance(node, ast.ClassDef))
-
-
-def _base_names(node: ast.ClassDef) -> set[str]:
-    return {base.id for base in node.bases if isinstance(base, ast.Name)}
-
-
-def _body_without_docstring(node: ast.FunctionDef | ast.AsyncFunctionDef) -> list[ast.stmt]:
-    return [
-        statement
-        for statement in node.body
-        if not (isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant))
-    ]
-
-
-def _forwards_own_parameters(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
-    body = _body_without_docstring(node)
-    if len(body) != 1 or not isinstance(body[0], ast.Return):
-        return False
-    call = body[0].value
-    parameters = [item.arg for item in node.args.args if item.arg not in {"self", "cls"}]
-    return (
-        isinstance(call, ast.Call)
-        and bool(parameters)
-        and not call.keywords
-        and [item.id for item in call.args if isinstance(item, ast.Name)] == parameters
-        and len(call.args) == len(parameters)
-    )
-
-
-def wrapper_only_functions(units: tuple[SourceUnit, ...]) -> list[str]:
-    return [
-        f"{unit.at(node)} {name}"
-        for unit in units
-        for name, node in function_nodes(unit)
-        if _forwards_own_parameters(node)
-    ]
-
-
-def wrapper_only_classes(units: tuple[SourceUnit, ...]) -> list[str]:
-    found: list[str] = []
-    for unit in units:
-        local = {node.name for node in _classes(unit)}
-        for node in _classes(unit):
-            fields = record_fields(node)
-            methods = [item for item in node.body if isinstance(item, ast.FunctionDef)]
-            if len(fields) == 1 and not methods and not _base_names(node) & local:
-                found.append(f"{unit.at(node)} {node.name}")
-    return found
-
-
-def duplicate_enums(units: tuple[SourceUnit, ...]) -> list[str]:
-    seen: dict[frozenset[str], str] = {}
-    found: list[str] = []
-    for unit in units:
-        for node in _classes(unit):
-            if not _base_names(node) & ENUM_BASE_NAMES:
-                continue
-            values = frozenset(
-                ast.dump(item.value) for item in node.body if isinstance(item, ast.Assign)
-            )
-            if values and values in seen:
-                found.append(f"{unit.at(node)} {node.name} duplicates {seen[values]}")
-            seen[values] = node.name
-    return found
 
 
 def test_no_wrapper_only_functions() -> None:
@@ -100,10 +32,6 @@ def test_no_wrapper_only_classes() -> None:
 
 def test_no_two_enums_describe_one_concept() -> None:
     assert not duplicate_enums(_units())
-
-
-def _sample(source: str) -> tuple[SourceUnit, ...]:
-    return (SourceUnit.parse("src/fedcueguard/example.py", textwrap.dedent(source)),)
 
 
 @pytest.mark.parametrize(
@@ -150,3 +78,188 @@ def test_a_class_holding_only_shared_settings_is_not_a_wrapper() -> None:
         "src/fedcueguard/example.py", "class Frozen(Base):\n    model_config: ClassVar[Config]\n"
     )
     assert not wrapper_only_classes((unit,))
+
+
+def _units() -> tuple[SourceUnit, ...]:
+    return read_units(production_files(), REPOSITORY_ROOT, TYPE_MODULE)
+
+
+def _sample(source: str) -> tuple[SourceUnit, ...]:
+    return (SourceUnit.parse("src/fedcueguard/example.py", textwrap.dedent(source)),)
+
+
+ORIGINAL = """
+def total(rows, weight):
+    kept = [row for row in rows if row.active]
+    scaled = [row.size * weight for row in kept]
+    return sum(scaled) / len(kept)
+"""
+
+COPIES = {
+    "renamed-variables": """
+        def mean(items, factor):
+            chosen = [item for item in items if item.active]
+            sized = [item.size * factor for item in chosen]
+            return sum(sized) / len(chosen)
+        """,
+    "added-annotations": """
+        def mean(items: Rows, factor: Weight) -> Score:
+            chosen: Rows = [item for item in items if item.active]
+            sized = [item.size * factor for item in chosen]
+            return sum(sized) / len(chosen)
+        """,
+}
+
+
+@pytest.mark.parametrize("name", sorted(COPIES))
+def test_function_clone_is_reported_despite_cosmetic_changes(name: str) -> None:
+    assert function_clones(_sample(ORIGINAL + textwrap.dedent(COPIES[name])))
+
+
+def test_function_clone_is_reported_when_only_literals_differ() -> None:
+    source = """
+        def first(rows):
+            kept = [row for row in rows if row.size > 3]
+            return sum(row.size * 2 for row in kept) / len(kept)
+
+        def second(rows):
+            kept = [row for row in rows if row.size > 7]
+            return sum(row.size * 5 for row in kept) / len(kept)
+        """
+    assert function_clones(_sample(source))
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [
+        "    return sum(scaled) * len(kept)\n",
+        "    return max(scaled) / len(kept)\n",
+        "    return sum(kept) / len(scaled)\n",
+    ],
+)
+def test_function_with_different_behaviour_is_not_a_clone(variant: str) -> None:
+    changed = ORIGINAL.replace("def total(", "def other(").replace(
+        "    return sum(scaled) / len(kept)\n", variant
+    )
+    assert not function_clones(_sample(ORIGINAL + changed))
+
+
+def test_swapped_parameters_are_not_a_clone() -> None:
+    source = """
+        def first(low, high):
+            return (high.value_of(low) - low.value_of(high)) / high.value_of(high)
+
+        def second(high, low):
+            return (high.value_of(low) - low.value_of(high)) / high.value_of(high)
+        """
+    assert not function_clones(_sample(source))
+
+
+def test_tiny_functions_are_not_clones() -> None:
+    source = "def first(a):\n    return a.name\n\ndef second(b):\n    return b.name\n"
+    assert not function_clones(_sample(source))
+
+
+def test_copied_statement_block_inside_two_different_functions_is_reported() -> None:
+    block = """
+            {0} = load(path)
+            {1} = clean({0})
+            {2} = group({1}, key)
+            {3} = score({2})
+            publish({3})
+        """
+    source = (
+        "def first(path, key):\n    start()"
+        + textwrap.dedent(block).format("a", "b", "c", "d").replace("\n", "\n    ")
+        + "stop()\n\n"
+        + "def second(path, key):\n    prepare()\n    check()"
+        + textwrap.dedent(block).format("w", "x", "y", "z").replace("\n", "\n    ")
+        + "return None\n"
+    )
+    units = _sample(source)
+    assert not function_clones(units)
+    assert block_clones(units)
+
+
+def test_one_function_does_not_clone_itself() -> None:
+    source = "def run(a):\n" + "    step(a)\n" * 8
+    assert not block_clones(_sample(source))
+
+
+def test_records_with_the_same_fields_are_reported() -> None:
+    source = """
+        class Sample:
+            name: FileName
+            digest: FileDigest
+
+        class Entry:
+            digest: FileDigest
+            name: FileName
+        """
+    assert record_clones(_sample(source))
+
+
+def test_records_with_different_field_types_are_distinct() -> None:
+    source = """
+        class Sample:
+            name: FileName
+            digest: FileDigest
+
+        class Entry:
+            name: DirectoryName
+            digest: FileDigest
+        """
+    assert not record_clones(_sample(source))
+
+
+def test_production_has_no_cloned_functions_blocks_or_records() -> None:
+    units = _units()
+    assert not function_clones(units)
+    assert not block_clones(units)
+    assert not record_clones(units)
+
+
+def test_a_nested_function_body_is_not_a_copy_of_itself() -> None:
+    source = """
+        def outer(path):
+            def inner(source):
+                a = load(source)
+                b = clean(a)
+                c = group(b, b)
+                d = score(c)
+                publish(d)
+
+            return inner
+        """
+    assert not block_clones(_sample(source))
+
+
+def test_same_named_functions_in_two_files_are_still_compared() -> None:
+    body = textwrap.dedent(
+        """
+        def run(path, key):
+            a = load(path)
+            b = clean(a)
+            c = group(b, key)
+            d = score(c)
+            publish(d)
+        """
+    )
+    units = (
+        SourceUnit.parse("src/fedcueguard/one.py", body),
+        SourceUnit.parse("src/fedcueguard/two.py", body),
+    )
+    assert block_clones(units)
+
+
+def test_class_variables_are_not_record_fields() -> None:
+    source = """
+        class Sample:
+            config: ClassVar[Config]
+            version: ClassVar[Version]
+
+        class Entry:
+            config: ClassVar[Config]
+            version: ClassVar[Version]
+        """
+    assert not record_clones(_sample(source))

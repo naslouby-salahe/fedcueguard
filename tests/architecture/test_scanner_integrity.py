@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,9 @@ from tests.architecture.source_index import (
     scan_production,
 )
 from tests.conftest import architecture_only
+
+TEST_SECONDS_BUDGET = 20
+SUITE_SECONDS_BUDGET = 60
 
 
 def _package(root: Path, files: dict[str, str]) -> Path:
@@ -94,7 +98,8 @@ def test_type_checking_is_maximal_over_all_source_and_tests_without_weakening() 
 def test_ruff_relaxes_only_size_and_literal_rules_and_only_in_tests() -> None:
     lint = project_table("tool", "ruff", "lint")
     assert lint["per-file-ignores"] == {
-        "tests/**": ["C901", "PLR0911", "PLR0912", "PLR0915", "PLR2004", "S101", "S603", "S607"]
+        "tests/**": ["C901", "PLR0911", "PLR0912", "PLR0915", "PLR2004", "S101", "S603", "S607"],
+        "typings/**": ["N801", "N802"],
     }
     assert not set(lint) & {"ignore", "extend-ignore", "extend-per-file-ignores"}
     assert "extend-exclude" not in _tool_text()
@@ -148,8 +153,60 @@ def test_pytest_collects_the_architecture_suite_in_the_default_command() -> None
 
 
 def test_semgrep_rules_scan_every_production_path_for_print() -> None:
-    text = (REPOSITORY_ROOT / "rules" / "semgrep" / "architecture.yml").read_text()
+    text = (REPOSITORY_ROOT / "tests" / "architecture" / "semgrep.yml").read_text()
     assert "print(...)" in text
     assert "/src/**" in text
     for pattern in ("cast(...)", "getattr(...)", "$X.value"):
         assert pattern in text, pattern
+
+
+def test_a_slow_suite_fails_instead_of_dragging_on() -> None:
+    options = project_table("tool", "pytest", "ini_options")
+    assert options["timeout"] == TEST_SECONDS_BUDGET
+    assert options["session_timeout"] == SUITE_SECONDS_BUDGET
+    assert "--timeout" not in cast("str", options["addopts"])
+
+
+def test_pre_commit_only_runs_instant_checks() -> None:
+    hooks = (REPOSITORY_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    entries: list[str] = re.findall(r"entry: (.+)", hooks)
+    assert entries
+    assert all(entry.startswith("uv run ruff") for entry in entries)
+
+
+RULES = REPOSITORY_ROOT / "tests" / "architecture" / "semgrep.yml"
+SEMGREP = "semgrep@1.188.0"
+VIOLATIONS = {
+    "no-production-any": "from typing import Any\nitem: Any = None\n",
+    "no-print-in-production": "print('x')\n",
+    "no-catch-all": "try:\n    run()\nexcept Exception as error:\n    raise\n",
+    "no-production-cast": "item = cast(int, raw)\n",
+    "no-production-reflection": "item = getattr(owner, name)\n",
+    "no-enum-value-access": "item = option.value\n",
+    "no-yaml-parsing-outside-config": "item = yaml.safe_load(text)\n",
+    "no-environment-configuration": "item = os.getenv(name)\n",
+    "no-compatibility-shims": "OldName = NewName\n",
+}
+
+
+def test_every_semgrep_rule_has_a_violation_case() -> None:
+    declared = set(re.findall(r"^  - id: (\S+)$", RULES.read_text(encoding="utf-8"), re.MULTILINE))
+    assert declared == set(VIOLATIONS)
+
+
+def test_each_semgrep_rule_flags_its_violation(tmp_path: Path) -> None:
+    package = tmp_path / "src" / "fedcueguard"
+    package.mkdir(parents=True)
+    for rule, source in VIOLATIONS.items():
+        (package / f"{rule.replace('-', '_')}.py").write_text(source, encoding="utf-8")
+    result = subprocess.run(
+        ["uvx", SEMGREP, "--config", str(RULES), "--vim", "--no-git-ignore", "."],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    lines = result.stdout.splitlines()
+    for rule in VIOLATIONS:
+        filename = f"{rule.replace('-', '_')}.py"
+        assert any(filename in line and rule in line for line in lines), (rule, result.stderr)

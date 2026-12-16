@@ -4,7 +4,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import cast, override
 
-from tests.architecture.rules import SourceUnit, function_nodes, record_fields
+from tests.architecture.rules import ENUM_BASE_NAMES, SourceUnit, function_nodes, record_fields
 
 MINIMUM_FUNCTION_NODES = 30
 MINIMUM_BLOCK_STATEMENTS = 5
@@ -170,4 +170,72 @@ def record_clones(units: tuple[SourceUnit, ...]) -> list[str]:
             if fields in seen:
                 found.append(f"{unit.at(node)} {node.name} has the same fields as {seen[fields]}")
             seen.setdefault(fields, node.name)
+    return found
+
+
+def _classes(unit: SourceUnit) -> Iterator[ast.ClassDef]:
+    return (node for node in ast.walk(unit.tree) if isinstance(node, ast.ClassDef))
+
+
+def _base_names(node: ast.ClassDef) -> set[str]:
+    return {base.id for base in node.bases if isinstance(base, ast.Name)}
+
+
+def _body_without_docstring(node: ast.FunctionDef | ast.AsyncFunctionDef) -> list[ast.stmt]:
+    return [
+        statement
+        for statement in node.body
+        if not (isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant))
+    ]
+
+
+def _forwards_own_parameters(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    body = _body_without_docstring(node)
+    if len(body) != 1 or not isinstance(body[0], ast.Return):
+        return False
+    call = body[0].value
+    parameters = [item.arg for item in node.args.args if item.arg not in {"self", "cls"}]
+    return (
+        isinstance(call, ast.Call)
+        and bool(parameters)
+        and not call.keywords
+        and [item.id for item in call.args if isinstance(item, ast.Name)] == parameters
+        and len(call.args) == len(parameters)
+    )
+
+
+def wrapper_only_functions(units: tuple[SourceUnit, ...]) -> list[str]:
+    return [
+        f"{unit.at(node)} {name}"
+        for unit in units
+        for name, node in function_nodes(unit)
+        if _forwards_own_parameters(node)
+    ]
+
+
+def wrapper_only_classes(units: tuple[SourceUnit, ...]) -> list[str]:
+    found: list[str] = []
+    for unit in units:
+        local = {node.name for node in _classes(unit)}
+        for node in _classes(unit):
+            fields = record_fields(node)
+            methods = [item for item in node.body if isinstance(item, ast.FunctionDef)]
+            if len(fields) == 1 and not methods and not _base_names(node) & local:
+                found.append(f"{unit.at(node)} {node.name}")
+    return found
+
+
+def duplicate_enums(units: tuple[SourceUnit, ...]) -> list[str]:
+    seen: dict[frozenset[str], str] = {}
+    found: list[str] = []
+    for unit in units:
+        for node in _classes(unit):
+            if not _base_names(node) & ENUM_BASE_NAMES:
+                continue
+            values = frozenset(
+                ast.dump(item.value) for item in node.body if isinstance(item, ast.Assign)
+            )
+            if values and values in seen:
+                found.append(f"{unit.at(node)} {node.name} duplicates {seen[values]}")
+            seen[values] = node.name
     return found

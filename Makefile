@@ -6,8 +6,8 @@ check:
 	uv run --locked ruff check .
 	uv run --locked ruff format --check .
 	uv run --locked basedpyright
-	uvx $(SEMGREP) --config rules/semgrep --error --no-git-ignore src
-	uv run --locked lint-imports --config rules/import-linter/contracts.ini
+	uvx $(SEMGREP) --config tests/architecture/semgrep.yml --error --no-git-ignore src
+	uv run --locked lint-imports --cache-dir .cache/import-linter
 	uv run --locked vulture src --min-confidence 80
 	uv run --locked deptry src
 	uv run --locked complexipy

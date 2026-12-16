@@ -33,6 +33,13 @@ def test_debug_steps_are_logged_only_when_asked_for() -> None:
     assert DEBUG_LINE in verbose.output
 
 
+def test_every_command_ends_with_a_resource_summary() -> None:
+    build_workspace("dev.npz")
+    result = CliRunner().invoke(app, ["doctor", "--compute", "light"])
+    assert result.exit_code == 0, result.output
+    assert LogEvent.RESOURCE_SUMMARY in result.output
+
+
 def test_doctor_surfaces_a_domain_failure_without_writing_a_report() -> None:
     result = CliRunner().invoke(app, ["doctor"])
     assert isinstance(result.exception, ConfigurationError)

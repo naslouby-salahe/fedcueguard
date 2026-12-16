@@ -24,7 +24,9 @@ from tests.architecture.source_index import (
 COMMANDS = ("doctor",)
 LAYERS = (
     "fedcueguard.config",
-    "fedcueguard.storage",
+    "fedcueguard.runtime.parallel",
+    "fedcueguard.runtime.resources",
+    "fedcueguard.runtime.storage",
     "fedcueguard.datasets",
     "fedcueguard.experiment",
     "fedcueguard.reporting",

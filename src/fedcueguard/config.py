@@ -5,7 +5,7 @@ import yaml
 from annotated_types import MinLen
 from pydantic import ValidationError
 
-from fedcueguard.logs import stage
+from fedcueguard.runtime.logs import stage
 from fedcueguard.types import (
     ConfigurationError,
     DatasetName,
