@@ -17,7 +17,7 @@ from fedcueguard.config import (
 )
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
-from fedcueguard.evaluation.studies.guards import (
+from fedcueguard.evaluation.studies.pairing.guards import (
     GuardCondition,
     GuardReport,
     RotationGuards,

@@ -21,6 +21,7 @@ COMMANDS = (
     "budget",
     "attribution",
     "faults",
+    "subsets",
     "guards",
     "uncertainty",
     "federated",

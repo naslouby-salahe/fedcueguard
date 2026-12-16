@@ -191,6 +191,14 @@ def settings(
             "seed_per_rotation": 100,
             "seed_per_recipient": 3,
         },
+        "subsets": [
+            {"sites": [0], "rule": "local"},
+            {"sites": [1], "rule": "one"},
+            {"sites": [2], "rule": "net"},
+            {"sites": [1, 2], "rule": "two_sites"},
+            {"sites": [1, 2], "rule": "sign"},
+            {"sites": [0, 1, 2], "rule": "local"},
+        ],
         "uncertainty": {
             "seed": 9317,
             "comparators": [

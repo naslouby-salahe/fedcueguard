@@ -76,9 +76,11 @@ from fedcueguard.types import (
     LogLevel,
     OperatingPoint,
     OperationName,
+    Panels,
     Repetition,
     Rotation,
     SciencePackage,
+    Seed,
 )
 
 
@@ -124,14 +126,24 @@ def _proxies(context: CompactContext, variant: CompactVariant) -> tuple[Proxy, .
     return proxy_groups(field, variant, context.sites.panels)
 
 
-def layout_data(context: CompactContext, repetition: Repetition) -> LayoutData:
-    windows = [panel.windows for panel in context.sites.panels]
-    layout = cyclic_layout(active_columns(windows), context.rotation.seed, repetition)
+def panel_layout(
+    panels: Sequence[Panels], held: HeldOut, seed: Seed, repetition: Repetition
+) -> LayoutData:
+    layout = cyclic_layout(active_columns([panel.windows for panel in panels]), seed, repetition)
     coverage = tuple(
-        run_cells(cell_ids(project(panel.windows, layout)), panel.lengths)
-        for panel in context.sites.panels
+        run_cells(cell_ids(project(panel.windows, layout)), panel.lengths) for panel in panels
     )
-    return LayoutData(layout, coverage, cell_ids(project(context.held.windows, layout)))
+    return LayoutData(layout, coverage, cell_ids(project(held.windows, layout)))
+
+
+def layout_data(context: CompactContext, repetition: Repetition) -> LayoutData:
+    return panel_layout(context.sites.panels, context.held, context.rotation.seed, repetition)
+
+
+def donor_variant() -> CompactVariant:
+    return next(
+        variant for variant in study_config().compact.variants if variant.rule is GroupRule.DONOR
+    )
 
 
 def _evidence(
@@ -144,6 +156,8 @@ def _evidence(
     ]
     cells = ItemCount(len(data.coverage[0].share.T))
     cost = ByteCount(sum(len(upload) for upload in uploads))
+    if all(np.ptp(found) == 0 for found in groups):
+        return np.zeros(cells), cost
     if accounting is Accounting.VOTE:
         votes = [evidence_weights(aggregate_uploads([upload], cells)) for upload in uploads]
         return np.mean(votes, axis=0), cost
@@ -207,7 +221,7 @@ def _rotation_fit(
         VariantFit(variant=variant, layouts=tuple(layout[index] for layout in layouts))
         for index, variant in enumerate(config.compact.variants)
     )
-    donor = next(variant for variant in config.compact.variants if variant.rule is GroupRule.DONOR)
+    donor = donor_variant()
     return RotationCompact(
         rotation=manifest.rotation,
         supported=rotation_support(programs, manifest).supported,

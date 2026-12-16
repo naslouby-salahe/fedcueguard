@@ -21,6 +21,7 @@ from fedcueguard.experiment.studies.reports import (
     federated_study,
     forest_study,
     guard_study,
+    subset_study,
 )
 from fedcueguard.paths import doctor_report_path, split_report_path
 from fedcueguard.reporting.release import predict_windows, release_model
@@ -146,6 +147,13 @@ def uncertainty() -> None:
 
 
 @stage
+def subsets() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    subset_study(programs, reproduce_splits(programs))
+
+
+@stage
 def guards() -> None:
     _ = verify_development_data()
     programs = load_programs()
@@ -192,6 +200,7 @@ for _command in (
     attribution,
     federated,
     faults,
+    subsets,
     guards,
     uncertainty,
     release,

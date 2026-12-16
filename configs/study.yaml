@@ -92,6 +92,20 @@ forest:
   features_per_split: sqrt
   seed_per_rotation: 100
   seed_per_recipient: 3
+subsets:
+  - {sites: [0], rule: local}
+  - {sites: [0], rule: net}
+  - {sites: [0], rule: one}
+  - {sites: [1], rule: local}
+  - {sites: [1], rule: net}
+  - {sites: [1], rule: one}
+  - {sites: [2], rule: local}
+  - {sites: [2], rule: net}
+  - {sites: [2], rule: one}
+  - {sites: [1, 2], rule: local}
+  - {sites: [1, 2], rule: net}
+  - {sites: [1, 2], rule: sign}
+  - {sites: [1, 2], rule: two_sites}
 uncertainty:
   seed: 9317
   comparators: [local_host_grouping, largest_peer_only, local_traffic_ranks, traffic_summaries]

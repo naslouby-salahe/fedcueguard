@@ -17,7 +17,7 @@ from fedcueguard.core.moments import fixed_point_moment
 from fedcueguard.core.sender import screen_sender
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
-from fedcueguard.evaluation.studies.faults import (
+from fedcueguard.evaluation.studies.pairing.faults import (
     FaultFits,
     FaultReport,
     RotationFaults,
@@ -26,6 +26,7 @@ from fedcueguard.evaluation.studies.faults import (
 from fedcueguard.experiment.compact import (
     CompactContext,
     LayoutData,
+    donor_variant,
     fit_proxies,
     layout_data,
     rotation_context,
@@ -38,13 +39,11 @@ from fedcueguard.runtime.reuse import code_fingerprint, fingerprint, reuse
 from fedcueguard.types import (
     Architecture,
     CachedStage,
-    CompactVariant,
     FaultArm,
     FaultVariant,
     FileDigest,
     FitMetrics,
     FrozenRecord,
-    GroupRule,
     ItemCount,
     LogEvent,
     LogField,
@@ -125,16 +124,10 @@ def _screened(views: list[SiteView], rotation: Rotation) -> frozenset[Architectu
     )
 
 
-def _donor_variant() -> CompactVariant:
-    return next(
-        variant for variant in study_config().compact.variants if variant.rule is GroupRule.DONOR
-    )
-
-
 def _arm_fit(
     context: CompactContext, data: LayoutData, views: list[SiteView], arm: FaultArm
 ) -> FitMetrics:
-    variant = _donor_variant()
+    variant = donor_variant()
     if arm is FaultArm.UNGATED:
         proxies = ungated_groups(views, context.rotation)
     else:

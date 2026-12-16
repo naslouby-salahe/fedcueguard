@@ -3,7 +3,7 @@ from typer.testing import CliRunner
 
 from fedcueguard.cli import app
 from fedcueguard.config import load_config, study_config
-from fedcueguard.evaluation.studies.guards import GuardReport
+from fedcueguard.evaluation.studies.pairing.guards import GuardReport
 from fedcueguard.paths import guard_report_path
 from fedcueguard.types import GuardArm, GuardFault, LogEvent, TargetSource
 from tests.support.tables import write_signed_tables

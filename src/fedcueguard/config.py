@@ -56,6 +56,7 @@ from fedcueguard.types import (
     Smoothing,
     SpreadFloor,
     StepCount,
+    SubsetVariant,
     SupportMinimum,
     Switch,
     TeachingRule,
@@ -245,6 +246,7 @@ class StudyConfig(FrozenRecord):
     matched: MatchedRules
     faults: FaultRules
     uncertainty: UncertaintyRules
+    subsets: Annotated[tuple[SubsetVariant, ...], MinLen(1)]
     evaluation: EvaluationRules
     calibration: CalibrationRules
     protocol: ProtocolRules

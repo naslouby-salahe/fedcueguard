@@ -398,6 +398,7 @@ class CachedStage(StrEnum):
     FAULTS = "faults"
     GUARDS = "guards"
     UNCERTAINTY = "uncertainty"
+    SUBSETS = "subsets"
 
 
 class ComparisonRule(StrEnum):
@@ -626,6 +627,7 @@ class LogEvent(StrEnum):
     FAULTS_EVALUATED = "faults_evaluated"
     GUARDS_EVALUATED = "guards_evaluated"
     UNCERTAINTY_EVALUATED = "uncertainty_evaluated"
+    SUBSETS_EVALUATED = "subsets_evaluated"
     ATTRIBUTION_WRITTEN = "attribution_written"
     RELEASE_WRITTEN = "release_written"
     PREDICTIONS_WRITTEN = "predictions_written"
@@ -709,6 +711,7 @@ class ArtifactName(StrEnum):
     FAULT_REPORT = "faults.json"
     GUARD_REPORT = "guards.json"
     UNCERTAINTY_REPORT = "uncertainty.json"
+    SUBSET_REPORT = "subsets.json"
     ATTRIBUTION_REPORT = "attribution.json"
     DETECTOR_FILE = "detector.bin"
     RELEASE_MANIFEST = "release.json"
@@ -803,6 +806,14 @@ class ForestVariant(FrozenRecord):
     pooling: Pooling
 
 
+class SubsetRule(StrEnum):
+    LOCAL = "local"
+    TRAFFIC = "net"
+    DONOR = "one"
+    ABOVE_MEAN = "sign"
+    EXCHANGE = "two_sites"
+
+
 class ProviderGroup(StrEnum):
     ALL = "all"
     ARM = "arm"
@@ -826,6 +837,11 @@ class GuardArm(StrEnum):
     RANK = "rank"
     SENDER_ONLY = "sender_only"
     BOTH_CHECKS = "both_checks"
+
+
+class SubsetVariant(FrozenRecord):
+    sites: tuple[SiteIndex, ...]
+    rule: SubsetRule
 
 
 class FaultArm(StrEnum):
