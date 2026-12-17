@@ -23,6 +23,7 @@ COMMANDS = (
     "faults",
     "subsets",
     "enrichment",
+    "costs",
     "guards",
     "uncertainty",
     "federated",

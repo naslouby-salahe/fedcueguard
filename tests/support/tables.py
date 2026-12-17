@@ -191,6 +191,7 @@ def settings(
             "seed_per_rotation": 100,
             "seed_per_recipient": 3,
         },
+        "cost_repeats": 2,
         "enrichment": {"programs": 10, "stream": 921, "repetitions": 2, "positives": [2, 4]},
         "subsets": [
             {"sites": [0], "rule": "local"},

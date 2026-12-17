@@ -120,6 +120,14 @@ class DurationSeconds(NonNegativeFloat):
     pass
 
 
+class Microseconds(NonNegativeFloat):
+    pass
+
+
+class Measurement(NonNegativeFloat):
+    pass
+
+
 class IntervalSeconds(PositiveFloat):
     pass
 
@@ -241,6 +249,10 @@ class CycleCount(PositiveInt):
     pass
 
 
+class RepeatCount(PositiveInt):
+    pass
+
+
 class LayoutCount(PositiveInt):
     pass
 
@@ -330,6 +342,8 @@ class Membership(float, Enum):
 
 class Unit(IntEnum):
     BYTES_PER_GIBIBYTE = 1073741824
+    BYTES_PER_KIBIBYTE = 1024
+    MICROSECONDS_PER_SECOND = 1000000
     BITS_PER_BYTE = 8
     DECADE = 10
 
@@ -630,6 +644,7 @@ class LogEvent(StrEnum):
     UNCERTAINTY_EVALUATED = "uncertainty_evaluated"
     SUBSETS_EVALUATED = "subsets_evaluated"
     ENRICHMENT_EVALUATED = "enrichment_evaluated"
+    COSTS_MEASURED = "costs_measured"
     ATTRIBUTION_WRITTEN = "attribution_written"
     RELEASE_WRITTEN = "release_written"
     PREDICTIONS_WRITTEN = "predictions_written"
@@ -715,6 +730,7 @@ class ArtifactName(StrEnum):
     UNCERTAINTY_REPORT = "uncertainty.json"
     SUBSET_REPORT = "subsets.json"
     ENRICHMENT_REPORT = "enrichment.json"
+    COST_REPORT = "costs.json"
     ATTRIBUTION_REPORT = "attribution.json"
     DETECTOR_FILE = "detector.bin"
     RELEASE_MANIFEST = "release.json"

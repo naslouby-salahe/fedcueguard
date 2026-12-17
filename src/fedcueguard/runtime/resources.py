@@ -1,3 +1,4 @@
+import resource
 from collections.abc import Generator
 from contextlib import contextmanager
 from threading import Event, Thread
@@ -6,7 +7,7 @@ import psutil
 import pynvml
 
 from fedcueguard.config import runtime_settings
-from fedcueguard.runtime.logs import emit
+from fedcueguard.runtime.logs import emit, step
 from fedcueguard.types import (
     ByteCount,
     DeviceIndex,
@@ -23,6 +24,12 @@ from fedcueguard.types import (
 
 def _gibibytes(amount: ByteCount) -> Gibibytes:
     return Gibibytes(amount / Unit.BYTES_PER_GIBIBYTE)
+
+
+@step
+def peak_memory() -> Gibibytes:
+    kibibytes = ByteCount(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+    return _gibibytes(ByteCount(kibibytes * Unit.BYTES_PER_KIBIBYTE))
 
 
 def _host_reading() -> ResourceReading:

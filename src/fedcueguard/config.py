@@ -45,6 +45,7 @@ from fedcueguard.types import (
     PlaneCount,
     Pooling,
     PreparedTable,
+    RepeatCount,
     Repetition,
     RestartCount,
     RoundCount,
@@ -255,6 +256,7 @@ class StudyConfig(FrozenRecord):
     uncertainty: UncertaintyRules
     subsets: Annotated[tuple[SubsetVariant, ...], MinLen(1)]
     enrichment: EnrichmentRules
+    cost_repeats: RepeatCount
     evaluation: EvaluationRules
     calibration: CalibrationRules
     protocol: ProtocolRules

@@ -8,6 +8,7 @@ from fedcueguard.datasets.programs import load_programs, verify_development_data
 from fedcueguard.datasets.splits import reproduce_splits
 from fedcueguard.experiment.pipeline import (
     compact_study,
+    cost_study,
     enrichment_study,
     evaluate_study,
     exchange_study,
@@ -155,6 +156,13 @@ def enrichment() -> None:
 
 
 @stage
+def costs() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    cost_study(programs, reproduce_splits(programs))
+
+
+@stage
 def subsets() -> None:
     _ = verify_development_data()
     programs = load_programs()
@@ -210,6 +218,7 @@ for _command in (
     faults,
     subsets,
     enrichment,
+    costs,
     guards,
     uncertainty,
     release,

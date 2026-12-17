@@ -4,12 +4,14 @@ from fedcueguard.experiment.compact import evaluate_compact
 from fedcueguard.experiment.evaluate import evaluate_detectors
 from fedcueguard.experiment.exchange import run_exchanges
 from fedcueguard.experiment.screen import screen_senders
+from fedcueguard.experiment.studies.costs import measure_costs
 from fedcueguard.experiment.studies.sources.enrichment import evaluate_enrichment
 from fedcueguard.experiment.studies.sources.subsets import evaluate_subsets
 from fedcueguard.experiment.studies.uncertainty import evaluate_uncertainty
 from fedcueguard.experiment.teach import TeachingReport, teach_providers
 from fedcueguard.paths import (
     compact_report_path,
+    cost_report_path,
     enrichment_report_path,
     evaluation_report_path,
     exchange_report_path,
@@ -69,3 +71,9 @@ def subset_study(programs: Programs, splits_report: SplitReport) -> None:
 def enrichment_study(programs: Programs, splits_report: SplitReport) -> None:
     senders = screen_senders(programs, splits_report)
     write_record(enrichment_report_path(), evaluate_enrichment(programs, splits_report, senders))
+
+
+@stage
+def cost_study(programs: Programs, splits_report: SplitReport) -> None:
+    senders = screen_senders(programs, splits_report)
+    write_record(cost_report_path(), measure_costs(programs, splits_report, senders))
