@@ -1,0 +1,13 @@
+group,comparator,fits,mean_difference,median_difference,lower,upper
+all,local_host_grouping,45,1.740739,0.000000,0.975861,2.094741
+all,largest_peer_only,45,0.309177,0.000000,-0.067222,0.488647
+all,local_traffic_ranks,45,2.279491,2.125000,1.348617,2.856186
+all,traffic_summaries,45,3.984553,2.500000,3.113403,5.385179
+arm,local_host_grouping,15,4.968978,4.861111,2.767860,6.267558
+arm,largest_peer_only,15,0.680587,0.000000,0.109645,1.092788
+arm,local_traffic_ranks,15,2.425295,2.750000,0.361458,3.464202
+arm,traffic_summaries,15,8.312362,8.541667,6.039923,10.666664
+others,local_host_grouping,30,0.126619,0.000000,-0.352235,0.307640
+others,largest_peer_only,30,0.123472,0.000000,-0.279517,0.299464
+others,local_traffic_ranks,30,2.206589,2.123821,1.638166,2.848177
+others,traffic_summaries,30,1.820649,1.506966,1.299506,3.076452
