@@ -156,6 +156,13 @@ class FaultRules(FrozenRecord):
     corrupted: Annotated[tuple[ItemCount, ...], MinLen(1)]
 
 
+class EnrichmentRules(FrozenRecord):
+    programs: ItemCount
+    stream: Seed
+    repetitions: ItemCount
+    positives: Annotated[tuple[ItemCount, ...], MinLen(1)]
+
+
 class ScaleBlock(FrozenRecord):
     scale: ScaleFactor
     count: CosineCount
@@ -247,6 +254,7 @@ class StudyConfig(FrozenRecord):
     faults: FaultRules
     uncertainty: UncertaintyRules
     subsets: Annotated[tuple[SubsetVariant, ...], MinLen(1)]
+    enrichment: EnrichmentRules
     evaluation: EvaluationRules
     calibration: CalibrationRules
     protocol: ProtocolRules

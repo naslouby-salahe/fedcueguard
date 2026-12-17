@@ -172,9 +172,9 @@ def _verified(detector: Detector, held: HeldOut, scores: FloatVector) -> None:
 
 
 def fit_proxies(
-    context: CompactContext, data: LayoutData, proxies: tuple[Proxy, ...], variant: CompactVariant
+    context: CompactContext, data: LayoutData, proxies: tuple[Proxy, ...], accounting: Accounting
 ) -> Fitted:
-    weights, upload = _evidence(data, [proxy.groups for proxy in proxies], variant.accounting)
+    weights, upload = _evidence(data, [proxy.groups for proxy in proxies], accounting)
     levels = quantize(weights)
     scores = score_windows(data.scored, levels.values())
     metrics, thresholds = measure(context.held, scores)
@@ -190,7 +190,9 @@ def fit_proxies(
 def _layout_fits(
     context: CompactContext, data: LayoutData, proxies: dict[CompactVariant, tuple[Proxy, ...]]
 ) -> tuple[LayoutFit, ...]:
-    found = [fit_proxies(context, data, proxy, variant) for variant, proxy in proxies.items()]
+    found = [
+        fit_proxies(context, data, proxy, variant.accounting) for variant, proxy in proxies.items()
+    ]
     _verified(found[0].detector, context.held, found[0].scores)
     return tuple(item.fit for item in found)
 
@@ -275,7 +277,9 @@ def release_detector(
         programs, manifest, frozenset(passed_senders(screen, manifest.rotation))
     )
     variant = study_config().compact.released
-    fitted = fit_proxies(context, layout_data(context, layout), _proxies(context, variant), variant)
+    fitted = fit_proxies(
+        context, layout_data(context, layout), _proxies(context, variant), variant.accounting
+    )
     return Released(fitted.detector, ItemCount(len(context.held.calibration)))
 
 

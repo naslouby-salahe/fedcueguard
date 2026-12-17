@@ -40,6 +40,7 @@ dev = [
   "pytest-cov>=6,<8",
   "pytest-randomly>=3.16,<5",
   "pytest-timeout>=2.4,<3",
+  "pytest-xdist>=3.6,<4",
   "ruff>=0.14,<1",
   "types-psutil>=7.2.2.20261216",
   "types-pyyaml",
@@ -55,7 +56,7 @@ cache_dir = ".cache/pytest"
 pythonpath = ["."]
 timeout = 20
 session_timeout = 60
-addopts = "--strict-config --strict-markers --cov=fedcueguard --cov-report=term-missing --cov-fail-under=90"
+addopts = "--strict-config --strict-markers --cov=fedcueguard --cov-report=term-missing --cov-fail-under=90 -n auto"
 
 [tool.coverage.run]
 data_file = ".cache/coverage"
@@ -107,7 +108,7 @@ strictSetInference = true
 
 [tool.deptry]
 known_first_party = ["fedcueguard"]
-per_rule_ignores = { DEP002 = ["basedpyright", "complexipy", "deptry", "import-linter", "pip-audit", "pre-commit", "pytest", "pytest-cov", "pytest-randomly", "pytest-timeout", "ruff", "types-pyyaml", "vulture"] }
+per_rule_ignores = { DEP002 = ["basedpyright", "complexipy", "deptry", "import-linter", "pip-audit", "pre-commit", "pytest", "pytest-cov", "pytest-randomly", "pytest-timeout", "pytest-xdist", "ruff", "types-pyyaml", "vulture"] }
 
 [tool.importlinter]
 root_package = "fedcueguard"

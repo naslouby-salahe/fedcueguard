@@ -191,6 +191,7 @@ def settings(
             "seed_per_rotation": 100,
             "seed_per_recipient": 3,
         },
+        "enrichment": {"programs": 10, "stream": 921, "repetitions": 2, "positives": [2, 4]},
         "subsets": [
             {"sites": [0], "rule": "local"},
             {"sites": [1], "rule": "one"},
@@ -318,7 +319,9 @@ def write_reproducible_tables() -> tuple[list[Program], dict[int, dict[str, str]
     return programs, manifests
 
 
-def write_signed_tables(monkeypatch: pytest.MonkeyPatch, rules: Mapping[str, object]) -> None:
+def write_signed_tables(
+    monkeypatch: pytest.MonkeyPatch, rules: Mapping[str, object], count: int = 120
+) -> None:
     original = program_arrays
 
     def signed(programs: list[Program]) -> tuple[Arrays, Arrays]:
@@ -327,6 +330,6 @@ def write_signed_tables(monkeypatch: pytest.MonkeyPatch, rules: Mapping[str, obj
         return found, windows
 
     monkeypatch.setattr(sys.modules[__name__], "program_arrays", signed)
-    programs = population(120)
+    programs = population(count)
     document = with_rules(settings(programs, true_manifests(programs)), "calibration", rules)
     write_tables(programs, document)

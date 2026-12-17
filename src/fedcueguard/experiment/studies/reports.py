@@ -8,7 +8,6 @@ from fedcueguard.experiment.studies.federated import evaluate_federated
 from fedcueguard.experiment.studies.forests import evaluate_forests
 from fedcueguard.experiment.studies.pairing.faults import evaluate_faults
 from fedcueguard.experiment.studies.pairing.guards import evaluate_guards
-from fedcueguard.experiment.studies.sources.subsets import evaluate_subsets
 from fedcueguard.paths import (
     attribution_report_path,
     budget_report_path,
@@ -16,7 +15,6 @@ from fedcueguard.paths import (
     federated_report_path,
     forest_report_path,
     guard_report_path,
-    subset_report_path,
 )
 from fedcueguard.runtime.logs import stage
 from fedcueguard.runtime.storage import write_record
@@ -54,9 +52,3 @@ def forest_study(programs: Programs, splits_report: SplitReport) -> None:
 @stage
 def guard_study(programs: Programs, splits_report: SplitReport) -> None:
     write_record(guard_report_path(), evaluate_guards(programs, splits_report))
-
-
-@stage
-def subset_study(programs: Programs, splits_report: SplitReport) -> None:
-    senders = screen_senders(programs, splits_report)
-    write_record(subset_report_path(), evaluate_subsets(programs, splits_report, senders))

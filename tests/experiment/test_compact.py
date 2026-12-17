@@ -17,6 +17,7 @@ from fedcueguard.experiment.compact import (
 from fedcueguard.paths import compact_report_path
 from fedcueguard.protocol.donor import Proxy
 from fedcueguard.types import (
+    Accounting,
     Architecture,
     GroupRule,
     LogEvent,
@@ -76,6 +77,6 @@ def test_groups_that_do_not_separate_the_runs_carry_no_evidence(
         context.sites.panels[:1], context.held, context.rotation.seed, Repetition(5)
     )
     flat = Proxy(np.zeros(len(context.sites.panels[0].lengths)), Switch(0))
-    fitted = fit_proxies(context, data, (flat,), donor_variant())
+    fitted = fit_proxies(context, data, (flat,), Accounting.EXPOSURE)
     assert not np.any(fitted.detector.levels.values())
     assert OperatingPoint.RANKING in fitted.fit.metrics

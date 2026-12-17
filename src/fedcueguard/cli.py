@@ -8,9 +8,11 @@ from fedcueguard.datasets.programs import load_programs, verify_development_data
 from fedcueguard.datasets.splits import reproduce_splits
 from fedcueguard.experiment.pipeline import (
     compact_study,
+    enrichment_study,
     evaluate_study,
     exchange_study,
     screen_study,
+    subset_study,
     teach_study,
     uncertainty_study,
 )
@@ -21,7 +23,6 @@ from fedcueguard.experiment.studies.reports import (
     federated_study,
     forest_study,
     guard_study,
-    subset_study,
 )
 from fedcueguard.paths import doctor_report_path, split_report_path
 from fedcueguard.reporting.release import predict_windows, release_model
@@ -147,6 +148,13 @@ def uncertainty() -> None:
 
 
 @stage
+def enrichment() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    enrichment_study(programs, reproduce_splits(programs))
+
+
+@stage
 def subsets() -> None:
     _ = verify_development_data()
     programs = load_programs()
@@ -201,6 +209,7 @@ for _command in (
     federated,
     faults,
     subsets,
+    enrichment,
     guards,
     uncertainty,
     release,

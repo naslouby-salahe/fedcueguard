@@ -22,6 +22,7 @@ COMMANDS = (
     "attribution",
     "faults",
     "subsets",
+    "enrichment",
     "guards",
     "uncertainty",
     "federated",

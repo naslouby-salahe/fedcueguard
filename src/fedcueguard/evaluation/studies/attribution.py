@@ -91,7 +91,7 @@ def _forest_variant(contender: Contender) -> BudgetVariant:
     return BudgetVariant(rule=rule, leaves=leaves)
 
 
-def _covered(metrics: Mapping[OperatingPoint, Mapping[Metric, Share | None]]) -> Share:
+def covered(metrics: Mapping[OperatingPoint, Mapping[Metric, Share | None]]) -> Share:
     value = metrics[OperatingPoint.RANKING][Metric.MATCHED_COVERAGE]
     if value is None:
         raise DataIntegrityError("A supported rotation has no matched coverage")
@@ -104,7 +104,7 @@ def _series(
     if contender in {Contender.SMALL_FOREST, Contender.FULL_FOREST}:
         variant = _forest_variant(contender)
         return {
-            result.rotation: _covered(
+            result.rotation: covered(
                 next(fit for fit in result.fits if fit.variant == variant).metrics
             )
             for result in budget.results
@@ -112,13 +112,13 @@ def _series(
         }
     compact_variant = _compact_variant(contender)
     return {
-        result.rotation: _covered(rotation_metrics(result, compact_variant))
+        result.rotation: covered(rotation_metrics(result, compact_variant))
         for result in compact.results
         if result.supported
     }
 
 
-def _gain(leader: Mapping[Rotation, Share], rival: Mapping[Rotation, Share]) -> PairedGain:
+def paired_gain(leader: Mapping[Rotation, Share], rival: Mapping[Rotation, Share]) -> PairedGain:
     tolerance = study_config().evaluation.paired_tolerance
     differences = [leader[rotation] - rival[rotation] for rotation in leader]
     return PairedGain(
@@ -149,7 +149,7 @@ def _contrast(
     contrast: Contrast, series: Mapping[Contender, Mapping[Rotation, Share]]
 ) -> PairedGain:
     pairing = _pairing(contrast)
-    return _gain(series[pairing.leader], series[pairing.rival])
+    return paired_gain(series[pairing.leader], series[pairing.rival])
 
 
 @step

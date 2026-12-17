@@ -133,7 +133,7 @@ def _arm_fit(
     else:
         field = DonorField(views, _screened(views, context.rotation), context.rotation)
         proxies = proxy_groups(field, variant, context.sites.panels)
-    return fit_proxies(context, data, proxies, variant).fit.metrics
+    return fit_proxies(context, data, proxies, variant.accounting).fit.metrics
 
 
 def _rotation_faults(programs: Programs, manifest: SplitManifest) -> RotationFaults:

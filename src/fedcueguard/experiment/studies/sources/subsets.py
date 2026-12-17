@@ -106,7 +106,7 @@ def _variant_fits(
                 panels, context.held, context.rotation.seed, Repetition(config.first_layout + step)
             ),
             proxies,
-            _compact_variant(variant.rule),
+            _compact_variant(variant.rule).accounting,
         ).fit.metrics
         for step in range(config.layouts)
     )
