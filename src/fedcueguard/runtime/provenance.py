@@ -4,6 +4,7 @@ from fedcueguard.runtime.logs import emit, step
 from fedcueguard.runtime.reuse import fingerprint, sources_fingerprint
 from fedcueguard.types import (
     CommitId,
+    FileDigest,
     FileName,
     GitRecord,
     LogEvent,
@@ -36,12 +37,14 @@ def _checked_out_commit() -> CommitId | None:
 
 
 @step
-def record_run() -> None:
+def record_run() -> FileDigest:
+    digest = sources_fingerprint(every_source_file())
     commit = _checked_out_commit()
     identity: LogFields = {
-        LogField.CODE: sources_fingerprint(every_source_file()),
+        LogField.CODE: digest,
         LogField.STUDY_CONFIG: fingerprint(study_config()),
         LogField.RUNTIME_CONFIG: fingerprint(runtime_settings()),
     }
     known: LogFields = {} if commit is None else {LogField.COMMIT: commit}
     emit(LogLevel.INFO, LogEvent.RUN_STARTED, {**identity, **known})
+    return digest

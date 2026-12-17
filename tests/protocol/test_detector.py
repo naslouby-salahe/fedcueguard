@@ -106,3 +106,19 @@ def test_a_layout_with_a_column_beyond_one_byte_cannot_be_encoded() -> None:
     levels = quantize(np.ones(len(layout.T) * 64))
     with pytest.raises(ProtocolError):
         encode_detector(Detector(layout, levels, None))
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -0.1, 1.01])
+def test_invalid_site_frequencies_are_rejected_before_pooling(bad: float) -> None:
+    data = encode_upload(np.array([[bad], [0.5]]))
+    with pytest.raises(ProtocolError):
+        decode_upload(data, ItemCount(1))
+
+
+def test_mismatched_cycles_cannot_silently_change_the_reconstructed_layout() -> None:
+    detector = sample_detector(None)
+    data = bytearray(encode_detector(detector))
+    first = struct.calcsize("<Hd")
+    data[first] = data[first + 1]
+    with pytest.raises(ProtocolError):
+        decode_detector(DetectorBytes(bytes(data)))

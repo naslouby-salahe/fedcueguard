@@ -4,10 +4,11 @@ from pathlib import Path
 from typing import Annotated, Self
 
 import yaml
-from annotated_types import MinLen
+from annotated_types import Ge, Gt, Le, Lt, MinLen
 from pydantic import ValidationError, model_validator
 
 from fedcueguard.types import (
+    Architecture,
     ArtifactName,
     BlockRows,
     ByteCount,
@@ -65,6 +66,7 @@ from fedcueguard.types import (
     TieTolerance,
     TreeCount,
     TrimDivisor,
+    Unit,
     WindowCount,
     WorkerCount,
 )
@@ -111,6 +113,12 @@ class SplitRules(FrozenRecord):
     adaptation_below: Share
     calibration_below: Share
 
+    @model_validator(mode="after")
+    def ordered_roles(self) -> Self:
+        if not 0 < self.training_below < self.adaptation_below < self.calibration_below < 1:
+            raise ValueError("Split boundaries must give each role a positive probability")
+        return self
+
 
 class CueRules(FrozenRecord):
     column: ColumnIndex
@@ -146,22 +154,34 @@ class ForestRules(FrozenRecord):
 class UncertaintyRules(FrozenRecord):
     seed: Seed
     comparators: Annotated[tuple[ComparisonRule, ...], MinLen(1)]
-    draws: ItemCount
+    draws: Annotated[ItemCount, Gt(0)]
     lower: Share
     upper: Share
+
+    @model_validator(mode="after")
+    def ordered_interval(self) -> Self:
+        if self.lower >= self.upper:
+            raise ValueError("The lower quantile must be below the upper quantile")
+        return self
 
 
 class FaultRules(FrozenRecord):
     stream: Seed
-    repetitions: ItemCount
-    corrupted: Annotated[tuple[ItemCount, ...], MinLen(1)]
+    repetitions: Annotated[ItemCount, Gt(0)]
+    corrupted: Annotated[tuple[Annotated[ItemCount, Gt(0), Lt(len(Architecture))], ...], MinLen(1)]
 
 
 class EnrichmentRules(FrozenRecord):
     programs: ItemCount
     stream: Seed
-    repetitions: ItemCount
+    repetitions: Annotated[ItemCount, Gt(0)]
     positives: Annotated[tuple[ItemCount, ...], MinLen(1)]
+
+    @model_validator(mode="after")
+    def require_both_classes(self) -> Self:
+        if not all(0 < count < self.programs for count in self.positives):
+            raise ValueError("Every training mix needs both positive and benign programs")
+        return self
 
 
 class ScaleBlock(FrozenRecord):
@@ -184,6 +204,9 @@ class MatchedRules(FrozenRecord):
 
     @model_validator(mode="after")
     def blocks_cover_every_cosine(self) -> Self:
+        allowed = {TeachingRule.RANKS, TeachingRule.CUE, TeachingRule.HYBRID}
+        if not set(self.adapted) <= allowed.intersection(self.rules):
+            raise ValueError("Adaptation requires network-only targets fitted by the shared model")
         if sum(block.count for block in self.blocks) != self.cosines:
             raise ValueError("The cosine blocks must add up to the cosine count")
         return self
@@ -205,15 +228,15 @@ class ForestStudyRules(FrozenRecord):
 
 
 class EvaluationRules(FrozenRecord):
-    false_alert_rate: Share
+    false_alert_rate: Annotated[Share, Gt(0), Lt(1)]
     support_minimum: SupportMinimum
     indicator_quantiles: Annotated[tuple[Share, ...], MinLen(1)]
     paired_tolerance: TieTolerance
 
 
 class CalibrationRules(FrozenRecord):
-    alert_rate: Share
-    excess_probability: Share
+    alert_rate: Annotated[Share, Gt(0), Lt(1)]
+    excess_probability: Annotated[Share, Gt(0), Lt(1)]
 
 
 class ProtocolRules(FrozenRecord):
@@ -234,7 +257,7 @@ class CompactRules(FrozenRecord):
     smoothing: Smoothing
     scale_floor: ScaleFloor
     kmeans_restarts: RestartCount
-    level_bits: LevelBits
+    level_bits: Annotated[LevelBits, Ge(2), Le(Unit.BITS_PER_BYTE)]
     released: CompactVariant
     variants: Annotated[tuple[CompactVariant, ...], MinLen(1)]
 

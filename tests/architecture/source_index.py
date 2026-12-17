@@ -12,6 +12,7 @@ COMMANDS = (
     "doctor",
     "prepare",
     "splits",
+    "sensitivity",
     "screen",
     "teach",
     "evaluate",

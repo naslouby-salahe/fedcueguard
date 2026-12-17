@@ -145,3 +145,25 @@ def test_an_array_result_is_computed_once_and_rebuilt_if_damaged() -> None:
         assert np.array_equal(_ask_array(calls, ItemCount(3)), first)
     assert calls == [3, 3]
     assert LogEvent.RESULT_UNREADABLE in [entry["event"] for entry in logs]
+
+
+def test_each_cli_invocation_binds_cache_entries_to_the_complete_source_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _ = write_reproducible_tables()
+    write_runtime_config(runtime_text({"hash_code": True}))
+    root = tmp_path / "package"
+    _ = _fake_package(root, monkeypatch)
+    nested = root / "experiment" / "studies" / "sources"
+    nested.mkdir(parents=True)
+    runner = CliRunner()
+    first = runner.invoke(app, ["screen"])
+    assert first.exit_code == 0
+    assert _reused_stages(runner.invoke(app, ["screen"]).output) == {
+        CachedStage.SPLITS,
+        CachedStage.SENDERS,
+    }
+    _ = (nested / "study.py").write_text("changed")
+    revised = runner.invoke(app, ["screen"])
+    assert revised.exit_code == 0
+    assert not _reused_stages(revised.output)

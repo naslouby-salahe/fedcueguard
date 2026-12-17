@@ -93,3 +93,12 @@ def test_window_accounting_charges_every_negative_window_instead_of_one_per_run(
     coverage = run_cells(codes, np.array([3, 2, 1]))
     result = window_histogram(coverage, np.array([1.0, 0.0, 0.0]))
     np.testing.assert_allclose(result, [[1 / 3, 2 / 3], [0.75, 0.25]])
+
+
+def test_unoccupied_cells_do_not_allocate_dense_run_columns() -> None:
+    ids = np.array([[0, 65], [0, 65], [3, 65]])
+    coverage = run_cells(ids, np.array([1, 2]))
+    assert coverage.share.shape == (2, 3)
+    result = histogram(coverage, np.array([0.0, 1.0]))
+    assert result.shape == (2, 128)
+    np.testing.assert_allclose(result[:, [0, 3, 65]], [[0.5, 0.5, 1], [1, 0, 1]])

@@ -26,6 +26,7 @@ from fedcueguard.experiment.studies.reports import (
     federated_study,
     forest_study,
     guard_study,
+    sensitivity_study,
 )
 from fedcueguard.reporting.release import predict_windows, release_model
 from fedcueguard.reporting.results import write_results
@@ -33,6 +34,7 @@ from fedcueguard.runtime.accelerator import verify_cuda
 from fedcueguard.runtime.logs import configure_logging, prune_run_logs, stage, timed_run
 from fedcueguard.runtime.provenance import record_run
 from fedcueguard.runtime.resources import monitored_resources
+from fedcueguard.runtime.reuse import source_snapshot
 from fedcueguard.types import (
     Architecture,
     FedCueGuardError,
@@ -53,7 +55,7 @@ def prepare_run(context: typer.Context, verbosity: LogVerbosity = LogVerbosity.I
     configure_logging(verbosity)
     read_configuration()
     prune_run_logs()
-    record_run()
+    context.with_resource(source_snapshot(record_run()))
     context.with_resource(monitored_resources())
     context.with_resource(timed_run())
 
@@ -71,6 +73,13 @@ def doctor() -> None:
 def prepare() -> None:
     prepare_tables()
     _ = verify_development_data()
+
+
+@stage
+def sensitivity() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    sensitivity_study(programs, reproduce_splits(programs))
 
 
 @stage
@@ -213,6 +222,7 @@ for _command in (
     doctor,
     prepare,
     splits,
+    sensitivity,
     screen,
     teach,
     evaluate,

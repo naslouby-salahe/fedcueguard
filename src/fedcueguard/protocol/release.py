@@ -6,6 +6,7 @@ from fedcueguard.config import study_config
 from fedcueguard.learning.calibration import calibration_rank
 from fedcueguard.protocol.detector import Detector, decode_detector
 from fedcueguard.runtime.logs import step
+from fedcueguard.runtime.reuse import fingerprint
 from fedcueguard.types import (
     ByteCount,
     ColumnName,
@@ -17,6 +18,7 @@ from fedcueguard.types import (
     FrozenRecord,
     ItemCount,
     OperatingPoint,
+    ReleaseFormat,
     Repetition,
     Rotation,
     SchemaBytes,
@@ -33,7 +35,16 @@ class ReleaseContext(FrozenRecord):
     calibration_runs: ItemCount
 
 
+class _Binding(FrozenRecord):
+    context: ReleaseContext
+    format: ReleaseFormat
+    study: FileDigest
+    detector: FileDigest
+
+
 class ReleaseManifest(ReleaseContext):
+    format: ReleaseFormat
+    binding_sha256: FileDigest
     detector_sha256: FileDigest
     detector_bytes: ByteCount
     schema_sha256: FileDigest
@@ -60,16 +71,30 @@ def _consistent(runs: ItemCount, threshold: ScoreValue | None) -> ItemCount | No
     return rank
 
 
+def _binding(context: ReleaseContext, detector: FileDigest) -> FileDigest:
+    return fingerprint(
+        _Binding(
+            context=context,
+            format=ReleaseFormat.CYCLIC,
+            study=fingerprint(study_config()),
+            detector=detector,
+        )
+    )
+
+
 @step
 def bind_release(data: DetectorBytes, context: ReleaseContext) -> ReleaseManifest:
     detector = decode_detector(data)
+    digest = _digest(data)
     return ReleaseManifest(
+        format=ReleaseFormat.CYCLIC,
+        binding_sha256=_binding(context, digest),
         rotation=context.rotation,
         layout=context.layout,
         variant=context.variant,
         calibration_sha256=context.calibration_sha256,
         calibration_runs=context.calibration_runs,
-        detector_sha256=_digest(data),
+        detector_sha256=digest,
         detector_bytes=ByteCount(len(data)),
         schema_sha256=schema_digest(study_config().contract.network_columns),
         rank=_consistent(context.calibration_runs, detector.threshold),
@@ -84,6 +109,12 @@ def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector:
         raise DataIntegrityError("The detector does not match the digest in its release manifest")
     if manifest.schema_sha256 != schema_digest(study_config().contract.network_columns):
         raise DataIntegrityError("The release was built for another network schema")
+    if manifest.format is not ReleaseFormat.CYCLIC or manifest.binding_sha256 != _binding(
+        manifest, manifest.detector_sha256
+    ):
+        raise DataIntegrityError(
+            "Release binding disagrees with the context or study configuration"
+        )
     detector = decode_detector(data)
     if detector.threshold != manifest.threshold:
         raise DataIntegrityError("The threshold in the manifest differs from the detector")

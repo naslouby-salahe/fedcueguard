@@ -86,3 +86,24 @@ def test_a_manifest_whose_threshold_differs_from_the_model_is_refused() -> None:
     forged = manifest.model_copy(update={"threshold": ScoreValue(0.5)})
     with pytest.raises(DataIntegrityError):
         verify_release(forged, data)
+
+
+def test_changed_layout_metadata_is_rejected_even_for_the_same_binary() -> None:
+    data, context = _released(ScoreValue(0.25))
+    manifest = bind_release(data, context)
+    revised = manifest.model_copy(update={"layout": context.layout + 1})
+    with pytest.raises(DataIntegrityError, match="binding"):
+        verify_release(revised, data)
+
+
+def test_release_rejects_a_different_training_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data, context = _released(ScoreValue(0.25))
+    manifest = bind_release(data, context)
+    study = study_config()
+    changed = study.compact.model_copy(update={"smoothing": 0.01})
+    alternate = study.model_copy(update={"compact": changed})
+    monkeypatch.setattr("fedcueguard.protocol.release.study_config", lambda: alternate)
+    with pytest.raises(DataIntegrityError, match="binding"):
+        verify_release(manifest, data)

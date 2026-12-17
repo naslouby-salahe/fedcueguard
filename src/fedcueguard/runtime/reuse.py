@@ -1,5 +1,7 @@
 import hashlib
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Generator, Mapping
+from contextlib import contextmanager
+from functools import cache
 from importlib.metadata import version
 from pathlib import Path
 
@@ -7,7 +9,7 @@ import numpy as np
 from numpy.lib.format import open_memmap
 from pydantic import ValidationError
 
-from fedcueguard.config import runtime_settings
+from fedcueguard.config import runtime_settings, study_config
 from fedcueguard.paths import cached_array_path, cached_result_path, source_files
 from fedcueguard.runtime.logs import emit, step
 from fedcueguard.runtime.storage import file_digest, write_array, write_record
@@ -32,6 +34,7 @@ from fedcueguard.types import (
 class _CodeState(FrozenRecord):
     sources: Mapping[FileName, FileDigest]
     numpy: LibraryVersion
+    learner: LibraryVersion
 
 
 def fingerprint(record: FrozenRecord) -> FileDigest:
@@ -43,14 +46,35 @@ def fingerprint(record: FrozenRecord) -> FileDigest:
 def sources_fingerprint(files: Mapping[FileName, Path]) -> FileDigest:
     sources = {name: file_digest(path) for name, path in sorted(files.items())}
     numpy = LibraryVersion(version(Library.NUMPY))
-    return fingerprint(_CodeState(sources=sources, numpy=numpy))
+    return fingerprint(
+        _CodeState(
+            sources=sources, numpy=numpy, learner=LibraryVersion(version(Library.SCIKIT_LEARN))
+        )
+    )
+
+
+@cache
+def _snapshots() -> list[FileDigest]:
+    return []
+
+
+@contextmanager
+def source_snapshot(digest: FileDigest) -> Generator[None]:
+    active = _snapshots()
+    active.append(digest)
+    try:
+        yield
+    finally:
+        _ = active.pop()
 
 
 @step
 def code_fingerprint(packages: tuple[SciencePackage, ...]) -> FileDigest | None:
     if not runtime_settings().hash_code:
         return None
-    files: dict[FileName, Path] = {}
+    if active := _snapshots():
+        return active[-1]
+    files = source_files(SciencePackage.EVALUATION)
     for package in packages:
         files |= source_files(package)
     digest = sources_fingerprint(files)
@@ -63,6 +87,9 @@ def reuse[Record: FrozenRecord](
     kind: CachedStage, inputs: FrozenRecord, model: type[Record], compute: Callable[[], Record]
 ) -> Record:
     key = fingerprint(inputs)
+    if kind not in (CachedStage.SPLITS, CachedStage.SENDERS):
+        combined = (key + fingerprint(study_config())).encode(TextEncoding.UTF8)
+        key = FileDigest(hashlib.sha256(combined).hexdigest())
     path = cached_result_path(kind, key)
     fields = {LogField.OPERATION: OperationName(kind), LogField.KEY: key}
     if path.is_file():

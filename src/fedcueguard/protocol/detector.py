@@ -55,6 +55,8 @@ def decode_upload(data: UploadBytes, cells: ItemCount) -> FloatMatrix:
     if len(data) - head != width * marks:
         raise ProtocolError(f"The upload has {len(data) - head} value bytes for {marks} marks")
     values = np.frombuffer(data, dtype=WireFormat.SINGLE, offset=head)
+    if not np.all((values > 0) & (values <= 1)):
+        raise ProtocolError("Marked histogram frequencies must be finite and in (0, 1]")
     decoded = np.zeros(size, dtype=np.float64)
     decoded[used] = values
     return decoded.reshape(2, cells)
@@ -90,13 +92,16 @@ def _need(data: DetectorBytes, length: ItemCount) -> None:
 
 
 def _threshold(value: np.float64) -> ScoreValue | None:
-    if np.isnan(value):
+    if np.isnan(value) or np.isneginf(value):
         raise ProtocolError("The detector threshold is not a number")
     return None if np.isinf(value) else ScoreValue(value.item())
 
 
 def _layout(columns: IntMatrix) -> IntMatrix:
     bits = study_config().compact.cell_bits
+    ordered = np.sort(columns, axis=1)
+    if np.any(np.equal(np.diff(ordered), 0)) or np.any(np.not_equal(ordered, ordered[0, :])):
+        raise ProtocolError("Every cycle must permute the same distinct features")
     return np.stack([np.roll(columns, shift, axis=1).ravel() for shift in range(bits)])
 
 
@@ -130,7 +135,7 @@ def decode_detector(data: DetectorBytes) -> Detector:
     groups = int.from_bytes(data[:width], "little")
     raw = np.frombuffer(data, dtype=WireFormat.THRESHOLD, count=1, offset=width)
     threshold = np.asarray(raw, dtype=np.float64).item(0)
-    if groups % rules.cycles:
+    if not groups or groups % rules.cycles:
         raise ProtocolError(f"{groups} groups do not divide into {rules.cycles} cycles")
     _need(data, ItemCount(head + groups))
     columns = np.frombuffer(data, dtype=WireFormat.COLUMN, count=groups, offset=head)

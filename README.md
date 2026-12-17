@@ -2,13 +2,15 @@
 
 **Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry**
 
-[Full research design](docs/FINAL_RESEARCH_DESIGN.md) · [Experimental results](docs/FINAL_RESEARCH_DESIGN.md#73-main-measurements) · [Citation](CITATION.cff) · [MIT license](LICENSE)
+[Development audit](docs/DEVELOPMENT_AUDIT.md) · [Full research design](docs/FINAL_RESEARCH_DESIGN.md) · [Experimental results](docs/FINAL_RESEARCH_DESIGN.md#73-main-measurements) · [Citation](CITATION.cff) · [MIT license](LICENSE)
 
 FedCueGuard studies how a laboratory can train a malware detector with help from other labs when the device running the detector will **only ever see network traffic**. Peers contribute small summaries of how host behavior relates to traffic. The training lab checks that those summaries are useful on its own records before using them to supervise a local model.
 
 > **Research status**
 >
-> This repository contains the research specification, the reference forest method with its progressive certificate, the compact detector, and the controlled comparison studies, all runnable on the development data through the command line. Every study reuses cached results, and every saved development number that the commands cover was reproduced to within 5e-7 percentage points. No result here is a confirmation: the data are one development corpus whose programs recur across seeds. The repository includes aggregate research results. Training data and model weights are excluded.
+> The December audit reproduced all 2,360 production rotation rows. A two-cycle compact detector reduced median delivery from 2,267 to 1,519 bytes and mean histogram traffic by 32.8%. Matched coverage changed from 90.31% to 90.26%. The paired conditional interval includes zero. The three-cycle reference remains the default.
+>
+> All results are developmental. The same programs recur across seeds. [Audit and limitations](docs/DEVELOPMENT_AUDIT.md) · [Replay instructions](docs/AUDIT_REPLAY.md)
 
 ## The research question
 
@@ -49,9 +51,10 @@ make setup
 uv run fedcueguard prepare
 uv run fedcueguard evaluate
 uv run fedcueguard results
+uv run fedcueguard sensitivity
 ```
 
-`prepare` writes hash-checked tables once. Every other command verifies them, reuses earlier results and writes a report under `outputs/`. `doctor` checks the data and the CUDA device. `make check` runs every quality gate; the suite runs in parallel.
+`prepare` writes hash-checked tables once. Study commands verify prepared tables. The default CLI binds cache entries to a source snapshot including NumPy and scikit-learn versions. Cost measurements and compact sensitivity estimates run afresh. Standalone prediction needs the release, matching study configuration, runtime settings and request. Regenerate older manifests with `release` before using this version. The detector bytes retain their original format. `doctor` checks the data and the CUDA device. `make check` runs every quality gate; the suite runs in parallel.
 
 | Command | What it produces | Design section |
 |---|---|---|
@@ -64,10 +67,11 @@ uv run fedcueguard results
 | `federated` | Network FedAvg, exact ridge, personalization and privileged distillation | §13.5 |
 | `attribution` | Paired contrasts that separate architecture from supervision | §13.5 |
 | `faults`, `guards` | Source-wide and pairing faults and the guard ablations | §8, §13.5 |
-| `uncertainty` | Conditional bootstrap over component weights | §7.5 |
+| `uncertainty` | Conditional bootstrap over component weights for the reference forests | §7.5 |
+| `sensitivity` | Paired compact estimates with and without previously used adaptation components | §14 |
 | `subsets`, `enrichment` | Source-subset and training-mix studies | §13.6 |
 | `costs` | Bytes, memory and timing measurements | §10.1, §13.4 |
-| `results` | Runs every study and writes the CSV tables under `results/` | §13.8 |
+| `results` | Runs the original comparison suite and writes the CSV tables under `results/` | §13.8 |
 
 `results` writes `rotation_metrics.csv`, `variant_means.csv`, `contrasts.csv`, `uncertainty_intervals.csv` and `costs.csv` under `results/`. `development_comparisons.csv` there is the earlier saved evidence and is never overwritten.
 
@@ -119,7 +123,9 @@ The [follow-up study](docs/FINAL_RESEARCH_DESIGN.md#13-compact-detector-and-comp
 
 The compact detector had lower AUC and average precision than either forest. Its gains over local host grouping nearly vanished when ARM was removed. In a separate non-ARM simulation with 45 positives among 50 training programs, external guidance improved coverage by 5.69 points and 4.41 points in a repeat. The effect did not persist across all class mixes.
 
-The saved [rotation-level evidence](results/development_comparisons.csv) came from exploratory experiments. The commands above reproduce those rows, and `results` regenerates them as [rotation_metrics.csv](results/rotation_metrics.csv). The scarcity, challenger and bridge experiments were not ported and remain only as saved evidence. Training summaries have no formal privacy guarantee.
+For a smaller model, use the [two-cycle profile](docs/AUDIT_REPLAY.md) with the original 0.001 smoothing. Lower smoothing improved pooled coverage but substantially degraded performance with very few negative training runs. The [profile comparisons](results/profile_comparisons.csv) include these failures and a 1,530-byte forest control.
+
+The saved [rotation-level evidence](results/development_comparisons.csv) came from exploratory experiments. The commands above reproduce those rows, and `results` regenerates them as [rotation_metrics.csv](results/rotation_metrics.csv). The forests command covers the bridge comparisons. Scarcity and challenger remain historical evidence. The audit identifies 45 additional majority-rule rows and eight last-digit AUC rounding differences against the historical export. Training summaries have no formal privacy guarantee.
 
 ## Read the design
 

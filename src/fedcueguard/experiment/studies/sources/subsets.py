@@ -89,7 +89,9 @@ def _proxies(
     if variant.rule is SubsetRule.EXCHANGE:
         views = [context.sites.views[site] for site in variant.sites]
         panels = [context.sites.panels[site] for site in variant.sites]
-        field = DonorField(views, frozenset(view.lab for view in views), context.rotation)
+        field = DonorField(
+            views, context.passed.intersection(view.lab for view in views), context.rotation
+        )
         return proxy_groups(field, _compact_variant(variant.rule), panels)
     return tuple(everyone[variant.rule][site] for site in variant.sites)
 

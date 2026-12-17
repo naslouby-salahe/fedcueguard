@@ -66,6 +66,7 @@ LAYERS = (
     "fedcueguard.experiment.studies.pairing.guards",
     "fedcueguard.experiment.studies.costs",
     "fedcueguard.experiment.studies.sources.enrichment",
+    "fedcueguard.experiment.studies.sources.sensitivity",
     "fedcueguard.experiment.studies.sources.subsets",
     "fedcueguard.experiment.studies.uncertainty",
     "fedcueguard.experiment.studies.federated",

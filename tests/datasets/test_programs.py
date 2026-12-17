@@ -177,3 +177,32 @@ def test_panels_hold_each_programs_own_windows_in_the_order_asked() -> None:
     panels = load_programs().panels_of(np.array([3, 0], dtype=np.intp))
     assert panels.lengths.tolist() == [2, 2]
     assert panels.windows[:, 0].tolist() == [6, 7, 0, 1]
+
+
+@pytest.mark.parametrize(
+    ("section", "changes"),
+    [
+        ("compact", {"level_bits": 1}),
+        ("compact", {"level_bits": 9}),
+        ("split", {"adaptation_below": 0.4}),
+        ("matched", {"adapted": ["peer"]}),
+        ("matched", {"adapted": ["hybrid"], "rules": ["rank"]}),
+        ("uncertainty", {"draws": 0}),
+        ("uncertainty", {"lower": 0.99}),
+        ("evaluation", {"false_alert_rate": 1}),
+        ("calibration", {"alert_rate": 0}),
+        ("calibration", {"excess_probability": 1}),
+        ("faults", {"corrupted": [4]}),
+        ("faults", {"repetitions": 0}),
+        ("enrichment", {"positives": [10]}),
+        ("enrichment", {"repetitions": 0}),
+    ],
+)
+def test_infeasible_scientific_settings_are_refused_before_training(
+    section: str, changes: dict[str, object]
+) -> None:
+    programs = population()
+    document = with_rules(settings(programs, unknown_manifests()), section, changes)
+    write_tables(programs, document)
+    with pytest.raises(ConfigurationError, match=section):
+        _ = study_config()

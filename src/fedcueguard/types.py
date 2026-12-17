@@ -397,6 +397,7 @@ class SciencePackage(StrEnum):
     EXPERIMENT = "experiment"
     LEARNING = "learning"
     PROTOCOL = "protocol"
+    EVALUATION = "evaluation"
     STUDIES = "experiment/studies"
 
 
@@ -523,6 +524,10 @@ class ExchangePolicy(StrEnum):
     ONE_SHOT_SHORT = "one_shot_short"
 
 
+class ReleaseFormat(StrEnum):
+    CYCLIC = "cyclic-int8-v1"
+
+
 class Comparison(StrEnum):
     STRICTLY_ABOVE = "strictly_above"
 
@@ -645,6 +650,7 @@ class LogEvent(StrEnum):
     FEDERATED_EVALUATED = "federated_evaluated"
     FAULTS_EVALUATED = "faults_evaluated"
     GUARDS_EVALUATED = "guards_evaluated"
+    SENSITIVITY_EVALUATED = "sensitivity_evaluated"
     UNCERTAINTY_EVALUATED = "uncertainty_evaluated"
     SUBSETS_EVALUATED = "subsets_evaluated"
     ENRICHMENT_EVALUATED = "enrichment_evaluated"
@@ -733,6 +739,7 @@ class ArtifactName(StrEnum):
     FEDERATED_REPORT = "federated.json"
     FAULT_REPORT = "faults.json"
     GUARD_REPORT = "guards.json"
+    SENSITIVITY_REPORT = "sensitivity.json"
     UNCERTAINTY_REPORT = "uncertainty.json"
     SUBSET_REPORT = "subsets.json"
     ENRICHMENT_REPORT = "enrichment.json"

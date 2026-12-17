@@ -33,6 +33,7 @@ from fedcueguard.experiment.support import (
     rotation_support,
     training_sites,
 )
+from fedcueguard.learning.calibration import calibration_thresholds
 from fedcueguard.learning.ferns import (
     Coverage,
     active_columns,
@@ -81,6 +82,7 @@ from fedcueguard.types import (
     Rotation,
     SciencePackage,
     Seed,
+    SplitRole,
 )
 
 
@@ -127,7 +129,7 @@ def _proxies(context: CompactContext, variant: CompactVariant) -> tuple[Proxy, .
 
 
 def panel_layout(
-    panels: Sequence[Panels], held: HeldOut, seed: Seed, repetition: Repetition
+    panels: Sequence[Panels], held: HeldOut | Panels, seed: Seed, repetition: Repetition
 ) -> LayoutData:
     layout = cyclic_layout(active_columns([panel.windows for panel in panels]), seed, repetition)
     coverage = tuple(
@@ -141,9 +143,10 @@ def layout_data(context: CompactContext, repetition: Repetition) -> LayoutData:
 
 
 def donor_variant() -> CompactVariant:
-    return next(
-        variant for variant in study_config().compact.variants if variant.rule is GroupRule.DONOR
-    )
+    rules = study_config().compact
+    if rules.released.rule is not GroupRule.DONOR or rules.released not in rules.variants:
+        raise DataIntegrityError("The donor study must include the released donor variant")
+    return rules.released
 
 
 def _evidence(
@@ -154,7 +157,7 @@ def _evidence(
         encode_upload(summarize(coverage, found))
         for coverage, found in zip(data.coverage, groups, strict=True)
     ]
-    cells = ItemCount(len(data.coverage[0].share.T))
+    cells = data.coverage[0].cells
     cost = ByteCount(sum(len(upload) for upload in uploads))
     if all(np.ptp(found) == 0 for found in groups):
         return np.zeros(cells), cost
@@ -164,7 +167,7 @@ def _evidence(
     return evidence_weights(aggregate_uploads(uploads, cells)), cost
 
 
-def _verified(detector: Detector, held: HeldOut, scores: FloatVector) -> None:
+def _verified(detector: Detector, held: HeldOut | Panels, scores: FloatVector) -> None:
     decoded = decode_detector(encode_detector(detector))
     replay = detector_scores(decoded, held.windows)
     if decoded.threshold != detector.threshold or not np.array_equal(replay, scores):
@@ -193,7 +196,8 @@ def _layout_fits(
     found = [
         fit_proxies(context, data, proxy, variant.accounting) for variant, proxy in proxies.items()
     ]
-    _verified(found[0].detector, context.held, found[0].scores)
+    released = found[list(proxies).index(donor_variant())]
+    _verified(released.detector, context.held, released.scores)
     return tuple(item.fit for item in found)
 
 
@@ -273,14 +277,20 @@ class Released:
 def release_detector(
     programs: Programs, manifest: SplitManifest, screen: SenderReport, layout: Repetition
 ) -> Released:
-    context = rotation_context(
-        programs, manifest, frozenset(passed_senders(screen, manifest.rotation))
-    )
+    sites = training_sites(programs, manifest)
+    passed = frozenset(passed_senders(screen, manifest.rotation))
+    field = DonorField(sites.views, passed, manifest.rotation)
     variant = study_config().compact.released
-    fitted = fit_proxies(
-        context, layout_data(context, layout), _proxies(context, variant), variant.accounting
-    )
-    return Released(fitted.detector, ItemCount(len(context.held.calibration)))
+    proxies = proxy_groups(field, variant, sites.panels)
+    calibration = programs.panels_of(programs.rows_of(manifest.roles[SplitRole.CALIBRATION]))
+    data = panel_layout(sites.panels, calibration, manifest.rotation.seed, layout)
+    weights, _ = _evidence(data, [proxy.groups for proxy in proxies], variant.accounting)
+    levels = quantize(weights)
+    scores = score_windows(data.scored, levels.values())
+    thresholds = calibration_thresholds(scores, calibration.lengths)
+    detector = Detector(data.layout, levels, thresholds[OperatingPoint.MARGINAL])
+    _verified(detector, calibration, scores)
+    return Released(detector, ItemCount(len(calibration.lengths)))
 
 
 @stage

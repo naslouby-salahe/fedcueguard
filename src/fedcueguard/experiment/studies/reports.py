@@ -8,6 +8,7 @@ from fedcueguard.experiment.studies.federated import evaluate_federated
 from fedcueguard.experiment.studies.forests import evaluate_forests
 from fedcueguard.experiment.studies.pairing.faults import evaluate_faults
 from fedcueguard.experiment.studies.pairing.guards import evaluate_guards
+from fedcueguard.experiment.studies.sources.sensitivity import sensitivity_report
 from fedcueguard.paths import (
     attribution_report_path,
     budget_report_path,
@@ -15,6 +16,7 @@ from fedcueguard.paths import (
     federated_report_path,
     forest_report_path,
     guard_report_path,
+    sensitivity_report_path,
 )
 from fedcueguard.runtime.logs import stage
 from fedcueguard.runtime.storage import write_record
@@ -26,6 +28,11 @@ def attribution_study(programs: Programs, splits_report: SplitReport) -> None:
     compact = evaluate_compact(programs, splits_report, senders)
     budget = evaluate_budget(programs, splits_report, senders)
     write_record(attribution_report_path(), attribute(compact, budget))
+
+
+@stage
+def sensitivity_study(programs: Programs, splits_report: SplitReport) -> None:
+    write_record(sensitivity_report_path(), sensitivity_report(programs, splits_report))
 
 
 @stage

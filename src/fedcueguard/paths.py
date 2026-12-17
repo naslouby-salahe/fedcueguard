@@ -76,6 +76,10 @@ def subset_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.SUBSET_REPORT
 
 
+def sensitivity_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.SENSITIVITY_REPORT
+
+
 def uncertainty_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.UNCERTAINTY_REPORT
 
@@ -124,7 +128,7 @@ def package_root() -> Path:
 
 def source_files(package: SciencePackage) -> dict[FileName, Path]:
     root = package_root()
-    modules = (root / SourcePattern.TYPES, *sorted((root / package).glob(SourcePattern.PYTHON)))
+    modules = (root / SourcePattern.TYPES, *sorted((root / package).rglob(SourcePattern.PYTHON)))
     return {FileName(module.relative_to(root).as_posix()): module for module in modules}
 
 

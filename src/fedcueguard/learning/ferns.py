@@ -30,6 +30,16 @@ class Quantized:
 class Coverage:
     share: FloatMatrix
     seen: FloatMatrix
+    occupied: IntVector
+    cells: ItemCount
+
+    def summarize(self, groups: FloatVector, negative_mass: FloatMatrix) -> FloatMatrix:
+        positive = groups / max(1, groups.sum())
+        negative = (1 - groups) / max(1, (1 - groups).sum())
+        result = np.zeros((2, self.cells))
+        result[0, self.occupied] = positive @ self.share
+        result[1, self.occupied] = negative @ negative_mass
+        return result
 
 
 @step
@@ -57,10 +67,12 @@ def cyclic_layout(active: IntVector, seed: Seed, repetition: Repetition) -> IntM
 
 
 def project(windows: FloatMatrix, layout: IntMatrix) -> IntMatrix:
-    bits = len(layout)
-    positive = np.asarray((windows > 0)[:, layout], dtype=np.int64)
-    weights = np.left_shift(1, np.arange(bits, dtype=np.int64))
-    return np.tensordot(positive, weights, axes=([1], [0]))
+    positive = windows > 0
+    codes = np.zeros((len(layout.T), len(windows)), dtype=np.int64)
+    for index in reversed(range(len(layout))):
+        codes <<= 1
+        codes |= positive[:, layout[index, :]].T
+    return codes.T
 
 
 def cell_ids(codes: IntMatrix) -> IntMatrix:
@@ -74,24 +86,28 @@ def run_cells(ids: IntMatrix, lengths: IntVector) -> Coverage:
     groups = len(ids.T)
     total = groups << study_config().compact.cell_bits
     runs = np.repeat(np.arange(lengths.size), lengths)
-    flat = np.ravel(runs[:, np.newaxis] * total + ids)
-    counts = np.bincount(flat, minlength=lengths.size * total).reshape(lengths.size, total)
+    occupied = np.flatnonzero(np.bincount(ids.ravel()))
+    index = np.zeros(total, dtype=np.int64)
+    index[occupied] = np.arange(occupied.size)
+    flat = np.ravel(runs[:, np.newaxis] * occupied.size + index[ids])
+    counts = np.bincount(flat, minlength=lengths.size * occupied.size).reshape(lengths.size, -1)
     share = counts / lengths[:, np.newaxis]
-    return Coverage(share, np.asarray(counts > 0, dtype=np.float64))
+    return Coverage(
+        share,
+        np.asarray(counts > 0, dtype=np.float64),
+        np.asarray(occupied, dtype=np.int64),
+        ItemCount(total),
+    )
 
 
 @step
 def histogram(coverage: Coverage, groups: FloatVector) -> FloatMatrix:
-    positive = groups / max(1, groups.sum())
-    negative = (1 - groups) / max(1, (1 - groups).sum())
-    return np.stack([positive @ coverage.share, negative @ coverage.seen])
+    return coverage.summarize(groups, coverage.seen)
 
 
 @step
 def window_histogram(coverage: Coverage, groups: FloatVector) -> FloatMatrix:
-    positive = groups / max(1, groups.sum())
-    negative = (1 - groups) / max(1, (1 - groups).sum())
-    return np.stack([positive @ coverage.share, negative @ coverage.share])
+    return coverage.summarize(groups, coverage.share)
 
 
 def evidence_weights(summary: FloatMatrix) -> FloatVector:

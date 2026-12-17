@@ -20,6 +20,7 @@ from tests.architecture.source_index import (
     SOURCE_ROOT,
     TYPE_MODULE,
     production_files,
+    project_table,
 )
 
 LOGS_MODULE = SOURCE_ROOT / "runtime" / "logs.py"
@@ -401,3 +402,23 @@ def test_configuration_is_read_globally_and_never_passed_around() -> None:
 )
 def test_threading_or_reloading_configuration_is_rejected(source: str) -> None:
     assert threaded_config(SourceUnit.parse("src/fedcueguard/example.py", source))
+
+
+def test_source_release_is_limited_to_public_project_inputs() -> None:
+    targets = project_table("tool", "hatch", "build", "targets", "sdist")
+    assert targets["only-include"] == [
+        "src",
+        "tests",
+        "typings",
+        "configs",
+        "docs",
+        "results",
+        "README.md",
+        "LICENSE",
+        "CITATION.cff",
+        "Makefile",
+        "pyproject.toml",
+        "uv.lock",
+        ".python-version",
+        ".pre-commit-config.yaml",
+    ]
