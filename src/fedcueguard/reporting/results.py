@@ -7,6 +7,7 @@ from fedcueguard.experiment.pipeline import (
     subset_study,
     uncertainty_study,
 )
+from fedcueguard.experiment.studies.extensions.reports import build_extension_report
 from fedcueguard.experiment.studies.reports import (
     attribution_study,
     budget_study,
@@ -20,8 +21,15 @@ from fedcueguard.reporting.reports import load_reports
 from fedcueguard.reporting.summary import render_summaries
 from fedcueguard.reporting.tables import all_cells, render_rotation_metrics
 from fedcueguard.runtime.logs import emit, stage
-from fedcueguard.runtime.storage import write_text
-from fedcueguard.types import ArtifactName, ItemCount, LogEvent, LogField, LogLevel
+from fedcueguard.runtime.storage import write_record, write_text
+from fedcueguard.types import (
+    ArtifactName,
+    ExtensionTarget,
+    ItemCount,
+    LogEvent,
+    LogField,
+    LogLevel,
+)
 
 
 def _run_studies(programs: Programs, splits: SplitReport) -> None:
@@ -47,3 +55,10 @@ def write_results(programs: Programs, splits: SplitReport) -> None:
     for artifact in render_summaries(reports):
         write_text(result_path(artifact.name), artifact.text)
     emit(LogLevel.INFO, LogEvent.RESULTS_WRITTEN, {LogField.TOTAL: ItemCount(len(cells))})
+
+
+@stage
+def extension_study(programs: Programs, splits: SplitReport, target: ExtensionTarget) -> None:
+    output = build_extension_report(programs, splits, target)
+    write_record(output.path, output.record)
+    emit(LogLevel.INFO, output.event, {LogField.TOTAL: output.total})

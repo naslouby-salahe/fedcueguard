@@ -9,6 +9,7 @@ from fedcueguard.learning.ferns import Quantized, cell_ids, project, score_windo
 from fedcueguard.protocol.wire import unpack_bits
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
+    CycleCount,
     DetectorBytes,
     FloatMatrix,
     FloatVector,
@@ -36,8 +37,7 @@ def _bitmap_bytes(count: ItemCount) -> ItemCount:
     return ItemCount(-(-count // Unit.BITS_PER_BYTE))
 
 
-def _upload_format() -> tuple[UploadPrecision, WireFormat]:
-    precision = study_config().compact.upload_precision
+def _format_for(precision: UploadPrecision) -> tuple[UploadPrecision, WireFormat]:
     match precision:
         case UploadPrecision.FLOAT32:
             return precision, WireFormat.SINGLE
@@ -61,14 +61,14 @@ def _upload_values(
 
 
 @step
-def encode_upload(summary: FloatMatrix) -> UploadBytes:
-    precision, fmt = _upload_format()
+def encode_upload_precision(summary: FloatMatrix, precision: UploadPrecision) -> UploadBytes:
+    chosen, fmt = _format_for(precision)
     flat = np.ravel(summary)
     if not np.all(np.isfinite(flat) & (flat >= 0)) or np.any(
         np.asarray(flat, dtype=WireFormat.SINGLE) > 1
     ):
         raise ProtocolError("Histogram frequencies must be finite and in [0, 1]")
-    if precision is UploadPrecision.FLOAT32:
+    if chosen is UploadPrecision.FLOAT32:
         used = np.not_equal(flat, 0)
         values = np.asarray(flat[used], dtype=fmt)
     else:
@@ -80,20 +80,43 @@ def encode_upload(summary: FloatMatrix) -> UploadBytes:
 
 
 @step
-def decode_upload(data: UploadBytes, cells: ItemCount) -> FloatMatrix:
+def encode_upload(summary: FloatMatrix) -> UploadBytes:
+    precision = study_config().compact.upload_precision
+    return encode_upload_precision(summary, precision)
+
+
+@step
+def decode_upload_precision(
+    data: UploadBytes, cells: ItemCount, precision: UploadPrecision
+) -> FloatMatrix:
     size = ItemCount(2 * cells)
     head = _bitmap_bytes(size)
     if len(data) < head:
         raise ProtocolError(f"The upload is shorter than its bitmap: {len(data)} bytes")
     used = np.asarray(unpack_bits(MaskBytes(data[:head]), size, WireField.UPLOAD), dtype=np.bool_)
     marks = np.count_nonzero(used)
-    precision, fmt = _upload_format()
+    chosen, fmt = _format_for(precision)
     width = np.dtype(fmt).itemsize
     if len(data) - head != width * marks:
         raise ProtocolError(f"The upload has {len(data) - head} value bytes for {marks} marks")
     decoded = np.zeros(size, dtype=np.float64)
-    decoded[used] = _upload_values(data, head, fmt, precision)
+    decoded[used] = _upload_values(data, head, fmt, chosen)
     return decoded.reshape(2, cells)
+
+
+@step
+def decode_upload(data: UploadBytes, cells: ItemCount) -> FloatMatrix:
+    precision = study_config().compact.upload_precision
+    return decode_upload_precision(data, cells, precision)
+
+
+@step
+def aggregate_uploads_precision(
+    uploads: Sequence[UploadBytes], cells: ItemCount, precision: UploadPrecision
+) -> FloatMatrix:
+    return np.mean(
+        [decode_upload_precision(upload, cells, precision) for upload in uploads], axis=0
+    )
 
 
 @step
@@ -167,7 +190,7 @@ def _levels(data: DetectorBytes, start: ItemCount, cells: ItemCount) -> Quantize
 
 
 @step
-def decode_detector(data: DetectorBytes) -> Detector:
+def decode_detector_cycles(data: DetectorBytes, cycles: CycleCount) -> Detector:
     rules = study_config().compact
     width = ItemCount(np.dtype(WireFormat.COUNT).itemsize)
     head = ItemCount(width + np.dtype(WireFormat.THRESHOLD).itemsize)
@@ -175,13 +198,19 @@ def decode_detector(data: DetectorBytes) -> Detector:
     groups = int.from_bytes(data[:width], "little")
     raw = np.frombuffer(data, dtype=WireFormat.THRESHOLD, count=1, offset=width)
     threshold = np.asarray(raw, dtype=np.float64).item(0)
-    if not groups or groups % rules.cycles:
-        raise ProtocolError(f"{groups} groups do not divide into {rules.cycles} cycles")
+    if not groups or groups % cycles:
+        raise ProtocolError(f"{groups} groups do not divide into {cycles} cycles")
     _need(data, ItemCount(head + groups))
     columns = np.frombuffer(data, dtype=WireFormat.COLUMN, count=groups, offset=head)
     levels = _levels(data, ItemCount(head + groups), ItemCount(groups << rules.cell_bits))
-    layout = _layout(np.asarray(columns, dtype=np.int64).reshape(rules.cycles, -1))
+    layout = _layout(np.asarray(columns, dtype=np.int64).reshape(cycles, -1))
     return Detector(layout, levels, _threshold(np.float64(threshold)))
+
+
+@step
+def decode_detector(data: DetectorBytes) -> Detector:
+    cycles = study_config().compact.cycles
+    return decode_detector_cycles(data, cycles)
 
 
 @step

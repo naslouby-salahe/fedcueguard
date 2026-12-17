@@ -31,6 +31,14 @@ COMMANDS = (
     "federated",
     "release",
     "predict",
+    "edge",
+    "profiles",
+    "generalization",
+    "perturbations",
+    "drift",
+    "calibration",
+    "external",
+    "replicate",
 )
 
 

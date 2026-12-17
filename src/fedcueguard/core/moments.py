@@ -17,6 +17,7 @@ from fedcueguard.types import (
     PrivacyDelta,
     PrivacyEpsilon,
     RotationLab,
+    Switch,
 )
 
 
@@ -26,6 +27,13 @@ class UploadCounts:
     negative: ItemCount
     groups: ItemCount
     window_cap: ItemCount
+
+
+@dataclass(frozen=True, slots=True)
+class PerturbationSpec:
+    epsilon: PrivacyEpsilon
+    delta: PrivacyDelta
+    denoise: Switch
 
 
 def gaussian_sigma(
@@ -60,10 +68,11 @@ def fixed_point_moment(cue: FloatVector, hosts: FloatMatrix) -> IntVector:
     return np.clip(scaled, -limit, limit - 1).astype(np.int64)
 
 
-@step
-def private_moment(cue: FloatVector, hosts: FloatMatrix, provider: RotationLab) -> IntVector:
+def perturbed_moment(
+    cue: FloatVector, hosts: FloatMatrix, provider: RotationLab, spec: PerturbationSpec
+) -> IntVector:
     rules = study_config().privacy
-    if not rules.moment_epsilon:
+    if not spec.epsilon:
         return fixed_point_moment(cue, hosts)
     unit = np.clip(standardize(cue), -rules.cue_clip, rules.cue_clip)
     norms = np.linalg.norm(hosts, axis=1, keepdims=True)
@@ -72,7 +81,7 @@ def private_moment(cue: FloatVector, hosts: FloatMatrix, provider: RotationLab) 
     count = max(unit.size, 1)
     moment = scaled.T @ unit / count
     sensitivity = L2Sensitivity(2 * rules.cue_clip * rules.host_l2_clip / count)
-    sigma = gaussian_sigma(sensitivity, rules.moment_epsilon, rules.delta)
+    sigma = gaussian_sigma(sensitivity, spec.epsilon, spec.delta)
     noisy = moment + _stream(provider, ItemCount(0)).normal(0, sigma, size=moment.shape)
     bits = study_config().teacher.fraction_bits
     limit = 1 << (bits - 1)
@@ -80,18 +89,32 @@ def private_moment(cue: FloatVector, hosts: FloatMatrix, provider: RotationLab) 
 
 
 @step
-def privatize_upload(
-    summary: FloatMatrix, counts: UploadCounts, provider: RotationLab
-) -> FloatMatrix:
+def private_moment(cue: FloatVector, hosts: FloatMatrix, provider: RotationLab) -> IntVector:
     rules = study_config().privacy
-    if not rules.upload_epsilon:
+    spec = PerturbationSpec(rules.moment_epsilon, rules.delta, rules.denoise_uploads)
+    return perturbed_moment(cue, hosts, provider, spec)
+
+
+def perturbed_upload(
+    summary: FloatMatrix, counts: UploadCounts, provider: RotationLab, spec: PerturbationSpec
+) -> FloatMatrix:
+    if not spec.epsilon:
         return summary
     positive_sens = math.sqrt(2 * counts.groups) / max(1, counts.positive)
     negative_sens = math.sqrt(2 * counts.groups * counts.window_cap) / max(1, counts.negative)
     sensitivity = L2Sensitivity(math.hypot(positive_sens, negative_sens))
-    sigma = gaussian_sigma(sensitivity, rules.upload_epsilon, rules.delta)
+    sigma = gaussian_sigma(sensitivity, spec.epsilon, spec.delta)
     if not sigma:
         return summary
     noisy = summary + _stream(provider, ItemCount(1)).normal(0, sigma, size=summary.shape)
-    denoised = np.maximum(0, noisy - sigma) if rules.denoise_uploads else noisy
+    denoised = np.maximum(0, noisy - sigma) if spec.denoise else noisy
     return np.clip(denoised, 0, 1)
+
+
+@step
+def privatize_upload(
+    summary: FloatMatrix, counts: UploadCounts, provider: RotationLab
+) -> FloatMatrix:
+    rules = study_config().privacy
+    spec = PerturbationSpec(rules.upload_epsilon, rules.delta, rules.denoise_uploads)
+    return perturbed_upload(summary, counts, provider, spec)

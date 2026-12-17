@@ -28,8 +28,8 @@ from fedcueguard.experiment.studies.reports import (
     guard_study,
     sensitivity_study,
 )
-from fedcueguard.reporting.release import predict_windows, release_model
-from fedcueguard.reporting.results import write_results
+from fedcueguard.reporting.release import export_edge, predict_windows, release_model
+from fedcueguard.reporting.results import extension_study, write_results
 from fedcueguard.runtime.accelerator import verify_cuda
 from fedcueguard.runtime.logs import configure_logging, prune_run_logs, stage, timed_run
 from fedcueguard.runtime.provenance import record_run
@@ -37,6 +37,9 @@ from fedcueguard.runtime.resources import monitored_resources
 from fedcueguard.runtime.reuse import source_snapshot
 from fedcueguard.types import (
     Architecture,
+    ExtensionStudy,
+    ExtensionTarget,
+    ExternalDataset,
     FedCueGuardError,
     LogVerbosity,
     Repetition,
@@ -218,6 +221,69 @@ def predict(directory: Path, request: Path, output: Path, feedback: Path | None 
     _ = predict_windows(directory, request, output, feedback)
 
 
+@stage
+def edge() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    _ = export_edge(programs, reproduce_splits(programs))
+
+
+@stage
+def profiles() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    target = ExtensionTarget(ExtensionStudy.PROFILES, None, None)
+    extension_study(programs, reproduce_splits(programs), target)
+
+
+@stage
+def generalization() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    target = ExtensionTarget(ExtensionStudy.GENERALIZATION, None, None)
+    extension_study(programs, reproduce_splits(programs), target)
+
+
+@stage
+def perturbations() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    target = ExtensionTarget(ExtensionStudy.PERTURBATIONS, None, None)
+    extension_study(programs, reproduce_splits(programs), target)
+
+
+@stage
+def drift() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    target = ExtensionTarget(ExtensionStudy.DRIFT, None, None)
+    extension_study(programs, reproduce_splits(programs), target)
+
+
+@stage
+def calibration() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    target = ExtensionTarget(ExtensionStudy.CALIBRATION, None, None)
+    extension_study(programs, reproduce_splits(programs), target)
+
+
+@stage
+def external(dataset: ExternalDataset) -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    target = ExtensionTarget(ExtensionStudy.EXTERNAL, dataset, None)
+    extension_study(programs, reproduce_splits(programs), target)
+
+
+@stage
+def replicate(cohort: Path | None = None) -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    target = ExtensionTarget(ExtensionStudy.REPLICATE, None, cohort)
+    extension_study(programs, reproduce_splits(programs), target)
+
+
 for _command in (
     doctor,
     prepare,
@@ -241,6 +307,14 @@ for _command in (
     uncertainty,
     release,
     predict,
+    edge,
+    profiles,
+    generalization,
+    perturbations,
+    drift,
+    calibration,
+    external,
+    replicate,
 ):
     app.command()(_command)
 

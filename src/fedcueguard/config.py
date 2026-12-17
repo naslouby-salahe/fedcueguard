@@ -15,8 +15,10 @@ from fedcueguard.types import (
     CallCount,
     CellBits,
     ClipLimit,
+    ClusterFolds,
     ColumnIndex,
     ColumnName,
+    CommandVocab,
     CompactVariant,
     ComparisonRule,
     ConfigurationError,
@@ -24,7 +26,12 @@ from fedcueguard.types import (
     CueMode,
     CycleCount,
     DatasetName,
+    DecayFactor,
     DirectoryName,
+    DropoutRate,
+    EpisodeSeconds,
+    FamilyLabel,
+    FeatureCut,
     FeatureSampling,
     FileDigest,
     FileName,
@@ -39,6 +46,7 @@ from fedcueguard.types import (
     LevelBits,
     LogRetention,
     ManifestDigests,
+    MixtureShare,
     NormFloor,
     PairLimit,
     PassingRows,
@@ -52,12 +60,15 @@ from fedcueguard.types import (
     RepeatCount,
     Repetition,
     RestartCount,
+    Rotation,
     RoundCount,
+    SampleCap,
     ScaleFactor,
     ScaleFloor,
     Seed,
     SeedStride,
     Share,
+    SiteCount,
     Smoothing,
     SpreadFloor,
     StepCount,
@@ -294,6 +305,59 @@ class CompactRules(FrozenRecord):
     variants: Annotated[tuple[CompactVariant, ...], MinLen(1)]
 
 
+class EdgeRules(FrozenRecord):
+    rotations: Annotated[tuple[Rotation, ...], MinLen(1)]
+    secondary_cycles: CycleCount
+
+
+class ProfileStudyRules(FrozenRecord):
+    cycles: Annotated[tuple[CycleCount, ...], MinLen(1)]
+    precisions: Annotated[tuple[UploadPrecision, ...], MinLen(1)]
+    mixtures: Annotated[tuple[MixtureShare, ...], MinLen(1)]
+    cuts: Annotated[tuple[FeatureCut, ...], MinLen(1)]
+    median_quantiles: Annotated[tuple[Share, ...], MinLen(1)]
+    quartile_quantiles: Annotated[tuple[Share, ...], MinLen(1)]
+    small_leaves: LeafCap
+
+
+class GeneralizationRules(FrozenRecord):
+    cluster_folds: ClusterFolds
+    partial_rates: Annotated[tuple[DropoutRate, ...], MinLen(1)]
+    dropout_rates: Annotated[tuple[DropoutRate, ...], MinLen(1)]
+    source_family: FamilyLabel
+
+
+class PerturbationStudyRules(FrozenRecord):
+    epsilons: Annotated[tuple[PrivacyEpsilon, ...], MinLen(1)]
+    delta: PrivacyDelta
+    denoise: Annotated[tuple[Switch, ...], MinLen(1)]
+
+
+class DriftStudyRules(FrozenRecord):
+    sliding_windows: Annotated[tuple[ItemCount, ...], MinLen(1)]
+    decay_factors: Annotated[tuple[DecayFactor, ...], MinLen(1)]
+    aci_steps: Annotated[tuple[Share, ...], MinLen(1)]
+    decay_buffer: ItemCount
+
+
+class CalibrationCurveRules(FrozenRecord):
+    sample_counts: Annotated[tuple[ItemCount, ...], MinLen(1)]
+    draws: RepeatCount
+    seed: Seed
+
+
+class ExternalRules(FrozenRecord):
+    episode_seconds: EpisodeSeconds
+    command_vocab: CommandVocab
+    windows_per_episode: WindowCount
+    site_count: SiteCount
+    guard_episodes: ItemCount
+    benign_cap: SampleCap
+    attack_cap: SampleCap
+    max_window_value: ClipLimit
+    reference_cap: SampleCap
+
+
 class StudyConfig(FrozenRecord):
     dataset: DatasetName
     tables: DevelopmentTables
@@ -317,6 +381,13 @@ class StudyConfig(FrozenRecord):
     calibration: CalibrationRules
     protocol: ProtocolRules
     compact: CompactRules
+    edge: EdgeRules
+    profiles: ProfileStudyRules
+    generalization: GeneralizationRules
+    perturbations: PerturbationStudyRules
+    drift: DriftStudyRules
+    calibration_curve: CalibrationCurveRules
+    external: ExternalRules
     expected_manifests: Annotated[ManifestDigests, MinLen(1)]
 
     @model_validator(mode="after")

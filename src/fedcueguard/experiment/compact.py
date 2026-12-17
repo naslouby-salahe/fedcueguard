@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from functools import partial
 
 import numpy as np
@@ -45,19 +45,24 @@ from fedcueguard.learning.ferns import (
     active_columns,
     adapt_negative,
     cell_ids,
+    cycles_layout,
     cyclic_layout,
     evidence_weights,
+    histogram,
     project,
     quantize,
     run_cells,
     score_windows,
+    window_histogram,
 )
 from fedcueguard.protocol.detector import (
     Detector,
     aggregate_uploads,
-    decode_detector,
+    aggregate_uploads_precision,
+    decode_detector_cycles,
     detector_scores,
     encode_detector,
+    encode_upload_precision,
 )
 from fedcueguard.protocol.donor import DonorField, Proxy, proxy_groups
 from fedcueguard.runtime.logs import emit, stage, step
@@ -69,6 +74,7 @@ from fedcueguard.types import (
     ByteCount,
     CachedStage,
     CompactVariant,
+    CycleCount,
     DataIntegrityError,
     FileDigest,
     FloatMatrix,
@@ -90,6 +96,7 @@ from fedcueguard.types import (
     ScoreValue,
     Seed,
     Unit,
+    UploadPrecision,
 )
 
 
@@ -213,11 +220,18 @@ def _evidence(
     return _weights(aggregate_uploads(uploads, cells), data.adaptation), cost
 
 
-def _verified(detector: Detector, held: HeldOut | Panels, scores: FloatVector) -> None:
-    decoded = decode_detector(encode_detector(detector))
+def _verified_cycles(
+    detector: Detector, held: HeldOut | Panels, scores: FloatVector, cycles: CycleCount
+) -> None:
+    decoded = decode_detector_cycles(encode_detector(detector), cycles)
     replay = detector_scores(decoded, held.windows)
     if decoded.threshold != detector.threshold or not np.array_equal(replay, scores):
         raise DataIntegrityError("The serialized detector does not reproduce its scores")
+
+
+def _verified(detector: Detector, held: HeldOut | Panels, scores: FloatVector) -> None:
+    cycles = study_config().compact.cycles
+    _verified_cycles(detector, held, scores, cycles)
 
 
 def _support_bytes(panels: Sequence[Panels]) -> ByteCount:
@@ -336,9 +350,15 @@ class Released:
     maxima: tuple[ScoreValue, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class ReleaseSpec:
+    layout: Repetition
+    cycles: CycleCount
+
+
 @step
-def release_detector(
-    programs: Programs, manifest: SplitManifest, screen: SenderReport, layout: Repetition
+def release_detector_cycles(
+    programs: Programs, manifest: SplitManifest, screen: SenderReport, spec: ReleaseSpec
 ) -> Released:
     sites = training_sites(programs, manifest)
     passed = frozenset(passed_senders(screen, manifest.rotation))
@@ -346,22 +366,102 @@ def release_detector(
     variant = study_config().compact.released
     proxies = proxy_groups(field, variant, sites.panels)
     calibration = calibration_panels(programs, manifest)
-    data = panel_layout(sites.panels, calibration, manifest.rotation.seed, layout)
-    data = replace(data, adaptation=_adaptation(data.layout, adaptation_panels(programs, manifest)))
+    chosen = cycles_layout(
+        active_columns([panel.windows for panel in sites.panels]),
+        manifest.rotation.seed,
+        spec.layout,
+        spec.cycles,
+    )
+    coverage = tuple(
+        run_cells(cell_ids(project(panel.windows, chosen)), panel.lengths) for panel in sites.panels
+    )
+    data = LayoutData(
+        chosen,
+        coverage,
+        cell_ids(project(calibration.windows, chosen)),
+        _adaptation(chosen, adaptation_panels(programs, manifest)),
+    )
     groups = [proxy.groups for proxy in proxies]
     weights, _ = _evidence(data, groups, _UploadSpec(manifest.rotation, sites, variant.accounting))
     levels = quantize(weights)
     scores = score_windows(data.scored, levels.values())
-    peers = peer_proxy_maxima(sites.panels, groups, data.layout, levels)
+    peers = peer_proxy_maxima(sites.panels, groups, chosen, levels)
     maxima = run_maxima(scores, calibration.lengths)
     thresholds = pooled_calibration_thresholds(maxima, peers)
-    detector = Detector(data.layout, levels, thresholds[OperatingPoint.POPULATION_TAIL])
-    _verified(detector, calibration, scores)
+    detector = Detector(chosen, levels, thresholds[OperatingPoint.POPULATION_TAIL])
+    _verified_cycles(detector, calibration, scores, spec.cycles)
     return Released(
         detector,
         ItemCount(len(calibration.lengths)),
         tuple(ScoreValue(x.item()) for x in maxima.flat),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class FittedDonorRotation:
+    context: CompactContext
+    data: LayoutData
+    proxies: tuple[Proxy, ...]
+    fitted: Fitted
+    cut: ItemCount
+
+
+@step
+def fitted_donor_rotation(
+    programs: Programs, manifest: SplitManifest, screen: SenderReport
+) -> FittedDonorRotation:
+    passed = frozenset(passed_senders(screen, manifest.rotation))
+    context = rotation_context(programs, manifest, passed)
+    variant = donor_variant()
+    data = layout_data(context, Repetition(study_config().compact.first_layout))
+    proxies = proxy_groups(
+        DonorField(context.sites.views, passed, manifest.rotation), variant, context.sites.panels
+    )
+    fitted = fit_proxies(context, data, proxies, variant.accounting)
+    cut = ItemCount(context.held.lengths.sum(dtype=np.int64).item())
+    return FittedDonorRotation(context, data, proxies, fitted, cut)
+
+
+@step
+def release_detector(
+    programs: Programs, manifest: SplitManifest, screen: SenderReport, layout: Repetition
+) -> Released:
+    spec = ReleaseSpec(layout, study_config().compact.cycles)
+    return release_detector_cycles(programs, manifest, screen, spec)
+
+
+@dataclass(frozen=True, slots=True)
+class CrossSiteCompactSpec:
+    seed: Seed
+    cycles: CycleCount
+    precision: UploadPrecision
+    accounting: Accounting
+
+
+@step
+def cross_site_compact_scores(
+    train_panels: Sequence[Panels],
+    groups: Sequence[FloatVector],
+    scored_windows: FloatMatrix,
+    spec: CrossSiteCompactSpec,
+) -> FloatVector:
+    active = active_columns([panel.windows for panel in train_panels])
+    layout = cycles_layout(
+        active, spec.seed, Repetition(study_config().compact.first_layout), spec.cycles
+    )
+    coverage = tuple(
+        run_cells(cell_ids(project(panel.windows, layout)), panel.lengths) for panel in train_panels
+    )
+    summarize = window_histogram if spec.accounting is Accounting.WINDOW else histogram
+    uploads = [
+        encode_upload_precision(summarize(cov, group), spec.precision)
+        for cov, group in zip(coverage, groups, strict=True)
+    ]
+    levels = quantize(
+        evidence_weights(aggregate_uploads_precision(uploads, coverage[0].cells, spec.precision))
+    )
+    decoded = decode_detector_cycles(encode_detector(Detector(layout, levels, None)), spec.cycles)
+    return detector_scores(decoded, scored_windows)
 
 
 @stage

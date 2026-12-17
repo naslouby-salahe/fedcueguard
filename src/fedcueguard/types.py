@@ -2,6 +2,7 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum, IntEnum, StrEnum
+from pathlib import Path
 from typing import Annotated, ClassVar, NewType, Self
 
 import numpy as np
@@ -21,8 +22,12 @@ ProgramHash = NewType("ProgramHash", str)
 ColumnName = NewType("ColumnName", str)
 TableText = NewType("TableText", str)
 VariantLabel = NewType("VariantLabel", str)
+FamilyLabel = NewType("FamilyLabel", str)
 LibraryVersion = NewType("LibraryVersion", str)
 CommitId = NewType("CommitId", str)
+CommandName = NewType("CommandName", str)
+CsvToken = NewType("CsvToken", str)
+CsvHeader = NewType("CsvHeader", str)
 MaskBytes = NewType("MaskBytes", bytes)
 PlaneBytes = NewType("PlaneBytes", bytes)
 UploadBytes = NewType("UploadBytes", bytes)
@@ -334,6 +339,318 @@ class L2Sensitivity(NonNegativeFloat):
     pass
 
 
+class DecayFactor(Share):
+    pass
+
+
+class MixtureShare(Share):
+    pass
+
+
+class DropoutRate(Share):
+    pass
+
+
+class EpisodeSeconds(PositiveInt):
+    pass
+
+
+class CommandVocab(PositiveInt):
+    pass
+
+
+class ClusterFolds(PositiveInt):
+    pass
+
+
+class SampleCap(PositiveInt):
+    pass
+
+
+class SiteCount(PositiveInt):
+    pass
+
+
+class EpisodeIndex(NonNegativeInt):
+    pass
+
+
+class FoldIndex(NonNegativeInt):
+    pass
+
+
+class ReplicateMode(StrEnum):
+    SPLIT_DEVELOPMENT = "split_development"
+    COHORT = "cohort"
+
+
+class ExtensionStudy(StrEnum):
+    PROFILES = "profiles"
+    GENERALIZATION = "generalization"
+    PERTURBATIONS = "perturbations"
+    DRIFT = "drift"
+    CALIBRATION = "calibration"
+    EXTERNAL = "external"
+    REPLICATE = "replicate"
+
+
+class DedupMode(StrEnum):
+    RAW = "raw"
+    DEDUPLICATED = "deduplicated"
+
+
+class ExternalModelName(StrEnum):
+    COMPACT_THREE_CYCLE_FLOAT32 = "compact_three_cycle_float32"
+    COMPACT_TWO_CYCLE_UINT8 = "compact_two_cycle_uint8"
+    COMPACT_THREE_CYCLE_WINDOW = "compact_three_cycle_window"
+    FOREST_SMALL_PAIR = "forest_small_pair"
+    FOREST_FULL_DONOR = "forest_full_donor"
+
+
+class ProfileKind(StrEnum):
+    COMPACT_CYCLES = "compact_cycles"
+    UPLOAD_PRECISION = "upload_precision"
+    LOOKUP_39BIT = "lookup_39bit"
+    NEGATIVE_MIXTURE = "negative_mixture"
+    FEATURE_CUT = "feature_cut"
+
+
+class EdgeModel(StrEnum):
+    COMPACT_3C = "compact_3c"
+    COMPACT_2C = "compact_2c"
+    FOREST_10 = "forest_10"
+    FOREST_16 = "forest_16"
+
+
+class FeatureCut(StrEnum):
+    POSITIVE = "positive"
+    MEDIAN = "median"
+    QUARTILES = "quartiles"
+
+
+class CalibrationPolicy(StrEnum):
+    STATIC = "static"
+    SLIDING_WINDOW = "sliding_window"
+    EXPONENTIAL_DECAY = "exponential_decay"
+    ADAPTIVE_CONFORMAL = "adaptive_conformal"
+
+
+class CorruptionKind(StrEnum):
+    SHUFFLE = "shuffle"
+    SIGN_FLIP = "sign_flip"
+    PARTIAL_SHUFFLE = "partial_shuffle"
+    MISSING_SYSCALLS = "missing_syscalls"
+
+
+class ExternalDataset(StrEnum):
+    TON_IOT = "ton_iot"
+    CIC_IOT_2023 = "cic_iot_2023"
+    CICIOMT_2024 = "ciciomt_2024"
+
+
+class ExternalDirectory(StrEnum):
+    TON_IOT = "TON-IoT"
+    CIC_IOT_2023 = "CIC_IOT_Dataset2023"
+    CICIOMT_2024 = "CICIoMT2024"
+
+
+class ExternalSubdir(StrEnum):
+    TON_PROCESSED = "Processed_datasets"
+    TON_LINUX = "Processed_Linux_dataset"
+    TON_NETWORK = "Processed_Network_dataset"
+    CICIOT_CSV = "CSV"
+    CICIOT_MERGED = "MERGED_CSV"
+    CICIOMT_WIFI = "WiFI_and_MQTT"
+    CICIOMT_ATTACKS = "attacks"
+    CICIOMT_CSV = "CSV"
+    TRAIN = "train"
+    TEST = "test"
+
+
+class ExternalGlob(StrEnum):
+    TON_LINUX = "Linux_process_*.csv"
+    TON_NETWORK = "Network_dataset_*.csv"
+    CICIOT_MERGED = "Merged*.csv"
+    CSV = "*.csv"
+
+
+class TrafficBucket(StrEnum):
+    BENIGN = "benign"
+    MIRAI = "mirai"
+    SYN_DOS = "syn_dos"
+    UDP_DOS = "udp_dos"
+    ICMP_DOS = "icmp_dos"
+    TCP_DOS = "tcp_dos"
+    MQTT = "mqtt"
+    RECON = "recon"
+    ARP = "arp"
+    OTHER_ATTACK = "other_attack"
+
+
+class ExternalCacheKey(StrEnum):
+    COLUMNS = "columns"
+    SITE_EPISODES = "site_episodes"
+    BUCKETS = "buckets"
+    LENGTHS = "lengths"
+    WINDOWS = "windows"
+    HOSTS = "hosts"
+    CAL_WINDOWS = "cal_windows"
+    CAL_LENGTHS = "cal_lengths"
+
+
+class BucketToken(StrEnum):
+    BENIGN = "BENIGN"
+    NORMAL = "normal"
+    DOS = "dos"
+    DDOS = "ddos"
+    MIRAI = "MIRAI"
+    SYN = "SYN"
+    UDP = "UDP"
+    ICMP = "ICMP"
+    MQTT = "MQTT"
+    RECON = "RECON"
+    ARP = "ARP"
+    TCP = "TCP"
+    PSHACK = "PSHACK"
+    RSTFIN = "RSTFIN"
+    ACK = "ACK"
+    SLOWLORIS = "SLOWLORIS"
+
+
+class CsvColumnAlias(StrEnum):
+    TIME_TO_LIVE = "Time_To_Live"
+    DURATION = "Duration"
+
+
+class ZeekProtocol(StrEnum):
+    TCP = "tcp"
+    UDP = "udp"
+    ICMP = "icmp"
+
+
+class ZeekState(StrEnum):
+    S0 = "S0"
+    S1 = "S1"
+    SF = "SF"
+    REJ = "REJ"
+    RSTO = "RSTO"
+    RSTR = "RSTR"
+    OTH = "OTH"
+    SH = "SH"
+    S2 = "S2"
+    S3 = "S3"
+    RSTRH = "RSTRH"
+    SHR = "SHR"
+
+
+class ZeekService(StrEnum):
+    HTTP = "http"
+    DNS = "dns"
+    SSL = "ssl"
+    SSH = "ssh"
+    FTP = "ftp"
+    SMB = "smb"
+    NONE = "-"
+
+
+class TonLinuxHeader(StrEnum):
+    TS = "ts"
+    TS_BOM = "\ufeffts"
+    TRUN = "TRUN"
+    TSLPU = "TSLPU"
+    POLI = "POLI"
+    RTPR = "RTPR"
+    STATE = "State"
+    CPU = "CPU"
+    CMD = "CMD"
+
+
+class TonNetworkHeader(StrEnum):
+    PROTO = "proto"
+    SERVICE = "service"
+    DURATION = "duration"
+    SRC_BYTES = "src_bytes"
+    DST_BYTES = "dst_bytes"
+    CONN_STATE = "conn_state"
+    MISSED_BYTES = "missed_bytes"
+    SRC_PKTS = "src_pkts"
+    SRC_IP_BYTES = "src_ip_bytes"
+    DST_PKTS = "dst_pkts"
+    DST_IP_BYTES = "dst_ip_bytes"
+    DNS_QUERY = "dns_query"
+    SSL_VERSION = "ssl_version"
+    HTTP_METHOD = "http_method"
+    WEIRD_NAME = "weird_name"
+    TYPE = "type"
+
+
+class TonColumn(StrEnum):
+    CONN_UNESTABLISHED = "conn_unestablished"
+    DURATION = "duration"
+    SRC_BYTES = "src_bytes"
+    DST_BYTES = "dst_bytes"
+    MISSED_BYTES = "missed_bytes"
+    SRC_PKTS = "src_pkts"
+    SRC_IP_BYTES = "src_ip_bytes"
+    DST_PKTS = "dst_pkts"
+    DST_IP_BYTES = "dst_ip_bytes"
+    PROTO_TCP = "proto_tcp"
+    PROTO_UDP = "proto_udp"
+    PROTO_ICMP = "proto_icmp"
+    STATE_S0 = "state_S0"
+    STATE_S1 = "state_S1"
+    STATE_SF = "state_SF"
+    STATE_REJ = "state_REJ"
+    STATE_RSTO = "state_RSTO"
+    STATE_RSTR = "state_RSTR"
+    STATE_OTH = "state_OTH"
+    STATE_SH = "state_SH"
+    STATE_S2 = "state_S2"
+    STATE_S3 = "state_S3"
+    STATE_RSTRH = "state_RSTRH"
+    STATE_SHR = "state_SHR"
+    SERVICE_HTTP = "service_http"
+    SERVICE_DNS = "service_dns"
+    SERVICE_SSL = "service_ssl"
+    SERVICE_SSH = "service_ssh"
+    SERVICE_FTP = "service_ftp"
+    SERVICE_SMB = "service_smb"
+    SERVICE_NONE = "service_-"
+    DNS_ACTIVE = "dns_active"
+    SSL_ACTIVE = "ssl_active"
+    HTTP_ACTIVE = "http_active"
+    WEIRD_ACTIVE = "weird_active"
+
+
+class TonHostFlag(StrEnum):
+    TRUN_POSITIVE = "trun_positive"
+    CPU_POSITIVE = "cpu_positive"
+    TSLPU_HIGH = "tslpu_high"
+    STATE_RUNNING = "state_R"
+    STATE_UNINTERRUPTIBLE = "state_D"
+    STATE_ZOMBIE = "state_Z"
+    POLICY_NON_NORMAL = "policy_non_norm"
+    RTPR_SET = "rtpr_set"
+
+
+class TonToken(StrEnum):
+    RUNNING = "R"
+    UNINTERRUPTIBLE = "D"
+    ZOMBIE = "Z"
+    NORMAL_POLICY = "norm"
+    FLAG_NONE = "-"
+    FLAG_NO = "N"
+    FLAG_ZERO = "0"
+
+
+class PackFormat(StrEnum):
+    FOREST_HEADER = "<Hd"
+    FOREST_NODE_LEN = "<I"
+    WINDOW_SHAPE = "<II"
+    FLOAT64_LE = "<f8"
+    FLOAT32_LE = "<f4"
+
+
 class PrivacyConstant(float, Enum):
     GAUSSIAN_NUMERATOR = 1.25
 
@@ -609,6 +926,11 @@ class SourcePattern(StrEnum):
     TYPES = "types.py"
     CACHED = "{key}.json"
     CACHED_ARRAY = "{key}.npy"
+    CACHE_NPZ = "{key}.npz"
+    EDGE_WINDOWS = "windows_{tag}.bin"
+    EDGE_MODEL = "{model}_{tag}.bin"
+    EDGE_REFERENCE = "{model}_{tag}.ref"
+    EDGE_META = "meta_{tag}.json"
     RUN_LOG = "*.jsonl"
     RELEASE = "seed{seed}_{recipient}"
 
@@ -692,6 +1014,14 @@ class LogEvent(StrEnum):
     ATTRIBUTION_WRITTEN = "attribution_written"
     RELEASE_WRITTEN = "release_written"
     PREDICTIONS_WRITTEN = "predictions_written"
+    EDGE_EXPORTED = "edge_exported"
+    PROFILES_EVALUATED = "profiles_evaluated"
+    GENERALIZATION_EVALUATED = "generalization_evaluated"
+    PERTURBATIONS_EVALUATED = "perturbations_evaluated"
+    DRIFT_EVALUATED = "drift_evaluated"
+    CALIBRATION_CURVE_EVALUATED = "calibration_curve_evaluated"
+    EXTERNAL_EVALUATED = "external_evaluated"
+    REPLICATION_EVALUATED = "replication_evaluated"
     RESULT_REUSED = "result_reused"
     RESULT_UNREADABLE = "result_unreadable"
     CODE_HASHED = "code_hashed"
@@ -754,6 +1084,9 @@ class DirectoryName(StrEnum):
     REPORTS = "reports"
     RELEASES = "releases"
     FEEDBACK = "feedback"
+    EDGE = "edge"
+    SHARED = "shared"
+    REPLICATE = "replicate"
     GIT = ".git"
 
 
@@ -784,6 +1117,16 @@ class ArtifactName(StrEnum):
     UNCERTAINTY_INTERVALS = "uncertainty_intervals.csv"
     COST_TABLE = "costs.csv"
     ATTRIBUTION_REPORT = "attribution.json"
+    EDGE_REPORT = "edge.json"
+    PROFILES_REPORT = "profiles.json"
+    GENERALIZATION_REPORT = "generalization.json"
+    PERTURBATION_REPORT = "perturbations.json"
+    DRIFT_REPORT = "drift.json"
+    CALIBRATION_CURVE_REPORT = "calibration_curve.json"
+    EXTERNAL_REPORT = "external.json"
+    REPLICATE_REPORT = "replicate.json"
+    PROGRAMS_ARCHIVE = "programs.npz"
+    WINDOWS_ARCHIVE = "windows.npz"
     DETECTOR_FILE = "detector.bin"
     RELEASE_MANIFEST = "release.json"
 
@@ -1018,3 +1361,25 @@ class Panels:
 class Lesson:
     panels: Panels
     target: FloatVector
+
+
+@dataclass(frozen=True, slots=True)
+class ExternalSite:
+    panels: Panels
+    buckets: tuple[TrafficBucket, ...]
+    hosts: FloatMatrix | None
+
+
+@dataclass(frozen=True, slots=True)
+class ExternalCohort:
+    dataset: ExternalDataset
+    columns: tuple[ColumnName, ...]
+    sites: tuple[ExternalSite, ...]
+    calibration: Panels | None
+
+
+@dataclass(frozen=True, slots=True)
+class ExtensionTarget:
+    study: ExtensionStudy
+    dataset: ExternalDataset | None
+    cohort: Path | None

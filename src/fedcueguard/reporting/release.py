@@ -5,7 +5,13 @@ from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
 from fedcueguard.experiment.compact import release_detector
 from fedcueguard.experiment.screen import screen_senders
-from fedcueguard.paths import detector_path, feedback_path, manifest_path, release_directory
+from fedcueguard.paths import (
+    detector_path,
+    edge_report_path,
+    feedback_path,
+    manifest_path,
+    release_directory,
+)
 from fedcueguard.protocol.detector import encode_detector
 from fedcueguard.protocol.release import (
     ReleaseContext,
@@ -22,6 +28,7 @@ from fedcueguard.protocol.request import (
     render_predictions,
     validate_request,
 )
+from fedcueguard.reporting.edge import EdgeSummary, export_edge_fixtures
 from fedcueguard.runtime.logs import emit, stage
 from fedcueguard.runtime.storage import read_record, write_bytes, write_record, write_text
 from fedcueguard.types import (
@@ -114,3 +121,12 @@ def predict_windows(
         },
     )
     return predictions
+
+
+@stage
+def export_edge(programs: Programs, splits: SplitReport) -> EdgeSummary:
+    screen = screen_senders(programs, splits)
+    summary = export_edge_fixtures(programs, splits, screen)
+    write_record(edge_report_path(), summary)
+    emit(LogLevel.INFO, LogEvent.EDGE_EXPORTED, {LogField.TOTAL: ItemCount(len(summary.rotations))})
+    return summary

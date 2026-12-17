@@ -7,13 +7,16 @@ from fedcueguard.learning.ferns import (
     cyclic_layout,
     evidence_weights,
     histogram,
+    mixed_histogram,
     project,
+    project_with_cuts,
+    quantile_cuts,
     quantize,
     run_cells,
     score_windows,
     window_histogram,
 )
-from fedcueguard.types import Repetition, Seed, Share
+from fedcueguard.types import FeatureCut, MixtureShare, Repetition, Seed, Share
 from tests.support.tables import population, settings, true_manifests, with_rules, write_tables
 
 
@@ -113,3 +116,31 @@ def test_adapt_negative_blends_local_benign_occupancy_without_changing_positives
     adapted = adapt_negative(summary, calibration, Share(0.5))
     np.testing.assert_allclose(adapted[0, :], [0.8, 0.2])
     np.testing.assert_allclose(adapted[1, :], [0.5 * 0.4 + 0.5 * 0.5, 0.5 * 0.1 + 0.5 * 0.5])
+
+
+def test_mixed_histogram_interpolates_exposure_and_window_negative_mass() -> None:
+    _cells(1)
+    codes = np.array([[0], [1], [1], [0], [1], [0]], dtype=np.int64)
+    coverage = run_cells(codes, np.array([3, 2, 1]))
+    groups = np.array([1.0, 0.0, 0.0])
+    np.testing.assert_allclose(
+        mixed_histogram(coverage, groups, MixtureShare(1.0)), histogram(coverage, groups)
+    )
+    np.testing.assert_allclose(
+        mixed_histogram(coverage, groups, MixtureShare(0.0)), window_histogram(coverage, groups)
+    )
+    half = mixed_histogram(coverage, groups, MixtureShare(0.5))
+    np.testing.assert_allclose(
+        half, 0.5 * histogram(coverage, groups) + 0.5 * window_histogram(coverage, groups)
+    )
+
+
+def test_project_with_cuts_supports_positive_median_and_quartile_indicators() -> None:
+    windows = np.array([[0.0, 4.0], [1.0, 1.0], [3.0, 2.0], [5.0, 0.0]])
+    cuts = quantile_cuts(windows, FeatureCut.MEDIAN)
+    assert cuts.shape[1] == 2
+    layout = cyclic_layout(np.array([0, 1]), Seed(41), Repetition(5))
+    codes_pos = project_with_cuts(windows, layout, FeatureCut.POSITIVE)
+    np.testing.assert_array_equal(codes_pos, project(windows, layout))
+    q_cuts = quantile_cuts(windows, FeatureCut.QUARTILES)
+    assert q_cuts.shape[1] == 4

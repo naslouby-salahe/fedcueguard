@@ -63,6 +63,14 @@ The last command replays summary arithmetic using saved fit rows without raw tel
 | `subsets`, `enrichment` | Source-subset and training-mix studies | §13.6 |
 | `costs` | Bytes, memory and timing measurements | §10.1, §13.4 |
 | `results` | Runs the original comparison suite and writes the CSV tables under `results/` | §13.7 |
+| `edge` | Exports binary edge fixtures and reference scores verified by `docs/edge/verify.sh` | §10.2 |
+| `profiles` | Compact cycle, upload precision, lookup, negative mixture and feature cut profiles | §13.3, §13.5 |
+| `generalization` | Leave-one-family-out, cluster-split cross-validation and extended fault modes | §8, §14 |
+| `perturbations` | Moment and histogram upload noise perturbation sensitivity sweeps | §14 |
+| `drift` | Calibration deduplication and streaming conformal adaptation policy sweeps | §9.2 |
+| `calibration` | Finite-sample conformal calibration curves across sample budgets | §9.1 |
+| `external` | Cross-site and multi-cue evaluation on external benchmarks (`ton_iot`, `cic_iot_2023`, `ciciomt_2024`) | §14 |
+| `replicate` | Independent cohort replication on development splits or an external cohort archive | §13.7 |
 
 `results` writes `rotation_metrics.csv`, `variant_means.csv`, `contrasts.csv`, `uncertainty_intervals.csv` and `costs.csv` under `results/`. `development_comparisons.csv` there is the earlier saved evidence and is never overwritten.
 

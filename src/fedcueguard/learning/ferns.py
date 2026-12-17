@@ -6,12 +6,16 @@ import numpy as np
 from fedcueguard.config import study_config
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
+    BoolMatrix,
+    CycleCount,
+    FeatureCut,
     FloatMatrix,
     FloatVector,
     Int8Vector,
     IntMatrix,
     IntVector,
     ItemCount,
+    MixtureShare,
     Repetition,
     Seed,
     Share,
@@ -57,14 +61,30 @@ def _shifts(count: ItemCount, seed: Seed) -> IntMatrix:
 
 
 @step
-def cyclic_layout(active: IntVector, seed: Seed, repetition: Repetition) -> IntMatrix:
+def cycles_layout(
+    active: IntVector, seed: Seed, repetition: Repetition, cycles: CycleCount
+) -> IntMatrix:
     rules = study_config().compact
     first = seed + rules.seed_offset + rules.layout_stride * repetition
-    cycles = [
+    built = [
         active[_shifts(ItemCount(active.size), Seed(first + rules.cycle_stride * cycle))]
-        for cycle in range(rules.cycles)
+        for cycle in range(cycles)
     ]
-    return np.hstack(cycles)
+    return np.hstack(built)
+
+
+@step
+def cyclic_layout(active: IntVector, seed: Seed, repetition: Repetition) -> IntMatrix:
+    return cycles_layout(active, seed, repetition, study_config().compact.cycles)
+
+
+def quantile_cuts(windows: FloatMatrix, cut: FeatureCut) -> BoolMatrix:
+    if cut is FeatureCut.POSITIVE:
+        return np.greater(windows, 0)
+    rules = study_config().profiles
+    levels = rules.median_quantiles if cut is FeatureCut.MEDIAN else rules.quartile_quantiles
+    columns = [windows > np.quantile(windows, level, axis=0) for level in levels]
+    return np.hstack(columns)
 
 
 def project(windows: FloatMatrix, layout: IntMatrix) -> IntMatrix:
@@ -73,6 +93,17 @@ def project(windows: FloatMatrix, layout: IntMatrix) -> IntMatrix:
     for index in reversed(range(len(layout))):
         codes <<= 1
         codes |= positive[:, layout[index, :]].T
+    return codes.T
+
+
+def project_with_cuts(windows: FloatMatrix, layout: IntMatrix, cut: FeatureCut) -> IntMatrix:
+    if cut is FeatureCut.POSITIVE:
+        return project(windows, layout)
+    indicators = quantile_cuts(windows, cut)
+    codes = np.zeros((len(layout.T), len(windows)), dtype=np.int64)
+    for index in reversed(range(len(layout))):
+        codes <<= 1
+        codes |= indicators[:, layout[index, :]].T
     return codes.T
 
 
@@ -109,6 +140,14 @@ def histogram(coverage: Coverage, groups: FloatVector) -> FloatMatrix:
 @step
 def window_histogram(coverage: Coverage, groups: FloatVector) -> FloatMatrix:
     return coverage.summarize(groups, coverage.share)
+
+
+@step
+def mixed_histogram(
+    coverage: Coverage, groups: FloatVector, exposure_share: MixtureShare
+) -> FloatMatrix:
+    negative = exposure_share * coverage.seen + (1 - exposure_share) * coverage.share
+    return coverage.summarize(groups, negative)
 
 
 @step

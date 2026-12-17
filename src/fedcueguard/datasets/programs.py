@@ -14,6 +14,7 @@ from fedcueguard.types import (
     DataIntegrityError,
     DatasetName,
     FailureDetail,
+    FamilyLabel,
     FileName,
     FloatMatrix,
     FloatVector,
@@ -33,6 +34,7 @@ from fedcueguard.types import (
 class Programs:
     hashes: tuple[ProgramHash, ...]
     architectures: tuple[Architecture, ...]
+    families: tuple[FamilyLabel, ...]
     benign: frozenset[ProgramHash]
     traffic: FloatMatrix
     syscalls: FloatMatrix
@@ -85,6 +87,7 @@ def assemble(tables: TableArrays) -> Programs:
     return Programs(
         hashes=hashes,
         architectures=tuple(Architecture(item.item()) for item in architectures.flat),
+        families=tuple(FamilyLabel(item.item()) for item in families.flat),
         benign=frozenset(
             name
             for name, family in zip(hashes, families.flat, strict=True)

@@ -207,6 +207,48 @@ compact:
     - {rule: traffic_teacher, accounting: exposure, donors: 0}
     - {rule: binary_kmeans, accounting: exposure, donors: 0}
     - {rule: continuous_kmeans, accounting: exposure, donors: 0}
+edge:
+  rotations:
+    - {seed: 41, recipient: mips}
+    - {seed: 42, recipient: mipsel}
+    - {seed: 43, recipient: x86}
+  secondary_cycles: 2
+profiles:
+  cycles: [3, 2]
+  precisions: [float32, uint16, uint8]
+  mixtures: [1.0, 0.5, 0.0]
+  cuts: [positive, median, quartiles]
+  median_quantiles: [0.5]
+  quartile_quantiles: [0.5, 0.75]
+  small_leaves: 10
+generalization:
+  cluster_folds: 5
+  partial_rates: [0.1, 0.25, 0.5]
+  dropout_rates: [0.2, 0.4, 0.6]
+  source_family: Mirai
+perturbations:
+  epsilons: [16.0, 8.0, 4.0, 2.0, 1.0]
+  delta: 1.0e-5
+  denoise: [0, 1]
+drift:
+  sliding_windows: [60, 100]
+  decay_factors: [0.97, 0.95]
+  aci_steps: [0.02, 0.05, 0.1]
+  decay_buffer: 200
+calibration_curve:
+  sample_counts: [20, 30, 40, 50, 59, 80, 120, 200]
+  draws: 50
+  seed: 4242
+external:
+  episode_seconds: 60
+  command_vocab: 128
+  windows_per_episode: 16
+  site_count: 4
+  guard_episodes: 2
+  benign_cap: 250
+  attack_cap: 200
+  max_window_value: 1.0e12
+  reference_cap: 80
 expected_manifests:
   41:
     arm: 0d799b77088dfffc384bc5dd1911d7362d95d343752a4c4b2e1b280ead84a7a7

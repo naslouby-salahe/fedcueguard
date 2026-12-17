@@ -9,7 +9,7 @@ from numpy.typing import NDArray
 from fedcueguard.config import study_config
 from fedcueguard.datasets.programs import Programs, assemble
 from fedcueguard.paths import development_file, prepared_file
-from fedcueguard.runtime.logs import stage
+from fedcueguard.runtime.logs import stage, step
 from fedcueguard.runtime.storage import require_digests, write_array
 from fedcueguard.types import (
     ArrayKey,
@@ -39,28 +39,36 @@ class _WindowSource:
     rows: NDArray[np.int64]
 
 
-def _read_programs(path: Path) -> _ProgramSource:
-    with path.open("rb") as handle, NpzFile(handle, allow_pickle=False) as table:
-        source = _ProgramSource(
-            names=np.asarray(table[ArrayKey.HASH], dtype=np.str_),
-            architectures=np.asarray(table[ArrayKey.ARCHITECTURE], dtype=np.str_),
-            families=np.asarray(table[ArrayKey.FAMILY], dtype=np.str_),
-            traffic=np.asarray(table[ArrayKey.TRAFFIC], dtype=np.float64),
-            syscalls=np.asarray(table[ArrayKey.SYSCALLS], dtype=np.float64),
-        )
+@step
+def read_programs(path: Path) -> _ProgramSource:
+    try:
+        with path.open("rb") as handle, NpzFile(handle, allow_pickle=False) as table:
+            source = _ProgramSource(
+                names=np.asarray(table[ArrayKey.HASH], dtype=np.str_),
+                architectures=np.asarray(table[ArrayKey.ARCHITECTURE], dtype=np.str_),
+                families=np.asarray(table[ArrayKey.FAMILY], dtype=np.str_),
+                traffic=np.asarray(table[ArrayKey.TRAFFIC], dtype=np.float64),
+                syscalls=np.asarray(table[ArrayKey.SYSCALLS], dtype=np.float64),
+            )
+    except (OSError, KeyError) as error:
+        raise DataIntegrityError(f"Program archive {path} is unreadable: {error}") from error
     columns = (source.architectures, source.families, source.traffic, source.syscalls)
     if {len(column) for column in columns} != {len(source.names)}:
         raise DataIntegrityError("Program table needs one row per program in every column")
     return source
 
 
-def _read_windows(path: Path, programs: ItemCount) -> _WindowSource:
-    with path.open("rb") as handle, NpzFile(handle, allow_pickle=False) as table:
-        source = _WindowSource(
-            windows=np.asarray(table[ArrayKey.WINDOWS], dtype=np.float32),
-            owners=np.asarray(table[ArrayKey.OWNER], dtype=np.int64),
-            rows=np.asarray(table[ArrayKey.ROWS], dtype=np.int64),
-        )
+@step
+def read_windows(path: Path, programs: ItemCount) -> _WindowSource:
+    try:
+        with path.open("rb") as handle, NpzFile(handle, allow_pickle=False) as table:
+            source = _WindowSource(
+                windows=np.asarray(table[ArrayKey.WINDOWS], dtype=np.float32),
+                owners=np.asarray(table[ArrayKey.OWNER], dtype=np.int64),
+                rows=np.asarray(table[ArrayKey.ROWS], dtype=np.int64),
+            )
+    except (OSError, KeyError) as error:
+        raise DataIntegrityError(f"Window archive {path} is unreadable: {error}") from error
     owners = source.owners
     if not np.isfinite(source.windows).all():
         raise DataIntegrityError("Traffic windows must be finite")
@@ -73,7 +81,7 @@ def _read_windows(path: Path, programs: ItemCount) -> _WindowSource:
     return source
 
 
-def _sorted_tables(programs: _ProgramSource, windows: _WindowSource) -> TableArrays:
+def sorted_tables(programs: _ProgramSource, windows: _WindowSource) -> TableArrays:
     order = np.argsort(programs.names, kind="stable")
     lengths = np.minimum(windows.rows, study_config().contract.windows_per_program)[order]
     if not np.array_equal(np.bincount(windows.owners)[order], lengths):
@@ -134,9 +142,9 @@ def prepare_tables() -> None:
     expected = {path: entry.sha256 for path, entry in zip(paths, entries, strict=True)}
     require_digests(expected, FailureDetail("restore the source tables"))
     program_path, window_path = paths
-    programs = _read_programs(program_path)
-    windows = _read_windows(window_path, ItemCount(len(programs.names)))
-    tables = _sorted_tables(programs, windows)
+    programs = read_programs(program_path)
+    windows = read_windows(window_path, ItemCount(len(programs.names)))
+    tables = sorted_tables(programs, windows)
     _check_contract(assemble(tables), tables)
     for table, array in tables.items():
         write_array(prepared_file(table), array)

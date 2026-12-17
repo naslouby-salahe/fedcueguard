@@ -1,5 +1,9 @@
+from collections.abc import Sequence
+from dataclasses import dataclass
 from functools import partial
 from importlib.metadata import version
+
+import numpy as np
 
 from fedcueguard.config import (
     CompactRules,
@@ -27,24 +31,30 @@ from fedcueguard.experiment.support import (
     rotation_support,
     training_sites,
 )
-from fedcueguard.learning.forest import pool_trees, tree_scores
+from fedcueguard.learning.forest import encode_forest, pool_trees, tree_scores
 from fedcueguard.protocol.donor import DonorField
-from fedcueguard.runtime.logs import emit, stage
+from fedcueguard.runtime.logs import emit, stage, step
 from fedcueguard.runtime.parallel import in_parallel
 from fedcueguard.runtime.reuse import code_fingerprint, fingerprint, reuse
 from fedcueguard.types import (
+    Architecture,
     CachedStage,
     FileDigest,
     FloatMatrix,
+    FloatVector,
     ForestVariant,
     FrozenRecord,
     ItemCount,
+    LeafCap,
+    Lesson,
     Library,
     LibraryVersion,
     LogEvent,
     LogField,
     LogLevel,
     OperationName,
+    Panels,
+    Rotation,
     RotationLab,
     SciencePackage,
     SiteIndex,
@@ -123,6 +133,40 @@ def _cached_rotation(programs: Programs, manifest: SplitManifest) -> RotationFor
     )
     compute = partial(_rotation_forests, programs, manifest)
     return reuse(CachedStage.FORESTS, inputs, RotationForests, compute)
+
+
+@dataclass(frozen=True, slots=True)
+class CrossSiteForestSpec:
+    rotation: Rotation
+    leaves: LeafCap | None
+
+
+@step
+def cross_site_forest_scores(
+    train_panels: Sequence[Panels],
+    groups: Sequence[FloatVector],
+    scored_windows: FloatMatrix,
+    spec: CrossSiteForestSpec,
+) -> FloatVector:
+    peers = [lab for lab in Architecture if lab is not spec.rotation.recipient]
+    replayed_parts: list[FloatMatrix] = []
+    for lab, panel, target in zip(peers, train_panels, groups, strict=True):
+        provider = RotationLab(rotation=spec.rotation, lab=lab)
+        _, replayed = encode_forest(Lesson(panel, target), scored_windows, provider, spec.leaves)
+        replayed_parts.append(replayed)
+    return np.mean(np.concatenate(replayed_parts, axis=0), axis=0, dtype=np.float64)
+
+
+@step
+def transfer_forest_scores(
+    sites: Sites, field: DonorField, scored_windows: FloatMatrix, leaves: LeafCap | None
+) -> FloatVector:
+    groups = [
+        site_target(field, SiteIndex(idx), TeachingRule.DONOR) for idx in range(len(sites.views))
+    ]
+    return cross_site_forest_scores(
+        sites.panels, groups, scored_windows, CrossSiteForestSpec(field.rotation, leaves)
+    )
 
 
 @stage

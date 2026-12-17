@@ -8,6 +8,11 @@ from fedcueguard.types import (
     CachedStage,
     DataIntegrityError,
     DirectoryName,
+    EdgeModel,
+    ExternalDataset,
+    ExternalDirectory,
+    ExternalGlob,
+    ExternalSubdir,
     FileDigest,
     FileName,
     LogFileFormat,
@@ -111,6 +116,109 @@ def split_report_path() -> Path:
 
 def doctor_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.DOCTOR_REPORT
+
+
+def edge_directory() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.EDGE
+
+
+def edge_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.EDGE_REPORT
+
+
+def edge_windows_path(tag: FileName) -> Path:
+    return edge_directory() / SourcePattern.EDGE_WINDOWS.format(tag=tag)
+
+
+def edge_model_path(model: EdgeModel, tag: FileName) -> Path:
+    return edge_directory() / SourcePattern.EDGE_MODEL.format(model=model, tag=tag)
+
+
+def edge_reference_path(model: EdgeModel, tag: FileName) -> Path:
+    return edge_directory() / SourcePattern.EDGE_REFERENCE.format(model=model, tag=tag)
+
+
+def edge_meta_path(tag: FileName) -> Path:
+    return edge_directory() / SourcePattern.EDGE_META.format(tag=tag)
+
+
+def profiles_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.PROFILES_REPORT
+
+
+def generalization_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.GENERALIZATION_REPORT
+
+
+def perturbation_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.PERTURBATION_REPORT
+
+
+def drift_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.DRIFT_REPORT
+
+
+def calibration_curve_report_path() -> Path:
+    return (
+        Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.CALIBRATION_CURVE_REPORT
+    )
+
+
+def external_report_path(dataset: ExternalDataset) -> Path:
+    return (
+        Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / dataset / ArtifactName.EXTERNAL_REPORT
+    )
+
+
+def replicate_report_path(name: FileName) -> Path:
+    return (
+        Path(DirectoryName.OUTPUTS) / DirectoryName.REPLICATE / name / ArtifactName.REPLICATE_REPORT
+    )
+
+
+def shared_dataset_directory(dataset: ExternalDataset) -> Path:
+    names = {
+        ExternalDataset.TON_IOT: ExternalDirectory.TON_IOT,
+        ExternalDataset.CIC_IOT_2023: ExternalDirectory.CIC_IOT_2023,
+        ExternalDataset.CICIOMT_2024: ExternalDirectory.CICIOMT_2024,
+    }
+    return Path(DirectoryName.DATA) / DirectoryName.SHARED / names[dataset]
+
+
+def external_cache_path(dataset: ExternalDataset) -> Path:
+    name = SourcePattern.CACHE_NPZ.format(key=dataset)
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.CACHE / name
+
+
+def cohort_archive_paths(directory: Path) -> tuple[Path, Path]:
+    return (directory / ArtifactName.PROGRAMS_ARCHIVE, directory / ArtifactName.WINDOWS_ARCHIVE)
+
+
+def ton_iot_csv_files() -> tuple[tuple[Path, ...], tuple[Path, ...]]:
+    root = shared_dataset_directory(ExternalDataset.TON_IOT) / ExternalSubdir.TON_PROCESSED
+    linux = tuple(sorted((root / ExternalSubdir.TON_LINUX).glob(ExternalGlob.TON_LINUX)))
+    network = tuple(sorted((root / ExternalSubdir.TON_NETWORK).glob(ExternalGlob.TON_NETWORK)))
+    return linux, network
+
+
+def ciciot_csv_files() -> tuple[Path, ...]:
+    root = (
+        shared_dataset_directory(ExternalDataset.CIC_IOT_2023)
+        / ExternalSubdir.CICIOT_CSV
+        / ExternalSubdir.CICIOT_MERGED
+    )
+    return tuple(sorted(root.glob(ExternalGlob.CICIOT_MERGED)))
+
+
+def ciciomt_csv_files(split: ExternalSubdir) -> tuple[Path, ...]:
+    root = (
+        shared_dataset_directory(ExternalDataset.CICIOMT_2024)
+        / ExternalSubdir.CICIOMT_WIFI
+        / ExternalSubdir.CICIOMT_ATTACKS
+        / ExternalSubdir.CICIOMT_CSV
+        / split
+    )
+    return tuple(sorted(root.glob(ExternalGlob.CSV)))
 
 
 def partial_path(target: Path) -> Path:

@@ -19,6 +19,7 @@ from fedcueguard.types import (
     Pooling,
     RotationLab,
     Seed,
+    TreeBytes,
     TreeState,
 )
 
@@ -145,9 +146,9 @@ class DeployedForest:
 
 
 @step
-def deployed_forest(
+def encode_forest(
     lesson: Lesson, scored: FloatMatrix, provider: RotationLab, leaves: LeafCap | None
-) -> DeployedForest:
+) -> tuple[tuple[TreeBytes, ...], FloatMatrix]:
     from sklearn.ensemble import ExtraTreesRegressor
 
     rules = study_config().forest
@@ -164,7 +165,7 @@ def deployed_forest(
         np.repeat(lesson.target, panels.lengths),
         sample_weight=np.repeat(1 / panels.lengths, panels.lengths),
     )
-    packets = [
+    packets = tuple(
         encode_tree(
             TreeArrays(
                 tree.tree_.children_left,
@@ -175,9 +176,17 @@ def deployed_forest(
             )
         )
         for tree in fitted.estimators_
-    ]
+    )
     replayed = np.stack([replay_tree(packet, scored) for packet in packets])
     expected = np.stack([tree.predict(scored) for tree in fitted.estimators_])
     if not np.array_equal(replayed, expected.astype(np.float32)):
         raise DataIntegrityError("The encoded trees do not reproduce the fitted forest")
+    return packets, replayed
+
+
+@step
+def deployed_forest(
+    lesson: Lesson, scored: FloatMatrix, provider: RotationLab, leaves: LeafCap | None
+) -> DeployedForest:
+    packets, replayed = encode_forest(lesson, scored, provider, leaves)
     return DeployedForest(replayed, ByteCount(sum(len(packet) for packet in packets)))

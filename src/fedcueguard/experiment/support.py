@@ -198,3 +198,18 @@ def measure(
         run_maxima(scores[cut:], held.calibration), peer_maxima
     )
     return fit_metrics(scores[:cut], held.lengths, held.benign, thresholds), thresholds
+
+
+@step
+def measure_panels(
+    test_panel: Panels, cal_panel: Panels, scores: FloatVector, benign: BoolVector
+) -> FitMetrics:
+    held = HeldOut(
+        np.concatenate([test_panel.windows, cal_panel.windows]),
+        test_panel.lengths,
+        cal_panel.lengths,
+        benign,
+        None,
+    )
+    metrics, _ = measure(held, scores)
+    return metrics
