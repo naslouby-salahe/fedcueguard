@@ -68,10 +68,16 @@ def pooled_calibration_thresholds(
     local_maxima: FloatVector, peer_maxima: Sequence[FloatVector]
 ) -> Thresholds:
     rules = study_config().calibration
-    sources = (
-        [local_maxima, *peer_maxima] if rules.pool_peer_maxima and peer_maxima else [local_maxima]
-    )
-    return _thresholds(np.concatenate(sources))
+    local = _thresholds(local_maxima)
+    if not rules.pool_peer_maxima or not peer_maxima:
+        return local
+    pooled = _thresholds(np.concatenate([local_maxima, *peer_maxima]))
+    thresholds = dict(local)
+    for point, bound in local.items():
+        candidate = pooled[point]
+        if bound is not None and candidate is not None:
+            thresholds[point] = max(bound, candidate)
+    return thresholds
 
 
 def aci_threshold(state: AdaptiveState) -> ScoreValue:
@@ -88,21 +94,24 @@ def aci_step(state: AdaptiveState, score: ScoreValue, alerted: Switch) -> Adapti
 
 
 @step
-def adaptive_verdicts(scores: FloatVector, initial: ScoreValue) -> tuple[Verdict, ...]:
-    state = AdaptiveState(study_config().calibration.alert_rate, (initial,))
-    verdicts: list[Verdict] = []
-    for index in range(len(scores)):
-        threshold = aci_threshold(state)
-        score = ScoreValue(scores.item(index))
-        alerted = Switch(score > threshold)
-        verdicts.append(Verdict.ALERT if alerted else Verdict.CLEAR)
-        state = aci_step(state, score, alerted)
-    return tuple(verdicts)
+def adaptive_verdicts(
+    scores: FloatVector, calibration: tuple[ScoreValue, ...], verified: tuple[ScoreValue, ...]
+) -> tuple[Verdict, ...]:
+    rules = study_config().calibration
+    state = AdaptiveState(rules.alert_rate, calibration[-rules.aci_window :])
+    for maximum in verified:
+        state = aci_step(state, maximum, Switch(maximum > aci_threshold(state)))
+    threshold = aci_threshold(state)
+    return tuple(Verdict.ALERT if score > threshold else Verdict.CLEAR for score in scores.flat)
 
 
 @step
-def effective_alert_rate(count: ItemCount) -> Share | None:
+def effective_alert_rate(count: ItemCount, rank: ItemCount | None = None) -> Share | None:
+    from scipy.special import betaincinv
+
     if count <= 0:
         return None
     excess = study_config().calibration.excess_probability
-    return Share(1 - math.pow(excess, 1 / count))
+    if rank is None or rank == count:
+        return Share(1 - math.pow(excess, 1 / count))
+    return Share(betaincinv(count + 1 - rank, rank, 1 - excess))

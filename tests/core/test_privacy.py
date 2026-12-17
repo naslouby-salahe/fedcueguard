@@ -33,7 +33,7 @@ def test_gaussian_sigma_handles_zero_budget_and_matches_analytic_bound() -> None
     assert sigma == pytest.approx(expected)
 
 
-def test_private_moment_matches_exact_at_zero_epsilon_and_perturbs_deterministically() -> None:
+def test_private_moment_matches_exact_at_zero_epsilon_and_uses_fresh_draws() -> None:
     programs = population()
     write_tables(programs, settings(programs, unknown_manifests()))
     cue = np.linspace(0.0, 1.0, 64, dtype=np.float64)
@@ -53,7 +53,7 @@ def test_private_moment_matches_exact_at_zero_epsilon_and_perturbs_deterministic
     limit = 1 << (study_config().teacher.fraction_bits - 1)
     assert np.all((noisy >= -limit) & (noisy <= limit - 1))
     assert not np.array_equal(noisy, exact)
-    np.testing.assert_array_equal(noisy, noisy_again)
+    assert not np.array_equal(noisy, noisy_again)
 
 
 def test_privatize_upload_clips_to_unit_interval_and_denoises_background() -> None:
@@ -85,4 +85,5 @@ def test_privatize_upload_clips_to_unit_interval_and_denoises_background() -> No
     )
     denoised = privatize_upload(summary, counts, provider)
     assert np.all((denoised >= 0.0) & (denoised <= 1.0))
-    assert np.count_nonzero(denoised[:, 4:]) <= np.count_nonzero(raw_noisy[:, 4:])
+    assert not np.array_equal(raw_noisy, privatize_upload(summary, counts, provider))
+    assert np.count_nonzero(denoised) < denoised.size

@@ -63,6 +63,7 @@ static int parse_forest(const uint8_t *buf, size_t len, ForestModel *m) {
     double threshold = 0.0;
     memcpy(&n_trees, buf, 2);
     memcpy(&threshold, buf + 2, 8);
+    if (!n_trees || isnan(threshold)) return -1;
     size_t off = 10;
     size_t total_nodes = 0;
     for (uint16_t t = 0; t < n_trees; ++t) {
@@ -70,7 +71,7 @@ static int parse_forest(const uint8_t *buf, size_t len, ForestModel *m) {
         uint32_t tbytes = 0;
         memcpy(&tbytes, buf + off, 4);
         off += 4;
-        if (tbytes % 5 != 0 || off + tbytes > len) return -1;
+        if (!tbytes || tbytes % 5 != 0 || tbytes > len - off) return -1;
         total_nodes += tbytes / 5;
         off += tbytes;
     }
@@ -101,7 +102,7 @@ static int parse_forest(const uint8_t *buf, size_t len, ForestModel *m) {
     m->roots = roots;
     m->nodes = nodes;
     m->total_nodes = total_nodes;
-    m->wire_bytes = 10 + total_nodes * 5;
+    m->wire_bytes = len;
     m->ram_bytes = sizeof(*m) + (size_t)n_trees * sizeof(uint32_t) + total_nodes * sizeof(TreeNode);
     return 0;
 }
@@ -139,8 +140,14 @@ int main(int argc, char **argv) {
     if (parse_forest(f_buf, f_len, &m) != 0) return 4;
 
     uint32_t n_win = 0, n_cols = 0;
+    if (win_len < 8) return 4;
     memcpy(&n_win, win_buf, 4);
     memcpy(&n_cols, win_buf + 4, 4);
+    if (!n_win || !n_cols || n_win > (win_len - 8) / sizeof(float) / n_cols ||
+        win_len - 8 != (size_t)n_win * n_cols * sizeof(float) ||
+        ref_len != (size_t)n_win * sizeof(double)) return 4;
+    for (size_t k = 0; k < m.total_nodes; ++k)
+        if (m.nodes[k].col != 255 && m.nodes[k].col >= n_cols) return 4;
     const float *windows = (const float *)(win_buf + 8);
     const double *ref = (const double *)ref_buf;
 
@@ -148,6 +155,8 @@ int main(int argc, char **argv) {
     size_t alerts = 0, ref_alerts = 0;
     for (uint32_t i = 0; i < n_win; ++i) {
         double s = score_one_window(&m, windows + (size_t)i * n_cols);
+        if (!isfinite(s) || !isfinite(ref[i]) ||
+            ((s > m.threshold) != (ref[i] > m.threshold))) return 5;
         double err = fabs(s - ref[i]);
         if (err > max_err) max_err = err;
         if (s > m.threshold) alerts++;
@@ -161,6 +170,8 @@ int main(int argc, char **argv) {
 
     uint32_t sample_n = n_win < 2000 ? n_win : 2000;
     double *lat_ns = (double *)malloc((size_t)sample_n * sizeof(double));
+    if (!lat_ns) return 3;
+    double (*volatile score)(const ForestModel *, const float *) = score_one_window;
     const int reps = 500;
     for (uint32_t i = 0; i < sample_n; ++i) {
         const float *w = windows + (size_t)i * n_cols;
@@ -168,7 +179,7 @@ int main(int argc, char **argv) {
         clock_gettime(CLOCK_MONOTONIC, &t0);
         double acc = 0.0;
         for (int r = 0; r < reps; ++r) {
-            acc += score_one_window(&m, w);
+            acc += score(&m, w);
         }
         clock_gettime(CLOCK_MONOTONIC, &t1);
         sink += acc;

@@ -46,7 +46,7 @@ def test_a_release_binds_the_model_schema_calibration_rank_and_threshold() -> No
     assert manifest.detector_bytes == ByteCount(len(data))
     assert manifest.schema_sha256 == schema_digest(study_config().contract.network_columns)
     assert manifest.calibration_sha256 == CALIBRATION
-    assert manifest.rank == 87
+    assert manifest.rank == 90
     assert manifest.threshold == 0.25
     assert manifest.comparison is Comparison.STRICTLY_ABOVE
     assert verify_release(manifest, data).threshold == 0.25
@@ -56,6 +56,7 @@ def test_too_few_calibration_runs_give_an_explicit_abstention() -> None:
     data, context = _released(None, runs=3)
     manifest = bind_release(data, context)
     assert manifest.rank is None
+    assert manifest.tail_bound is None
     assert manifest.threshold is None
     assert verify_release(manifest, data).threshold is None
 
@@ -141,3 +142,13 @@ def test_release_verification_allows_tiny_float_drift_and_refuses_none_mismatch(
     dropped = manifest.model_copy(update={"threshold": None})
     with pytest.raises(DataIntegrityError, match="threshold"):
         verify_release(dropped, data)
+
+
+def test_strict_release_binds_the_actual_order_statistic() -> None:
+    data, context = _released(ScoreValue(0.25), runs=100)
+    manifest = bind_release(data, context)
+    assert manifest.rank == 99
+    assert manifest.tail_bound == pytest.approx(0.04655981145)
+    assert manifest.operating_point.name == "POPULATION_TAIL"
+    with pytest.raises(DataIntegrityError):
+        bind_release(*_released(ScoreValue(0.25), runs=58))

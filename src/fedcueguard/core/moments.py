@@ -47,7 +47,7 @@ def _stream(provider: RotationLab, channel: ItemCount) -> np.random.Generator:
         rules.stream,
         channel,
     ]
-    return np.random.default_rng(seed)
+    return np.random.default_rng(np.random.SeedSequence(spawn_key=tuple(seed)))
 
 
 @step

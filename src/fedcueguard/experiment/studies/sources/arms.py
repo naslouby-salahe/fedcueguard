@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -7,9 +7,11 @@ from fedcueguard.core.partition import traffic_groups
 from fedcueguard.core.receiver import ReceiverResult, receive
 from fedcueguard.experiment.compact import fit_proxies, panel_layout
 from fedcueguard.experiment.studies.sources.mixes import Mix, Provider, Study, draw_sample
+from fedcueguard.experiment.support import Sites
 from fedcueguard.protocol.donor import Proxy
 from fedcueguard.types import (
     Accounting,
+    ByteCount,
     EnrichmentArm,
     FitMetrics,
     FloatVector,
@@ -59,8 +61,9 @@ def arm_cell(study: Study, provider: Provider, mix: Mix) -> dict[EnrichmentArm, 
     local = receive(view.cue, view.hosts, [view.moment], lab)
     external = receive(view.cue, view.hosts, donors, lab)
     config = study_config()
+    sites = Sites((view,), (study.programs.panels_of(sample.rows),))
     layout = panel_layout(
-        [study.programs.panels_of(sample.rows)],
+        sites.panels,
         context.held,
         context.rotation.seed,
         Repetition(config.compact.first_layout + mix.draw % config.enrichment.repetitions),
@@ -69,7 +72,10 @@ def arm_cell(study: Study, provider: Provider, mix: Mix) -> dict[EnrichmentArm, 
     return {
         arm: ArmFit(
             fit_proxies(
-                context, layout, (Proxy(found, Switch(0)),), Accounting.EXPOSURE
+                replace(context, sites=sites),
+                layout,
+                (Proxy(found, Switch(0), ByteCount(0)),),
+                Accounting.EXPOSURE,
             ).fit.metrics,
             Share(np.mean(np.not_equal(found, sample.truth), dtype=np.float64).item()),
         )

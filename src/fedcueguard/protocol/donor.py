@@ -14,11 +14,13 @@ from fedcueguard.core.partition import (
     signed_log,
     traffic_groups,
 )
-from fedcueguard.core.receiver import receive
+from fedcueguard.core.receiver import check_partition, receive
 from fedcueguard.learning.forest import cross_fitted_scores
+from fedcueguard.protocol.session import progressive_exchange
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
     Architecture,
+    ByteCount,
     CompactVariant,
     DataIntegrityError,
     FloatMatrix,
@@ -54,6 +56,7 @@ class ProxyDecision(FrozenRecord):
 class ProxyGroups:
     groups: FloatVector
     decision: ProxyDecision
+    payload: ByteCount
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,10 +82,12 @@ def _fallback_groups(cue: FloatVector) -> FloatVector:
 @step
 def guarded_group(site: SiteView, field: DonorField, count: ItemCount) -> ProxyGroups:
     donors = _donors(site, field, count)
-    outcome = receive(
+    exchange = progressive_exchange(
+        site.hosts, {donor.lab: donor.moment for donor in donors}, count
+    )
+    outcome = check_partition(
         site.cue,
-        site.hosts,
-        [donor.moment for donor in donors],
+        exchange.groups,
         RotationLab(rotation=field.rotation, lab=site.lab),
     )
     groups = np.array(outcome.groups, dtype=np.float64)
@@ -91,13 +96,14 @@ def guarded_group(site: SiteView, field: DonorField, count: ItemCount) -> ProxyG
     decision = ProxyDecision(
         lab=site.lab, donors=tuple(donor.lab for donor in donors), source=outcome.source
     )
-    return ProxyGroups(groups, decision)
+    return ProxyGroups(groups, decision, exchange.payload)
 
 
 @dataclass(frozen=True, slots=True)
 class Proxy:
     groups: FloatVector
     accepted: Switch
+    payload: ByteCount
 
 
 @step
@@ -107,6 +113,7 @@ def ungated_groups(views: Sequence[SiteView], rotation: Rotation) -> tuple[Proxy
         Proxy(
             gap_cut(site.hosts.astype(np.int64) @ _donors(site, field, ItemCount(1))[0].moment),
             Switch(1),
+            ByteCount(0),
         )
         for site in views
     )
@@ -160,8 +167,8 @@ def _adaptive_proxy(site: SiteView, field: DonorField, count: ItemCount) -> Prox
         found.decision.source is TargetSource.PARTITION
         and found.groups.sum() * 2 > found.groups.size
     ):
-        return Proxy(found.groups, Switch(1))
-    return Proxy(_local_checked(site, field.rotation), Switch(0))
+        return Proxy(found.groups, Switch(1), found.payload)
+    return Proxy(_local_checked(site, field.rotation), Switch(0), found.payload)
 
 
 @step
@@ -171,7 +178,7 @@ def proxy_groups(
     if variant.rule is GroupRule.DONOR:
         found = [guarded_group(site, field, variant.donors) for site in field.views]
         return tuple(
-            Proxy(item.groups, Switch(item.decision.source is TargetSource.PARTITION))
+            Proxy(item.groups, Switch(item.decision.source is TargetSource.PARTITION), item.payload)
             for item in found
         )
     if variant.rule is GroupRule.ADAPTIVE_DONOR:
@@ -180,6 +187,7 @@ def proxy_groups(
         Proxy(
             _alone(site, variant.rule, panel, RotationLab(rotation=field.rotation, lab=site.lab)),
             Switch(0),
+            ByteCount(0),
         )
         for site, panel in zip(field.views, panels, strict=True)
     )

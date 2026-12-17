@@ -119,7 +119,7 @@ def test_predictions_render_one_line_per_window_with_a_lossless_score() -> None:
     assert {line.split(",")[1] for line in lines[1:]} == {"abstain"}
 
 
-def test_predict_uses_adaptive_conformal_inference_when_aci_step_is_positive() -> None:
+def test_unverified_windows_never_change_the_threshold() -> None:
     programs = population()
     doc = settings(programs, unknown_manifests(), {"network_columns": NAMES})
     write_tables(programs, with_rules(doc, "calibration", {"aci_step": 0.05}))
@@ -127,4 +127,4 @@ def test_predict_uses_adaptive_conformal_inference_when_aci_step_is_positive() -
     detector = sample_detector(ScoreValue(-10.0), width=3)
     found = predict(detector, Request(_names(), windows))
     assert found.verdicts[0] is Verdict.ALERT
-    assert Verdict.CLEAR in found.verdicts[-10:]
+    assert set(found.verdicts) == {Verdict.ALERT}

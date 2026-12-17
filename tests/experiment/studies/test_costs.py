@@ -30,6 +30,12 @@ def test_every_layout_of_every_supported_rotation_is_costed_and_sizes_match_the_
             assert layout.detector_bytes > 0
             assert layout.decoded_bytes > 0
             assert layout.upload_bytes > 0
+            assert layout.mask_bytes == 9
+            assert layout.donor_bytes > 0
+            assert (
+                layout.training_bytes
+                == layout.mask_bytes + layout.donor_bytes + layout.upload_bytes
+            )
             assert layout.window_microseconds > 0
             assert layout.fit_seconds > 0
     released = next(item for item in compact.variants if item.variant == rules.released)

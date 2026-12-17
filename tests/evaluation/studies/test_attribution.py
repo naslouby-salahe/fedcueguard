@@ -97,6 +97,8 @@ def _reports() -> tuple[CompactReport, BudgetReport]:
                                 metrics=_metrics(arms[contender]),
                                 detector_bytes=ByteCount(9),
                                 upload_bytes=ByteCount(9),
+                                donor_bytes=ByteCount(0),
+                                mask_bytes=ByteCount(0),
                             ),
                         ),
                     )

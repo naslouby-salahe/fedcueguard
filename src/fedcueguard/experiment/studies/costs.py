@@ -73,6 +73,11 @@ def _layout_cost(
     return LayoutCost(
         detector_bytes=fitted.fit.detector_bytes,
         upload_bytes=fitted.fit.upload_bytes,
+        mask_bytes=fitted.fit.mask_bytes,
+        donor_bytes=fitted.fit.donor_bytes,
+        training_bytes=ByteCount(
+            fitted.fit.upload_bytes + fitted.fit.mask_bytes + fitted.fit.donor_bytes
+        ),
         decoded_bytes=_decoded_bytes(decoded),
         window_microseconds=window_time(decoded, context.held),
         fit_seconds=seconds,

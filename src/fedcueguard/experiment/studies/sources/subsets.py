@@ -1,3 +1,4 @@
+from dataclasses import replace
 from functools import partial
 
 from fedcueguard.config import (
@@ -23,7 +24,7 @@ from fedcueguard.experiment.compact import (
     rotation_context,
 )
 from fedcueguard.experiment.screen import SenderReport
-from fedcueguard.experiment.support import passed_senders, rotation_support
+from fedcueguard.experiment.support import Sites, passed_senders, rotation_support
 from fedcueguard.protocol.donor import DonorField, Proxy, proxy_groups
 from fedcueguard.runtime.logs import emit, stage
 from fedcueguard.runtime.parallel import in_parallel
@@ -101,9 +102,10 @@ def _variant_fits(
 ) -> tuple[FitMetrics, ...]:
     config = study_config().compact
     panels = [context.sites.panels[site] for site in variant.sites]
+    sites = Sites(tuple(context.sites.views[site] for site in variant.sites), tuple(panels))
     return tuple(
         fit_proxies(
-            context,
+            replace(context, sites=sites),
             panel_layout(
                 panels, context.held, context.rotation.seed, Repetition(config.first_layout + step)
             ),

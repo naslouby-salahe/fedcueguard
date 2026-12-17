@@ -8,6 +8,7 @@ from fedcueguard.core.moments import fixed_point_moment
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest
 from fedcueguard.experiment.compact import CompactContext
+from fedcueguard.experiment.screen import site_cue
 from fedcueguard.protocol.donor import SiteView
 from fedcueguard.types import (
     Architecture,
@@ -106,7 +107,7 @@ def draw_sample(study: Study, provider: Provider, lab: RotationLab, mix: Mix) ->
     negatives = ItemCount(study_config().enrichment.programs - mix.positives)
     chosen = chosen_programs(provider.positive, negatives, mix.positives, stream(lab, mix.draw))
     rows = provider.rows[chosen]
-    cue, hosts = study.programs.cues[rows], study.programs.hosts[rows]
+    cue, hosts = site_cue(study.programs, rows), study.programs.hosts[rows]
     return Sample(
         SiteView(provider.view.lab, cue, hosts, fixed_point_moment(cue, hosts)),
         provider.positive[chosen].astype(np.float64),

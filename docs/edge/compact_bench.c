@@ -14,7 +14,8 @@ typedef struct {
     uint16_t cycles;
     double threshold;
     uint8_t *layout;   /* 6 * groups column indices (uint8) */
-    float *weights;    /* groups * 64 float weights */
+    int8_t *weights;
+    float scale;
     size_t wire_bytes;
     size_t ram_bytes;
 } CompactDetector;
@@ -42,7 +43,7 @@ static int parse_detector(const uint8_t *buf, size_t len, uint16_t cycles, Compa
     double threshold = 0.0;
     memcpy(&groups, buf, 2);
     memcpy(&threshold, buf + 2, 8);
-    if (groups == 0 || (groups % cycles) != 0) return -1;
+    if (cycles == 0 || isnan(threshold) || groups == 0 || (groups % cycles) != 0) return -1;
     size_t head = 10;
     size_t total_cells = (size_t)groups << CELL_BITS;
     size_t bmap_bytes = (total_cells + 7) / 8;
@@ -50,12 +51,13 @@ static int parse_detector(const uint8_t *buf, size_t len, uint16_t cycles, Compa
     if (len < levels_off + 4 + bmap_bytes) return -1;
     float scale = 0.0f;
     memcpy(&scale, buf + levels_off, 4);
+    if (!isfinite(scale) || scale < 0) return -1;
     const uint8_t *bmap = buf + levels_off + 4;
     const int8_t *vals = (const int8_t *)(bmap + bmap_bytes);
     size_t n_vals = len - (levels_off + 4 + bmap_bytes);
 
     uint8_t *layout = (uint8_t *)malloc((size_t)CELL_BITS * groups);
-    float *weights = (float *)calloc(total_cells, sizeof(float));
+    int8_t *weights = calloc(total_cells, sizeof(*weights));
     if (!layout || !weights) { free(layout); free(weights); return -1; }
 
     /* Reconstruct cyclic shifts (same as Python np.roll(columns, shift, axis=1).ravel()) */
@@ -76,7 +78,7 @@ static int parse_detector(const uint8_t *buf, size_t len, uint16_t cycles, Compa
         uint8_t bit = (byte >> (7 - (idx & 7))) & 1;
         if (bit) {
             if (vi >= n_vals) { free(layout); free(weights); return -1; }
-            weights[idx] = (float)vals[vi++] * scale;
+            weights[idx] = vals[vi++];
         }
     }
     if (vi != n_vals) { free(layout); free(weights); return -1; }
@@ -86,8 +88,9 @@ static int parse_detector(const uint8_t *buf, size_t len, uint16_t cycles, Compa
     det->threshold = threshold;
     det->layout = layout;
     det->weights = weights;
+    det->scale = scale;
     det->wire_bytes = len;
-    det->ram_bytes = sizeof(*det) + (size_t)CELL_BITS * groups + total_cells * sizeof(float);
+    det->ram_bytes = sizeof(*det) + (size_t)CELL_BITS * groups + total_cells * sizeof(*weights);
     return 0;
 }
 
@@ -99,7 +102,7 @@ static inline double score_one_window(const CompactDetector *det, const float *w
     const uint8_t *l3 = l2 + g;
     const uint8_t *l4 = l3 + g;
     const uint8_t *l5 = l4 + g;
-    const float *wt = det->weights;
+    const int8_t *wt = det->weights;
     double acc = 0.0;
     for (uint16_t i = 0; i < g; ++i) {
         uint32_t code = (uint32_t)(w[l0[i]] > 0.0f)
@@ -108,7 +111,7 @@ static inline double score_one_window(const CompactDetector *det, const float *w
                       | ((uint32_t)(w[l3[i]] > 0.0f) << 3)
                       | ((uint32_t)(w[l4[i]] > 0.0f) << 4)
                       | ((uint32_t)(w[l5[i]] > 0.0f) << 5);
-        acc += (double)wt[((size_t)i << CELL_BITS) | code];
+        acc += (double)(wt[((size_t)i << CELL_BITS) | code] * det->scale);
     }
     return acc / (double)g;
 }
@@ -123,7 +126,10 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Usage: %s <detector.bin> <cycles> <windows.bin> <ref.bin>\n", argv[0]);
         return 2;
     }
-    uint16_t cycles = (uint16_t)atoi(argv[2]);
+    char *end;
+    long count = strtol(argv[2], &end, 10);
+    if (*end || count <= 0 || count > UINT16_MAX) return 2;
+    uint16_t cycles = (uint16_t)count;
     size_t det_len = 0, win_len = 0, ref_len = 0;
     uint8_t *det_buf = read_all(argv[1], &det_len);
     uint8_t *win_buf = read_all(argv[3], &win_len);
@@ -134,8 +140,14 @@ int main(int argc, char **argv) {
     if (parse_detector(det_buf, det_len, cycles, &det) != 0) return 4;
 
     uint32_t n_win = 0, n_cols = 0;
+    if (win_len < 8) return 4;
     memcpy(&n_win, win_buf, 4);
     memcpy(&n_cols, win_buf + 4, 4);
+    if (!n_win || !n_cols || n_win > (win_len - 8) / sizeof(float) / n_cols ||
+        win_len - 8 != (size_t)n_win * n_cols * sizeof(float) ||
+        ref_len != (size_t)n_win * sizeof(double)) return 4;
+    for (size_t k = 0; k < (size_t)det.groups * CELL_BITS; ++k)
+        if (det.layout[k] >= n_cols) return 4;
     const float *windows = (const float *)(win_buf + 8);
     const double *ref = (const double *)ref_buf;
 
@@ -145,6 +157,8 @@ int main(int argc, char **argv) {
     size_t ref_alerts = 0;
     for (uint32_t i = 0; i < n_win; ++i) {
         double s = score_one_window(&det, windows + (size_t)i * n_cols);
+        if (!isfinite(s) || !isfinite(ref[i]) ||
+            ((s > det.threshold) != (ref[i] > det.threshold))) return 5;
         double err = fabs(s - ref[i]);
         if (err > max_err) max_err = err;
         if (s > det.threshold) alerts++;
@@ -157,9 +171,11 @@ int main(int argc, char **argv) {
         sink += score_one_window(&det, windows + (size_t)i * n_cols);
     }
 
-    /* Measure per-window latency across 2000 sampled windows (or all if fewer), 200 sweeps */
+    /* Measure per-window latency across 2000 sampled windows (or all if fewer), 500 repetitions */
     uint32_t sample_n = n_win < 2000 ? n_win : 2000;
     double *lat_ns = (double *)malloc((size_t)sample_n * sizeof(double));
+    if (!lat_ns) return 3;
+    double (*volatile score)(const CompactDetector *, const float *) = score_one_window;
     const int reps = 500;
     for (uint32_t i = 0; i < sample_n; ++i) {
         const float *w = windows + (size_t)i * n_cols;
@@ -167,7 +183,7 @@ int main(int argc, char **argv) {
         clock_gettime(CLOCK_MONOTONIC, &t0);
         double acc = 0.0;
         for (int r = 0; r < reps; ++r) {
-            acc += score_one_window(&det, w);
+            acc += score(&det, w);
         }
         clock_gettime(CLOCK_MONOTONIC, &t1);
         sink += acc;

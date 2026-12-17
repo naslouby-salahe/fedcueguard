@@ -23,6 +23,8 @@ class LayoutFit(FrozenRecord):
     metrics: FitMetrics
     detector_bytes: ByteCount
     upload_bytes: ByteCount
+    donor_bytes: ByteCount
+    mask_bytes: ByteCount
 
 
 class VariantFit(FrozenRecord):

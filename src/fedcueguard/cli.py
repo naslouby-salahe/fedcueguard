@@ -214,8 +214,8 @@ def release(
 
 
 @stage
-def predict(directory: Path, request: Path, output: Path) -> None:
-    _ = predict_windows(directory, request, output)
+def predict(directory: Path, request: Path, output: Path, feedback: Path | None = None) -> None:
+    _ = predict_windows(directory, request, output, feedback)
 
 
 for _command in (

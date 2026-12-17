@@ -5,15 +5,17 @@ from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
 from fedcueguard.experiment.compact import release_detector
 from fedcueguard.experiment.screen import screen_senders
-from fedcueguard.paths import detector_path, manifest_path, release_directory
+from fedcueguard.paths import detector_path, feedback_path, manifest_path, release_directory
 from fedcueguard.protocol.detector import encode_detector
 from fedcueguard.protocol.release import (
     ReleaseContext,
     ReleaseManifest,
     bind_release,
+    maxima_digest,
     verify_release,
 )
 from fedcueguard.protocol.request import (
+    BenignHistory,
     Predictions,
     parse_request,
     predict,
@@ -57,7 +59,9 @@ def release_model(
     manifest = _manifest_of(splits, rotation)
     released = release_detector(programs, manifest, screen_senders(programs, splits), layout)
     data = encode_detector(released.detector)
+    feedback = study_config().calibration.aci_step and released.detector.threshold is not None
     context = ReleaseContext(
+        feedback_sha256=maxima_digest(released.maxima) if feedback else None,
         rotation=rotation,
         layout=layout,
         variant=study_config().compact.released,
@@ -68,6 +72,11 @@ def release_model(
     directory = release_directory(rotation)
     write_bytes(detector_path(directory), data)
     write_record(manifest_path(directory), bound)
+    if feedback:
+        history = BenignHistory(
+            detector_sha256=bound.detector_sha256, calibration=released.maxima, verified=()
+        )
+        write_record(feedback_path(rotation), history)
     emit(
         LogLevel.INFO,
         LogEvent.RELEASE_WRITTEN,
@@ -77,13 +86,24 @@ def release_model(
 
 
 @stage
-def predict_windows(directory: Path, request: Path, output: Path) -> Predictions:
+def predict_windows(
+    directory: Path, request: Path, output: Path, feedback: Path | None = None
+) -> Predictions:
     manifest = read_record(_present(manifest_path(directory)), ReleaseManifest)
     data = DetectorBytes(_present(detector_path(directory)).read_bytes())
     detector = verify_release(manifest, data)
     found = parse_request(TableText(_present(request).read_text(encoding=TextEncoding.UTF8)))
     validate_request(found, manifest)
-    predictions = predict(detector, found)
+    history = read_record(_present(feedback), BenignHistory) if feedback is not None else None
+    if history is not None and (
+        history.detector_sha256 != manifest.detector_sha256
+        or maxima_digest(history.calibration) != manifest.feedback_sha256
+        or len(history.calibration) != manifest.calibration_runs
+    ):
+        raise DataIntegrityError(
+            "Feedback disagrees with the release detector or calibration maxima"
+        )
+    predictions = predict(detector, found, history)
     write_text(output, render_predictions(predictions))
     emit(
         LogLevel.INFO,

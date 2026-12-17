@@ -34,6 +34,7 @@ class ReleaseContext(FrozenRecord):
     rotation: Rotation
     layout: Repetition
     variant: CompactVariant
+    feedback_sha256: FileDigest | None
     calibration_sha256: FileDigest
     calibration_runs: ItemCount
 
@@ -46,6 +47,7 @@ class _Binding(FrozenRecord):
 
 
 class ReleaseManifest(ReleaseContext):
+    operating_point: OperatingPoint
     format: ReleaseFormat
     binding_sha256: FileDigest
     detector_sha256: FileDigest
@@ -66,13 +68,21 @@ def schema_digest(columns: Sequence[ColumnName]) -> FileDigest:
     return _digest(SchemaBytes(json.dumps(list(columns)).encode(TextEncoding.UTF8)))
 
 
+def maxima_digest(maxima: tuple[ScoreValue, ...]) -> FileDigest:
+    return _digest(SchemaBytes(json.dumps(maxima).encode(TextEncoding.UTF8)))
+
+
 def _consistent(runs: ItemCount, threshold: ScoreValue | None) -> ItemCount | None:
-    rank = calibration_rank(runs, OperatingPoint.MARGINAL)
+    rank = calibration_rank(runs, OperatingPoint.POPULATION_TAIL)
     if (rank is None) != (threshold is None):
         raise DataIntegrityError(
             f"A threshold of {threshold} does not match rank {rank} of {runs} calibration runs"
         )
     return rank
+
+
+def _bound(runs: ItemCount, rank: ItemCount | None) -> Share | None:
+    return effective_alert_rate(runs, rank) if rank is not None else None
 
 
 def _binding(context: ReleaseContext, detector: FileDigest) -> FileDigest:
@@ -90,20 +100,23 @@ def _binding(context: ReleaseContext, detector: FileDigest) -> FileDigest:
 def bind_release(data: DetectorBytes, context: ReleaseContext) -> ReleaseManifest:
     detector = decode_detector(data)
     digest = _digest(data)
+    rank = _consistent(context.calibration_runs, detector.threshold)
     return ReleaseManifest(
+        operating_point=OperatingPoint.POPULATION_TAIL,
         format=ReleaseFormat.CYCLIC,
         binding_sha256=_binding(context, digest),
         rotation=context.rotation,
         layout=context.layout,
         variant=context.variant,
+        feedback_sha256=context.feedback_sha256,
         calibration_sha256=context.calibration_sha256,
         calibration_runs=context.calibration_runs,
         detector_sha256=digest,
         detector_bytes=ByteCount(len(data)),
         schema_sha256=schema_digest(study_config().contract.network_columns),
-        rank=_consistent(context.calibration_runs, detector.threshold),
+        rank=rank,
         threshold=detector.threshold,
-        tail_bound=effective_alert_rate(context.calibration_runs),
+        tail_bound=_bound(context.calibration_runs, rank),
         comparison=Comparison.STRICTLY_ABOVE,
     )
 
@@ -113,6 +126,7 @@ def _context(manifest: ReleaseManifest) -> ReleaseContext:
         rotation=manifest.rotation,
         layout=manifest.layout,
         variant=manifest.variant,
+        feedback_sha256=manifest.feedback_sha256,
         calibration_sha256=manifest.calibration_sha256,
         calibration_runs=manifest.calibration_runs,
     )
@@ -130,8 +144,10 @@ def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector:
         raise DataIntegrityError("The detector does not match the digest in its release manifest")
     if manifest.schema_sha256 != schema_digest(study_config().contract.network_columns):
         raise DataIntegrityError("The release was built for another network schema")
-    if manifest.format is not ReleaseFormat.CYCLIC or manifest.binding_sha256 != _binding(
-        _context(manifest), manifest.detector_sha256
+    if (
+        manifest.operating_point is not OperatingPoint.POPULATION_TAIL
+        or manifest.format is not ReleaseFormat.CYCLIC
+        or manifest.binding_sha256 != _binding(_context(manifest), manifest.detector_sha256)
     ):
         raise DataIntegrityError(
             "Release binding disagrees with the context or study configuration"
@@ -141,6 +157,6 @@ def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector:
         raise DataIntegrityError("The threshold in the manifest differs from the detector")
     if _consistent(manifest.calibration_runs, detector.threshold) != manifest.rank:
         raise DataIntegrityError("The calibration rank in the manifest is not the one required")
-    if not _matches(effective_alert_rate(manifest.calibration_runs), manifest.tail_bound):
+    if not _matches(_bound(manifest.calibration_runs, manifest.rank), manifest.tail_bound):
         raise DataIntegrityError("The release tail bound in the manifest is not the one required")
     return detector

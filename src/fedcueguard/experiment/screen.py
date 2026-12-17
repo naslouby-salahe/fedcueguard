@@ -1,5 +1,8 @@
 from functools import partial
 
+import numpy as np
+from numpy.typing import NDArray
+
 from fedcueguard.config import (
     CueRules,
     DataContract,
@@ -7,15 +10,19 @@ from fedcueguard.config import (
     PermutationRules,
     study_config,
 )
+from fedcueguard.core.cue import extract_cue
 from fedcueguard.core.sender import SenderResult, screen_sender
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitReport
-from fedcueguard.runtime.logs import emit, stage
+from fedcueguard.runtime.logs import emit, stage, step
 from fedcueguard.runtime.reuse import code_fingerprint, fingerprint, reuse
 from fedcueguard.types import (
     Architecture,
     CachedStage,
+    CueMode,
+    DataIntegrityError,
     FileDigest,
+    FloatVector,
     FrozenRecord,
     ItemCount,
     LogEvent,
@@ -41,6 +48,20 @@ class _ScreenInputs(FrozenRecord):
     rules: PermutationRules
 
 
+@step
+def site_cue(programs: Programs, rows: NDArray[np.intp]) -> FloatVector:
+    if study_config().cue.mode is CueMode.SINGLE_COLUMN:
+        return programs.cues[rows]
+    benign = np.array(
+        [index for index in rows.flat if programs.hashes[index] in programs.benign],
+        dtype=np.intp,
+    )
+    if not benign.size:
+        raise DataIntegrityError("A reference cue requires trusted benign source runs")
+    reference = programs.mean_windows_of(benign)
+    return extract_cue(programs.mean_windows_of(rows), reference)
+
+
 def _screen_all(programs: Programs, splits: SplitReport) -> SenderReport:
     results: list[SenderResult] = []
     for manifest in splits.manifests:
@@ -49,7 +70,7 @@ def _screen_all(programs: Programs, splits: SplitReport) -> SenderReport:
                 continue
             rows = programs.rows_of(manifest.roles[lab])
             sender = RotationLab(rotation=manifest.rotation, lab=lab)
-            results.append(screen_sender(programs.cues[rows], programs.hosts[rows], sender))
+            results.append(screen_sender(site_cue(programs, rows), programs.hosts[rows], sender))
     passed = ItemCount(sum(result.status is PermutationStatus.PASSED for result in results))
     return SenderReport(passed=passed, results=tuple(results))
 

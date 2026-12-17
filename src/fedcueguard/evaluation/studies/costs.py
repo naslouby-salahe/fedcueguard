@@ -18,6 +18,9 @@ from fedcueguard.types import (
 class LayoutCost(FrozenRecord):
     detector_bytes: ByteCount
     upload_bytes: ByteCount
+    donor_bytes: ByteCount
+    mask_bytes: ByteCount
+    training_bytes: ByteCount
     decoded_bytes: ByteCount
     window_microseconds: Microseconds
     fit_seconds: DurationSeconds

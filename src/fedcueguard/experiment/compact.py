@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 
 import numpy as np
@@ -29,11 +29,12 @@ from fedcueguard.experiment.screen import SenderReport
 from fedcueguard.experiment.support import (
     HeldOut,
     Sites,
+    adaptation_panels,
     calibration_panels,
     held_out,
     measure,
     passed_senders,
-    peer_benign_maxima,
+    peer_proxy_maxima,
     rotation_support,
     site_upload,
     training_sites,
@@ -86,7 +87,9 @@ from fedcueguard.types import (
     Rotation,
     RotationLab,
     SciencePackage,
+    ScoreValue,
     Seed,
+    Unit,
 )
 
 
@@ -120,7 +123,7 @@ class LayoutData:
     layout: IntMatrix
     coverage: tuple[Coverage, ...]
     scored: IntMatrix
-    calibration: Coverage | None
+    adaptation: Coverage | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,11 +138,10 @@ def _proxies(context: CompactContext, variant: CompactVariant) -> tuple[Proxy, .
     return proxy_groups(field, variant, context.sites.panels)
 
 
-def _calibration(scored: IntMatrix, held: HeldOut | Panels) -> Coverage | None:
-    if isinstance(held, HeldOut):
-        cut = held.lengths.sum(dtype=np.int64).item()
-        return run_cells(scored[cut:], held.calibration) if held.calibration.size else None
-    return run_cells(scored, held.lengths) if held.lengths.size else None
+def _adaptation(layout: IntMatrix, panel: Panels | None) -> Coverage | None:
+    if panel is None or not panel.lengths.size:
+        return None
+    return run_cells(cell_ids(project(panel.windows, layout)), panel.lengths)
 
 
 def panel_layout(
@@ -150,7 +152,12 @@ def panel_layout(
         run_cells(cell_ids(project(panel.windows, layout)), panel.lengths) for panel in panels
     )
     scored = cell_ids(project(held.windows, layout))
-    return LayoutData(layout, coverage, scored, _calibration(scored, held))
+    return LayoutData(
+        layout,
+        coverage,
+        scored,
+        _adaptation(layout, held.adaptation if isinstance(held, HeldOut) else None),
+    )
 
 
 def layout_data(context: CompactContext, repetition: Repetition) -> LayoutData:
@@ -165,15 +172,15 @@ def donor_variant() -> CompactVariant:
     return rules.released
 
 
-def _adapted(pooled: FloatMatrix, calibration: Coverage | None) -> FloatMatrix:
+def _adapted(pooled: FloatMatrix, adaptation: Coverage | None) -> FloatMatrix:
     weight = study_config().compact.local_benign_weight
-    if not weight or calibration is None:
+    if not weight or adaptation is None:
         return pooled
-    return adapt_negative(pooled, calibration, weight)
+    return adapt_negative(pooled, adaptation, weight)
 
 
-def _weights(pooled: FloatMatrix, calibration: Coverage | None) -> FloatVector:
-    return evidence_weights(_adapted(pooled, calibration))
+def _weights(pooled: FloatMatrix, adaptation: Coverage | None) -> FloatVector:
+    return evidence_weights(_adapted(pooled, adaptation))
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,10 +207,10 @@ def _evidence(
         return np.zeros(cells), cost
     if spec.accounting is Accounting.VOTE:
         votes = [
-            _weights(aggregate_uploads([upload], cells), data.calibration) for upload in uploads
+            _weights(aggregate_uploads([upload], cells), data.adaptation) for upload in uploads
         ]
         return np.mean(votes, axis=0), cost
-    return _weights(aggregate_uploads(uploads, cells), data.calibration), cost
+    return _weights(aggregate_uploads(uploads, cells), data.adaptation), cost
 
 
 def _verified(detector: Detector, held: HeldOut | Panels, scores: FloatVector) -> None:
@@ -211,6 +218,14 @@ def _verified(detector: Detector, held: HeldOut | Panels, scores: FloatVector) -
     replay = detector_scores(decoded, held.windows)
     if decoded.threshold != detector.threshold or not np.array_equal(replay, scores):
         raise DataIntegrityError("The serialized detector does not reproduce its scores")
+
+
+def _support_bytes(panels: Sequence[Panels]) -> ByteCount:
+    width = len(panels[0].windows.T)
+    packed = -(-width // Unit.BITS_PER_BYTE)
+    uplink = len(panels) * 2 * packed
+    downlink = len(panels) * packed
+    return ByteCount(uplink + downlink)
 
 
 def fit_proxies(
@@ -222,13 +237,15 @@ def fit_proxies(
     )
     levels = quantize(weights)
     scores = score_windows(data.scored, levels.values())
-    peers = peer_benign_maxima(context.sites.panels, groups, data.layout, levels)
+    peers = peer_proxy_maxima(context.sites.panels, groups, data.layout, levels)
     metrics, thresholds = measure(context.held, scores, peers)
-    detector = Detector(data.layout, levels, thresholds[OperatingPoint.MARGINAL])
+    detector = Detector(data.layout, levels, thresholds[OperatingPoint.POPULATION_TAIL])
     fit = LayoutFit(
         metrics=metrics,
         detector_bytes=ByteCount(len(encode_detector(detector))),
         upload_bytes=upload,
+        donor_bytes=ByteCount(sum(proxy.payload for proxy in proxies)),
+        mask_bytes=_support_bytes(context.sites.panels),
     )
     return Fitted(fit, detector, scores)
 
@@ -316,6 +333,7 @@ def _cached_rotation(
 class Released:
     detector: Detector
     calibration_runs: ItemCount
+    maxima: tuple[ScoreValue, ...]
 
 
 @step
@@ -329,15 +347,21 @@ def release_detector(
     proxies = proxy_groups(field, variant, sites.panels)
     calibration = calibration_panels(programs, manifest)
     data = panel_layout(sites.panels, calibration, manifest.rotation.seed, layout)
+    data = replace(data, adaptation=_adaptation(data.layout, adaptation_panels(programs, manifest)))
     groups = [proxy.groups for proxy in proxies]
     weights, _ = _evidence(data, groups, _UploadSpec(manifest.rotation, sites, variant.accounting))
     levels = quantize(weights)
     scores = score_windows(data.scored, levels.values())
-    peers = peer_benign_maxima(sites.panels, groups, data.layout, levels)
-    thresholds = pooled_calibration_thresholds(run_maxima(scores, calibration.lengths), peers)
-    detector = Detector(data.layout, levels, thresholds[OperatingPoint.MARGINAL])
+    peers = peer_proxy_maxima(sites.panels, groups, data.layout, levels)
+    maxima = run_maxima(scores, calibration.lengths)
+    thresholds = pooled_calibration_thresholds(maxima, peers)
+    detector = Detector(data.layout, levels, thresholds[OperatingPoint.POPULATION_TAIL])
     _verified(detector, calibration, scores)
-    return Released(detector, ItemCount(len(calibration.lengths)))
+    return Released(
+        detector,
+        ItemCount(len(calibration.lengths)),
+        tuple(ScoreValue(x.item()) for x in maxima.flat),
+    )
 
 
 @stage

@@ -40,6 +40,7 @@ def release_context(runs: int = 90) -> ReleaseContext:
         variant=CompactVariant(
             rule=GroupRule.DONOR, accounting=Accounting.EXPOSURE, donors=ItemCount(1)
         ),
+        feedback_sha256=None,
         calibration_sha256=CALIBRATION,
         calibration_runs=ItemCount(runs),
     )

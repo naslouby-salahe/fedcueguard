@@ -14,10 +14,12 @@ from fedcueguard.learning.calibration import calibration_thresholds
 from fedcueguard.paths import compact_report_path, detector_path, manifest_path, release_directory
 from fedcueguard.protocol.detector import decode_detector, detector_scores
 from fedcueguard.protocol.release import ReleaseManifest
+from fedcueguard.protocol.request import BenignHistory
 from fedcueguard.types import (
     Architecture,
     DataIntegrityError,
     DetectorBytes,
+    FileDigest,
     LogEvent,
     OperatingPoint,
     ProtocolError,
@@ -58,7 +60,9 @@ def _equals_the_evaluation(directory: Path) -> None:
     held = held_out(programs, split)
     cut = int(held.lengths.sum())
     scores = detector_scores(detector, held.windows)
-    expected = calibration_thresholds(scores[cut:], held.calibration)[OperatingPoint.MARGINAL]
+    expected = calibration_thresholds(scores[cut:], held.calibration)[
+        OperatingPoint.POPULATION_TAIL
+    ]
     assert expected is not None
     assert manifest.threshold == detector.threshold == expected
     assert manifest.calibration_runs == len(held.calibration)
@@ -68,6 +72,7 @@ def _equals_the_evaluation(directory: Path) -> None:
     report = load_config(compact_report_path(), CompactReport)
     measured = next(item for item in report.results if item.rotation == ROTATION)
     assert measured.fits[0].layouts[0].detector_bytes == len(data)
+    assert measured.fits[0].layouts[0].mask_bytes == 9
 
 
 def _predicts_the_scores(directory: Path, folder: Path) -> None:
@@ -102,7 +107,7 @@ def _refuses_damage(directory: Path, folder: Path) -> None:
 def test_a_release_is_the_measured_detector_that_predicts_its_scores_and_refuses_damage(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    write_signed_tables(monkeypatch, {"alert_rate": 0.5})
+    write_signed_tables(monkeypatch, {"alert_rate": 0.5, "excess_probability": 0.5})
     directory = _release()
     _equals_the_evaluation(directory)
     _predicts_the_scores(directory, tmp_path)
@@ -125,3 +130,32 @@ def test_a_release_with_too_few_calibration_runs_abstains_on_every_window(
     output = tmp_path / "predictions.csv"
     assert _predict(directory, request, output) == (0, None)
     assert {line.split(",")[1] for line in output.read_text().splitlines()[1:]} == {"abstain"}
+
+
+def test_feedback_is_explicit_and_bound_to_the_release(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    write_signed_tables(
+        monkeypatch, {"alert_rate": 0.5, "excess_probability": 0.5, "aci_step": 0.02}
+    )
+    directory = _release()
+    manifest = load_config(manifest_path(directory), ReleaseManifest)
+    request = _request(tmp_path / "window.csv", "cue", np.array([[1.0]]))
+    feedback = tmp_path / "feedback.json"
+    output = tmp_path / "out.csv"
+    args = ["predict", str(directory), str(request), str(output), "--feedback", str(feedback)]
+    history = load_config(Path("outputs/feedback/seed41_arm.json"), BenignHistory)
+    assert len(history.calibration) == manifest.calibration_runs
+    assert not history.verified
+    _ = feedback.write_text(history.model_dump_json())
+    assert CliRunner().invoke(app, args).exit_code == 0
+    confirmed = history.model_copy(update={"verified": (10.0,) * 120})
+    _ = feedback.write_text(confirmed.model_dump_json())
+    assert CliRunner().invoke(app, args).exit_code == 0
+    assert output.read_text().strip().endswith("clear")
+    for changed in (
+        {"detector_sha256": FileDigest("0" * 64)},
+        {"calibration": (-10.0,) * manifest.calibration_runs},
+    ):
+        _ = feedback.write_text(history.model_copy(update=changed).model_dump_json())
+        assert isinstance(CliRunner().invoke(app, args).exception, DataIntegrityError)

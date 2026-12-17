@@ -81,7 +81,11 @@ def test_pooled_calibration_thresholds_combines_peer_maxima_when_enabled() -> No
     )
     write_tables(programs, document)
     pooled = pooled_calibration_thresholds(local, peers)
-    assert pooled[OperatingPoint.POPULATION_TAIL] == 225.0
+    assert pooled[OperatingPoint.POPULATION_TAIL] is None
+    assert pooled[OperatingPoint.MARGINAL] == 223.0
+    strict_local = np.arange(100.0, 200.0)
+    strict = pooled_calibration_thresholds(strict_local, [np.zeros(1000)])
+    assert strict[OperatingPoint.POPULATION_TAIL] == 198.0
 
 
 def test_adaptive_conformal_inference_adjusts_threshold_under_drift() -> None:
@@ -99,10 +103,13 @@ def test_adaptive_conformal_inference_adjusts_threshold_under_drift() -> None:
     assert high >= aci_threshold(state)
     assert low <= aci_threshold(state)
 
+    assert effective_alert_rate(ItemCount(100), ItemCount(96)) == pytest.approx(0.08919625)
     generator = np.random.default_rng(7)
     baseline = generator.normal(0.5, 0.1, size=20)
     shifted = generator.normal(5.0, 0.1, size=80)
     stream = np.concatenate([baseline, shifted])
-    verdicts = adaptive_verdicts(stream, ScoreValue(1.0))
-    assert len(verdicts) == 100
-    assert verdicts[20:35].count(Verdict.ALERT) > verdicts[-20:].count(Verdict.ALERT)
+    start = tuple(ScoreValue(x.item()) for x in baseline.flat)
+    scores = np.full(10, 2.0)
+    assert set(adaptive_verdicts(scores, start, ())) == {Verdict.ALERT}
+    confirmed = tuple(ScoreValue(x.item()) for x in stream[20:].flat)
+    assert set(adaptive_verdicts(scores, start, confirmed)) == {Verdict.CLEAR}

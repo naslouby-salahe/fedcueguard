@@ -15,7 +15,8 @@ from fedcueguard.core.moments import private_moment
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
 from fedcueguard.evaluation.communication import ExchangeReport, FitExchange, summarize_exchanges
-from fedcueguard.experiment.support import rotation_support, site_cue
+from fedcueguard.experiment.screen import site_cue
+from fedcueguard.experiment.support import rotation_support
 from fedcueguard.experiment.teach import ProviderTeaching, TeachingReport
 from fedcueguard.protocol.session import midpoint_exchange, progressive_exchange
 from fedcueguard.runtime.logs import emit, stage

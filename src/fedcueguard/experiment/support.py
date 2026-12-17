@@ -2,15 +2,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
-from numpy.typing import NDArray
 
 from fedcueguard.config import study_config
-from fedcueguard.core.cue import extract_cue
 from fedcueguard.core.moments import UploadCounts, private_moment, privatize_upload
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, deduplicate_runs
 from fedcueguard.evaluation.metrics import fit_metrics
-from fedcueguard.experiment.screen import SenderReport
+from fedcueguard.experiment.screen import SenderReport, site_cue
 from fedcueguard.learning.calibration import pooled_calibration_thresholds, run_maxima
 from fedcueguard.learning.ferns import (
     Coverage,
@@ -28,7 +26,6 @@ from fedcueguard.types import (
     Accounting,
     Architecture,
     BoolVector,
-    CueMode,
     FitMetrics,
     FloatMatrix,
     FloatVector,
@@ -39,6 +36,7 @@ from fedcueguard.types import (
     Membership,
     Panels,
     PermutationStatus,
+    ProgramHash,
     Rotation,
     RotationLab,
     SplitRole,
@@ -71,7 +69,7 @@ def benign_test_runs(programs: Programs, manifest: SplitManifest) -> BoolVector:
 @step
 def rotation_support(programs: Programs, manifest: SplitManifest) -> RotationSupport:
     benign = benign_test_runs(programs, manifest)
-    calibration = ItemCount(len(manifest.roles[SplitRole.CALIBRATION]))
+    calibration = ItemCount(len(_calibration_names(programs, manifest)))
     benign_runs = ItemCount(benign.sum(dtype=np.int64).item())
     positive_runs = ItemCount(benign.size - benign_runs)
     smallest = min(calibration, benign_runs, positive_runs)
@@ -95,18 +93,7 @@ class HeldOut:
     lengths: IntVector
     calibration: IntVector
     benign: BoolVector
-
-
-@step
-def site_cue(programs: Programs, rows: NDArray[np.intp]) -> FloatVector:
-    if study_config().cue.mode is CueMode.SINGLE_COLUMN:
-        return programs.cues[rows]
-    benign = np.array(
-        [index for index in rows.flat if programs.hashes[index] in programs.benign],
-        dtype=np.intp,
-    )
-    reference = programs.mean_windows_of(benign if benign.size else rows)
-    return extract_cue(programs.mean_windows_of(rows), reference)
+    adaptation: Panels | None
 
 
 @step
@@ -133,12 +120,23 @@ def training_sites(programs: Programs, manifest: SplitManifest) -> Sites:
     )
 
 
-@step
-def calibration_panels(programs: Programs, manifest: SplitManifest) -> Panels:
+def _calibration_names(programs: Programs, manifest: SplitManifest) -> tuple[ProgramHash, ...]:
     names = manifest.roles[SplitRole.CALIBRATION]
     if study_config().calibration.deduplicate_components:
         names = deduplicate_runs(programs, names)
-    return programs.panels_of(programs.rows_of(names))
+    return names
+
+
+@step
+def calibration_panels(programs: Programs, manifest: SplitManifest) -> Panels:
+    return programs.panels_of(programs.rows_of(_calibration_names(programs, manifest)))
+
+
+def adaptation_panels(programs: Programs, manifest: SplitManifest) -> Panels | None:
+    if not study_config().compact.local_benign_weight:
+        return None
+    names = tuple(name for name in manifest.roles[SplitRole.ADAPT] if name in programs.benign)
+    return programs.panels_of(programs.rows_of(names)) if names else None
 
 
 @step
@@ -151,6 +149,7 @@ def held_out(programs: Programs, manifest: SplitManifest) -> HeldOut:
         programs.lengths[test],
         calibration.lengths,
         benign_test_runs(programs, manifest),
+        adaptation_panels(programs, manifest),
     )
 
 
@@ -175,7 +174,7 @@ def site_upload(
 
 
 @step
-def peer_benign_maxima(
+def peer_proxy_maxima(
     panels: Sequence[Panels], groups: Sequence[FloatVector], layout: IntMatrix, levels: Quantized
 ) -> tuple[FloatVector, ...]:
     if not study_config().calibration.pool_peer_maxima:

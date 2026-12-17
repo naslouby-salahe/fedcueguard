@@ -34,6 +34,7 @@ from fedcueguard.evaluation.studies.federated import (
     RotationFederated,
     summarize_federated,
 )
+from fedcueguard.experiment.screen import site_cue
 from fedcueguard.experiment.studies.targets import cue_target, site_target
 from fedcueguard.experiment.support import (
     HeldOut,
@@ -104,7 +105,7 @@ def _adapted(
     rules = study_config().matched
     rows = programs.rows_of(manifest.roles[SplitRole.ADAPT])
     panel = programs.panels_of(rows)
-    cue = programs.cues[rows]
+    cue = site_cue(programs, rows)
     targets = np.column_stack([cue_target(cue, rule) for rule in rules.adapted])
     equations = site_equations(design_matrix(design, panel.windows), panel.lengths, targets)
     fleet = build_fleet([equations], [ItemCount(len(rows))])

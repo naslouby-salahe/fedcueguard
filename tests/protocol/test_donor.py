@@ -70,12 +70,14 @@ def test_a_site_takes_the_largest_other_site_that_passed_its_own_check() -> None
         (Architecture.MIPSEL,),
     ]
     assert all(item.decision.source is TargetSource.PARTITION for item in found)
+    assert all(item.payload > 0 for item in found)
     np.testing.assert_array_equal(found[0].groups, views[0].hosts[:, 0])
 
 
 def test_two_donors_are_used_in_order_of_size() -> None:
     found = guarded_groups(_views((60, 70, 90)), frozenset(LABS), ROTATION, ItemCount(2))
     assert found[0].decision.donors == (Architecture.X86, Architecture.MIPSEL)
+    assert found[0].payload > 0
 
 
 def test_a_site_that_failed_its_own_check_gets_no_donor_and_uses_its_traffic() -> None:

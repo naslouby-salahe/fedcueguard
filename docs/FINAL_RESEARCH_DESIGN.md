@@ -1,28 +1,178 @@
-# FedCueGuard — Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry
+# FedCueGuard research guide
 
-**Controlling research design · 16 December 2026 · Reference implementation and exploratory extensions · Development evidence only**
+[Run the framework](../README.md) · [Evidence archive](../results/studies.zip) · [Configuration](../configs/study.yaml) · [Replay tests](../tests/evaluation/test_confirmation.py)
 
-**Author** · Salaheddine Naslouby · [ORCID](https://orcid.org/0009-0002-7295-7816) · [FedCueGuard repository](https://github.com/naslouby-salahe/fedcueguard)
+## Decision and scope
 
-**FedCueGuard** lets a laboratory train its own malware detector using evidence from peers. Two peers test whether their paired host and network records are informative, then send compressed summaries. The training lab uses those summaries to divide its own host profiles into two groups, checks whether the grouping agrees with its traffic, and fits a network-only regressor. The recipient needs no host measurements, group identifier or connection to the peers for inference.
+Use the three-cycle exposure detector as the reference. Use two cycles and uint8 uploads when memory and bandwidth matter most. Both profiles keep smoothing at 0.001. The detector consumes network features only. Training requires paired host and network observations at source sites. The recipient needs an independent benign calibration sample.
 
-The strongest observed benefit was for the weakest training provider. When ARM trained the model, the relay raised matched coverage from **79.05% to 84.02%** against the same learner using its own host association, and from **81.59% to 84.02%** against a stronger local traffic rank control. Across all supported providers the corresponding means were 86.77%, 86.23% and **88.51%**. An unrestricted 16-tree ensemble reached **90.67%**. If exchanging detectors is acceptable, that result makes the ensemble an important design alternative.
+The strongest evidence supports exposure weighting and compact inference. Under the frozen development thresholds, the small detector covered 86.88% of malicious windows averaged by execution, with a 0.54% benign-run alert rate. The unrestricted forest covered 84.80% at 0.46%. The forest had higher AUC and won on some recipients. A separate validation arm lacked enough benign runs to estimate the strict endpoint.
 
-**Scope of the gain.** Architectures simulate laboratories. The ARM subgroup was selected after inspecting results. For other providers the average improvement over local host fitting was **0.13 percentage points**. Across all 45 fits the median improvement was zero. One peer achieved **88.20%**. No independent-site experiment, network-only federated model training, personalized federated learning or privileged distillation comparison establishes a broader advantage. The protocol offers no formal privacy protection.
+[Current release](#current-release) · [Confirmation](#confirmation) · [External studies](#external-studies) · [Replay](#evidence-and-replay) · [C benchmarks](#c-benchmarks) · [Reference algorithm](#1-problem-roles-and-fixed-decisions) · [Certificate proof](#5-directed-certificate-for-the-trimmed-largest-gap) · [Compact objective](#133-from-peer-groups-to-a-traffic-only-score) · [Development audit](#14-development-audit-and-compact-sensitivity-analysis)
 
-The scientific question is whether a provider can learn useful supervision from another lab, reproduce the training decision without receiving every coefficient bit, and fall back safely when the linkage between host and network records is unreliable. The evidence for these three capabilities differs. Detection gains depend on the training site. The communication proof guarantees an identical fixed-point grouping. Recovery from pairing errors was measured under controlled disruptions. No experiment establishes generalization to independent organizations.
+## Current release
 
-**Current research decision.** [Section 13](#13-compact-detector-and-comparison-study) evaluates a smaller detector, the missing baselines and a controlled class-mix experiment. The original forest remains the implementation reference.
+The default learner uses the same SYN cue for sender screening and teaching. The optional deviation and maximum-z modes require a known-benign source reference. A missing reference raises an error. These modes use benign labels. Recipient calibration always uses trusted benign runs. The optional local negative adjustment uses only trusted benign records in ADAPT, a different component partition. Without those rows the model keeps the pooled denominator.
 
-**Quick navigation** · [Data](#2-data-pairing-and-experimental-units) · [Learning rule](#3-from-private-panels-to-a-training-target) · [Protocol](#4-wire-protocol-and-exact-reference) · [Proof](#5-directed-certificate-for-the-trimmed-largest-gap) · [Novelty](#6-scientific-novelty-and-claims) · [Results](#73-main-measurements) · [Faults](#8-pairing-faults-and-ablations) · [Calibration](#9-calibration-and-deployment-policy) · [Roadmap](#11-implementation-roadmap-and-research-decision) · [Reproduction](#12-reproduction-and-evidence-map)
+Each donor path in the guarded compact learner sends progressive bit planes through the simulated session. The receiver checks the resulting partition against the configured cue. A failed check falls back to traffic groups. The adaptive donor variant uses an accepted external partition only when more than half of its assignments are high, otherwise it checks its local moment. The certificate establishes partition equality under consistent messages. It conveys no protection against arbitrary malicious updates.
 
-**Name and scope.** FedCueGuard is the framework. The *cue* is a network statistic available during training. The *guards* are the sender and provider checks on whether paired observations support transfer. The *guarded relay* is the reference protocol that combines these checks with certified reconstruction of the provider’s training groups. The certificate guarantees agreement with the fixed-point grouping, not detection accuracy.
+### Operating points
 
-**How to use this specification**
+- **Matched** is an interpolated ranking comparison using evaluation labels. It cannot determine a deployed threshold.
+- **Marginal** uses the order statistic in §9.1 for a next-run comparison.
+- **Population tail** is the default serialized threshold. For a fixed scorer and independent identically distributed benign run maxima, select the smallest rank k satisfying §9.2. Scores must strictly exceed the threshold. Fewer than 59 runs at the default settings imply abstention with no rank or bound. A 20-run support cutoff for reporting is separate.
+- For n local calibration runs and confidence 1−δ, the manifest stores the upper bound given by the (1−δ) quantile of Beta(n+1−k, k). Only k=n reduces to 1−δ^(1/n). At n=100 the strict rank is 99 with bound 4.66%. Marginal rank 96 would give 8.92%.
+- Optional peer pooling can only raise a supported local threshold. Peer training proxy negatives never increase the local count or rescue an unavailable rank. The bound applies conservatively through the local threshold. Disable pooling when comparing standard payloads. Peer score transmission adds traffic outside those estimates.
+- A shift in benign workloads can invalidate the sampling assumption. Monitor verified benign **run** alerts by site and period. Suspend automated use when support or representativeness is lost. Refit on independent data before making a new risk claim.
 
-- **Sections 1–5** define the reference algorithm, numerical conventions, proof and claim boundaries. Section 6 compares the method to prior art.
-- **Sections 7–10** define evaluation, evidence, failure modes and costs. All original and stress results are exploratory. No independent confirmation protocol has been executed.
-- **Sections 11–12** give implementation checks and split digests. This repository contains a specification and exploratory measurements. Independent replication requires the source data and an implementation.
+### Verified feedback
+
+Static prediction never learns from incoming traffic. To replay the chronological experiment set a positive `calibration.aci_step` before release and supply `predict --feedback PATH`. A supported release writes the initial record outside the detector bundle, for example `outputs/feedback/seed41_mips.json`. Copy it before starting a session because a new release for that rotation refreshes the initial file. The manifest binds its initial maxima. The JSON record contains `detector_sha256` from release.json, `calibration` with one trusted initial maximum per local calibration run and `verified` with prior verified-benign run maxima in chronological order. Keep this history locally under access control. The digest and count checks cannot authenticate an operator's labels.
+
+Pass one complete run per request. Reuse the complete history across requests. The predictor reconstructs the last 120 observations by default and updates the rate once per prior verified run using its alert under the preceding quantile. It uses one threshold for every window of the current run. Append its maximum only after independent benign verification. Never append an unverified or malicious run. The caller owns the history. Adaptive predictions have no static population-tail guarantee. The reported chronological study assumed immediate trusted feedback.
+
+### Perturbation experiments
+
+The privacy configuration controls Gaussian noise simulations. Zero disables each channel. Fresh draws use system entropy as well as the configured stream identifiers. Cached experiment outputs represent the same draw. Use separate working directories for independent repetitions. The archived scripts use fixed experimental seeds for replay.
+
+There is **no formal differential privacy guarantee**. The nominal noise scales assume bounded contributions and fixed grouping. Standardization, changes in proxy membership, private counts, screening, masks, feedback and repeated releases require a joint adjacency and composition analysis. Neither the nominal epsilon settings nor clipping establish such a guarantee. At nominal setting 8, the archived moment-only experiment retained 90.22% matched and 86.23% strict coverage for three cycles. Perturbing both channels substantially reduced coverage. The archived mode names describe the interventions only.
+
+## Confirmation
+
+The archive contains the exact protocol text, recorded hashes and saved results of the 17 December 2026 evaluation. The protocol and results first appear together in commit `5d85e4f`. Their matching hash establishes content identity. Independent preregistration timing and a single execution cannot be established from that history. No new sealed evaluation was performed during the audit fixes.
+
+Of 4,207 sealed programs, 2,325 were benign and 1,882 positive. Mirai supplied 1,808 positives. Only 596 programs had maximum cosine similarity below 0.99 against development. That filter measures dissimilarity. It cannot establish independent collection. The supported dissimilar test population consists of 173 benign and 103 positive programs.
+
+| Recipient | Calibration | Test benign / positive | Dissimilar benign / positive | Exposure gain over window, Arm A strict | Arm B matched gain |
+|---|---:|---:|---:|---:|---:|
+| MIPS | 285 | 286 / 426 | 33 / 37 | +1.56 pp | +4.81 pp |
+| MIPSel | 310 | 311 / 340 | 51 / 24 | +1.97 pp | +2.51 pp |
+| x86 | 316 | 316 / 430 | 89 / 42 | +2.33 pp | +2.03 pp |
+| ARM, unsupported | 250 | 251 / 686 | 8 / 81 | unavailable | unavailable |
+
+Arm A transferred development fits. ARM reached 50.81% matched descriptively. The other three recipients contributed 15 rotations and five layouts for each compact variant. Seeds and layouts reuse programs. The 75 fit outcomes are dependent.
+
+| Frozen Arm A model | Matched | Tail coverage | Tail FPR | Dissimilar coverage | Dissimilar FPR |
+|---|---:|---:|---:|---:|---:|
+| compact_3c_f32 | 91.18% | 87.26% | 0.54% | 81.19% | 1.51% |
+| compact_3c_u16 | 91.18% | 87.26% | 0.54% | 81.19% | 1.54% |
+| compact_3c_u8 | 91.17% | 87.21% | 0.54% | 81.12% | 1.51% |
+| compact_2c_f32 | 91.17% | 86.92% | 0.54% | 80.79% | 1.57% |
+| compact_2c_u8 | 91.16% | 86.88% | 0.54% | 80.74% | 1.57% |
+| compact_3c_adaptive | 91.18% | 87.24% | 0.54% | 81.16% | 1.51% |
+| compact_3c_win | 90.71% | 85.31% | 0.47% | 77.88% | 0.89% |
+| compact_3c_local | 90.79% | 85.96% | 0.59% | 79.80% | 1.50% |
+| compact_3c_2means | 89.02% | 82.50% | 0.62% | 75.59% | 1.03% |
+| lookup_39bit | 90.35% | 79.05% | 0.44% | 73.03% | 1.42% |
+| forest_10_pair | 88.29% | 75.60% | 0.55% | 66.03% | 1.38% |
+| forest_17_pair | 90.02% | 82.86% | 0.45% | 74.70% | 0.84% |
+| forest_16_donor | 91.38% | 84.80% | 0.46% | 77.73% | 1.21% |
+
+Recalibration on all sealed benign calibration records gave the three-cycle model 91.23% coverage and 4.67% mean FPR, but 44/75 fits exceeded 5%. On dissimilar programs the FPR rose to 8.48% (51/75). Two-cycle uint8 reached 8.04% (50/75), the unrestricted forest 6.14% (10/15) and the small forest 10.21% (14/15). The frozen two-cycle detector also exceeded 5% on two dissimilar fits. These outcomes limit transfer claims.
+
+Arm B reconstructed components within the sealed corpus. Cross-corpus component independence is unverified. Of 20 rotations, MIPS supported five, MIPSel three, x86 five and ARM none. No unused-component rotation qualified. Calibration counts of 38–56 precluded strict thresholds on every rotation. The matched endpoint remains available.
+
+| Arm B model | Matched | Marginal FPR | Upload B | Training B | Detector B |
+|---|---:|---:|---:|---:|---:|
+| Three cycles float32 | 87.22% | 2.91% | 24,812 | 25,136 | 2,171 |
+| Three cycles uint8 | 87.18% | 2.93% | 8,474 | 8,798 | 2,022 |
+| Two cycles float32 | 86.92% | 2.71% | 16,621 | 16,945 | 1,457 |
+| Two cycles uint8 | 86.95% | 2.71% | 5,665 | 5,989 | 1,357 |
+| Window | 84.01% | 2.88% | 24,812 | 25,136 | 2,168 |
+| Local host | 85.96% | 3.41% | 25,530 | 25,575 | 2,171 |
+| Two means | 84.17% | 2.27% | 26,371 | 26,416 | 2,169 |
+
+Training counts one standalone layout, including uploads, actual simulated donor status, masks, bit planes and replies, plus two feature masks up and one down per source. Three sources and 39 columns cost 45 B. The table restores those 45 B to local rows missing that charge in the archive. Shared setup can be amortized across layouts. This excludes transport, authentication, retries, model delivery, feedback history and optional peer calibration. Counts for the forest and lookup controls are incomplete. A zero for missing donor or dictionary traffic in a raw export means unknown. The forest node payload excludes a ten-byte header and four bytes per tree in the C container. Consequently no complete wire-cost advantage over those families is inferred.
+
+### Hypotheses
+
+| Claim | Evidence and boundary |
+|---|---|
+| H1 Small detector | Supported for frozen Arm A on average. The three-cycle model trails the unrestricted forest by 3.31 pp on x86. Arm B matched scores were 84.68% for ten leaves, 87.51% for seventeen and 88.50% unrestricted. Arm B cannot decide strict superiority. |
+| H2 Exposure | Supported on each measurable pooled endpoint. Arm B gained 3.21 pp over window (12 wins in 13 rotations, reported interval 1.79–4.95 pp) and 1.26 pp over local supervision. Shared programs limit independence. |
+| H3 Quantization | At fixed three cycles, uint8 cuts upload 65.8% and costs 0.04 pp matched in B and 0.05 pp strict in A. Combining fewer cycles with quantization cuts upload 77.2% but loses 0.27 and 0.38 pp, exceeding the 0.25 pp tolerance. |
+| H4 Exchange | All 39 saved Arm B exchanges agree. The certificate in §5 gives the mathematical assumptions. |
+| H5 Corruption | One and two shuffled sites improved from 52.07% and 21.93% to 84.68% and 83.57%. Sign inversion improved from 49.92% and 21.05% to 85.47% and 84.38%. These tests cover specific faults only. |
+
+## External studies
+
+These exploratory results belong to the recorded experimental procedures. The current safeguards have not been independently validated on new external collections.
+
+- **TON-IoT** paired host and traffic observations over 7,625 one-minute episodes. Across four campaign partitions adaptive transfer increased matched coverage from 30.18% to 41.81%. One sign inversion reduced guarded performance from 34.98% to 32.80%. In the mixed chronological study, benign feedback reduced FPR from 12.49–13.66% to 4.52–4.60% with coverage of 73.95–75.79%. Feedback delays and selective verification were outside the study.
+- **CIC-IoT-2023** grouped 16 rows of the same labeled category into synthetic episodes. Four file partitions simulate sites. The two-cycle model moved from 18.55% to 68.47% matched with a trusted benign reference. The earlier local adaptation result of 62.95% reused calibration data to fit the denominator. It cannot establish independent calibration performance.
+- **CICIoMT2024** randomly split training examples into three simulated sites. The multicue two-cycle detector reached 81.64% matched and 81.62% tail coverage with 3.50% FPR. Training used known benign examples. This assesses a traffic-only extension. It cannot establish real institutional heterogeneity.
+- **Other controls** include family and cluster holdouts, partial corruption, class mix and precision studies in the archive. Quantile indicators improved AUC but reduced strict coverage from 86.44% to 74.58% at two extra cuts. The development family holdout reached 89.26% strict coverage on the tested non-Mirai families. Cluster holdout reached 84.60%. Prior pooling simulations could inflate violations across architectures. The current conservative peer rule is different.
+
+## Evidence and replay
+
+The [study archive](../results/studies.zip) contains the frozen protocol as protocol.txt, all saved study tables under results/, the available experimental sources, two current development reports per profile and a C replay kit. The original experiment generators for phases 2, 3, 5 and 6 were absent from the checkout and Git history. The available outputs support arithmetic replay, not a new raw-data confirmation. The original bootstrap draws and row-level predictions cannot be recovered from summaries. Keep the sealed files closed. A future independent validation needs a new cohort and a separately timestamped protocol.
+
+From the project root, run the following with the locked environment.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+uv run --locked pytest -n 0 --no-cov tests/evaluation/test_confirmation.py
+uv run --locked python -m zipfile -e results/studies.zip outputs/strengthen/replay
+uv run --locked python outputs/strengthen/replay/replay.py
+```
+
+The replacement analysis runner writes 117 model summaries, 144 paired contrasts and 20 support decisions under recomputed/. It leaves unknown training charges blank and estimates the C forest container from 16 tree lengths plus its header. The tests recompute all reported means and violation counts from 3,920 Arm A and 637 Arm B fit records. They verify the protocol digest, 24 paired mean contrasts, exchange counts and donor charges. Archive labels and earlier operating points are preserved for provenance. For the earlier perturbation, calibration and multicue scripts use the code and configuration at commit 86e45f3 in an isolated environment with the matching development and external inputs. Place the five archived study sources (all top-level Python files except replay.py and replicate.py) together under outputs/studies/ and run each study from that repository root. The cache helper is imported automatically. Keep their outputs separate from new runs.
+
+### Replication from input data
+
+The archive has two entry points. Use `replay.py` for the saved confirmation tables. Use `replicate.py` to train models, exchange messages, calibrate and score approved data again. The latter is an independent implementation of the recorded design. It imports the current package and enforces the study configuration digest. Each invocation requires a new destination. The output includes the runner hash, study fingerprint, support decisions and fit-level records. No command below opens the sealed corpus.
+
+```bash
+runner=outputs/strengthen/replay/replicate.py
+uv run --locked python "$runner" outputs/strengthen/development-run
+uv run --locked python "$runner" outputs/strengthen/transfer-run --split-development
+```
+
+**Development check.** The first command reproduces the full Arm B workflow on verified development data. It includes the thirteen confirmation models plus the development-only two-cycle uint16 control. Of 20 rotations, 15 met the support rule. The archive stores all 810 fits, including every layout, in development/arm_b.csv. The 45 progressive checks all agreed with full projection. The 360 fault records cover raw and screened transfer, two corruption types, one or two sites and three repeats. The first layout is fixed for this stress test. A sign reversal changes the transmitted moment after screening. Site selection rotates once per repeat. The fault CSV uses the package codes raw for unguarded and bad for screened.
+
+The component bootstrap draws 400 shared exponential weight vectors with seed 9317, ordering components by first source position. It holds trained models and calibration fixed. It also excludes components used in adaptation in a separate panel with 14 supported rotations. For three cycles, the mean strict-coverage advantage over window accounting was 2.19 pp with a conditional 95% interval of 1.81–2.53 pp. Against the unrestricted forest it was 2.33 pp with interval 1.45–3.33 pp. This estimates test-population variability conditional on the development fits.
+
+**Communication comparison.** These fresh runs account for donor traffic for both paired and unrestricted forests. The forest upload includes four length bytes per tree, and delivery adds a ten-byte header. The modeled lookup upload charges four bytes per source for a count, then five bytes per observed pattern and two float32 masses. Lookup delivery charges a 16-byte header plus a five-byte key and one signed weight per union pattern. These are estimates of payload under specified encodings. They exclude transport and model distribution from the training column. Earlier raw tables retain their original boundaries.
+
+**Transfer rehearsal.** The second command separates one third of development components using the same fixed seed before fitting. It runs both evaluation arms. Arm A uses the recorded SHA-256 benign split, both calibration modes and both cosine strata. All test programs passed the dissimilarity filter by construction. Across 15 supported training rotations the three-cycle detector reached 90.07% matched coverage. Only 70/75 fits had enough training-side calibration for the strict threshold. Their frozen strict coverage was 85.71% at 0.62% benign alerts. The small model reached 85.01% at 0.58% on the same eligible fits. Arm B had only two supported rotations and neither could estimate the strict endpoint. The rehearsal checks the implementation within development data. It adds no independent confirmation cohort.
+
+For a separately approved study, `--cohort DIRECTORY` accepts fresh programs.npz and windows.npz in the schema of §2.1. Verify the ordered feature definitions, collection conditions and expected input digests independently. The runner records input hashes, checks dimensions and rejects shared program identities and reserved identifiers. It reports dissimilarity separately in Arm A. Arm B builds components within the new collection. Check cross-collection similarity before attributing independence. Never repurpose the locked evaluation files. Missing strict support remains visible as undefined values, including when a summary would mix available and unavailable fits.
+
+### Current development replay
+
+Run `compact`, `costs` and `release 41 mips` in a fresh directory with a copy of configs/ and a link to the verified data/prepared/ folder. Use the absolute path to the installed fedcueguard executable. For the second run change only compact.cycles to 2 and compact.upload_precision to uint8. Review outputs/reports/compact.json and costs.json. In the archive, development/ contains both profile summaries and layout costs from this procedure.
+
+| Profile | Matched | Strict | Benign alerts | Mean upload | Mean training | Median detector |
+|---|---:|---:|---:|---:|---:|---:|
+| Three cycles float32 | 90.31% | 86.44% | 1.25% | 26,470 B | 26,828 B | 2,267 B |
+| Two cycles uint8 | 90.25% | 86.00% | 1.25% | 5,900 B | 6,257 B | 1,368 B |
+
+Both profiles use 312.6 B mean progressive donor payload. The small profile saves 76.7% of modeled training bytes with 0.43 pp less strict coverage, computed before rounding. These development results reuse the original study partitions.
+
+## C benchmarks
+
+After extracting the archive, generate fixtures from verified development data and run all comparisons from the root.
+
+```bash
+uv run --locked python outputs/strengthen/replay/edge/export_bench.py
+bash outputs/strengthen/replay/edge/edge.sh
+```
+
+The script builds both C99 references with GCC. For one compact fixture use the following commands.
+
+```bash
+gcc -O3 -std=c99 -Wall -Wextra -Wpedantic docs/edge/compact_bench.c -o outputs/strengthen/compact -lm
+a=outputs/strengthen/c_bench/artifacts
+outputs/strengthen/compact "$a/compact_2c_s41_mips.bin" 2 "$a/windows_s41_mips.bin" "$a/compact_2c_s41_mips.ref"
+```
+
+The forest command takes model, windows and reference paths without a cycle argument. Supply matching trusted fixtures on little-endian hosts. Windows begin with two uint32 counts (windows, columns), followed by row-major float32 features. The reference contains one float64 score per window. Use the producer's cycle count. The threshold is embedded. A release that abstains requires the caller to honor abstention.
+
+The desktop replay in edge/edge.txt matched every Python score and per-window decision on 12 fixtures. For seed 41 MIPS the two-cycle model used 1,545 serialized bytes and 4,116 decoded model bytes, down from 15,244 with expanded float weights. The median was 136.5 ns per window on this host. Timing uses 500 repeated calls per sampled window. Decoded bytes include the model structure, layout and weights. They exclude loader buffers, inputs, allocator overhead, stack and executable. Scoring allocates nothing after loading. Benchmark the same fixtures on the intended physical target before claiming device latency, peak memory or energy.
+
+## Reading the technical record
+
+Sections 1–12 describe the original single-provider forest reference and its development evidence. Sections 13–14 describe the compact study, controls and development diagnostics. The deployment instructions above govern current releases. Development timings and earlier marginal-threshold comparisons below are retained for historical comparison.
 
 ## 1. Problem, roles and fixed decisions
 
@@ -83,49 +233,10 @@ All operations on windows are coordinatewise. There are 1,864,915 eligible windo
 
 **Learning and scoring.** Make a second pass over traffic in the same file and row order. Initialize a single NumPy `default_rng(0)` (PCG64) before the first architecture. After filtering to retained hashes, assign each surviving row one successive float64 uniform key with `rng.random`. For each program keep the smallest $\min(16,N_i)$ keys without replacement in ascending key order. The streaming equivalent concatenates prior survivors before new rows per hash and keeps `argsort(keys)[:16]` after each batch. Cast retained values to float32, then promote to float64 for calculations. Preserve this order within each owner when assembling panels in split order. Expect 205,020 sampled rows. No signed log, summary, resource feature or identifier enters the 39-column forest input. The cue averages column 5 (`syn_flag_number`), distinct from column 12 (`syn_count`).
 
-#### Network columns in source order
+See the ordered network schema in [study.yaml](../configs/study.yaml).
 
-~~~text
-00  Header_Length
-01  Protocol Type
-02  Time_To_Live
-03  Rate
-04  fin_flag_number
-05  syn_flag_number
-06  rst_flag_number
-07  psh_flag_number
-08  ack_flag_number
-09  ece_flag_number
-10  cwr_flag_number
-11  ack_count
-12  syn_count
-13  fin_count
-14  rst_count
-15  HTTP
-16  HTTPS
-17  DNS
-18  Telnet
-19  SMTP
-20  SSH
-21  IRC
-22  TCP
-23  UDP
-24  DHCP
-25  ARP
-26  ICMP
-27  IGMP
-28  IPv
-29  LLC
-30  Tot sum
-31  Min
-32  Max
-33  AVG
-34  Std
-35  Tot size
-36  IAT
-37  Number
-38  Variance
-~~~
+<details>
+<summary>Host schema and extraction conventions</summary>
 
 #### Ordered syscall dictionary
 
@@ -177,6 +288,8 @@ Indices are zero-based. Short strings such as `cloc`, `g` and `wri` are literal 
 ~~~
 
 For deployment validate extractor version, units, ordered names and presence semantics. Bind a schema digest to each model. A width check cannot detect a column permutation. If sites cannot align the host schema, record that limitation and evaluate traffic-only training separately.
+
+</details>
 
 #### Feature reconstruction checks
 
@@ -634,13 +747,13 @@ The sender check was added after observing provider-only screening failures. Whe
 
 ## 9. Calibration and deployment policy
 
-### 9.1 Default marginal policy
+### 9.1 Marginal comparison policy
 
 For $n_0$ distinct known-benign calibration runs, get one maximum score per run and sort ascending to obtain $B_{(1)},\ldots,B_{(n_0)}$. Use $k_0=\lceil .95(n_0+1)\rceil$. Set $\tau=B_{(k_0)}$ if $k_0\le n_0$ and $+\infty$ otherwise. The operational alert is $\mathbf1\{f(x)>\tau\}$, strictly greater. Each decision uses only a window. The calibration and evaluation tasks require offline grouping to measure repeat contacts.
 
 Under exchangeability of the calibration maxima and the next benign maximum, conditional on a fixed independent scorer, the next rank is uniform after random tie breaking. The strict threshold is conservative on ties, giving marginal exceedance probability at most $(n_0+1-k_0)/(n_0+1)$ when the rank is available. This is a probability averaged over calibration draws. It does not force each realized site or fixed calibration panel below 5%. With fewer than 19 calibration runs the default rank is unavailable. The separate support convention uses 20. A device with an infinite threshold is uncalibrated and produces no alerts. It must not be reported as having validated zero false alarms.
 
-### 9.2 Optional population-tail policy
+### 9.2 Population-tail release policy
 
 Under §9.1 the mean benign test alert rate was 3.92%, yet **14/45** supported fits exceeded 5% and the maximum was 8.47%. To limit the chance of selecting a threshold with excessive population risk, use the following alternative with $n=n_0$.
 
@@ -657,7 +770,7 @@ Use the $k$th smallest maximum with strict exceedance or infinity for $k>n$. If 
 
 The stricter option costs 8.35 coverage points. Its one empirical exceedance was 5.60% on x86 at seed 44. ARM-provider coverage under the stricter rule was 70.64% versus 66.21% with the local host counterpart and 69.76% with local ranks. Use the operating point justified by the intended false-alert requirement. The improved framework does not silently switch the primary endpoint.
 
-For instance, with 90 calibration runs the default uses the 87th maximum. The stricter rule uses the 90th maximum. For this second policy, a finite threshold becomes possible when $.95^{n_0}\le .05$, first at 59 independent benign runs. At $n_0=0$ both policies abstain. The formula describes a single calibrated classifier. Repeated model selection on the same calibration panel or changed panel construction invalidates the stated interpretation. Never choose between the two policies by looking at test coverage.
+For instance, with 90 calibration runs the marginal rule uses the 87th maximum. The stricter rule uses the 90th maximum. For this second policy, a finite threshold becomes possible when $.95^{n_0}\le .05$, first at 59 independent benign runs. At $n_0=0$ both policies abstain. The formula describes a single calibrated classifier. Repeated model selection on the same calibration panel or changed panel construction invalidates the stated interpretation. Never choose between the two policies by looking at test coverage.
 
 ## 10. Engineering evidence and limitations
 
@@ -692,20 +805,9 @@ At inference, a single window visits one path in each of 16 trees. Cost is the s
 
 Raw records stay local in the mathematical protocol. The simulator does not implement secure aggregation, differential privacy, authenticated transport, malicious-participant tolerance or protection against inference from summaries. No classifier can be assumed robust to untrusted updates. The precision proof assumes honest, internally consistent prefixes and fixed local rows. A protection mechanism changing coefficients changes the reference teacher unless its perturbation is included in the certified interval.
 
-## 11. Implementation roadmap and research decision
+## 11. Implementation checks
 
-### 11.1 What to build first
-
-These milestones describe the reference design. Some are implemented. Consult the README for current CLI coverage.
-
-1. **Data and assignment layer.** Create a versioned schema for the network vector, syscall dictionary and owner mapping. Give each role an explicit view. Keep evaluation labels and family metadata outside training objects. Validate row counts, finite values, duplicate groups, component ownership and split digests before fitting.
-2. **Reference solver.** Implement uncompressed fixed-point teaching, both statistical checks, rank fallback, deterministic cut, run weighting and the 16-tree scorer. Reproduce the model inputs and reference metrics before adding communication optimizations. Retain the ungated variants as tests.
-3. **Protocol layer.** Implement separate senders and the provider. Version the message format. Validate peer identity, expected mask width, plane size, round order and payload consistency. Reject malformed or truncated sessions before publishing a model. For a failed transport, preserve the previous valid artifact and surface the failure separately from statistical rejection.
-4. **Certificate layer.** Add the interval recurrence, directed graph, source-component calculation and optional cancellation refinement. Compare membership with the full decoder in each differential test. If the logical test is inconclusive, obtain more bits. Do not pass an uncertain midpoint off as an exact result.
-5. **Model release and calibration.** Bind the estimator, ordered feature specification, model digest, accepted configuration, calibration manifest digest, threshold rank, numeric threshold and strict comparison convention together. Prevent a threshold from being applied to another model version. Record abstention explicitly. Deliver no host fields, peer coefficients or source identifiers to the inference API.
-6. **Observability and evaluation.** Log per-fit byte counts by direction, permutation decisions, stopping plane, fallback reason, model size, peak memory, timing and all metric denominators. Retain the common group manifest and paired outcomes. Keep the chosen operating policy immutable for each independent evaluation.
-
-### 11.2 Acceptance tests for faithful implementation
+### 11.1 Acceptance tests for faithful implementation
 
 | Test | Expected behavior |
 |---|---|
@@ -719,14 +821,6 @@ These milestones describe the reference design. Some are implemented. Consult th
 | Input boundary | Reject host columns, reordered or nonfinite network input, mismatched schema and missing owner rows. Width alone cannot detect a concealed reorder. |
 | Calibration | Scores equal to the threshold are not alerts. Missing rank yields abstention. No recipient test labels enter selection. |
 | Reproducibility | Recreate the existing manifests, reference group fields and all eight metrics. For a new numerical backend, explain any rounding differences before interpreting detection changes. |
-
-### 11.3 What would substantiate a journal contribution?
-
-The most defensible paper concerns **local learning from externally checked host summaries with an exact, communication-aware training decision**. Present the directed trim theorem and counterexample alongside provider-specific outcomes. Claim recovery under the tested linkage interventions and report the simple fixed-eight-bit and one-peer alternatives. Quantify the price of exactness. Do not describe the whole pipeline as a new spectral estimator, infer formal privacy from data locality, or use a 20-point stress recovery as the expected clean benefit.
-
-Before a new confirmation evaluation, record in a dated protocol the exact question, grouping keys, split digest, provider eligibility, label costs, method variant, threshold policy, primary endpoint, baselines, seeds, hardware and aggregation rule. The primary proposed contrast is paired matched coverage against the same local host learner for a provider defined by operational constraints in advance. Local ranks and one peer test whether extra information or coordination is justified. Include a matched traffic representation, the unrestricted equal-tree ensemble and the full-precision teacher. Use reference and adaptive versions on identical records to verify grouping equality. Report average and worst-provider behavior, per-recipient outcomes, fallback rates and the deployment threshold trade-off.
-
-A new study should test whether the provider advantage persists under independent data rather than require a prescribed gain. If model sharing is allowed and the equal-size ensemble remains better, prefer it for that setting. If the fixed-bit method meets the application's fidelity and latency needs, the certificate's value lies in the explicit guarantee. If a second peer adds little, report the simpler one-peer protocol as a viable deployment. These decisions keep scientific claims tied to what practitioners gain.
 
 ## 12. Reproduction and evidence map
 
@@ -787,7 +881,7 @@ Prepared tables include `source_order.npy`, the position of every program in the
 
 Sections 1–12 specify the archived reference and its experiments. In the new variant every rich site builds its own groups and sends traffic histograms. The server constructs a **single common detector**. One external direction per site suffices on this benchmark. The exact progressive certificate is optional for recovering a group assignment and is outside the compact model's accuracy claim. Keep the original forest as a regression reference.
 
-All results here are exploratory. The [rotation-level measurements](../results/development_comparisons.csv) include losses, unsupported recipients and stress controls. The production evaluation command implements the reference. The following experiments were run separately. No new CLI behavior is implied. The study reuses the same development programs. Subsequent random layouts and subsamples probe sensitivity, with no independent confirmation.
+All results here are exploratory. The [rotation-level measurements](../results/development_comparisons.csv) include losses, unsupported recipients and stress controls. These original measurements predate the current release policy. The study reuses the same development programs. Subsequent random layouts and subsamples probe sensitivity, with no independent confirmation.
 
 ### 13.2 What the original comparisons missed
 
@@ -845,7 +939,7 @@ Adding $\epsilon$ to both weights gives a strictly convex separable upper bound.
 
 ### 13.4 Size, precision and actual costs
 
-The on-wire scorer consists of a little-endian uint16 group count, a float64 threshold, the three base permutations as one byte per coordinate, a float32 scale, a big-bit-order nonzero bitmap and signed int8 nonzero values in group-major order. Use scale $\max|w|/127$, round to nearest even and decode by multiplying by the scale. Encode a zero array with scale zero. Regenerate all five other cyclic shifts at the receiver. The exact byte count for $L$ groups and $q$ nonzero quantized cells is $14+L+8L+q$. The schema and protocol version are assumed known. Invalid or unauthenticated messages require separate handling before deployment.
+The on-wire scorer consists of a little-endian uint16 group count, a float64 threshold, the configured base permutations as one byte per coordinate, a float32 scale, a big-bit-order nonzero bitmap and signed int8 nonzero values in group-major order. Use scale $\max|w|/127$, round to nearest even and decode by multiplying by the scale. Encode a zero array with scale zero. Regenerate all five other cyclic shifts at the receiver. The exact byte count for $L$ groups and $q$ nonzero quantized cells is $14+L+8L+q$. The schema and protocol version are assumed known. Invalid or unauthenticated messages require separate handling before deployment.
 
 For weights bounded away from scale underflow, nearest rounding alone perturbs a window average by at most half a scale unit in real arithmetic. Two scores separated by more than one scale unit retain their order under that perturbation. Closer scores may tie or flip. The bound excludes floating-point evaluation and says nothing about errors in the host teacher. Calibration uses quantized scores. Compact model serialization was decoded and the threshold and all evaluated scores checked for equality with the quantized in-memory representation. Removing redundant cyclic indices left every recorded metric unchanged.
 
@@ -924,11 +1018,7 @@ At 45 positives the external method reached 77.15% and 81.58% in the two series.
 
 The severe cases recover to the traffic baseline. The magnitude of collapse in this compact score reflects reliance on oriented hard groups. Do not use these interventions to predict naturally occurring mismatch rates. A reader should distinguish these source-wide faults from the single-provider experiments in §8.
 
-### 13.7 Decision before implementation
-
-Preserve the verified forest experiments as the reference. Prioritize the one-peer compact branch for a prospective, independently grouped comparison when delivery size matters. Keep the small forest, unrestricted ensemble, local-host compact detector and network-only versions in that comparison. Predeclare the class-mix hypothesis, evaluate the majority rule without tuning it on the evaluation sites, include correlated pairing errors and quantify calibration failures and end-device memory. The exposure bound and byte measurements support a concrete research direction. Replication across institutions, evidence of method-level novelty relative to the closest work, privacy analysis and a credible operating point remain open. No journal acceptance or confirmation claim is warranted.
-
-### 13.8 How to read the rotation export
+### 13.7 How to read the rotation export
 
 The command line writes its own rotation export, `results/rotation_metrics.csv`. It has one row per study, variant, split seed and recipient, with the within-rotation fit count and every ranking, marginal and population-tail metric as a percentage. Variant names combine the rule, accounting or pooling, donor count, subset sites, training-mix series, positives and arm. Studies covered are compact, forests, budget, federated, subsets and enrichment. The same folder holds the variant means, paired contrasts, uncertainty intervals and cost tables. The forests study reproduces bridge. Scarcity and challenger remain historical. Of 2,315 corresponding rows, 2,307 match all eight published metrics at six decimals. Eight AUC values fall on a rounding boundary and differ by one last digit. The initial majority heuristic adds 45 rows without historical counterparts. The repeat series of the training-mix study and its majority rule are part of the enrichment command.
 
@@ -945,17 +1035,175 @@ The saved export uses the layout below. In [development_comparisons.csv](../resu
 | scarcity | The first number is the local training count and the final number is the sorted provider position. Sources are sampled without replacement irrespective of family. The donor keeps its original data. |
 | enrichment and margin | The first number is the number of positives out of 50. gate and localgate are the checked external and local cuts. peer and local omit alignment screening. anchor transfers the midpoint between the donor's two projected groups. anchorgate also checks its alignment. The repeat adds centroid, margin and majority diagnostics. Each row averages two providers and three subsamples. Unsupported rotations were skipped for these diagnostics. |
 
-
 ## 14. Development audit and compact sensitivity analysis
-
-The [audit](DEVELOPMENT_AUDIT.md) and [replay specification](AUDIT_REPLAY.md) supplement §§7 and 13. Retain the three-cycle model and its original smoothing as the reference. The size-constrained alternative uses the first two of the same three permutations. Each active feature now occurs 12 times and the loss bound in §13.3 still applies with L = 2d. Each compact variant calibrates its own decoded scores. Comparators calibrate their own fitted scores. Layouts are averaged at the metric level. The initial adaptation grid used labels offline and cannot be repeated as a label-free selection rule at the recipient.
 
 The sensitivity study fixes the trained models and samples 400 vectors of independent exponential weights, indexed by the original connected components in §7.5 order. One component receives the same weight across every layout, rotation, comparator and profile within a draw. Compute the matched endpoint within each layout, average over layouts, take a paired rotation difference, then average the differences over supported rotations. Use the 2.5th and 97.5th percentiles of these paired averages. The all-ones run recovers the reported point estimate. These ranges condition on fitted models, splits and development choices.
 
 For the second panel, remove every evaluation component with a representative in any adaptation role across seeds or recipients. Retain the original thresholds, training roles and support minimum. Record sample counts even where the endpoint becomes unavailable. This limits one reuse pathway. It cannot reverse exploration on the original corpus or establish independence between sites.
 
-The sender eligibility set follows the retained sites in the two-site study. A change to the variant order cannot select the donor used for fault assessment or release verification. During release the learner uses source panels and the recipient calibration partition. The offline custodian still constructs the benchmark groups from the complete development tables. The release procedure no longer evaluates the test partition. The cyclic-int8-v1 manifest binds the parsed study configuration, release context, format and detector digest. Its calibration identifier is the digest of the full partition manifest, which includes the calibration role. The old unversioned manifests require regeneration. Detector payload sizes exclude this metadata.
+The sender eligibility set follows the retained sites in the two-site study. A change to the variant order cannot select the donor used for fault assessment or release verification. Standard release uses source panels and recipient calibration. Local adaptation also uses verified benign ADAPT panels. The offline custodian still constructs the benchmark groups from the complete development tables. The release procedure no longer evaluates the test partition. The cyclic-int8-v1 manifest binds the parsed study configuration, release context, format and detector digest. Its calibration identifier is the digest of the full partition manifest, which includes the calibration role. The old unversioned manifests require regeneration. Detector payload sizes exclude this metadata.
 
 The current implementation packs binary groups one plane at a time and stores only occupied cell columns for each site's run summaries. It restores the common full cell order before transmission. Empty cells have zero mass, so the change preserves the objective and packet format. Training memory for the two dense frequency matrices at a source becomes proportional to runs times occupied cells. Worst-case storage remains proportional to runs times all cells.
 
-For a future independent comparison, freeze the provider inclusion rule and choose the delivery budget before accessing outcomes. Use the two-cycle model with smoothing 0.001 as the small candidate and retain the three-cycle reference. Compare to the same two-cycle detector with local host grouping, with traffic-only grouping and with window accounting, a similarly sized shared forest and the unrestricted forest. Report each site's realized bytes, calibrated coverage, benign-run alerts and abstentions alongside matched coverage. Repeat §11.3 on independently collected benign workloads and family-disjoint sites. Treat rare-family analyses and the training-mix interaction as secondary. Use independent sites as the unit of generalization. This proposal has not been registered or evaluated on independent data.
+### Development diagnostics
+
+#### What the performance numbers measure
+
+Each matched figure is the mean fraction of malicious windows flagged per malicious run at an interpolated 5% benign-run alert rate. Any flagged window alerts a benign run. This ranking measure uses evaluation labels retrospectively. Marginal columns use a strict threshold set on separate benign calibration runs. Averages give each supported rotation the same weight after averaging layouts. There are five seeds, three supported recipients per seed and five layouts per compact method. ARM as recipient had 9–13 calibration runs. The benchmark retains its rows and abstains where calibration is unavailable.
+
+| Method | Matched % | Marginal coverage % | Benign alerts % | ROC AUC % | Median detector bytes |
+|---|---:|---:|---:|---:|---:|
+| Reference, three cycles, 0.001 | 90.31 | 89.73 | 4.34 | 94.97 | 2,267 |
+| Two cycles, 0.001 | 90.26 | 89.69 | 4.50 | 95.03 | 1,519 |
+| Three cycles, 0.000001 | 90.52 | 90.06 | 4.28 | 94.96 | 2,263 |
+| Two cycles, 0.000001 | 90.52 | 90.07 | 4.44 | 95.01 | 1,513 |
+| Shared forest, 10 leaves, hard donor groups | 84.41 | 84.75 | 5.04 | 95.65 | 1,530 |
+| Unrestricted shared forest, 16 trees, one donor | 90.74 | 90.42 | 4.14 | 97.60 | 104,030 |
+| Shared forest, 48 trees, two peers | 90.96 | 90.51 | 3.64 | 97.89 | Unmeasured |
+
+The 10-leaf budget follows from 16 trees, five bytes per node and a ten-byte header. All five capped targets were run. The hard donor target led this group. At 17 leaves the strongest small forest scored 88.32% at 2,650 bytes. The two-cycle detector ranged from 1,380 to 1,685 bytes, so the 1,530-byte comparison matches typical size and does not impose a hard cap. FedAvg with peer targets reached 88.34%, shared exact ridge 89.68% and personalized ridge 89.83%. These are controlled feature-map comparisons. They do not exhaust multimodal FL. The unrestricted forests still lead on broad ranking quality. See [all means](../results/variant_means.csv).
+
+##### Provider and recipient heterogeneity
+
+For the original single-provider forest, the matched mean was 88.51% versus 86.77% for local host grouping, 86.23% for traffic ranks, 88.20% for the largest peer and 84.53% for traffic summaries. The local-host difference was +1.74 points, conditional interval +0.98 to +2.09, median zero. The incremental gain over the largest peer was +0.31 [−0.07, +0.49]. ARM as provider was selected for inspection after observing performance.
+
+| Provider | Reference % | Local host % | Difference in points |
+|---|---:|---:|---:|
+| ARM | 84.02 | 79.05 | +4.97 |
+| MIPS | 90.06 | 90.21 | −0.14 |
+| MIPSel | 89.74 | 89.10 | +0.63 |
+| x86 | 92.48 | 92.59 | −0.11 |
+
+For the compact method, removing ARM leaves 90.362% with local groups and 90.368% with two-site exchange. The corresponding two-cycle results are 90.270% and 90.274%. Pooling, model architecture and cross-site supervision must therefore be credited separately.
+
+| Compact recipient | Three cycles % | Two cycles % | Two-cycle marginal alerts % |
+|---|---:|---:|---:|
+| MIPS | 92.52 | 92.54 | 5.09 |
+| MIPSel | 93.16 | 93.11 | 4.40 |
+| x86 | 85.24 | 85.12 | 4.01 |
+
+The two-cycle means by seed 41–45 were 90.41, 90.80, 88.30, 91.38 and 90.39%. x86 remains the weakest supported recipient. Marginal alerts exceeded 5% in 29 of 75 reference layouts and 30 of 75 two-cycle layouts, reaching 12.0% and 10.4%. The stricter tail rule reduced both counts to zero on these panels, while coverage fell to 86.44% and 86.05%. A mean below 5% cannot serve as a per-site guarantee.
+
+#### Development experiments and failed hypotheses
+
+The initial hypothesis was that a mixture of window frequency and distinct-run exposure could improve ranking without losing matched coverage. The 50/50 mixture scored 89.32% on the adaptation panels, against 89.41% for exposure alone. Window frequency alone improved AUC but lowered matched coverage to 88.62%. This is consistent with different losses for an average window and an alert on any window.
+
+The second experiment varied smoothing over orders of magnitude and removed complete balanced cycles. Dropping one cycle preserves equal feature participation and lowers the number of lookups and histogram cells by a third. Smaller smoothing increases the absolute log ratio when one class has no observations in a cell. It also increases sensitivity to sparse class counts. The [adaptation grid](../results/adaptation_grid.csv) includes all 16 settings. Two cycles and 0.000001 reached 89.66% against 89.41% for the reference, winning 12 of 15 rotations after the configured tie tolerance. Three cycles with that smoothing reached 89.78%. The smaller combination was selected for its size before comparing development evaluation panels. Adaptation labels were used only for offline selection. This is another reason the experiment cannot establish prospective accuracy.
+
+The low-smoothing candidate beat the reference by 0.220 points [0.030, 0.436] on all supported rotations. The one-factor controls show that nearly all the gain came from smoothing. Removing all components previously seen in adaptation reduced the difference to +0.116 [−0.146, +0.487]. Of 1,329 distinct evaluation components across supported rotations, 679 occurred in an adaptation role. Seed 45 MIPSel retained only 19 positives and fell below the unchanged support minimum. The other 14 comparisons remain in the filtered estimate.
+
+For two cycles with 0.001 smoothing, external versus local grouping gained +0.644 [0.433, 1.244] overall and +0.566 [0.369, 1.443] on the filtered panel. Exposure versus window accounting gained +0.936 [0.575, 1.676] and +0.537 [0.382, 1.454], respectively. With very low smoothing the filtered exposure contrast shrank to +0.104 [−0.077, 0.598]. These intervals reuse 400 shared exponential component-weight draws. They condition on training and model selection. They omit variation due to new labs, refitting and multiplicity.
+
+##### Small training pools and linkage faults
+
+Matched coverage with 45 positives among 50 source programs illustrates the cost of a small prior. The enrichment study samples by truth offline, keeps original donor pools and evaluates individual non-ARM sources. Its gate checks donor eligibility and receiver alignment. This diagnostic differs from screening the full three-site learner.
+
+| External guidance | Initial % | Repeat % |
+|---|---:|---:|
+| Three cycles, 0.001 | 77.15 | 81.58 |
+| Two cycles, 0.001 | 78.15 | 80.54 |
+| Two cycles, 0.000001 | 66.64 | 69.91 |
+
+The original gains over matched local grouping were +5.69 and +4.41 points in this setting. At 5 and 25 positives, gains ranged from −0.47 to +0.23. Five negative programs give weak evidence about rare benign exposures. The observed instability is consistent with that mechanism, although it does not isolate all sources of error. The post hoc majority rule is retained as a diagnostic. There is no validated trigger for selecting a model by presumed prevalence.
+
+On the first layout, shuffling host linkage at one, two and all three sites reduced unguarded two-cycle coverage to 58.80%, 26.74% and 1.67%. Screening and fallback recovered 88.64%, 87.13% and 87.14%. All-three failure is close to the two-means traffic control at 87.47% averaged across layouts. For the reference forest, both-peer corruption went from 66.00% to 86.19% with 133 fallbacks in 135 fits. Provider corruption went from 81.33% to 85.90% with 126 fallbacks. Local ranks alone reached 86.23%. Random mispairing is a linkage stress test. It supplies no guarantee against malicious clients or distribution shift.
+
+#### Leakage, family support and practical costs
+
+No exact 39-value evaluation window matched a training window in the supported splits using bytewise equality after conversion to float64. In contrast, 98.73% of evaluation windows on average had a previously observed 39-bit positive-indicator pattern. A direct training-pattern lookup using identical proxy groups and exposure counting reached 88.41% matched coverage and 86.84% calibrated coverage with 3.01% alerts. This diagnostic suggests that pattern reuse explains much of the achievable performance. The projected groups improve on this particular lookup. Behavior on genuinely unfamiliar traffic remains unknown.
+
+The [dataset description](https://www.unb.ca/cic/datasets/ynu-iot-2026.html) identifies generated benign programs and controlled malware execution. The supported positive evaluation appearances comprised 646 Mirai, 29 DarkNexus and 13 Gafgyt, representing 461, 25 and seven distinct programs respectively. Marginal coverage averaged over appearances and layouts for the reference was 89.05%, 93.58% and 96.54% respectively. These latter two numbers have very little independent support. No other family had supported evaluation appearances. No claim about previously unseen malware families or real benign background rates follows.
+
+##### What has to move
+
+For the original 45 provider fits, progressive decoding agreed with the 24-bit grouping in every case, at 245.73 bytes and 4.20 rounds on average. Fixed eight-bit messages also agreed in all 45, at 258.76 bytes in one round. The certificate guarantees agreement with the finite teacher under its assumptions. The observed 13.02-byte saving alone is unlikely to justify additional round trips in a latency-sensitive setting.
+
+A separate check replayed the compact learner's 45 actual single-donor links through the reference message routines. Each source chose the largest eligible other site. Summing the three links per rotation, including one status byte per link, gave 1,030.8 bytes on average for full planes, 387.6 for eight bits and 312.6 for progressive transmission. All three recovered the same groups in each observed case. The compact fit uses full moments. This replay is a communication estimate, separate from its training path.
+
+Adding the full donor messages to the measured histograms gives mean traffic of 27,501.2 bytes for the reference compact model and 18,805.8 for two cycles. With two packed presence masks per site and three unicast returns of the active mask, add another 45 bytes. The figures exclude eligibility coordination, site-size exchange, transport, authentication and retransmission. A separate model transfer is needed for each recipient. The one-provider and pooled studies solve different sharing problems.
+
+## Profile replay
+
+Run in the project root under Linux with the locked environment. Only the verified development tables are needed. Keep the reference and each sensitivity profile in separate working directories. These commands use a new directory for the additional profiles and print its location. They never write to the original study configuration.
+
+```bash
+set -eu
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+uv sync --locked
+bin="$PWD/.venv/bin/fedcueguard"
+for command in prepare splits screen teach evaluate exchange results sensitivity; do
+    "$bin" "$command"
+done
+audit=$(mktemp -d "$PWD/outputs/profiles.XXXXXX")
+echo "$audit"
+for name in lean cycles2 smooth6 size10; do
+    dir="$audit/$name"
+    mkdir -p "$dir/configs" "$dir/data"
+    ln -s "$PWD/data/prepared" "$dir/data/prepared"
+    cp configs/*.yaml "$dir/configs/"
+    (
+        cd "$dir"
+        case "$name" in
+            lean|cycles2) sed -i 's/^  cycles: 3$/  cycles: 2/' configs/study.yaml ;;
+        esac
+        case "$name" in
+            lean|smooth6) sed -i 's/^  smoothing: 0.001$/  smoothing: 0.000001/' configs/study.yaml ;;
+        esac
+        case "$name" in
+            size10) sed -i 's/^  leaves: 17$/  leaves: 10/' configs/study.yaml
+                    "$bin" budget ;;
+            smooth6) "$bin" compact ;;
+            *) for command in compact sensitivity subsets faults enrichment costs; do
+                   "$bin" "$command"
+               done ;;
+        esac
+    )
+done
+```
+
+The reference profile uses the tracked YAMLs. The candidate in the tables is `lean`. The two single-factor controls are `cycles2` and `smooth6`. The near-size comparator is `size10`. Keep the matching full study configuration for decoding a release. Versioned manifests use a digest of the parsed study settings, release context, format and detector digest. Rebuild older manifests from the corresponding source configuration. The binary assumes the same cycle count, cell width and traffic schema as its producer. Compare the `run_started` fingerprints before combining results. These are source and configuration digests, not signed attestations.
+
+### How to reconstruct the paired comparisons
+
+The `sensitivity` command writes `outputs/reports/sensitivity.json` in each working directory. It refits the selected model and two controls on each layout. For a given rotation each estimate has an unweighted observation and a vector of conditional estimates in the same draw order across configurations. All values in the JSON are fractions. The following computes paired effects in percentage points. Use the same shell as above.
+
+```bash
+.venv/bin/python - "$audit" <<'PY'
+import json
+import sys
+from pathlib import Path
+import numpy as np
+
+report = Path("outputs/reports/sensitivity.json")
+profiles = [Path("."), Path(sys.argv[1]) / "lean", Path(sys.argv[1]) / "cycles2"]
+data = [json.loads((root / report).read_text()) for root in profiles]
+for panel in ("all", "unused"):
+    paired = []
+    for rows in zip(*(p[panel] for p in data), strict=True):
+        for key in ("rotation", "supported", "benign", "positive"):
+            assert all(r[key] == rows[0][key] for r in rows)
+        if rows[0]["supported"]:
+            paired.append([[e["observed"], *e["draws"]] for r in rows for e in r["estimates"]])
+    # Within each profile the order is donor exposure, local exposure, donor window.
+    values = 100 * np.asarray(paired)
+    for a, b in [(3,0),(0,1),(0,2),(3,4),(3,5),(4,1),(6,0),(6,7),(6,8)]:
+        diff = values[:,a] - values[:,b]
+        observed = diff[:,0]
+        draws = diff[:,1:].mean(axis=0)
+        print(panel, a, b, len(diff), observed.mean(), np.median(observed),
+              (observed > 1e-9).sum(), (observed < -1e-9).sum(),
+              np.quantile(draws, [.025, .975]))
+PY
+```
+
+The two panels use the same frozen models. The second removes the union of all adaptation components from the evaluation rows, leaves calibration alone, then reapplies the original support criterion. Do not average the two panels together. A missing metric remains unavailable. Average within rotation before averaging rotations. Use strict differences beyond the configured tolerance for win counts.
+
+### Additional diagnostics
+
+The adaptation grid is an offline labeled development analysis. For each manifest use `training_sites`, `screen_senders` and `proxy_groups` with the released rule. Score only `SplitRole.ADAPT` and require at least 20 runs of each class. Use all five original layouts. For each prefix of one, two or three whole cycles retain its columns and corresponding contiguous blocks of 64 cells. Decode the per-site float32 histograms, average by site, and replace the negative mass by the indicated convex combination of exposure and negative window frequency. Compute the log ratio after adding the paired smoothing value to both masses. Round to float32 and requantize separately for each prefix. Apply `fit_metrics` with no calibration thresholds. Average matched coverage and pooled-window AUC across layouts within rotation, then across rotations. The byte estimate uses §13.4. The exploratory mixtures were evaluated for accuracy only. The original comparison and all additional settings are in [the grid](../results/adaptation_grid.csv).
+
+The direct lookup check uses packed 39-bit sign patterns as keys. Retain the training union, with no evaluation keys added. Give each site the same weight. For each pattern use mean within-run frequency over positive proxy runs and mean occurrence over negative proxy runs. Round both arrays to float32 for each site and pool in float64. Apply the same smoothing, float32 log evidence and signed eight-bit quantization as the compact method. Give an unseen key score zero. Use the unchanged calibration and test partitions. This is a diagnostic with a simulated shared dictionary. It does not establish a private protocol or a measured packet size.
+
+For the family breakdown, take each layout's strict marginal decisions on the original evaluation runs. Average fractions of windows flagged per run, then pool run appearances by malware family across supported rotations and layouts. Count unique development programs separately. This descriptive weighting differs from the primary equal-rotation estimate.
+
+The supporting CSVs are audit snapshots. `results` refreshes the original five tables. The additional profiles, paired intervals and diagnostics require the separate runs above.

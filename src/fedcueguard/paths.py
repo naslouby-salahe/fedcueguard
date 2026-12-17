@@ -44,6 +44,11 @@ def release_directory(rotation: Rotation) -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.RELEASES / name
 
 
+def feedback_path(rotation: Rotation) -> Path:
+    name = SourcePattern.CACHED.format(key=release_directory(rotation).name)
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.FEEDBACK / name
+
+
 def detector_path(directory: Path) -> Path:
     return directory / ArtifactName.DETECTOR_FILE
 

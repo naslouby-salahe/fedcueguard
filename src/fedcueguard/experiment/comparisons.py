@@ -16,6 +16,7 @@ from fedcueguard.core.partition import gap_cut
 from fedcueguard.core.receiver import receive
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest
+from fedcueguard.experiment.screen import site_cue
 from fedcueguard.experiment.teach import ProviderTeaching
 from fedcueguard.runtime.logs import step
 from fedcueguard.runtime.reuse import code_fingerprint, fingerprint, reuse
@@ -74,7 +75,7 @@ def _build(
         for lab in Architecture
         if lab is not provider.rotation.recipient
     }
-    cue = programs.cues[members[provider.lab]]
+    cue = site_cue(programs, members[provider.lab])
     hosts = {lab: programs.hosts[rows] for lab, rows in members.items()}
     indicators = {
         lab: traffic_indicators(programs.mean_windows_of(rows)) for lab, rows in members.items()
@@ -83,7 +84,9 @@ def _build(
     def relayed(
         peers: tuple[Architecture, ...], views: dict[Architecture, FloatMatrix]
     ) -> tuple[TargetValue, ...]:
-        moments = [fixed_point_moment(programs.cues[members[peer]], views[peer]) for peer in peers]
+        moments = [
+            fixed_point_moment(site_cue(programs, members[peer]), views[peer]) for peer in peers
+        ]
         return receive(cue, views[provider.lab], moments, provider).target
 
     others = [lab for lab in members if lab is not provider.lab]

@@ -753,6 +753,7 @@ class DirectoryName(StrEnum):
     RESULTS = "results"
     REPORTS = "reports"
     RELEASES = "releases"
+    FEEDBACK = "feedback"
     GIT = ".git"
 
 

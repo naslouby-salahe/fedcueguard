@@ -64,11 +64,16 @@ def rank_target(cue: FloatVector) -> tuple[TargetValue, ...]:
 def receive(
     cue: FloatVector, hosts: FloatMatrix, moments: Sequence[IntVector], provider: RotationLab
 ) -> ReceiverResult:
+    groups = _pooled(hosts, moments) if moments else np.empty(0)
+    return check_partition(cue, groups, provider)
+
+
+@step
+def check_partition(cue: FloatVector, groups: FloatVector, provider: RotationLab) -> ReceiverResult:
     unit = standardize(cue)
     ranks = mean_ranks(unit)
-    if not moments:
+    if not groups.size:
         return _result(TargetSource.NO_PEER, ItemCount(0), np.empty(0), ranks)
-    groups = _pooled(hosts, moments)
     field = standardize(groups)
     panel = permuted_panel(unit, provider, ExchangeSide.RECEIVER)
     outcome = tail_test(panel @ field, ExchangeSide.RECEIVER)
