@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import fmean
 
@@ -7,24 +8,17 @@ from fedcueguard.config import study_config
 from fedcueguard.core.cue import extract_cue_mode
 from fedcueguard.core.partition import program_means, traffic_groups
 from fedcueguard.datasets.external.loader import load_external_dataset
-from fedcueguard.datasets.programs import Programs
-from fedcueguard.datasets.splits import SplitReport
+from fedcueguard.datasets.external.parsing import slice_site_panels
 from fedcueguard.evaluation.studies.extensions.external import ExternalModelRow, ExternalReport
 from fedcueguard.experiment.compact import (
     CrossSiteCompactSpec,
     cross_site_compact_scores,
-    donor_variant,
-    layout_data,
-    rotation_context,
 )
-from fedcueguard.experiment.screen import SenderReport
 from fedcueguard.experiment.studies.forests import (
     CrossSiteForestSpec,
     cross_site_forest_scores,
-    transfer_forest_scores,
 )
-from fedcueguard.experiment.support import measure_panels, passed_senders, rotation_support
-from fedcueguard.protocol.donor import DonorField, proxy_groups
+from fedcueguard.experiment.support import measure_panels
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
     Accounting,
@@ -42,7 +36,6 @@ from fedcueguard.types import (
     Metric,
     OperatingPoint,
     Panels,
-    Repetition,
     Rotation,
     Seed,
     Share,
@@ -57,13 +50,6 @@ class _ModelConfig:
     cycles: CycleCount
     precision: UploadPrecision
     accounting: Accounting | None
-
-
-@dataclass(frozen=True, slots=True)
-class _TransferCompact:
-    model: ExternalModelName
-    cycles: CycleCount
-    precision: UploadPrecision
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,15 +73,6 @@ class _LosoSiteData:
 
 def _or_zero(value: Share | None) -> Share:
     return Share(0.0) if value is None else value
-
-
-def _slice_panels(site: ExternalSite, indices: list[ItemCount]) -> Panels:
-    starts = np.cumsum(site.panels.lengths) - site.panels.lengths
-    slices = [
-        site.panels.windows[starts.item(idx) : starts.item(idx) + site.panels.lengths.item(idx)]
-        for idx in indices
-    ]
-    return Panels(np.vstack(slices), site.panels.lengths[indices])
 
 
 def _cue_columns(cohort: ExternalCohort, mode: CueMode) -> tuple[ColumnIndex, ...]:
@@ -224,6 +201,20 @@ def _score_loso_model(
     return measure_panels(loso.test_panel, loso.cal_panel, scores, loso.test_ben)
 
 
+def _train_panel_refs(
+    train_sites: Sequence[ExternalSite],
+) -> tuple[list[Panels], list[np.ndarray]]:
+    train_panels = [site.panels for site in train_sites]
+    ref_cap = study_config().external.reference_cap
+    ben_refs = [
+        program_means(site.panels)[
+            [i for i, bucket in enumerate(site.buckets) if bucket is TrafficBucket.BENIGN][:ref_cap]
+        ]
+        for site in train_sites
+    ]
+    return train_panels, ben_refs
+
+
 def _build_loso_site(cohort: ExternalCohort, rec_pos: ItemCount) -> _LosoSiteData:
     recipient = cohort.sites[rec_pos]
     benign_idx = [
@@ -233,21 +224,14 @@ def _build_loso_site(cohort: ExternalCohort, rec_pos: ItemCount) -> _LosoSiteDat
         ItemCount(i) for i, b in enumerate(recipient.buckets) if b is not TrafficBucket.BENIGN
     ]
     mid = max(1, len(benign_idx) // 2)
-    cal_panel = _slice_panels(recipient, benign_idx[:mid])
+    cal_panel = slice_site_panels(recipient, benign_idx[:mid])
     test_idx = sorted([*benign_idx[mid:], *attack_idx])
-    test_panel = _slice_panels(recipient, test_idx)
+    test_panel = slice_site_panels(recipient, test_idx)
     test_ben: BoolVector = np.array(
         [recipient.buckets[i] is TrafficBucket.BENIGN for i in test_idx], dtype=np.bool_
     )
     train_sites = [site for idx, site in enumerate(cohort.sites) if idx != rec_pos]
-    train_panels = [site.panels for site in train_sites]
-    ref_cap = study_config().external.reference_cap
-    ben_refs = [
-        program_means(site.panels)[
-            [i for i, bucket in enumerate(site.buckets) if bucket is TrafficBucket.BENIGN][:ref_cap]
-        ]
-        for site in train_sites
-    ]
+    train_panels, ben_refs = _train_panel_refs(train_sites)
     return _LosoSiteData(
         cohort=cohort,
         train_panels=train_panels,
@@ -261,14 +245,28 @@ def _build_loso_site(cohort: ExternalCohort, rec_pos: ItemCount) -> _LosoSiteDat
     )
 
 
-def _eval_loso_site(
-    cohort: ExternalCohort,
-    rec_pos: ItemCount,
-    store: dict[_ExternalKey, list[FitMetrics]],
-) -> None:
-    loso = _build_loso_site(cohort, rec_pos)
+def _build_ciciomt_site(cohort: ExternalCohort, cal_panel: Panels) -> _LosoSiteData:
+    test_site = cohort.sites[0]
+    train_panels, ben_refs = _train_panel_refs(cohort.sites[1:])
+    test_ben: BoolVector = np.array(
+        [bucket is TrafficBucket.BENIGN for bucket in test_site.buckets], dtype=np.bool_
+    )
+    return _LosoSiteData(
+        cohort=cohort,
+        train_panels=train_panels,
+        ben_refs=ben_refs,
+        test_panel=test_site.panels,
+        cal_panel=cal_panel,
+        all_windows=np.vstack([test_site.panels.windows, cal_panel.windows]),
+        test_ben=test_ben,
+        seed=Seed(study_config().edge.rotations[0].seed),
+        rec_arch=Architecture.X86,
+    )
+
+
+def _eval_site_data(loso: _LosoSiteData, store: dict[_ExternalKey, list[FitMetrics]]) -> None:
     for cue_mode in CueMode:
-        cols = _cue_columns(cohort, cue_mode)
+        cols = _cue_columns(loso.cohort, cue_mode)
         groups = [
             traffic_groups(extract_cue_mode(program_means(panel), bref, cue_mode, cols))
             for panel, bref in zip(loso.train_panels, loso.ben_refs, strict=True)
@@ -279,77 +277,20 @@ def _eval_loso_site(
             )
 
 
-def _eval_ciciomt_transfer(
-    programs: Programs, splits: SplitReport, screen: SenderReport, cohort: ExternalCohort
-) -> ExternalReport:
-    cal_panel = cohort.calibration
-    if cal_panel is None or not cohort.sites:
-        return ExternalReport(
-            dataset=cohort.dataset, site_count=ItemCount(len(cohort.sites)), rows=()
-        )
-    test_site = cohort.sites[0]
-    test_ben: BoolVector = np.array(
-        [bucket is TrafficBucket.BENIGN for bucket in test_site.buckets], dtype=np.bool_
-    )
-    all_windows = np.vstack([test_site.panels.windows, cal_panel.windows])
-    store: dict[_ExternalKey, list[FitMetrics]] = {}
-    compact_specs = (
-        _TransferCompact(
-            ExternalModelName.COMPACT_THREE_CYCLE_FLOAT32,
-            study_config().compact.cycles,
-            UploadPrecision.FLOAT32,
-        ),
-        _TransferCompact(
-            ExternalModelName.COMPACT_TWO_CYCLE_UINT8,
-            study_config().edge.secondary_cycles,
-            UploadPrecision.UINT8,
-        ),
-    )
-    for manifest in splits.manifests:
-        if not rotation_support(programs, manifest).supported:
-            continue
-        passed = frozenset(passed_senders(screen, manifest.rotation))
-        context = rotation_context(programs, manifest, passed)
-        field = DonorField(context.sites.views, passed, manifest.rotation)
-        proxies = proxy_groups(field, donor_variant(), context.sites.panels)
-        groups = [proxy.groups for proxy in proxies]
-        train_panels = list(context.sites.panels)
-        _ = layout_data(context, Repetition(study_config().compact.first_layout))
-        for item in compact_specs:
-            spec = CrossSiteCompactSpec(
-                manifest.rotation.seed, item.cycles, item.precision, Accounting.EXPOSURE
-            )
-            scores = cross_site_compact_scores(train_panels, groups, all_windows, spec)
-            _record_metrics(
-                store,
-                CueMode.MULTICUE_MAXZ,
-                item.model,
-                measure_panels(test_site.panels, cal_panel, scores, test_ben),
-            )
-        f_scores = transfer_forest_scores(context.sites, field, all_windows, None)
-        _record_metrics(
-            store,
-            CueMode.MULTICUE_MAXZ,
-            ExternalModelName.FOREST_FULL_DONOR,
-            measure_panels(test_site.panels, cal_panel, f_scores, test_ben),
-        )
-    return ExternalReport(
-        dataset=cohort.dataset,
-        site_count=ItemCount(len(cohort.sites)),
-        rows=_aggregate_rows(cohort.dataset, store),
-    )
-
-
 @step
-def evaluate_external(
-    programs: Programs, splits: SplitReport, screen: SenderReport, dataset: ExternalDataset
-) -> ExternalReport:
+def evaluate_external(dataset: ExternalDataset) -> ExternalReport:
     cohort = load_external_dataset(dataset)
-    if dataset is ExternalDataset.CICIOMT_2024:
-        return _eval_ciciomt_transfer(programs, splits, screen, cohort)
     store: dict[_ExternalKey, list[FitMetrics]] = {}
+    if dataset is ExternalDataset.CICIOMT_2024:
+        if cohort.calibration is not None and len(cohort.sites) > 1:
+            _eval_site_data(_build_ciciomt_site(cohort, cohort.calibration), store)
+        return ExternalReport(
+            dataset=dataset,
+            site_count=ItemCount(len(cohort.sites)),
+            rows=_aggregate_rows(dataset, store),
+        )
     for pos in range(len(cohort.sites)):
-        _eval_loso_site(cohort, ItemCount(pos), store)
+        _eval_site_data(_build_loso_site(cohort, ItemCount(pos)), store)
     return ExternalReport(
         dataset=dataset,
         site_count=ItemCount(len(cohort.sites)),

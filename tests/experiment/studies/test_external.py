@@ -28,7 +28,7 @@ def _synthetic_cohort(dataset: ExternalDataset) -> ExternalCohort:
     n_atk = 12
     win_per = 4
     buckets = tuple([TrafficBucket.BENIGN] * n_ben + [TrafficBucket.SYN_DOS] * n_atk)
-    n_sites = 1 if dataset is ExternalDataset.CICIOMT_2024 else 4
+    n_sites = study_config().external.site_count
     sites: list[ExternalSite] = []
     for _ in range(n_sites):
         ben_w = rng.uniform(0.0, 0.2, size=(n_ben * win_per, n_cols))
@@ -65,5 +65,4 @@ def test_external_study_runs_for_each_dataset(
     report = load_config(external_report_path(dataset), ExternalReport)
     assert report.dataset is dataset
     assert report.rows
-    if dataset is not ExternalDataset.CICIOMT_2024:
-        assert {row.cue for row in report.rows} == set(CueMode)
+    assert {row.cue for row in report.rows} == set(CueMode)

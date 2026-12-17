@@ -157,18 +157,6 @@ def cross_site_forest_scores(
     return np.mean(np.concatenate(replayed_parts, axis=0), axis=0, dtype=np.float64)
 
 
-@step
-def transfer_forest_scores(
-    sites: Sites, field: DonorField, scored_windows: FloatMatrix, leaves: LeafCap | None
-) -> FloatVector:
-    groups = [
-        site_target(field, SiteIndex(idx), TeachingRule.DONOR) for idx in range(len(sites.views))
-    ]
-    return cross_site_forest_scores(
-        sites.panels, groups, scored_windows, CrossSiteForestSpec(field.rotation, leaves)
-    )
-
-
 @stage
 def evaluate_forests(programs: Programs, splits: SplitReport) -> ForestReport:
     results = in_parallel(

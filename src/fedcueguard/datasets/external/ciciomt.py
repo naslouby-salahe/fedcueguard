@@ -7,7 +7,11 @@ from pathlib import Path
 import numpy as np
 
 from fedcueguard.config import study_config
-from fedcueguard.datasets.external.parsing import parse_finite_float, sanitize_episode
+from fedcueguard.datasets.external.parsing import (
+    parse_finite_float,
+    sanitize_episode,
+    slice_site_panels,
+)
 from fedcueguard.paths import ciciomt_csv_files
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
@@ -128,6 +132,44 @@ def _collect_split(split: ExternalSubdir, caps: Mapping[TrafficBucket, ItemCount
     return ExternalSite(Panels(np.vstack(episodes), lengths), tuple(buckets), None)
 
 
+def _shard_indices(
+    site: ExternalSite, cal_cut: ItemCount, count: ItemCount
+) -> tuple[list[ItemCount], ...]:
+    by_bucket: dict[TrafficBucket, list[ItemCount]] = defaultdict(list)
+    benign_seen = 0
+    for idx, bucket in enumerate(site.buckets):
+        if bucket is TrafficBucket.BENIGN and benign_seen < cal_cut:
+            benign_seen += 1
+            continue
+        by_bucket[bucket].append(ItemCount(idx))
+    rng = np.random.default_rng(study_config().calibration_curve.seed)
+    shards: tuple[list[ItemCount], ...] = tuple([] for _ in range(count))
+    pos = 0
+    for bucket in sorted(by_bucket):
+        group = by_bucket[bucket]
+        for item in rng.permutation(len(group)).flat:
+            shards[pos % count].append(group[item.item()])
+            pos += 1
+    return shards
+
+
+def _split_train_sites(
+    site: ExternalSite, count: ItemCount
+) -> tuple[Panels, tuple[ExternalSite, ...]]:
+    benign = [ItemCount(idx) for idx, b in enumerate(site.buckets) if b is TrafficBucket.BENIGN]
+    cal_cut = ItemCount(max(1, len(benign) // 2))
+    calibration = slice_site_panels(site, benign[:cal_cut])
+    shards = _shard_indices(site, cal_cut, count)
+    sites: list[ExternalSite] = []
+    for shard in shards:
+        if not shard:
+            raise DataIntegrityError("CICIoMT2024 train split produced an empty site shard")
+        ordered = sorted(shard)
+        buckets = tuple(site.buckets[idx] for idx in ordered)
+        sites.append(ExternalSite(slice_site_panels(site, ordered), buckets, None))
+    return calibration, tuple(sites)
+
+
 @step
 def build_ciciomt() -> ExternalCohort:
     rules = study_config().external
@@ -140,11 +182,17 @@ def build_ciciomt() -> ExternalCohort:
         TrafficBucket.ICMP_DOS,
         TrafficBucket.TCP_DOS,
     )
-    cal_caps = {TrafficBucket.BENIGN: ItemCount(rules.benign_cap)}
+    train_caps: dict[TrafficBucket, ItemCount] = {
+        TrafficBucket.BENIGN: ItemCount(rules.benign_cap * 2)
+    }
     test_caps: dict[TrafficBucket, ItemCount] = {TrafficBucket.BENIGN: ItemCount(rules.benign_cap)}
     for bucket in attack_buckets:
+        train_caps[bucket] = ItemCount(rules.attack_cap)
         test_caps[bucket] = ItemCount(rules.attack_cap)
-    cal_site = _collect_split(ExternalSubdir.TRAIN, cal_caps)
+    train_site = _collect_split(ExternalSubdir.TRAIN, train_caps)
+    cal_panel, train_sites = _split_train_sites(train_site, ItemCount(rules.site_count - 1))
     test_site = _collect_split(ExternalSubdir.TEST, test_caps)
     columns = tuple(study_config().contract.network_columns)
-    return ExternalCohort(ExternalDataset.CICIOMT_2024, columns, (test_site,), cal_site.panels)
+    return ExternalCohort(
+        ExternalDataset.CICIOMT_2024, columns, (test_site, *train_sites), cal_panel
+    )

@@ -112,20 +112,25 @@ From the project root, run the following with the locked environment.
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 uv run --locked pytest -n 0 --no-cov tests/evaluation/test_confirmation.py
-uv run --locked python -m zipfile -e results/studies.zip outputs/strengthen/replay
-uv run --locked python outputs/strengthen/replay/replay.py
+uv run --locked fedcueguard profiles
+uv run --locked fedcueguard generalization
+uv run --locked fedcueguard perturbations
+uv run --locked fedcueguard drift
+uv run --locked fedcueguard calibration
+uv run --locked fedcueguard external ton_iot
+uv run --locked fedcueguard external cic_iot_2023
+uv run --locked fedcueguard external ciciomt_2024
 ```
 
-The replacement analysis runner writes 117 model summaries, 144 paired contrasts and 20 support decisions under recomputed/. It leaves unknown training charges blank and estimates the C forest container from 16 tree lengths plus its header. The tests recompute all reported means and violation counts from 3,920 Arm A and 637 Arm B fit records. They verify the protocol digest, 24 paired mean contrasts, exchange counts and donor charges. Archive labels and earlier operating points are preserved for provenance. For the earlier perturbation, calibration and multicue scripts use the code and configuration at commit 86e45f3 in an isolated environment with the matching development and external inputs. Place the five archived study sources (all top-level Python files except replay.py and replicate.py) together under outputs/studies/ and run each study from that repository root. The cache helper is imported automatically. Keep their outputs separate from new runs.
+The confirmation tests recompute all reported means and violation counts directly from the frozen tables in [results/studies.zip](../results/studies.zip). They verify the protocol digest, 24 paired mean contrasts, exchange counts and donor charges. Archive labels and earlier operating points are preserved for provenance, while the promoted `fedcueguard` extension subcommands execute the profile, generalization, fault, differential-privacy perturbation, drift, finite-sample calibration, and external dataset studies directly from the installed package and write structured reports under `outputs/reports/`.
 
 ### Replication from input data
 
-The archive has two entry points. Use `replay.py` for the saved confirmation tables. Use `replicate.py` to train models, exchange messages, calibrate and score approved data again. The latter is an independent implementation of the recorded design. It imports the current package and enforces the study configuration digest. Each invocation requires a new destination. The output includes the runner hash, study fingerprint, support decisions and fit-level records. No command below opens the sealed corpus.
+Use `fedcueguard replicate` to run the split-development transfer check or evaluate an approved external cohort (`--cohort DIRECTORY` containing `programs.npz` and `windows.npz`). It runs directly from the current package, verifies input digests, and writes structured JSON under `outputs/replicate/`. No command below opens the sealed corpus.
 
 ```bash
-runner=outputs/strengthen/replay/replicate.py
-uv run --locked python "$runner" outputs/strengthen/development-run
-uv run --locked python "$runner" outputs/strengthen/transfer-run --split-development
+uv run --locked fedcueguard replicate
+uv run --locked fedcueguard replicate --cohort path/to/cohort
 ```
 
 **Development check.** The first command reproduces the full Arm B workflow on verified development data. It includes the thirteen confirmation models plus the development-only two-cycle uint16 control. Of 20 rotations, 15 met the support rule. The archive stores all 810 fits, including every layout, in development/arm_b.csv. The 45 progressive checks all agreed with full projection. The 360 fault records cover raw and screened transfer, two corruption types, one or two sites and three repeats. The first layout is fixed for this stress test. A sign reversal changes the transmitted moment after screening. Site selection rotates once per repeat. The fault CSV uses the package codes raw for unguarded and bad for screened.
@@ -151,19 +156,19 @@ Both profiles use 312.6 B mean progressive donor payload. The small profile save
 
 ## C benchmarks
 
-After extracting the archive, generate fixtures from verified development data and run all comparisons from the root.
+Generate fixtures from verified development data and run all C99 parity and RAM comparisons from the root.
 
 ```bash
-uv run --locked python outputs/strengthen/replay/edge/export_bench.py
-bash outputs/strengthen/replay/edge/edge.sh
+uv run --locked fedcueguard edge
+bash docs/edge/verify.sh
 ```
 
-The script builds both C99 references with GCC. For one compact fixture use the following commands.
+The script builds both C99 references with GCC (`-O3 -std=c99 -Wall -Wextra -Werror`) and checks all 12 fixtures under `outputs/edge/`. For one compact fixture use the following commands.
 
 ```bash
-gcc -O3 -std=c99 -Wall -Wextra -Wpedantic docs/edge/compact_bench.c -o outputs/strengthen/compact -lm
-a=outputs/strengthen/c_bench/artifacts
-outputs/strengthen/compact "$a/compact_2c_s41_mips.bin" 2 "$a/windows_s41_mips.bin" "$a/compact_2c_s41_mips.ref"
+gcc -O3 -std=c99 -Wall -Wextra -Wpedantic docs/edge/compact_bench.c -o /tmp/compact_bench -lm
+a=outputs/edge
+/tmp/compact_bench "$a/compact_2c_s41_mips.bin" 2 "$a/windows_s41_mips.bin" "$a/compact_2c_s41_mips.ref"
 ```
 
 The forest command takes model, windows and reference paths without a cycle argument. Supply matching trusted fixtures on little-endian hosts. Windows begin with two uint32 counts (windows, columns), followed by row-major float32 features. The reference contains one float64 score per window. Use the producer's cycle count. The threshold is embedded. A release that abstains requires the caller to honor abstention.

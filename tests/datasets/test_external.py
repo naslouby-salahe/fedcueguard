@@ -138,14 +138,16 @@ def test_load_ciciot_and_ciciomt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 
     ciciomt_cols = ["Duration" if col == "Time_To_Live" else col for col in cols]
     train_ben = tmp_path / "iomt" / "train" / "Benign_train.pcap.csv"
+    train_atk = tmp_path / "iomt" / "train" / "MQTT-DDoS_train.pcap.csv"
     test_ben = tmp_path / "iomt" / "test" / "Benign_test.pcap.csv"
     test_atk = tmp_path / "iomt" / "test" / "MQTT-DDoS_test.pcap.csv"
-    _write_csv(train_ben, ciciomt_cols, [[0.1] * len(cols) for _ in range(16)])
+    _write_csv(train_ben, ciciomt_cols, [[0.1] * len(cols) for _ in range(8 * 16)])
+    _write_csv(train_atk, ciciomt_cols, [[1.0] * len(cols) for _ in range(6 * 16)])
     _write_csv(test_ben, ciciomt_cols, [[0.1] * len(cols) for _ in range(16)])
     _write_csv(test_atk, ciciomt_cols, [[1.0] * len(cols) for _ in range(16)])
 
     def _iomt_files(split: ExternalSubdir) -> tuple[Path, ...]:
-        return (train_ben,) if split is ExternalSubdir.TRAIN else (test_ben, test_atk)
+        return (train_ben, train_atk) if split is ExternalSubdir.TRAIN else (test_ben, test_atk)
 
     def _ext_cache(dataset: ExternalDataset) -> Path:
         return tmp_path / "cache" / f"{dataset}.npz"
@@ -158,4 +160,4 @@ def test_load_ciciot_and_ciciomt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert len(ciciot.sites) == 4
     ciciomt = load_external_dataset(ExternalDataset.CICIOMT_2024)
     assert ciciomt.calibration is not None
-    assert len(ciciomt.sites) == 1
+    assert len(ciciomt.sites) == study_config().external.site_count

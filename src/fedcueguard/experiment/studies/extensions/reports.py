@@ -81,7 +81,7 @@ def build_extension_report(
             )
         case ExtensionStudy.EXTERNAL:
             chosen = ExternalDataset.TON_IOT if target.dataset is None else target.dataset
-            report = evaluate_external(programs, splits, screen_senders(programs, splits), chosen)
+            report = evaluate_external(chosen)
             output = ExtensionOutput(
                 external_report_path(chosen),
                 report,

@@ -5,7 +5,16 @@ from collections.abc import Sequence
 import numpy as np
 
 from fedcueguard.config import study_config
-from fedcueguard.types import CsvToken, EpisodeIndex, EpisodeSeconds, FloatMatrix, Measurement
+from fedcueguard.types import (
+    CsvToken,
+    EpisodeIndex,
+    EpisodeSeconds,
+    ExternalSite,
+    FloatMatrix,
+    ItemCount,
+    Measurement,
+    Panels,
+)
 
 _NUMERIC_PATTERN = re.compile(r"^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$")
 
@@ -35,3 +44,12 @@ def sanitize_episode(rows: Sequence[Sequence[Measurement]]) -> FloatMatrix:
     limit = study_config().external.max_window_value
     raw = np.nan_to_num(np.asarray(rows, dtype=np.float64), nan=0.0, posinf=limit, neginf=-limit)
     return raw.astype(np.float32).astype(np.float64)
+
+
+def slice_site_panels(site: ExternalSite, indices: Sequence[ItemCount]) -> Panels:
+    starts = np.cumsum(site.panels.lengths) - site.panels.lengths
+    slices = [
+        site.panels.windows[starts.item(idx) : starts.item(idx) + site.panels.lengths.item(idx)]
+        for idx in indices
+    ]
+    return Panels(np.vstack(slices), site.panels.lengths[list(indices)])
