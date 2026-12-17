@@ -21,6 +21,7 @@ from fedcueguard.types import (
     ComparisonRule,
     ConfigurationError,
     CosineCount,
+    CueMode,
     CycleCount,
     DatasetName,
     DirectoryName,
@@ -46,6 +47,8 @@ from fedcueguard.types import (
     PlaneCount,
     Pooling,
     PreparedTable,
+    PrivacyDelta,
+    PrivacyEpsilon,
     RepeatCount,
     Repetition,
     RestartCount,
@@ -122,8 +125,22 @@ class SplitRules(FrozenRecord):
 
 
 class CueRules(FrozenRecord):
+    mode: CueMode
     column: ColumnIndex
+    columns: Annotated[tuple[ColumnIndex, ...], MinLen(1)]
     spread_floor: SpreadFloor
+    deviation_floor: ScaleFloor
+    z_clip: ClipLimit
+
+
+class PrivacyRules(FrozenRecord):
+    moment_epsilon: PrivacyEpsilon
+    upload_epsilon: PrivacyEpsilon
+    delta: PrivacyDelta
+    cue_clip: ClipLimit
+    host_l2_clip: ClipLimit
+    denoise_uploads: Switch
+    stream: Seed
 
 
 class PermutationRules(FrozenRecord):
@@ -238,6 +255,18 @@ class EvaluationRules(FrozenRecord):
 class CalibrationRules(FrozenRecord):
     alert_rate: Annotated[Share, Gt(0), Lt(1)]
     excess_probability: Annotated[Share, Gt(0), Lt(1)]
+    deduplicate_components: Switch
+    pool_peer_maxima: Switch
+    aci_step: Share
+    aci_window: Annotated[ItemCount, Gt(0)]
+    aci_min_rate: Annotated[Share, Gt(0), Lt(1)]
+    aci_max_rate: Annotated[Share, Gt(0), Lt(1)]
+
+    @model_validator(mode="after")
+    def ordered_adaptive_rates(self) -> Self:
+        if self.aci_min_rate >= self.aci_max_rate:
+            raise ValueError("aci_min_rate must be below aci_max_rate")
+        return self
 
 
 class ProtocolRules(FrozenRecord):
@@ -271,6 +300,7 @@ class StudyConfig(FrozenRecord):
     contract: DataContract
     split: SplitRules
     cue: CueRules
+    privacy: PrivacyRules
     sender: PermutationRules
     receiver: PermutationRules
     teacher: TeacherRules

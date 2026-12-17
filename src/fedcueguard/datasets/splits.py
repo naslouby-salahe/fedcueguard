@@ -164,6 +164,22 @@ def _compute_splits(programs: Programs) -> SplitReport:
     return SplitReport(components=ItemCount(len(groups)), manifests=tuple(manifests))
 
 
+@step
+def deduplicate_runs(programs: Programs, names: tuple[ProgramHash, ...]) -> tuple[ProgramHash, ...]:
+    groups = build_components(programs)
+    owner = {
+        programs.hashes[member]: index for index, group in enumerate(groups) for member in group
+    }
+    seen: set[ItemCount] = set()
+    kept: list[ProgramHash] = []
+    for name in names:
+        component = ItemCount(owner[name])
+        if component not in seen:
+            seen.add(component)
+            kept.append(name)
+    return tuple(kept)
+
+
 @stage
 def reproduce_splits(programs: Programs) -> SplitReport:
     config = study_config()

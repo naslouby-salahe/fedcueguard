@@ -1,4 +1,6 @@
 import math
+from collections.abc import Sequence
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -11,8 +13,16 @@ from fedcueguard.types import (
     OperatingPoint,
     ScoreValue,
     Share,
+    Switch,
     Thresholds,
+    Verdict,
 )
+
+
+@dataclass(frozen=True, slots=True)
+class AdaptiveState:
+    alpha: Share
+    buffer: tuple[ScoreValue, ...]
 
 
 @step
@@ -39,11 +49,55 @@ def calibration_threshold(maxima: FloatVector, point: OperatingPoint) -> ScoreVa
     return ScoreValue(np.sort(maxima)[rank - 1 : rank].item())
 
 
-@step
-def calibration_thresholds(scores: FloatVector, lengths: IntVector) -> Thresholds:
-    maxima = np.maximum.reduceat(scores, np.cumsum(lengths) - lengths)
+def run_maxima(scores: FloatVector, lengths: IntVector) -> FloatVector:
+    return np.maximum.reduceat(scores, np.cumsum(lengths) - lengths)
+
+
+def _thresholds(maxima: FloatVector) -> Thresholds:
     points = (OperatingPoint.MARGINAL, OperatingPoint.POPULATION_TAIL)
     return {point: calibration_threshold(maxima, point) for point in points}
+
+
+@step
+def calibration_thresholds(scores: FloatVector, lengths: IntVector) -> Thresholds:
+    return _thresholds(run_maxima(scores, lengths))
+
+
+@step
+def pooled_calibration_thresholds(
+    local_maxima: FloatVector, peer_maxima: Sequence[FloatVector]
+) -> Thresholds:
+    rules = study_config().calibration
+    sources = (
+        [local_maxima, *peer_maxima] if rules.pool_peer_maxima and peer_maxima else [local_maxima]
+    )
+    return _thresholds(np.concatenate(sources))
+
+
+def aci_threshold(state: AdaptiveState) -> ScoreValue:
+    return ScoreValue(
+        np.quantile(np.asarray(state.buffer, dtype=np.float64), 1 - state.alpha).item()
+    )
+
+
+def aci_step(state: AdaptiveState, score: ScoreValue, alerted: Switch) -> AdaptiveState:
+    rules = study_config().calibration
+    next_alpha = state.alpha + rules.aci_step * (rules.alert_rate - alerted)
+    bounded = Share(min(rules.aci_max_rate, max(rules.aci_min_rate, next_alpha)))
+    return AdaptiveState(bounded, (*state.buffer, score)[-rules.aci_window :])
+
+
+@step
+def adaptive_verdicts(scores: FloatVector, initial: ScoreValue) -> tuple[Verdict, ...]:
+    state = AdaptiveState(study_config().calibration.alert_rate, (initial,))
+    verdicts: list[Verdict] = []
+    for index in range(len(scores)):
+        threshold = aci_threshold(state)
+        score = ScoreValue(scores.item(index))
+        alerted = Switch(score > threshold)
+        verdicts.append(Verdict.ALERT if alerted else Verdict.CLEAR)
+        state = aci_step(state, score, alerted)
+    return tuple(verdicts)
 
 
 @step

@@ -5,14 +5,16 @@ from fedcueguard.config import (
     DataContract,
     DevelopmentTables,
     PermutationRules,
+    PrivacyRules,
     TeacherRules,
     study_config,
 )
-from fedcueguard.core.moments import fixed_point_moment
+from fedcueguard.core.moments import private_moment
 from fedcueguard.core.receiver import ReceiverResult, receive
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
 from fedcueguard.experiment.screen import SenderReport
+from fedcueguard.experiment.support import site_cue
 from fedcueguard.runtime.logs import emit, stage
 from fedcueguard.runtime.reuse import code_fingerprint, fingerprint, reuse
 from fedcueguard.types import (
@@ -50,6 +52,7 @@ class _TeachInputs(FrozenRecord):
     tables: DevelopmentTables
     contract: DataContract
     cue: CueRules
+    privacy: PrivacyRules
     receiver: PermutationRules
     teacher: TeacherRules
 
@@ -60,7 +63,11 @@ def _teach_rotation(
     trained = [lab for lab in Architecture if lab is not manifest.rotation.recipient]
     members = {lab: programs.rows_of(manifest.roles[lab]) for lab in trained}
     moments = {
-        lab: fixed_point_moment(programs.cues[members[lab]], programs.hosts[members[lab]])
+        lab: private_moment(
+            site_cue(programs, members[lab]),
+            programs.hosts[members[lab]],
+            RotationLab(rotation=manifest.rotation, lab=lab),
+        )
         for lab in trained
         if RotationLab(rotation=manifest.rotation, lab=lab) in passed
     }
@@ -69,7 +76,7 @@ def _teach_rotation(
         provider = RotationLab(rotation=manifest.rotation, lab=lab)
         peers = tuple(peer for peer in moments if peer is not lab)
         outcome = receive(
-            programs.cues[members[lab]],
+            site_cue(programs, members[lab]),
             programs.hosts[members[lab]],
             [moments[peer] for peer in peers],
             provider,
@@ -109,6 +116,7 @@ def teach_providers(
         tables=config.tables,
         contract=config.contract,
         cue=config.cue,
+        privacy=config.privacy,
         receiver=config.receiver,
         teacher=config.teacher,
     )

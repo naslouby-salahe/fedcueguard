@@ -6,15 +6,16 @@ from fedcueguard.config import (
     CueRules,
     DataContract,
     DevelopmentTables,
+    PrivacyRules,
     ProtocolRules,
     TeacherRules,
     study_config,
 )
-from fedcueguard.core.moments import fixed_point_moment
+from fedcueguard.core.moments import private_moment
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
 from fedcueguard.evaluation.communication import ExchangeReport, FitExchange, summarize_exchanges
-from fedcueguard.experiment.support import rotation_support
+from fedcueguard.experiment.support import rotation_support, site_cue
 from fedcueguard.experiment.teach import ProviderTeaching, TeachingReport
 from fedcueguard.protocol.session import midpoint_exchange, progressive_exchange
 from fedcueguard.runtime.logs import emit, stage
@@ -32,6 +33,7 @@ from fedcueguard.types import (
     LogField,
     LogLevel,
     OperationName,
+    RotationLab,
     SciencePackage,
     Switch,
 )
@@ -42,6 +44,7 @@ class _ExchangeInputs(FrozenRecord):
     tables: DevelopmentTables
     contract: DataContract
     cue: CueRules
+    privacy: PrivacyRules
     teacher: TeacherRules
     protocol: ProtocolRules
     support_minimum: ItemCount
@@ -59,7 +62,11 @@ def _exchange(
         if lab is not provider.rotation.recipient
     }
     moments = {
-        peer: fixed_point_moment(programs.cues[members[peer]], programs.hosts[members[peer]])
+        peer: private_moment(
+            site_cue(programs, members[peer]),
+            programs.hosts[members[peer]],
+            RotationLab(rotation=manifest.rotation, lab=peer),
+        )
         for peer in teaching.peers
     }
     hosts = programs.hosts[members[provider.lab]]
@@ -109,6 +116,7 @@ def _cached_exchange(
         tables=config.tables,
         contract=config.contract,
         cue=config.cue,
+        privacy=config.privacy,
         teacher=config.teacher,
         protocol=config.protocol,
         support_minimum=ItemCount(config.evaluation.support_minimum),

@@ -18,7 +18,7 @@ from fedcueguard.experiment.compact import (
     rotation_context,
 )
 from fedcueguard.experiment.screen import screen_senders
-from fedcueguard.experiment.support import HeldOut
+from fedcueguard.experiment.support import HeldOut, site_cue
 from fedcueguard.paths import compact_report_path
 from fedcueguard.protocol.donor import Proxy
 from fedcueguard.types import (
@@ -185,3 +185,33 @@ def test_panel_layout_tracks_calibration_explicitly_without_tail_slicing(
     adapted = fit_proxies(context, full_data, groups, Accounting.EXPOSURE)
     np.testing.assert_array_equal(unadapted.scores, baseline.scores)
     assert not np.array_equal(adapted.scores, baseline.scores)
+
+
+def test_privacy_dedup_and_peer_pooling_integrate_cleanly_in_compact_and_release(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    context, data, groups = _adaptation_setup(monkeypatch)
+    baseline = fit_proxies(context, data, groups, Accounting.EXPOSURE)
+
+    path = study_config_path()
+    text = path.read_text()
+    text = text.replace("upload_epsilon: 0.0", "upload_epsilon: 4.0")
+    text = text.replace("pool_peer_maxima: 0", "pool_peer_maxima: 1")
+    text = text.replace("deduplicate_components: 0", "deduplicate_components: 1")
+    _ = path.write_text(text)
+    reload_configuration()
+
+    private_fit = fit_proxies(context, data, groups, Accounting.EXPOSURE)
+    assert not np.array_equal(private_fit.scores, baseline.scores)
+    programs = load_programs()
+    splits = reproduce_splits(programs)
+    screen = screen_senders(programs, splits)
+    released = release_detector(programs, splits.manifests[0], screen, Repetition(5))
+    assert released.calibration_runs > 0
+
+    rows = programs.rows_of(splits.manifests[0].roles[Architecture.MIPS])
+    np.testing.assert_array_equal(site_cue(programs, rows), programs.cues[rows])
+    _ = path.write_text(text.replace("mode: single_column", "mode: benign_deviation"))
+    reload_configuration()
+    deviations = site_cue(programs, rows)
+    assert deviations.shape == (len(rows),)

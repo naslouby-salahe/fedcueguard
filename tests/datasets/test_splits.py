@@ -6,7 +6,12 @@ from typer.testing import CliRunner
 
 from fedcueguard.cli import app
 from fedcueguard.datasets.programs import Programs, assemble, load_programs
-from fedcueguard.datasets.splits import build_components, manifest_digest, split_programs
+from fedcueguard.datasets.splits import (
+    build_components,
+    deduplicate_runs,
+    manifest_digest,
+    split_programs,
+)
 from fedcueguard.paths import split_report_path
 from fedcueguard.types import (
     Architecture,
@@ -138,3 +143,11 @@ def _at_angles(degrees: list[int]) -> Programs:
 def test_a_chain_of_near_duplicates_is_one_component_in_first_member_order() -> None:
     programs = _at_angles([30, 0, 90, 48, 12, 54, 6, 36, 18, 42, 24, 84])
     assert build_components(programs) == ((0, 1, 3, 4, 5, 6, 7, 8, 9, 10), (2, 11))
+
+
+def test_deduplicate_runs_keeps_first_representative_per_component() -> None:
+    programs = _at_angles([30, 0, 90, 48, 12, 54, 6, 36, 18, 42, 24, 84])
+    kept = deduplicate_runs(programs, programs.hashes)
+    assert kept == (programs.hashes[0], programs.hashes[2])
+    distinct = deduplicate_runs(programs, (programs.hashes[0], programs.hashes[2]))
+    assert distinct == (programs.hashes[0], programs.hashes[2])

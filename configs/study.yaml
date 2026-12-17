@@ -64,8 +64,20 @@ contract:
     - Number
     - Variance
 cue:
+  mode: single_column
   column: 5
+  columns: [3, 5, 12, 23, 26, 22, 15, 25, 35, 36]
   spread_floor: 1.0e-14
+  deviation_floor: 0.05
+  z_clip: 10.0
+privacy:
+  moment_epsilon: 0.0
+  upload_epsilon: 0.0
+  delta: 1.0e-5
+  cue_clip: 3.0
+  host_l2_clip: 8.0
+  denoise_uploads: 0
+  stream: 1103
 sender:
   permutations: 1000
   passing_rows: 25
@@ -156,6 +168,12 @@ evaluation:
 calibration:
   alert_rate: 0.05
   excess_probability: 0.05
+  deduplicate_components: 0
+  pool_peer_maxima: 0
+  aci_step: 0.0
+  aci_window: 120
+  aci_min_rate: 0.001
+  aci_max_rate: 0.25
 protocol:
   initial_planes: 4
   short_planes: 8

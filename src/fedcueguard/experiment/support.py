@@ -1,31 +1,50 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import NDArray
 
 from fedcueguard.config import study_config
-from fedcueguard.core.moments import fixed_point_moment
+from fedcueguard.core.cue import extract_cue
+from fedcueguard.core.moments import UploadCounts, private_moment, privatize_upload
 from fedcueguard.datasets.programs import Programs
-from fedcueguard.datasets.splits import SplitManifest
+from fedcueguard.datasets.splits import SplitManifest, deduplicate_runs
 from fedcueguard.evaluation.metrics import fit_metrics
 from fedcueguard.experiment.screen import SenderReport
-from fedcueguard.learning.calibration import calibration_thresholds
+from fedcueguard.learning.calibration import pooled_calibration_thresholds, run_maxima
+from fedcueguard.learning.ferns import (
+    Coverage,
+    Quantized,
+    cell_ids,
+    histogram,
+    project,
+    score_windows,
+    window_histogram,
+)
+from fedcueguard.protocol.detector import encode_upload
 from fedcueguard.protocol.donor import SiteView
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
+    Accounting,
     Architecture,
     BoolVector,
+    CueMode,
     FitMetrics,
     FloatMatrix,
     FloatVector,
     FrozenRecord,
+    IntMatrix,
     IntVector,
     ItemCount,
+    Membership,
     Panels,
     PermutationStatus,
     Rotation,
+    RotationLab,
     SplitRole,
     Switch,
     Thresholds,
+    UploadBytes,
 )
 
 
@@ -79,17 +98,34 @@ class HeldOut:
 
 
 @step
+def site_cue(programs: Programs, rows: NDArray[np.intp]) -> FloatVector:
+    if study_config().cue.mode is CueMode.SINGLE_COLUMN:
+        return programs.cues[rows]
+    benign = np.array(
+        [index for index in rows.flat if programs.hashes[index] in programs.benign],
+        dtype=np.intp,
+    )
+    reference = programs.mean_windows_of(benign if benign.size else rows)
+    return extract_cue(programs.mean_windows_of(rows), reference)
+
+
+@step
 def training_sites(programs: Programs, manifest: SplitManifest) -> Sites:
     labs = [lab for lab in Architecture if lab is not manifest.rotation.recipient]
     rows = [programs.rows_of(manifest.roles[lab]) for lab in labs]
+    cues = [site_cue(programs, found) for found in rows]
     views = tuple(
         SiteView(
             lab,
-            programs.cues[found],
+            cue,
             programs.hosts[found],
-            fixed_point_moment(programs.cues[found], programs.hosts[found]),
+            private_moment(
+                cue,
+                programs.hosts[found],
+                RotationLab(rotation=manifest.rotation, lab=lab),
+            ),
         )
-        for lab, found in zip(labs, rows, strict=True)
+        for lab, found, cue in zip(labs, rows, cues, strict=True)
     )
     return Sites(
         views,
@@ -98,22 +134,68 @@ def training_sites(programs: Programs, manifest: SplitManifest) -> Sites:
 
 
 @step
+def calibration_panels(programs: Programs, manifest: SplitManifest) -> Panels:
+    names = manifest.roles[SplitRole.CALIBRATION]
+    if study_config().calibration.deduplicate_components:
+        names = deduplicate_runs(programs, names)
+    return programs.panels_of(programs.rows_of(names))
+
+
+@step
 def held_out(programs: Programs, manifest: SplitManifest) -> HeldOut:
     test = programs.rows_of(manifest.roles[SplitRole.TEST])
-    calibration = programs.rows_of(manifest.roles[SplitRole.CALIBRATION])
-    windows = np.concatenate(
-        [programs.panels_of(test).windows, programs.panels_of(calibration).windows]
-    )
+    calibration = calibration_panels(programs, manifest)
+    windows = np.concatenate([programs.panels_of(test).windows, calibration.windows])
     return HeldOut(
         windows,
         programs.lengths[test],
-        programs.lengths[calibration],
+        calibration.lengths,
         benign_test_runs(programs, manifest),
     )
 
 
 @step
-def measure(held: HeldOut, scores: FloatVector) -> tuple[FitMetrics, Thresholds]:
+def site_upload(
+    coverage: Coverage, groups: FloatVector, accounting: Accounting, provider: RotationLab
+) -> UploadBytes:
+    summarize = window_histogram if accounting is Accounting.WINDOW else histogram
+    summary = summarize(coverage, groups)
+    positive = ItemCount(np.greater(groups, Membership.UNDECIDED).sum(dtype=np.int64).item())
+    negative = ItemCount(groups.size - positive)
+    cap = ItemCount(
+        1 if accounting is Accounting.WINDOW else study_config().contract.windows_per_program
+    )
+    counts = UploadCounts(
+        positive=positive,
+        negative=negative,
+        groups=ItemCount(coverage.cells >> study_config().compact.cell_bits),
+        window_cap=cap,
+    )
+    return encode_upload(privatize_upload(summary, counts, provider))
+
+
+@step
+def peer_benign_maxima(
+    panels: Sequence[Panels], groups: Sequence[FloatVector], layout: IntMatrix, levels: Quantized
+) -> tuple[FloatVector, ...]:
+    if not study_config().calibration.pool_peer_maxima:
+        return ()
+    weights = levels.values()
+    collected: list[FloatVector] = []
+    for panel, found in zip(panels, groups, strict=True):
+        benign = found < Membership.UNDECIDED
+        if np.any(benign):
+            scores = score_windows(cell_ids(project(panel.windows, layout)), weights)
+            collected.append(run_maxima(scores, panel.lengths)[benign])
+    return tuple(collected)
+
+
+@step
+def measure(
+    held: HeldOut, scores: FloatVector, peer_maxima: Sequence[FloatVector] = ()
+) -> tuple[FitMetrics, Thresholds]:
     cut = held.lengths.sum(dtype=np.int64).item()
-    thresholds = calibration_thresholds(scores[cut:], held.calibration)
+    thresholds = pooled_calibration_thresholds(
+        run_maxima(scores[cut:], held.calibration), peer_maxima
+    )
     return fit_metrics(scores[:cut], held.lengths, held.benign, thresholds), thresholds

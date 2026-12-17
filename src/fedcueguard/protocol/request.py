@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from fedcueguard.config import study_config
+from fedcueguard.learning.calibration import adaptive_verdicts
 from fedcueguard.protocol.detector import Detector, detector_scores
 from fedcueguard.protocol.release import ReleaseManifest, schema_digest
 from fedcueguard.runtime.logs import step
@@ -73,9 +74,12 @@ def predict(detector: Detector, request: Request) -> Predictions:
     if np.max(detector.layout) >= len(request.windows.T):
         raise ProtocolError("The detector reads columns that the request does not have")
     scores = detector_scores(detector, np.asarray(request.windows, dtype=np.float64))
-    verdicts = tuple(
-        _verdict(ScoreValue(scores.item(index)), detector) for index in range(len(scores))
-    )
+    if detector.threshold is not None and study_config().calibration.aci_step > 0:
+        verdicts = adaptive_verdicts(scores, detector.threshold)
+    else:
+        verdicts = tuple(
+            _verdict(ScoreValue(scores.item(index)), detector) for index in range(len(scores))
+        )
     return Predictions(scores, verdicts)
 
 

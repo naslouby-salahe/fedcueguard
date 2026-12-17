@@ -170,7 +170,23 @@ def settings(
 ) -> dict[str, object]:
     return {
         "contract": {**contract(programs), **(changes or {})},
-        "cue": {"column": 0, "spread_floor": 1e-14},
+        "cue": {
+            "mode": "single_column",
+            "column": 0,
+            "columns": [0],
+            "spread_floor": 1e-14,
+            "deviation_floor": 0.05,
+            "z_clip": 10.0,
+        },
+        "privacy": {
+            "moment_epsilon": 0.0,
+            "upload_epsilon": 0.0,
+            "delta": 1e-5,
+            "cue_clip": 3.0,
+            "host_l2_clip": 8.0,
+            "denoise_uploads": 0,
+            "stream": 1103,
+        },
         "sender": {
             "permutations": 1000,
             "passing_rows": 25,
@@ -250,7 +266,16 @@ def settings(
             "indicator_quantiles": [0.25, 0.5, 0.75],
             "paired_tolerance": 1e-11,
         },
-        "calibration": {"alert_rate": 0.05, "excess_probability": 0.05},
+        "calibration": {
+            "alert_rate": 0.05,
+            "excess_probability": 0.05,
+            "deduplicate_components": 0,
+            "pool_peer_maxima": 0,
+            "aci_step": 0.0,
+            "aci_window": 120,
+            "aci_min_rate": 0.001,
+            "aci_max_rate": 0.25,
+        },
         "protocol": {"initial_planes": 4, "short_planes": 8, "refinement_limit": 20000},
         "compact": {
             "cell_bits": 6,

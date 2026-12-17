@@ -318,6 +318,32 @@ class PairLimit(NonNegativeInt):
     pass
 
 
+class PrivacyEpsilon(NonNegativeFloat):
+    pass
+
+
+class PrivacyDelta(PositiveFloat):
+    highest: ClassVar[float] = 1
+
+
+class NoiseScale(NonNegativeFloat):
+    pass
+
+
+class L2Sensitivity(NonNegativeFloat):
+    pass
+
+
+class PrivacyConstant(float, Enum):
+    GAUSSIAN_NUMERATOR = 1.25
+
+
+class CueMode(StrEnum):
+    SINGLE_COLUMN = "single_column"
+    BENIGN_DEVIATION = "benign_deviation"
+    MULTICUE_MAXZ = "multicue_maxz"
+
+
 class MeanBytes(NonNegativeFloat):
     pass
 

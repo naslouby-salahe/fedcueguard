@@ -192,6 +192,8 @@ def test_panels_hold_each_programs_own_windows_in_the_order_asked() -> None:
         ("evaluation", {"false_alert_rate": 1}),
         ("calibration", {"alert_rate": 0}),
         ("calibration", {"excess_probability": 1}),
+        ("calibration", {"aci_min_rate": 0.5}),
+        ("privacy", {"delta": 1.5}),
         ("faults", {"corrupted": [4]}),
         ("faults", {"repetitions": 0}),
         ("enrichment", {"positives": [10]}),

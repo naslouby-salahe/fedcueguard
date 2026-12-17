@@ -5,12 +5,14 @@ from functools import partial
 import numpy as np
 
 from fedcueguard.config import (
+    CalibrationRules,
     CompactRules,
     CueRules,
     DataContract,
     DevelopmentTables,
     ForestRules,
     PermutationRules,
+    PrivacyRules,
     TeacherRules,
     study_config,
 )
@@ -27,13 +29,16 @@ from fedcueguard.experiment.screen import SenderReport
 from fedcueguard.experiment.support import (
     HeldOut,
     Sites,
+    calibration_panels,
     held_out,
     measure,
     passed_senders,
+    peer_benign_maxima,
     rotation_support,
+    site_upload,
     training_sites,
 )
-from fedcueguard.learning.calibration import calibration_thresholds
+from fedcueguard.learning.calibration import pooled_calibration_thresholds, run_maxima
 from fedcueguard.learning.ferns import (
     Coverage,
     active_columns,
@@ -41,12 +46,10 @@ from fedcueguard.learning.ferns import (
     cell_ids,
     cyclic_layout,
     evidence_weights,
-    histogram,
     project,
     quantize,
     run_cells,
     score_windows,
-    window_histogram,
 )
 from fedcueguard.protocol.detector import (
     Detector,
@@ -54,7 +57,6 @@ from fedcueguard.protocol.detector import (
     decode_detector,
     detector_scores,
     encode_detector,
-    encode_upload,
 )
 from fedcueguard.protocol.donor import DonorField, Proxy, proxy_groups
 from fedcueguard.runtime.logs import emit, stage, step
@@ -82,9 +84,9 @@ from fedcueguard.types import (
     Panels,
     Repetition,
     Rotation,
+    RotationLab,
     SciencePackage,
     Seed,
-    SplitRole,
 )
 
 
@@ -98,6 +100,8 @@ class _CompactInputs(FrozenRecord):
     teacher: TeacherRules
     forest: ForestRules
     compact: CompactRules
+    calibration: CalibrationRules
+    privacy: PrivacyRules
     support_minimum: ItemCount
     manifest: FileDigest
     passed: tuple[Architecture, ...]
@@ -172,19 +176,29 @@ def _weights(pooled: FloatMatrix, calibration: Coverage | None) -> FloatVector:
     return evidence_weights(_adapted(pooled, calibration))
 
 
+@dataclass(frozen=True, slots=True)
+class _UploadSpec:
+    rotation: Rotation
+    sites: Sites
+    accounting: Accounting
+
+
 def _evidence(
-    data: LayoutData, groups: Sequence[FloatVector], accounting: Accounting
+    data: LayoutData, groups: Sequence[FloatVector], spec: _UploadSpec
 ) -> tuple[FloatVector, ByteCount]:
-    summarize = window_histogram if accounting is Accounting.WINDOW else histogram
+    providers = [
+        RotationLab(rotation=spec.rotation, lab=spec.sites.views[index].lab)
+        for index in range(len(data.coverage))
+    ]
     uploads = [
-        encode_upload(summarize(coverage, found))
-        for coverage, found in zip(data.coverage, groups, strict=True)
+        site_upload(coverage, found, spec.accounting, provider)
+        for coverage, found, provider in zip(data.coverage, groups, providers, strict=True)
     ]
     cells = data.coverage[0].cells
     cost = ByteCount(sum(len(upload) for upload in uploads))
     if all(np.ptp(found) == 0 for found in groups):
         return np.zeros(cells), cost
-    if accounting is Accounting.VOTE:
+    if spec.accounting is Accounting.VOTE:
         votes = [
             _weights(aggregate_uploads([upload], cells), data.calibration) for upload in uploads
         ]
@@ -202,10 +216,14 @@ def _verified(detector: Detector, held: HeldOut | Panels, scores: FloatVector) -
 def fit_proxies(
     context: CompactContext, data: LayoutData, proxies: tuple[Proxy, ...], accounting: Accounting
 ) -> Fitted:
-    weights, upload = _evidence(data, [proxy.groups for proxy in proxies], accounting)
+    groups = [proxy.groups for proxy in proxies]
+    weights, upload = _evidence(
+        data, groups, _UploadSpec(context.rotation, context.sites, accounting)
+    )
     levels = quantize(weights)
     scores = score_windows(data.scored, levels.values())
-    metrics, thresholds = measure(context.held, scores)
+    peers = peer_benign_maxima(context.sites.panels, groups, data.layout, levels)
+    metrics, thresholds = measure(context.held, scores, peers)
     detector = Detector(data.layout, levels, thresholds[OperatingPoint.MARGINAL])
     fit = LayoutFit(
         metrics=metrics,
@@ -284,6 +302,8 @@ def _cached_rotation(
         teacher=config.teacher,
         forest=config.forest,
         compact=config.compact,
+        calibration=config.calibration,
+        privacy=config.privacy,
         support_minimum=ItemCount(config.evaluation.support_minimum),
         manifest=fingerprint(manifest),
         passed=passed,
@@ -307,12 +327,14 @@ def release_detector(
     field = DonorField(sites.views, passed, manifest.rotation)
     variant = study_config().compact.released
     proxies = proxy_groups(field, variant, sites.panels)
-    calibration = programs.panels_of(programs.rows_of(manifest.roles[SplitRole.CALIBRATION]))
+    calibration = calibration_panels(programs, manifest)
     data = panel_layout(sites.panels, calibration, manifest.rotation.seed, layout)
-    weights, _ = _evidence(data, [proxy.groups for proxy in proxies], variant.accounting)
+    groups = [proxy.groups for proxy in proxies]
+    weights, _ = _evidence(data, groups, _UploadSpec(manifest.rotation, sites, variant.accounting))
     levels = quantize(weights)
     scores = score_windows(data.scored, levels.values())
-    thresholds = calibration_thresholds(scores, calibration.lengths)
+    peers = peer_benign_maxima(sites.panels, groups, data.layout, levels)
+    thresholds = pooled_calibration_thresholds(run_maxima(scores, calibration.lengths), peers)
     detector = Detector(data.layout, levels, thresholds[OperatingPoint.MARGINAL])
     _verified(detector, calibration, scores)
     return Released(detector, ItemCount(len(calibration.lengths)))
