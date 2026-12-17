@@ -1,4 +1,4 @@
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from functools import partial
 
 import numpy as np
@@ -88,7 +88,9 @@ def corrupted_view(view: SiteView, rotation: Rotation, repetition: Repetition) -
         repetition,
     ]
     hosts = np.random.default_rng(stream).permutation(view.hosts)
-    return replace(view, hosts=hosts, moment=fixed_point_moment(view.cue, hosts))
+    return SiteView(
+        lab=view.lab, cue=view.cue, hosts=hosts, moment=fixed_point_moment(view.cue, hosts)
+    )
 
 
 def _scenarios(sites: ItemCount) -> list[_Scenario]:

@@ -60,8 +60,10 @@ def test_a_mask_of_167_coordinates_takes_21_bytes_and_a_plane_one_bit_per_nonzer
 @pytest.mark.parametrize("mask", [MaskBytes(b"\0" * 20), MaskBytes(b"\0" * 20 + b"\1")])
 def test_a_mask_of_the_wrong_size_or_with_padding_bits_is_refused(mask: MaskBytes) -> None:
     opening = opening_message(Architecture.ARM, _moment(4))
+    forged = type(opening)(opening.sender, mask)
+    width = ItemCount(167)
     with pytest.raises(ProtocolError, match="mask"):
-        _ = open_stream(type(opening)(opening.sender, mask), ItemCount(167))
+        _ = open_stream(forged, width)
 
 
 def test_planes_out_of_order_from_another_sender_or_of_the_wrong_size_are_refused() -> None:

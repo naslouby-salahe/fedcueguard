@@ -81,8 +81,9 @@ def test_reordered_renamed_or_extra_columns_are_refused_even_at_the_right_width(
 ) -> None:
     width = len(header.split(","))
     request = parse_request(_text(header, ",".join("1" for _ in range(width))))
+    manifest = _manifest(None)
     with pytest.raises(ProtocolError):
-        validate_request(request, _manifest(None))
+        validate_request(request, manifest)
 
 
 def test_predictions_are_the_detector_scores_with_a_strict_threshold() -> None:

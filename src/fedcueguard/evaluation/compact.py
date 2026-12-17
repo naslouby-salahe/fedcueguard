@@ -68,15 +68,15 @@ def layout_means(layouts: Sequence[FitMetrics]) -> FitMetrics:
     return means
 
 
-class Measured[Variant](Protocol):
+class Measured[Kind](Protocol):
     @property
-    def variant(self) -> Variant: ...
+    def variant(self) -> Kind: ...
 
     @property
     def fits(self) -> tuple[FitMetrics, ...]: ...
 
 
-def variant_metrics[Variant](items: Sequence[Measured[Variant]], variant: Variant) -> FitMetrics:
+def variant_metrics[Kind](items: Sequence[Measured[Kind]], variant: Kind) -> FitMetrics:
     return layout_means(next(item for item in items if item.variant == variant).fits)
 
 

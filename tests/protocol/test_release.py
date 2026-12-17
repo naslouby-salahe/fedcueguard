@@ -61,10 +61,12 @@ def test_too_few_calibration_runs_give_an_explicit_abstention() -> None:
 
 
 def test_a_threshold_without_a_rank_or_a_rank_without_a_threshold_cannot_be_bound() -> None:
+    high_threshold, low_runs = _released(ScoreValue(0.25), runs=3)
     with pytest.raises(DataIntegrityError):
-        bind_release(*_released(ScoreValue(0.25), runs=3))
+        bind_release(high_threshold, low_runs)
+    missing_threshold, enough_runs = _released(None, runs=90)
     with pytest.raises(DataIntegrityError):
-        bind_release(*_released(None, runs=90))
+        bind_release(missing_threshold, enough_runs)
 
 
 def test_a_changed_model_is_refused_even_with_the_original_threshold() -> None:
