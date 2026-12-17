@@ -28,6 +28,7 @@ from fedcueguard.types import (
     FloatVector,
     GroupRule,
     ItemCount,
+    Membership,
     Panels,
     Rotation,
     Seed,
@@ -214,4 +215,24 @@ def test_adaptive_donor_uses_external_cut_only_when_its_high_group_is_the_majori
     )
     np.testing.assert_array_equal(
         found[2].groups, gap_cut(bal2_hosts.astype(np.int64) @ views[2].moment)
+    )
+
+
+def test_constant_cue_fallback_returns_undecided_without_crashing() -> None:
+    views = _views((60, 70, 90))
+    flat_cue = np.ones_like(views[0].cue)
+    flat_site = SiteView(
+        views[0].lab, flat_cue, views[0].hosts, fixed_point_moment(flat_cue, views[0].hosts)
+    )
+    changed_views = [flat_site, views[1], views[2]]
+    field = DonorField(changed_views, frozenset(), ROTATION)
+    fallback = guarded_group(flat_site, field, ItemCount(1))
+    assert fallback.decision.source is TargetSource.NO_PEER
+    np.testing.assert_array_equal(
+        fallback.groups, np.full(flat_cue.size, Membership.UNDECIDED, dtype=np.float64)
+    )
+    adaptive = proxy_groups(field, _variant(GroupRule.ADAPTIVE_DONOR, 1), _panels(changed_views))
+    assert adaptive[0].accepted == 0
+    np.testing.assert_array_equal(
+        adaptive[0].groups, np.full(flat_cue.size, Membership.UNDECIDED, dtype=np.float64)
     )

@@ -117,9 +117,10 @@ def test_a_layout_with_a_column_beyond_one_byte_cannot_be_encoded() -> None:
 
 @pytest.mark.parametrize("bad", [np.nan, np.inf, -0.1, 1.01])
 def test_invalid_site_frequencies_are_rejected_before_pooling(bad: float) -> None:
-    data = encode_upload(np.array([[bad], [0.5]]))
+    bitmap = np.packbits(np.array([True, True])).tobytes()
+    forged = UploadBytes(bitmap + np.asarray([bad, 0.5], dtype=np.float32).tobytes())
     with pytest.raises(ProtocolError):
-        decode_upload(data, ItemCount(1))
+        decode_upload(forged, ItemCount(1))
 
 
 def test_mismatched_cycles_cannot_silently_change_the_reconstructed_layout() -> None:
@@ -165,5 +166,34 @@ def test_quantized_uploads_round_trip_within_quantization_step_and_omit_zeros(
     decoded = decode_upload(upload, ItemCount(len(summary.T)))
     np.testing.assert_allclose(decoded, quantized / max_level, atol=1e-12)
     assert decoded[0, 0] == 0.0
+    truncated = UploadBytes(upload[:-1])
     with pytest.raises(ProtocolError):
-        decode_upload(UploadBytes(upload[:-1]), ItemCount(len(summary.T)))
+        decode_upload(truncated, ItemCount(len(summary.T)))
+
+
+@pytest.mark.parametrize(
+    "precision", [UploadPrecision.FLOAT32, UploadPrecision.UINT16, UploadPrecision.UINT8]
+)
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf, -0.1, 1.01])
+def test_encode_upload_rejects_nonfinite_or_out_of_range_frequencies(
+    monkeypatch: pytest.MonkeyPatch, precision: UploadPrecision, bad: float
+) -> None:
+    rules = study_config()
+    changed = rules.compact.model_copy(update={"upload_precision": precision})
+    monkeypatch.setattr(
+        "fedcueguard.protocol.detector.study_config",
+        lambda: rules.model_copy(update={"compact": changed}),
+    )
+    summary = np.array([[bad], [0.5]], dtype=np.float64)
+    with pytest.raises(ProtocolError):
+        encode_upload(summary)
+
+
+@pytest.mark.parametrize("code", [0, -128])
+def test_marked_detector_levels_reject_zero_and_out_of_range_codes(code: int) -> None:
+    detector = sample_detector(ScoreValue(0.25))
+    raw = bytearray(encode_detector(detector))
+    raw[-1] = np.int8(code).tobytes()[0]
+    corrupted = DetectorBytes(bytes(raw))
+    with pytest.raises(ProtocolError):
+        decode_detector(corrupted)

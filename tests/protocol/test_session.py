@@ -16,6 +16,7 @@ from fedcueguard.types import (
     FloatMatrix,
     IntVector,
     ItemCount,
+    Membership,
 )
 from tests.support.tables import population, settings, unknown_manifests, with_rules, write_tables
 
@@ -70,3 +71,16 @@ def test_more_planes_than_a_coefficient_has_are_refused_by_the_configuration() -
     write_tables(population(), with_rules(document, "protocol", {"initial_planes": 25}))
     with pytest.raises(ConfigurationError, match="planes cannot exceed"):
         _ = study_config()
+
+
+def test_progressive_exchange_returns_immediately_on_all_zero_moments() -> None:
+    hosts, _ = _lab(0)
+    zero_moments = {
+        lab: np.zeros(len(hosts.T), dtype=np.int64) for lab in (Architecture.ARM, Architecture.MIPS)
+    }
+    found = progressive_exchange(hosts, zero_moments, ItemCount(2))
+    assert (found.planes, found.rounds) == (0, 0)
+    assert found.payload == 2 + 2 * 3
+    np.testing.assert_array_equal(
+        found.groups, np.full(len(hosts), Membership.UNDECIDED, dtype=np.float64)
+    )

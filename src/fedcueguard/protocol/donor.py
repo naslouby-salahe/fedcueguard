@@ -27,6 +27,7 @@ from fedcueguard.types import (
     GroupRule,
     IntVector,
     ItemCount,
+    Membership,
     Panels,
     Rotation,
     RotationLab,
@@ -69,6 +70,12 @@ def _donors(site: SiteView, field: DonorField, count: ItemCount) -> tuple[SiteVi
     return tuple(sorted(others, key=lambda view: -view.cue.size)[:count])
 
 
+def _fallback_groups(cue: FloatVector) -> FloatVector:
+    if not cue.size or not np.ptp(standardize(cue)):
+        return np.full(cue.size, Membership.UNDECIDED, dtype=np.float64)
+    return traffic_groups(cue)
+
+
 @step
 def guarded_group(site: SiteView, field: DonorField, count: ItemCount) -> ProxyGroups:
     donors = _donors(site, field, count)
@@ -80,7 +87,7 @@ def guarded_group(site: SiteView, field: DonorField, count: ItemCount) -> ProxyG
     )
     groups = np.array(outcome.groups, dtype=np.float64)
     if outcome.source is not TargetSource.PARTITION:
-        groups = traffic_groups(site.cue)
+        groups = _fallback_groups(site.cue)
     decision = ProxyDecision(
         lab=site.lab, donors=tuple(donor.lab for donor in donors), source=outcome.source
     )
@@ -144,7 +151,7 @@ def _local_checked(site: SiteView, rotation: Rotation) -> FloatVector:
     )
     if outcome.source is TargetSource.PARTITION:
         return np.array(outcome.groups, dtype=np.float64)
-    return traffic_groups(site.cue)
+    return _fallback_groups(site.cue)
 
 
 def _adaptive_proxy(site: SiteView, field: DonorField, count: ItemCount) -> Proxy:

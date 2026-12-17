@@ -8,6 +8,8 @@ from fedcueguard.datasets.programs import load_programs
 from fedcueguard.datasets.splits import SplitManifest, reproduce_splits
 from fedcueguard.evaluation.compact import CompactReport
 from fedcueguard.experiment.compact import (
+    CompactContext,
+    LayoutData,
     donor_variant,
     fit_proxies,
     layout_data,
@@ -16,6 +18,7 @@ from fedcueguard.experiment.compact import (
     rotation_context,
 )
 from fedcueguard.experiment.screen import screen_senders
+from fedcueguard.experiment.support import HeldOut
 from fedcueguard.paths import compact_report_path
 from fedcueguard.protocol.donor import Proxy
 from fedcueguard.types import (
@@ -125,25 +128,60 @@ def test_donor_selection_is_invariant_to_ablation_order(monkeypatch: pytest.Monk
     assert donor_variant() == rules.compact.released
 
 
-def test_local_benign_weight_adapts_compact_negative_evidence(
+def _adaptation_setup(
     monkeypatch: pytest.MonkeyPatch,
-) -> None:
+) -> tuple[CompactContext, LayoutData, tuple[Proxy, ...]]:
     write_signed_tables(monkeypatch, {"alert_rate": 0.5})
-    assert study_config().compact.local_benign_weight == 0.0
     programs = load_programs()
-    splits = reproduce_splits(programs)
-    manifest = splits.manifests[0]
+    manifest = reproduce_splits(programs).manifests[0]
     context = rotation_context(programs, manifest, frozenset())
     data = panel_layout(context.sites.panels, context.held, context.rotation.seed, Repetition(5))
     groups = tuple(
         Proxy(np.array([i % 2 for i in range(len(panel.lengths))], dtype=np.float64), Switch(1))
         for panel in context.sites.panels
     )
-    baseline = fit_proxies(context, data, groups, Accounting.EXPOSURE)
+    return context, data, groups
+
+
+def _enable_local_adaptation() -> None:
     path = study_config_path()
     _ = path.write_text(
         path.read_text().replace("local_benign_weight: 0.0", "local_benign_weight: 0.5")
     )
     reload_configuration()
+
+
+def test_local_benign_weight_adapts_compact_negative_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    context, data, groups = _adaptation_setup(monkeypatch)
+    assert study_config().compact.local_benign_weight == 0.0
+    baseline = fit_proxies(context, data, groups, Accounting.EXPOSURE)
+    _enable_local_adaptation()
     adapted = fit_proxies(context, data, groups, Accounting.EXPOSURE)
+    assert not np.array_equal(adapted.scores, baseline.scores)
+
+
+def test_panel_layout_tracks_calibration_explicitly_without_tail_slicing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    context, full_data, groups = _adaptation_setup(monkeypatch)
+    cut = int(context.held.lengths.sum())
+    empty_held = HeldOut(
+        windows=context.held.windows[:cut],
+        lengths=context.held.lengths,
+        calibration=np.empty(0, dtype=np.int64),
+        benign=context.held.benign,
+    )
+    empty_data = panel_layout(
+        context.sites.panels, empty_held, context.rotation.seed, Repetition(5)
+    )
+    assert empty_data.calibration is None
+    assert full_data.calibration is not None
+    baseline = fit_proxies(context, full_data, groups, Accounting.EXPOSURE)
+    _enable_local_adaptation()
+    stripped = LayoutData(full_data.layout, full_data.coverage, full_data.scored, None)
+    unadapted = fit_proxies(context, stripped, groups, Accounting.EXPOSURE)
+    adapted = fit_proxies(context, full_data, groups, Accounting.EXPOSURE)
+    np.testing.assert_array_equal(unadapted.scores, baseline.scores)
     assert not np.array_equal(adapted.scores, baseline.scores)

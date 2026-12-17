@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 from collections.abc import Sequence
 
 from fedcueguard.config import study_config
@@ -24,6 +25,7 @@ from fedcueguard.types import (
     SchemaBytes,
     ScoreValue,
     Share,
+    Switch,
     TextEncoding,
 )
 
@@ -116,6 +118,12 @@ def _context(manifest: ReleaseManifest) -> ReleaseContext:
     )
 
 
+def _matches(expected: ScoreValue | Share | None, found: ScoreValue | Share | None) -> Switch:
+    if expected is None or found is None:
+        return Switch(expected is found)
+    return Switch(math.isclose(expected, found))
+
+
 @step
 def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector:
     if len(data) != manifest.detector_bytes or _digest(data) != manifest.detector_sha256:
@@ -129,10 +137,10 @@ def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector:
             "Release binding disagrees with the context or study configuration"
         )
     detector = decode_detector(data)
-    if detector.threshold != manifest.threshold:
+    if not _matches(detector.threshold, manifest.threshold):
         raise DataIntegrityError("The threshold in the manifest differs from the detector")
     if _consistent(manifest.calibration_runs, detector.threshold) != manifest.rank:
         raise DataIntegrityError("The calibration rank in the manifest is not the one required")
-    if effective_alert_rate(manifest.calibration_runs) != manifest.tail_bound:
+    if not _matches(effective_alert_rate(manifest.calibration_runs), manifest.tail_bound):
         raise DataIntegrityError("The release tail bound in the manifest is not the one required")
     return detector

@@ -25,6 +25,7 @@ from fedcueguard.types import (
     FloatVector,
     IntVector,
     ItemCount,
+    Membership,
 )
 
 
@@ -104,6 +105,16 @@ def progressive_exchange(
     first = study_config().protocol.initial_planes
     session = _session(moments)
     state = _open(hosts, session)
+    if not any(stream.active.size for stream in state.streams):
+        sizes = tuple(
+            SenderSize(ByteCount(len(opening.mask)), ByteCount(0)) for opening in session.openings
+        )
+        return Exchange(
+            np.full(len(hosts), Membership.UNDECIDED, dtype=np.float64),
+            ItemCount(0),
+            ItemCount(0),
+            payload_bytes(planned, sizes, ItemCount(0), ItemCount(0)),
+        )
     for index in range(1, bits + 1):
         state = _next_plane(session, state, ItemCount(index))
         if first <= index < bits:

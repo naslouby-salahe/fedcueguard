@@ -53,3 +53,16 @@ def test_a_truncated_or_overlong_tree_is_refused() -> None:
         replay_tree(TreeBytes(data[:-5]), samples)
     with pytest.raises(DataIntegrityError):
         replay_tree(TreeBytes(data + data[:5]), samples)
+
+
+@pytest.mark.parametrize("feature", [-1, 255])
+def test_encode_tree_refuses_feature_indices_outside_byte_range(feature: int) -> None:
+    bad = TreeArrays(
+        left=np.array([1, -1, -1], dtype=np.int64),
+        right=np.array([2, -1, -1], dtype=np.int64),
+        feature=np.array([feature, -2, -2], dtype=np.int64),
+        threshold=np.array([0.5, -2.0, -2.0]),
+        leaf=np.array([0.0, 1.0, 2.0]),
+    )
+    with pytest.raises(DataIntegrityError):
+        encode_tree(bad)

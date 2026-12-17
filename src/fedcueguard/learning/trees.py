@@ -53,6 +53,9 @@ def _preorder(tree: TreeArrays) -> IntVector:
 def encode_tree(tree: TreeArrays) -> TreeBytes:
     order = _preorder(tree)
     leaf = np.less(tree.left[order], 0)
+    internal = tree.feature[order][~leaf]
+    if np.any((internal < 0) | (internal >= _marker())):
+        raise DataIntegrityError("A tree feature index does not fit before the leaf marker")
     cut = tree.threshold[order]
     single = cut.astype(np.float32)
     down = np.where(single > cut, np.nextafter(single, np.float32(-np.inf)), single)

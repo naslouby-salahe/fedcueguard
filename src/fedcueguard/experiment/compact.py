@@ -73,7 +73,6 @@ from fedcueguard.types import (
     FrozenRecord,
     GroupRule,
     IntMatrix,
-    IntVector,
     ItemCount,
     LogEvent,
     LogField,
@@ -117,6 +116,7 @@ class LayoutData:
     layout: IntMatrix
     coverage: tuple[Coverage, ...]
     scored: IntMatrix
+    calibration: Coverage | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +131,13 @@ def _proxies(context: CompactContext, variant: CompactVariant) -> tuple[Proxy, .
     return proxy_groups(field, variant, context.sites.panels)
 
 
+def _calibration(scored: IntMatrix, held: HeldOut | Panels) -> Coverage | None:
+    if isinstance(held, HeldOut):
+        cut = held.lengths.sum(dtype=np.int64).item()
+        return run_cells(scored[cut:], held.calibration) if held.calibration.size else None
+    return run_cells(scored, held.lengths) if held.lengths.size else None
+
+
 def panel_layout(
     panels: Sequence[Panels], held: HeldOut | Panels, seed: Seed, repetition: Repetition
 ) -> LayoutData:
@@ -138,7 +145,8 @@ def panel_layout(
     coverage = tuple(
         run_cells(cell_ids(project(panel.windows, layout)), panel.lengths) for panel in panels
     )
-    return LayoutData(layout, coverage, cell_ids(project(held.windows, layout)))
+    scored = cell_ids(project(held.windows, layout))
+    return LayoutData(layout, coverage, scored, _calibration(scored, held))
 
 
 def layout_data(context: CompactContext, repetition: Repetition) -> LayoutData:
@@ -153,23 +161,19 @@ def donor_variant() -> CompactVariant:
     return rules.released
 
 
-def _adapted(pooled: FloatMatrix, scored: IntMatrix, lengths: IntVector) -> FloatMatrix:
+def _adapted(pooled: FloatMatrix, calibration: Coverage | None) -> FloatMatrix:
     weight = study_config().compact.local_benign_weight
-    tail = ItemCount(lengths.sum(dtype=np.int64).item())
-    if not weight or not tail:
+    if not weight or calibration is None:
         return pooled
-    return adapt_negative(pooled, run_cells(scored[-tail:], lengths), weight)
+    return adapt_negative(pooled, calibration, weight)
 
 
-def _weights(pooled: FloatMatrix, scored: IntMatrix, lengths: IntVector) -> FloatVector:
-    return evidence_weights(_adapted(pooled, scored, lengths))
+def _weights(pooled: FloatMatrix, calibration: Coverage | None) -> FloatVector:
+    return evidence_weights(_adapted(pooled, calibration))
 
 
 def _evidence(
-    data: LayoutData,
-    groups: Sequence[FloatVector],
-    accounting: Accounting,
-    calibration: IntVector,
+    data: LayoutData, groups: Sequence[FloatVector], accounting: Accounting
 ) -> tuple[FloatVector, ByteCount]:
     summarize = window_histogram if accounting is Accounting.WINDOW else histogram
     uploads = [
@@ -182,11 +186,10 @@ def _evidence(
         return np.zeros(cells), cost
     if accounting is Accounting.VOTE:
         votes = [
-            _weights(aggregate_uploads([upload], cells), data.scored, calibration)
-            for upload in uploads
+            _weights(aggregate_uploads([upload], cells), data.calibration) for upload in uploads
         ]
         return np.mean(votes, axis=0), cost
-    return _weights(aggregate_uploads(uploads, cells), data.scored, calibration), cost
+    return _weights(aggregate_uploads(uploads, cells), data.calibration), cost
 
 
 def _verified(detector: Detector, held: HeldOut | Panels, scores: FloatVector) -> None:
@@ -199,9 +202,7 @@ def _verified(detector: Detector, held: HeldOut | Panels, scores: FloatVector) -
 def fit_proxies(
     context: CompactContext, data: LayoutData, proxies: tuple[Proxy, ...], accounting: Accounting
 ) -> Fitted:
-    weights, upload = _evidence(
-        data, [proxy.groups for proxy in proxies], accounting, context.held.calibration
-    )
+    weights, upload = _evidence(data, [proxy.groups for proxy in proxies], accounting)
     levels = quantize(weights)
     scores = score_windows(data.scored, levels.values())
     metrics, thresholds = measure(context.held, scores)
@@ -308,9 +309,7 @@ def release_detector(
     proxies = proxy_groups(field, variant, sites.panels)
     calibration = programs.panels_of(programs.rows_of(manifest.roles[SplitRole.CALIBRATION]))
     data = panel_layout(sites.panels, calibration, manifest.rotation.seed, layout)
-    weights, _ = _evidence(
-        data, [proxy.groups for proxy in proxies], variant.accounting, calibration.lengths
-    )
+    weights, _ = _evidence(data, [proxy.groups for proxy in proxies], variant.accounting)
     levels = quantize(weights)
     scores = score_windows(data.scored, levels.values())
     thresholds = calibration_thresholds(scores, calibration.lengths)

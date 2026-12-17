@@ -64,6 +64,10 @@ def _upload_values(
 def encode_upload(summary: FloatMatrix) -> UploadBytes:
     precision, fmt = _upload_format()
     flat = np.ravel(summary)
+    if not np.all(np.isfinite(flat) & (flat >= 0)) or np.any(
+        np.asarray(flat, dtype=WireFormat.SINGLE) > 1
+    ):
+        raise ProtocolError("Histogram frequencies must be finite and in [0, 1]")
     if precision is UploadPrecision.FLOAT32:
         used = np.not_equal(flat, 0)
         values = np.asarray(flat[used], dtype=fmt)
@@ -154,6 +158,9 @@ def _levels(data: DetectorBytes, start: ItemCount, cells: ItemCount) -> Quantize
         raise ProtocolError(
             f"The detector holds {values.size} levels for {np.count_nonzero(used)} marks"
         )
+    limit = (1 << (study_config().compact.level_bits - 1)) - 1
+    if np.any(np.equal(values, 0)) or np.any(np.abs(values.astype(np.int16)) > limit):
+        raise ProtocolError("Marked detector levels must be nonzero and within signed range")
     codes = np.zeros(cells, dtype=np.int8)
     codes[used] = values
     return Quantized(scale, codes)

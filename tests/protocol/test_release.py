@@ -122,3 +122,20 @@ def test_release_binds_and_checks_the_effective_finite_sample_tail_bound() -> No
     forged = manifest.model_copy(update={"tail_bound": 0.01})
     with pytest.raises(DataIntegrityError, match="tail"):
         verify_release(forged, data)
+
+
+def test_release_verification_allows_tiny_float_drift_and_refuses_none_mismatch() -> None:
+    data, context = _released(ScoreValue(0.25), runs=90)
+    manifest = bind_release(data, context)
+    assert manifest.threshold is not None
+    assert manifest.tail_bound is not None
+    nudged = manifest.model_copy(
+        update={
+            "threshold": ScoreValue(manifest.threshold + 1e-12),
+            "tail_bound": manifest.tail_bound + 1e-12,
+        }
+    )
+    assert verify_release(nudged, data).threshold == pytest.approx(0.25)
+    dropped = manifest.model_copy(update={"threshold": None})
+    with pytest.raises(DataIntegrityError, match="threshold"):
+        verify_release(dropped, data)
