@@ -150,5 +150,6 @@ def test_strict_release_binds_the_actual_order_statistic() -> None:
     assert manifest.rank == 99
     assert manifest.tail_bound == pytest.approx(0.04655981145)
     assert manifest.operating_point.name == "POPULATION_TAIL"
+    low_data, low_context = _released(ScoreValue(0.25), runs=58)
     with pytest.raises(DataIntegrityError):
-        bind_release(*_released(ScoreValue(0.25), runs=58))
+        bind_release(low_data, low_context)

@@ -1,4 +1,3 @@
-from dataclasses import replace
 from functools import partial
 
 from fedcueguard.config import (
@@ -105,7 +104,7 @@ def _variant_fits(
     sites = Sites(tuple(context.sites.views[site] for site in variant.sites), tuple(panels))
     return tuple(
         fit_proxies(
-            replace(context, sites=sites),
+            CompactContext(context.rotation, sites, context.held, context.passed),
             panel_layout(
                 panels, context.held, context.rotation.seed, Repetition(config.first_layout + step)
             ),

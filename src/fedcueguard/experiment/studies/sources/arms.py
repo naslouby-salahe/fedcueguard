@@ -1,11 +1,11 @@
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 import numpy as np
 
 from fedcueguard.config import study_config
 from fedcueguard.core.partition import traffic_groups
 from fedcueguard.core.receiver import ReceiverResult, receive
-from fedcueguard.experiment.compact import fit_proxies, panel_layout
+from fedcueguard.experiment.compact import CompactContext, fit_proxies, panel_layout
 from fedcueguard.experiment.studies.sources.mixes import Mix, Provider, Study, draw_sample
 from fedcueguard.experiment.support import Sites
 from fedcueguard.protocol.donor import Proxy
@@ -72,7 +72,7 @@ def arm_cell(study: Study, provider: Provider, mix: Mix) -> dict[EnrichmentArm, 
     return {
         arm: ArmFit(
             fit_proxies(
-                replace(context, sites=sites),
+                CompactContext(context.rotation, sites, context.held, context.passed),
                 layout,
                 (Proxy(found, Switch(0), ByteCount(0)),),
                 Accounting.EXPOSURE,
