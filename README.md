@@ -8,7 +8,7 @@ FedCueGuard studies how a laboratory can train a malware detector with help from
 
 > **Research status**
 >
-> This repository contains the research specification, exploratory results and a partial implementation. The commands below cover data preparation, the group-disjoint splits, the sender check, the training targets and the forest detectors, calibrated and measured on development data next to five comparison methods. The reference exchange checks compare progressive and fixed-precision messages. Model release, bootstrap ranges and fault studies remain outside the evaluation command. The repository includes aggregate research results. Training data and model weights are excluded.
+> This repository contains the research specification, the reference forest method with its progressive certificate, the compact detector, and the controlled comparison studies, all runnable on the development data through the command line. Every study reuses cached results, and every saved development number that the commands cover was reproduced to within 5e-7 percentage points. No result here is a confirmation: the data are one development corpus whose programs recur across seeds. The repository includes aggregate research results. Training data and model weights are excluded.
 
 ## The research question
 
@@ -48,9 +48,28 @@ The development source tables are not distributed here. Place them in `data/raw/
 make setup
 uv run fedcueguard prepare
 uv run fedcueguard evaluate
+uv run fedcueguard results
 ```
 
-`prepare` writes hash-checked tables once. `splits`, `screen`, `teach` and `evaluate` each verify them, reuse earlier results and write reports under `outputs/`. `doctor` checks the data and the CUDA device. `make check` runs every quality gate.
+`prepare` writes hash-checked tables once. Every other command verifies them, reuses earlier results and writes a report under `outputs/`. `doctor` checks the data and the CUDA device. `make check` runs every quality gate; the suite runs in parallel.
+
+| Command | What it produces | Design section |
+|---|---|---|
+| `splits`, `screen` | Group-disjoint rotations and the sender check | §2.2, §3.1 |
+| `teach`, `evaluate` | Training targets and the reference forests with five comparison methods | §3, §7 |
+| `exchange` | Progressive and fixed-precision message sizes and the certificate | §4, §5 |
+| `compact` | The compact detector and its grouping and accounting variants | §13.3, §13.5 |
+| `release`, `predict` | A bound, serialized detector and standalone inference with abstention | §9, §13.4 |
+| `forests`, `budget` | Compact and unrestricted forest comparisons and encoded sizes | §13.5 |
+| `federated` | Network FedAvg, exact ridge, personalization and privileged distillation | §13.5 |
+| `attribution` | Paired contrasts that separate architecture from supervision | §13.5 |
+| `faults`, `guards` | Source-wide and pairing faults and the guard ablations | §8, §13.5 |
+| `uncertainty` | Conditional bootstrap over component weights | §7.5 |
+| `subsets`, `enrichment` | Source-subset and training-mix studies | §13.6 |
+| `costs` | Bytes, memory and timing measurements | §10.1, §13.4 |
+| `results` | Runs every study and writes the CSV tables under `results/` | §13.8 |
+
+`results` writes `rotation_metrics.csv`, `variant_means.csv`, `contrasts.csv`, `uncertainty_intervals.csv` and `costs.csv` under `results/`. `development_comparisons.csv` there is the earlier saved evidence and is never overwritten.
 
 ## Development results
 
@@ -100,7 +119,7 @@ The [follow-up study](docs/FINAL_RESEARCH_DESIGN.md#13-compact-detector-and-comp
 
 The compact detector had lower AUC and average precision than either forest. Its gains over local host grouping nearly vanished when ARM was removed. In a separate non-ARM simulation with 45 positives among 50 training programs, external guidance improved coverage by 5.69 points and 4.41 points in a repeat. The effect did not persist across all class mixes.
 
-These [rotation-level results](results/development_comparisons.csv) come from exploratory experiments outside the reference CLI. Training summaries have no formal privacy guarantee.
+The saved [rotation-level evidence](results/development_comparisons.csv) came from exploratory experiments. The commands above reproduce those rows, and `results` regenerates them as [rotation_metrics.csv](results/rotation_metrics.csv). The scarcity, challenger and bridge experiments were not ported and remain only as saved evidence. Training summaries have no formal privacy guarantee.
 
 ## Read the design
 
@@ -116,10 +135,8 @@ Section 2 specifies the source tables, all 39 network columns and 167 syscall co
 
 ## Implementation roadmap
 
-- Establish the network feature schema, syscall dictionary, pairing checks, and group-disjoint data interfaces.
-- Reproduce the full-precision reference and traffic-only fallback before implementing progressive transmission.
-- Verify the directed certificate against the reference grouping and independent small-instance checks.
-- Evaluate on independently collected telemetry and measure end-to-end communication, model size, and inference latency on the intended hardware.
+- Implemented: the feature schema, pairing checks, group-disjoint splits, the full-precision reference, the progressive certificate, the compact detector with release and standalone inference, the comparison, fault, uncertainty, subset, training-mix and cost studies.
+- Open: evaluate on independently collected telemetry, measure end-to-end communication and inference latency on the intended hardware, predeclare and test the class-mix hypothesis without tuning it on the evaluation sites, and analyze privacy.
 
 ## Citation
 

@@ -737,6 +737,23 @@ The reference package includes development preparation, teaching, evaluation and
 3. Fit the full 24-bit reference first. For seed 41 with MIPS held out and ARM training, both sender p-values were 0.001. Both peers passed, the progressive exchange used 218 bytes and matched coverage was 90.69%. Establish agreement of memberships, fallback decisions and targets before comparing fitted predictions.
 4. Compare the three communication policies on identical masks. Reproduce clean results for 60 fits, report the 45 supported fits separately and mark unavailable calibration as n/a. Then repeat the four faults with three permutations each. Log per-fit counts and all eight metrics. Report discrepancies before interpreting pooled scores.
 
+### Reproduction commands
+
+The package reproduces the studies of this document through one command per study. Each command verifies the prepared tables, reuses cached stages whose inputs and code are unchanged and writes a report under `outputs/reports/`. Cold runs take about 5 to 25 seconds per study and about a minute for the guard ablations, which fit about 1,200 forests. Cached runs of a single study take about a second.
+
+| Command | Reproduces |
+|---|---|
+| `splits`, `screen`, `teach`, `evaluate`, `exchange` | §2.2 digests, the sender check, the reference table in §7.3 and the exchange sizes in §4 |
+| `compact`, `release`, `predict` | The compact detector in §13.3, §13.4 and its serialization, calibrated release and standalone inference |
+| `forests`, `budget`, `federated`, `attribution` | The comparisons and contrasts in §13.5 |
+| `faults`, `guards` | The source-wide faults in §13.5 and the pairing faults and guard ablations in §8 |
+| `uncertainty` | The ranges in §7.5 |
+| `subsets`, `enrichment` | The source-removal and training-mix observations in §13.6 |
+| `costs` | The size, memory and timing measurements in §10.1 and §13.4 |
+| `results` | Runs every study and writes the CSV tables under `results/` |
+
+Prepared tables include `source_order.npy`, the position of every program in the source file. The bootstrap labels a global component by the smallest source position among its programs, which reproduces the saved draws exactly. A table sorted by hash would number the components differently and shift every interval by about 0.05 points.
+
 ### Expected split digests
 
 | Seed | Recipient | SHA-256 of role manifest |
@@ -913,7 +930,9 @@ Preserve the verified forest experiments as the reference. Prioritize the one-pe
 
 ### 13.8 How to read the rotation export
 
-In [development_comparisons.csv](../results/development_comparisons.csv), one row represents one study, variant, split seed and recipient. Each metric is a percentage. Filter on supported before taking a simple mean. The first five metrics are ranking measurements in §7 order. The last three use the marginal rule. The within_rotation_count column counts fits, layout repetitions or interventions averaged inside that row. Do not use it as a weight across rotations. The same programs recur across seeds. None of the files supplies independent site-level replicates.
+The command line writes its own rotation export, `results/rotation_metrics.csv`. It has one row per study, variant, split seed and recipient, with the within-rotation fit count and every ranking, marginal and population-tail metric as a percentage. Variant names combine the rule, accounting or pooling, donor count, subset sites, training-mix series, positives and arm. Studies covered are compact, forests, budget, federated, subsets and enrichment. The same folder holds the variant means, paired contrasts, uncertainty intervals and cost tables. The generated rows reproduce the saved rows below to 5e-7 percentage points. The scarcity, challenger and bridge studies were not ported because they explored alternatives that the retained framework replaced. Their saved rows remain evidence only. The repeat series of the training-mix study and its majority rule are part of the enrichment command.
+
+The saved export uses the layout below. In [development_comparisons.csv](../results/development_comparisons.csv), one row represents one study, variant, split seed and recipient. Each metric is a percentage. Filter on supported before taking a simple mean. The first five metrics are ranking measurements in §7 order. The last three use the marginal rule. The within_rotation_count column counts fits, layout repetitions or interventions averaged inside that row. Do not use it as a weight across rotations. The same programs recur across seeds. None of the files supplies independent site-level replicates.
 
 | Study | Reading the variant names |
 |---|---|
