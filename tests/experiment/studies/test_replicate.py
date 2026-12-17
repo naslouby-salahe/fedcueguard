@@ -1,3 +1,5 @@
+import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -43,6 +45,14 @@ def _write_synthetic_cohort(directory: Path) -> None:
         who=np.repeat(np.arange(count, dtype=np.int64), per),
         length=np.full(count, per, dtype=np.int64),
     )
+    (directory / "digests.json").write_text(
+        json.dumps(
+            {
+                path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in directory.glob("*.npz")
+            }
+        )
+    )
 
 
 def test_replicate_study_supports_split_development_and_cohort(
@@ -66,3 +76,13 @@ def test_replicate_study_supports_split_development_and_cohort(
     cohort_report = load_config(replicate_report_path(FileName(cohort_dir.name)), ReplicateReport)
     assert cohort_report.mode is ReplicateMode.COHORT
     assert cohort_report.rows
+
+    assert all(row.supported_fits == row.evaluated_rotations for row in dev_report.rows)
+    assert all(
+        row.layouts_evaluated == row.supported_fits * study_config().compact.layouts
+        for row in dev_report.rows
+    )
+    if dev_report.rows[0].supported_fits:
+        assert dev_report.rows[0].upload_bytes is not None
+        assert dev_report.rows[1].upload_bytes is not None
+        assert dev_report.rows[0].upload_bytes > dev_report.rows[1].upload_bytes

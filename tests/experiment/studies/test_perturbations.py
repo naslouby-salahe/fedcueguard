@@ -20,3 +20,4 @@ def test_perturbations_study_sweeps_epsilons_and_denoise(
     rules = study_config().perturbations
     assert len(report.rows) == len(rules.epsilons) * len(rules.denoise)
     assert report.delta == rules.delta
+    assert all(row.strict_fits <= row.supported_fits <= report.rotations for row in report.rows)

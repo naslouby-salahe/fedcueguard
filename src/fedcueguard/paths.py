@@ -190,6 +190,14 @@ def external_cache_path(dataset: ExternalDataset) -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.CACHE / name
 
 
+def cohort_digests_path(directory: Path) -> Path:
+    return directory / ArtifactName.COHORT_DIGESTS
+
+
+def cache_digests_path(path: Path) -> Path:
+    return path.with_suffix(ArtifactName.CACHE_DIGESTS)
+
+
 def cohort_archive_paths(directory: Path) -> tuple[Path, Path]:
     return (directory / ArtifactName.PROGRAMS_ARCHIVE, directory / ArtifactName.WINDOWS_ARCHIVE)
 

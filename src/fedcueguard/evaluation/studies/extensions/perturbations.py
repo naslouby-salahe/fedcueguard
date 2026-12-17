@@ -10,13 +10,15 @@ from fedcueguard.types import (
 
 
 class PerturbationRow(FrozenRecord):
+    strict_fits: ItemCount
+    supported_fits: ItemCount
     epsilon: PrivacyEpsilon
     denoise: Switch
-    moment_sigma: NoiseScale
-    upload_sigma: NoiseScale
-    matched_coverage: Share
-    tail_coverage: Share
-    false_alerts: Share
+    moment_sigma: NoiseScale | None
+    upload_sigma: NoiseScale | None
+    matched_coverage: Share | None
+    tail_coverage: Share | None
+    false_alerts: Share | None
 
 
 class PerturbationReport(FrozenRecord):

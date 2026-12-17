@@ -49,7 +49,7 @@ from fedcueguard.types import (
 
 
 @dataclass(frozen=True, slots=True)
-class _SubsetSplit:
+class SubsetSplit:
     recipient: Architecture
     train_indices: tuple[tuple[ItemCount, ...], ...]
     cal_indices: tuple[ItemCount, ...]
@@ -58,10 +58,13 @@ class _SubsetSplit:
 
 @dataclass(frozen=True, slots=True)
 class _SubsetMetrics:
+    calibration_runs: ItemCount
+    benign_runs: ItemCount
+    positive_runs: ItemCount
     supported: Switch
-    matched_coverage: Share
-    tail_coverage: Share
-    false_alerts: Share
+    matched_coverage: Share | None
+    tail_coverage: Share | None
+    false_alerts: Share | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,13 +73,22 @@ class _FaultModeSpec:
     rate: DropoutRate
 
 
-def _or_zero(value: Share | None) -> Share:
-    return Share(0.0) if value is None else value
+def independent_split(split: SubsetSplit, membership: Sequence[ItemCount]) -> SubsetSplit:
+    used: set[ItemCount] = set()
 
+    def take(rows: tuple[ItemCount, ...]) -> tuple[ItemCount, ...]:
+        chosen: list[ItemCount] = []
+        for idx in rows:
+            group = membership[idx]
+            if group not in used:
+                used.add(group)
+                chosen.append(idx)
+        return tuple(chosen)
 
-def _zero_metrics() -> _SubsetMetrics:
-    zero = Share(0.0)
-    return _SubsetMetrics(Switch(0), zero, zero, zero)
+    test = take(split.test_indices)
+    calibration = take(split.cal_indices)
+    train = tuple(take(site) for site in split.train_indices)
+    return SubsetSplit(split.recipient, train, calibration, test)
 
 
 def _build_sites(
@@ -95,13 +107,14 @@ def _build_sites(
     return Sites(tuple(views), tuple(panels))
 
 
-def _evaluate_subset(programs: Programs, split: _SubsetSplit) -> _SubsetMetrics:
-    if (
-        not split.cal_indices
-        or not split.test_indices
-        or any(not rows for rows in split.train_indices)
+def _evaluate_subset(programs: Programs, split: SubsetSplit) -> _SubsetMetrics:
+    benign_count = ItemCount(sum(programs.hashes[i] in programs.benign for i in split.test_indices))
+    positives = ItemCount(len(split.test_indices) - benign_count)
+    calibration = ItemCount(len(split.cal_indices))
+    if min(benign_count, positives, calibration) < study_config().evaluation.support_minimum or any(
+        not rows for rows in split.train_indices
     ):
-        return _zero_metrics()
+        return _SubsetMetrics(calibration, benign_count, positives, Switch(0), None, None, None)
     peers = [lab for lab in Architecture if lab is not split.recipient]
     sites = _build_sites(programs, peers, split.train_indices)
     test_panel = programs.panels_of(np.array(split.test_indices, dtype=np.intp))
@@ -110,7 +123,7 @@ def _evaluate_subset(programs: Programs, split: _SubsetSplit) -> _SubsetMetrics:
         [programs.hashes[idx] in programs.benign for idx in split.test_indices], dtype=np.bool_
     )
     if not np.any(benign) or np.all(benign):
-        return _zero_metrics()
+        return _SubsetMetrics(calibration, benign_count, positives, Switch(0), None, None, None)
     held = HeldOut(
         np.concatenate([test_panel.windows, cal_panel.windows]),
         test_panel.lengths,
@@ -119,10 +132,15 @@ def _evaluate_subset(programs: Programs, split: _SubsetSplit) -> _SubsetMetrics:
         None,
     )
     seed = Seed(study_config().calibration_curve.seed)
-    context = CompactContext(
-        Rotation(seed=seed, recipient=split.recipient), sites, held, frozenset(peers)
+    rotation = Rotation(seed=seed, recipient=split.recipient)
+    accepted = frozenset(
+        v.lab
+        for v in sites.views
+        if screen_sender(v.cue, v.hosts, RotationLab(rotation=rotation, lab=v.lab)).status
+        is PermutationStatus.PASSED
     )
-    field = DonorField(sites.views, frozenset(peers), context.rotation)
+    context = CompactContext(rotation, sites, held, accepted)
+    field = DonorField(sites.views, accepted, rotation)
     proxies = proxy_groups(field, donor_variant(), sites.panels)
     repetition = Repetition(study_config().compact.first_layout)
     fitted = fit_proxies(
@@ -131,20 +149,10 @@ def _evaluate_subset(programs: Programs, split: _SubsetSplit) -> _SubsetMetrics:
     matched = fitted.fit.metrics[OperatingPoint.RANKING][Metric.MATCHED_COVERAGE]
     tail = fitted.fit.metrics[OperatingPoint.POPULATION_TAIL][Metric.COVERAGE]
     fpr = fitted.fit.metrics[OperatingPoint.POPULATION_TAIL][Metric.FALSE_ALERTS]
-    benign_count = benign.sum(dtype=np.int64).item()
-    supported = Switch(
-        min(len(split.cal_indices), benign_count, benign.size - benign_count)
-        >= study_config().evaluation.support_minimum
-    )
-    return _SubsetMetrics(
-        supported=supported,
-        matched_coverage=_or_zero(matched),
-        tail_coverage=_or_zero(tail),
-        false_alerts=_or_zero(fpr),
-    )
+    return _SubsetMetrics(calibration, benign_count, positives, Switch(1), matched, tail, fpr)
 
 
-def _lofo_split(programs: Programs, family: FamilyLabel, recipient: Architecture) -> _SubsetSplit:
+def _lofo_split(programs: Programs, family: FamilyLabel, recipient: Architecture) -> SubsetSplit:
     peers = [lab for lab in Architecture if lab is not recipient]
     train_indices = tuple(
         tuple(
@@ -166,19 +174,26 @@ def _lofo_split(programs: Programs, family: FamilyLabel, recipient: Architecture
         for idx in range(len(programs.hashes))
         if programs.architectures[idx] is recipient and programs.families[idx] == family
     ]
-    return _SubsetSplit(recipient, train_indices, cal_indices, (*rec_benign[mid:], *rec_mal))
+    return SubsetSplit(recipient, train_indices, cal_indices, (*rec_benign[mid:], *rec_mal))
 
 
-def _lofo_rows(programs: Programs) -> tuple[FamilyLeaveOutRow, ...]:
+def _lofo_rows(
+    programs: Programs, membership: Sequence[ItemCount]
+) -> tuple[FamilyLeaveOutRow, ...]:
     families = sorted({fam for fam in programs.families if fam != TrafficFamily.BENIGN})
     rows: list[FamilyLeaveOutRow] = []
     for family in families:
         for recipient in Architecture:
-            result = _evaluate_subset(programs, _lofo_split(programs, family, recipient))
+            result = _evaluate_subset(
+                programs, independent_split(_lofo_split(programs, family, recipient), membership)
+            )
             rows.append(
                 FamilyLeaveOutRow(
                     family=family,
                     recipient=recipient,
+                    calibration_runs=result.calibration_runs,
+                    benign_runs=result.benign_runs,
+                    positive_runs=result.positive_runs,
                     supported=result.supported,
                     matched_coverage=result.matched_coverage,
                     tail_coverage=result.tail_coverage,
@@ -200,7 +215,7 @@ def _fold_train_indices(
 
 def _cluster_split(
     programs: Programs, fold_of: Sequence[FoldIndex], fold: FoldIndex, recipient: Architecture
-) -> _SubsetSplit:
+) -> SubsetSplit:
     peers = [lab for lab in Architecture if lab is not recipient]
     train_indices = tuple(_fold_train_indices(programs, fold_of, fold, lab) for lab in peers)
     held_ben = [
@@ -218,28 +233,31 @@ def _cluster_split(
         and programs.architectures[idx] is recipient
         and programs.hashes[idx] not in programs.benign
     ]
-    return _SubsetSplit(
+    return SubsetSplit(
         recipient, train_indices, tuple(held_ben[:mid]), (*held_ben[mid:], *held_mal)
     )
 
 
-def _cluster_rows(programs: Programs) -> tuple[ClusterFoldRow, ...]:
-    components = build_components(programs)
+def _cluster_rows(
+    programs: Programs, membership: Sequence[ItemCount]
+) -> tuple[ClusterFoldRow, ...]:
     folds = study_config().generalization.cluster_folds
-    fold_of = [FoldIndex(0) for _ in programs.hashes]
-    for comp_idx, group in enumerate(components):
-        assigned = FoldIndex(comp_idx % folds)
-        for prog_idx in group:
-            fold_of[prog_idx] = assigned
+    fold_of = [FoldIndex(group % folds) for group in membership]
     rows: list[ClusterFoldRow] = []
     for fold_num in range(folds):
         fold = FoldIndex(fold_num)
         for recipient in Architecture:
-            result = _evaluate_subset(programs, _cluster_split(programs, fold_of, fold, recipient))
+            result = _evaluate_subset(
+                programs,
+                independent_split(_cluster_split(programs, fold_of, fold, recipient), membership),
+            )
             rows.append(
                 ClusterFoldRow(
                     fold=fold,
                     recipient=recipient,
+                    calibration_runs=result.calibration_runs,
+                    benign_runs=result.benign_runs,
+                    positive_runs=result.positive_runs,
                     supported=result.supported,
                     matched_coverage=result.matched_coverage,
                     tail_coverage=result.tail_coverage,
@@ -353,9 +371,13 @@ def _fault_mode_specs() -> tuple[_FaultModeSpec, ...]:
 def evaluate_generalization(
     programs: Programs, splits: SplitReport, screen: SenderReport
 ) -> GeneralizationReport:
+    membership = [ItemCount(0) for _ in programs.hashes]
+    for idx, group in enumerate(build_components(programs)):
+        for row in group:
+            membership[row] = ItemCount(idx)
     return GeneralizationReport(
-        lofo_rows=_lofo_rows(programs),
-        cluster_rows=_cluster_rows(programs),
+        lofo_rows=_lofo_rows(programs, membership),
+        cluster_rows=_cluster_rows(programs, membership),
         fault_rows=tuple(
             _fault_mode_row(programs, splits, screen, spec) for spec in _fault_mode_specs()
         ),

@@ -399,6 +399,11 @@ class DedupMode(StrEnum):
     DEDUPLICATED = "deduplicated"
 
 
+class Supervision(StrEnum):
+    TRAFFIC = "traffic"
+    HOST = "guarded_host"
+
+
 class ExternalModelName(StrEnum):
     COMPACT_THREE_CYCLE_FLOAT32 = "compact_three_cycle_float32"
     COMPACT_TWO_CYCLE_UINT8 = "compact_two_cycle_uint8"
@@ -1091,6 +1096,8 @@ class DirectoryName(StrEnum):
 
 
 class ArtifactName(StrEnum):
+    COHORT_DIGESTS = "digests.json"
+    CACHE_DIGESTS = ".digests.json"
     STUDY_CONFIG = "study.yaml"
     RUNTIME_CONFIG = "runtime.yaml"
     DOCTOR_REPORT = "doctor.json"

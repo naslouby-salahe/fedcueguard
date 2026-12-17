@@ -1,3 +1,5 @@
+import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +34,14 @@ def _write_npz_pair(
         W=windows.astype(np.float32),
         who=np.repeat(np.arange(count, dtype=np.int64), per),
         length=np.full(count, per, dtype=np.int64),
+    )
+    (directory / "digests.json").write_text(
+        json.dumps(
+            {
+                path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in directory.glob("*.npz")
+            }
+        )
     )
 
 
@@ -81,4 +91,11 @@ def test_load_cohort_rejects_missing_or_mismatched_archives(tmp_path: Path) -> N
         arch = np.asarray(raw["arch"], dtype=np.str_)
     np.savez(tmp_path / "programs.npz", md5=md5, arch=arch)
     with pytest.raises(DataIntegrityError):
+        load_cohort(tmp_path)
+
+
+def test_cohort_digest_failure(tmp_path: Path) -> None:
+    _write_npz_pair(tmp_path, ["a" * 32], (["arm"], ["Benign"]), np.ones((16, 39)))
+    (tmp_path / "windows.npz").write_bytes((tmp_path / "windows.npz").read_bytes() + b"x")
+    with pytest.raises(DataIntegrityError, match="Digest mismatch"):
         load_cohort(tmp_path)

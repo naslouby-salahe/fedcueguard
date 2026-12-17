@@ -14,6 +14,7 @@ from fedcueguard.core.moments import (
 )
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
+from fedcueguard.evaluation.metrics import available_mean
 from fedcueguard.evaluation.studies.extensions.perturbations import (
     PerturbationReport,
     PerturbationRow,
@@ -49,9 +50,9 @@ from fedcueguard.types import (
 class _RotationPerturbation:
     moment_sigma: NoiseScale
     upload_sigma: NoiseScale
-    matched: Share
-    tail: Share
-    false_alerts: Share
+    matched: Share | None
+    tail: Share | None
+    false_alerts: Share | None
 
 
 def _rotation_perturbation(
@@ -110,9 +111,9 @@ def _rotation_perturbation(
     return _RotationPerturbation(
         moment_sigma=NoiseScale(fmean(moment_sigmas)),
         upload_sigma=NoiseScale(fmean(upload_sigmas)),
-        matched=Share(0.0) if matched is None else matched,
-        tail=Share(0.0) if tail is None else tail,
-        false_alerts=Share(0.0) if fpr is None else fpr,
+        matched=matched,
+        tail=tail,
+        false_alerts=fpr,
     )
 
 
@@ -124,26 +125,17 @@ def _sweep_row(
         for manifest in splits.manifests
         if rotation_support(programs, manifest).supported
     ]
-    if not rows:
-        zero_sigma = NoiseScale(0.0)
-        zero_share = Share(0.0)
-        return PerturbationRow(
-            epsilon=spec.epsilon,
-            denoise=spec.denoise,
-            moment_sigma=zero_sigma,
-            upload_sigma=zero_sigma,
-            matched_coverage=zero_share,
-            tail_coverage=zero_share,
-            false_alerts=zero_share,
-        )
+    tail = [row.tail for row in rows]
     return PerturbationRow(
+        strict_fits=ItemCount(len(tail) - tail.count(None)),
+        supported_fits=ItemCount(len(rows)),
         epsilon=spec.epsilon,
         denoise=spec.denoise,
-        moment_sigma=NoiseScale(fmean(row.moment_sigma for row in rows)),
-        upload_sigma=NoiseScale(fmean(row.upload_sigma for row in rows)),
-        matched_coverage=Share(fmean(row.matched for row in rows)),
-        tail_coverage=Share(fmean(row.tail for row in rows)),
-        false_alerts=Share(fmean(row.false_alerts for row in rows)),
+        moment_sigma=NoiseScale(fmean(row.moment_sigma for row in rows)) if rows else None,
+        upload_sigma=NoiseScale(fmean(row.upload_sigma for row in rows)) if rows else None,
+        matched_coverage=available_mean([row.matched for row in rows]),
+        tail_coverage=available_mean(tail),
+        false_alerts=available_mean([row.false_alerts for row in rows]),
     )
 
 

@@ -69,7 +69,7 @@ def test_load_ton_iot_builds_sites_and_caches(
     ]
     linux_rows: list[list[object]] = []
     net_rows: list[list[object]] = []
-    for ep in range(8):
+    for ep in range(248):
         ts = ep * 60 + 5
         linux_rows.append(
             _row_from_fields(
@@ -106,6 +106,7 @@ def test_load_ton_iot_builds_sites_and_caches(
     _write_csv(net, net_hdr, net_rows)
 
     monkeypatch.setattr(ton_mod, "ton_iot_csv_files", lambda: ((linux,), (net,)))
+    monkeypatch.setattr(loader_mod, "ton_iot_csv_files", lambda: ((linux,), (net,)))
     cache = tmp_path / "cache" / "ton_iot.npz"
 
     def _cache(_dataset: ExternalDataset) -> Path:
@@ -118,7 +119,11 @@ def test_load_ton_iot_builds_sites_and_caches(
     assert all(site.hosts is not None for site in cohort.sites)
     assert cache.is_file()
     cached = load_external_dataset(ExternalDataset.TON_IOT)
-    assert sum(len(site.buckets) for site in cached.sites) == 8
+    assert sum(len(site.buckets) for site in cached.sites) == 240
+    before = cache.read_bytes()
+    net.write_text(net.read_text().replace("ddos", "normal"))
+    load_external_dataset(ExternalDataset.TON_IOT)
+    assert cache.read_bytes() != before
 
 
 def test_load_ciciot_and_ciciomt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -153,7 +158,9 @@ def test_load_ciciot_and_ciciomt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         return tmp_path / "cache" / f"{dataset}.npz"
 
     monkeypatch.setattr(ciciot_mod, "ciciot_csv_files", lambda: tuple(merged_files))
+    monkeypatch.setattr(loader_mod, "ciciot_csv_files", lambda: tuple(merged_files))
     monkeypatch.setattr(ciciomt_mod, "ciciomt_csv_files", _iomt_files)
+    monkeypatch.setattr(loader_mod, "ciciomt_csv_files", _iomt_files)
     monkeypatch.setattr(loader_mod, "external_cache_path", _ext_cache)
 
     ciciot = load_external_dataset(ExternalDataset.CIC_IOT_2023)

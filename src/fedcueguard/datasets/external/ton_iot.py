@@ -1,4 +1,5 @@
 import csv
+import hashlib
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -138,7 +139,13 @@ def _read_linux_episodes() -> _LinuxEpisodes:
     for path in linux_files:
         _scan_linux_file(path, cmd_counts, commands, flags)
     vocab = {
-        cmd: ItemCount(idx) for idx, (cmd, _) in enumerate(cmd_counts.most_common(vocab_limit))
+        cmd: ItemCount(
+            np.frombuffer(
+                hashlib.sha256(cmd.encode(TextEncoding.UTF8)).digest(), dtype=np.uint64
+            ).item(0)
+            % vocab_limit
+        )
+        for cmd in cmd_counts
     }
     return _LinuxEpisodes(commands=commands, flags=flags, vocab=vocab)
 
@@ -250,10 +257,16 @@ def _partition_sites(
     buckets: Sequence[TrafficBucket],
 ) -> tuple[ExternalSite, ...]:
     count = study_config().external.site_count
-    indices = np.array_split(np.arange(len(windows_list)), count)
+    rules = study_config().external
+    width = rules.block_episodes
+    indices: list[list[ItemCount]] = [[] for _ in range(count)]
+    for block, start in enumerate(range(0, len(windows_list), width + rules.guard_episodes)):
+        indices[block % count].extend(
+            ItemCount(i) for i in range(start, min(start + width, len(windows_list)))
+        )
     sites: list[ExternalSite] = []
     for chunk in indices:
-        chunk_list = [ItemCount(pos.item()) for pos in chunk.flat]
+        chunk_list = chunk
         if not chunk_list:
             raise DataIntegrityError("TON-IoT produced an empty site partition")
         site_win = np.vstack([windows_list[idx] for idx in chunk_list])

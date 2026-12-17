@@ -14,19 +14,25 @@ from fedcueguard.types import (
 class FamilyLeaveOutRow(FrozenRecord):
     family: FamilyLabel
     recipient: Architecture
+    calibration_runs: ItemCount
+    benign_runs: ItemCount
+    positive_runs: ItemCount
     supported: Switch
-    matched_coverage: Share
-    tail_coverage: Share
-    false_alerts: Share
+    matched_coverage: Share | None
+    tail_coverage: Share | None
+    false_alerts: Share | None
 
 
 class ClusterFoldRow(FrozenRecord):
     fold: FoldIndex
     recipient: Architecture
+    calibration_runs: ItemCount
+    benign_runs: ItemCount
+    positive_runs: ItemCount
     supported: Switch
-    matched_coverage: Share
-    tail_coverage: Share
-    false_alerts: Share
+    matched_coverage: Share | None
+    tail_coverage: Share | None
+    false_alerts: Share | None
 
 
 class FaultModeRow(FrozenRecord):

@@ -12,11 +12,15 @@ from fedcueguard.types import (
 class ReplicateRow(FrozenRecord):
     variant: VariantLabel
     supported_fits: ItemCount
-    matched_coverage: Share
-    tail_coverage: Share
-    false_alerts: Share
-    detector_bytes: ByteCount
-    upload_bytes: ByteCount
+    evaluated_rotations: ItemCount
+    layouts_evaluated: ItemCount
+    strict_fits: ItemCount
+    training_bytes: ByteCount | None
+    matched_coverage: Share | None
+    tail_coverage: Share | None
+    false_alerts: Share | None
+    detector_bytes: ByteCount | None
+    upload_bytes: ByteCount | None
 
 
 class ReplicateReport(FrozenRecord):

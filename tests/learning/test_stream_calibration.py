@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from fedcueguard.learning.stream_calibration import (
+    ScoredRuns,
     StreamPolicySpec,
     evaluate_stream_policy,
     weighted_quantile,
@@ -62,3 +63,12 @@ def test_stream_policies_recalibrate_chronologically_and_aci_lowers_drift_fpr(
         baseline = evaluate_stream_policy(static_spec, calibration, stream_peaks, stream_benign)
         assert outcome.false_alerts < baseline.false_alerts
     assert isinstance(outcome.thresholds[0], ScoreValue)
+
+
+def test_window_weighted_stream() -> None:
+
+    runs = ScoredRuns(np.array([0.0, 1.0, 0.0, 0.0]), np.array([2, 2]))
+    spec = StreamPolicySpec(CalibrationPolicy.STATIC, ItemCount(60), DecayFactor(0.95), Share(0.05))
+    result = evaluate_stream_policy(spec, np.zeros(100), runs, np.array([False, True]))
+    assert result.coverage == 50
+    assert result.any_hit == 100

@@ -351,6 +351,7 @@ class ExternalRules(FrozenRecord):
     command_vocab: CommandVocab
     windows_per_episode: WindowCount
     site_count: SiteCount
+    block_episodes: SampleCap
     guard_episodes: ItemCount
     benign_cap: SampleCap
     attack_cap: SampleCap

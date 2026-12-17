@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+import numpy as np
+
 from fedcueguard.config import study_config
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
@@ -19,12 +21,14 @@ from fedcueguard.experiment.support import (
 from fedcueguard.learning.ferns import (
     Coverage,
     active_columns,
+    apply_cuts,
     cell_ids,
     cycles_layout,
     evidence_weights,
+    fit_cuts,
     histogram,
     mixed_histogram,
-    project_with_cuts,
+    project,
     quantize,
     run_cells,
     score_windows,
@@ -145,7 +149,9 @@ class _ScoredProfile:
 def _score_compact(
     context: CompactContext, proxies: tuple[Proxy, ...], spec: _ProfileSpec
 ) -> _ScoredProfile:
-    active = active_columns([panel.windows for panel in context.sites.panels])
+    cuts = fit_cuts([p.windows for p in context.sites.panels], spec.cut)
+    sites = [apply_cuts(p.windows, cuts).astype(np.float64) for p in context.sites.panels]
+    active = active_columns(sites)
     layout = cycles_layout(
         active,
         context.rotation.seed,
@@ -153,8 +159,8 @@ def _score_compact(
         spec.cycles,
     )
     coverage = tuple(
-        run_cells(cell_ids(project_with_cuts(panel.windows, layout, spec.cut)), panel.lengths)
-        for panel in context.sites.panels
+        run_cells(cell_ids(project(site, layout)), panel.lengths)
+        for panel, site in zip(context.sites.panels, sites, strict=True)
     )
     groups = [proxy.groups for proxy in proxies]
     uploads = [
@@ -170,9 +176,9 @@ def _score_compact(
         det_bytes = ByteCount(len(encoded))
         peers = peer_proxy_maxima(context.sites.panels, groups, layout, levels)
     else:
-        ids = cell_ids(project_with_cuts(scored_windows, layout, spec.cut))
+        ids = cell_ids(project(apply_cuts(scored_windows, cuts).astype(np.float64), layout))
         scores = score_windows(ids, levels.values())
-        det_bytes = ByteCount(len(encode_detector(Detector(layout, levels, None))))
+        det_bytes = ByteCount(len(encode_detector(Detector(layout, levels, None))) + cuts.nbytes)
         peers = ()
     return _ScoredProfile(scores, peers, det_bytes, ByteCount(sum(len(item) for item in uploads)))
 

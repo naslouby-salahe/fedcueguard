@@ -96,6 +96,14 @@ Training counts one standalone layout, including uploads, actual simulated donor
 
 ## External studies
 
+**The 5% false-alert target failed on TON-IoT.** With the three-cycle max-z detector, guarded host transfer reached 82.72% strict coverage at 10.39% mean FPR. Three of four recipients exceeded 5%, with FPRs of 1.64%, 8.74%, 18.84% and 12.34%. The traffic control reached 80.93% at 9.49%. At matched alert rates, guarded coverage fell to 30.44% versus 62.79% for traffic. The 34 accepted proposals out of 36 show that the gates operated, but acceptance did not predict benefit under this shift. The single-column comparison favored guarded transfer at matched rates. These heterogeneous results weaken a general claim of host-transfer superiority.
+
+On CIC-IoT-2023, one recipient reached 8.80% FPR despite a 3.60% mean. On CICIoMT2024, the unrestricted forest reached 87.05% strict coverage at 4.00% FPR, ahead of the three-cycle max-z model at 82.81% and 2.80%. Assess operating points jointly. Strict names the calibration policy, not a guarantee of achieved FPR. No test-based threshold adjustment was applied.
+
+The [current experiment tables](EXPERIMENTS.md) document the reruns, including the training-only feature cuts, independent components, explicit support counts and guarded TON-IoT transfer. The following figures describe the original archived studies. They used different sampling and evaluation procedures. Use the current tables for the promoted CLI.
+
+### Archived external experiments
+
 These exploratory results belong to the recorded experimental procedures. The current safeguards have not been independently validated on new external collections.
 
 - **TON-IoT** paired host and traffic observations over 7,625 one-minute episodes. Across four campaign partitions adaptive transfer increased matched coverage from 30.18% to 41.81%. One sign inversion reduced guarded performance from 34.98% to 32.80%. In the mixed chronological study, benign feedback reduced FPR from 12.49–13.66% to 4.52–4.60% with coverage of 73.95–75.79%. Feedback delays and selective verification were outside the study.
@@ -105,7 +113,7 @@ These exploratory results belong to the recorded experimental procedures. The cu
 
 ## Evidence and replay
 
-The [study archive](../results/studies.zip) contains the frozen protocol as protocol.txt, all saved study tables under results/, the available experimental sources, two current development reports per profile and a C replay kit. The original experiment generators for phases 2, 3, 5 and 6 were absent from the checkout and Git history. The available outputs support arithmetic replay, not a new raw-data confirmation. The original bootstrap draws and row-level predictions cannot be recovered from summaries. Keep the sealed files closed. A future independent validation needs a new cohort and a separately timestamped protocol.
+The [study archive](../results/studies.zip) contains the frozen protocol as protocol.txt, all saved study tables under results/, the available experimental sources, two development reports per archived profile and a C replay kit. The original experiment generators for phases 2, 3, 5 and 6 were absent from the checkout and Git history. The available outputs support arithmetic replay, not a new raw-data confirmation. The original bootstrap draws and row-level predictions cannot be recovered from summaries. Keep the sealed files closed. A future independent validation needs a new cohort and a separately timestamped protocol.
 
 From the project root, run the following with the locked environment.
 
@@ -122,26 +130,30 @@ uv run --locked fedcueguard external cic_iot_2023
 uv run --locked fedcueguard external ciciomt_2024
 ```
 
-The confirmation tests recompute all reported means and violation counts directly from the frozen tables in [results/studies.zip](../results/studies.zip). They verify the protocol digest, 24 paired mean contrasts, exchange counts and donor charges. Archive labels and earlier operating points are preserved for provenance, while the promoted `fedcueguard` extension subcommands execute the profile, generalization, fault, differential-privacy perturbation, drift, finite-sample calibration, and external dataset studies directly from the installed package and write structured reports under `outputs/reports/`.
+The confirmation tests check saved fit rows, reported means, violation counts, protocol identity, contrasts and communication accounting in the archive. These checks establish arithmetic consistency. They cannot establish the original execution time, independence or a new confirmation. The current CLI outputs are listed in [Experiments](EXPERIMENTS.md).
 
 ### Replication from input data
-
-Use `fedcueguard replicate` to run the split-development transfer check or evaluate an approved external cohort (`--cohort DIRECTORY` containing `programs.npz` and `windows.npz`). It runs directly from the current package, verifies input digests, and writes structured JSON under `outputs/replicate/`. No command below opens the sealed corpus.
 
 ```bash
 uv run --locked fedcueguard replicate
 uv run --locked fedcueguard replicate --cohort path/to/cohort
 ```
 
-**Development check.** The first command reproduces the full Arm B workflow on verified development data. It includes the thirteen confirmation models plus the development-only two-cycle uint16 control. Of 20 rotations, 15 met the support rule. The archive stores all 810 fits, including every layout, in development/arm_b.csv. The 45 progressive checks all agreed with full projection. The 360 fault records cover raw and screened transfer, two corruption types, one or two sites and three repeats. The first layout is fixed for this stress test. A sign reversal changes the transmitted moment after screening. Site selection rotates once per repeat. The fault CSV uses the package codes raw for unguarded and bad for screened.
+The first command uses verified development data. The second requires the development installation and an approved cohort directory containing `programs.npz`, `windows.npz` and `digests.json`. The JSON object must map those two filenames to their independently supplied SHA-256 hex digests. Confirm feature order, population, participant permissions and independence separately. File integrity cannot establish provenance or freedom from overlap.
+
+The development run uses 20 rotations and excludes the five that fail the support rule. The cohort option constructs components within that cohort, uses the first configured edge seed and holds out each architecture once. It trains and evaluates within the supplied cohort. Neither command measures frozen cross-corpus transfer. Both compare three-cycle exposure, two-cycle uint8 exposure and three-cycle window accounting with five layouts per supported rotation under the published configuration. The JSON under `outputs/replicate/` records support, strict availability, median encoded detector bytes and rounded mean upload and training payloads. Training includes donor and feature-mask traffic. Undefined endpoints are null. The broad forest and federated comparisons use `results`.
+
+### Archived development and rehearsal evidence
+
+The archive contains a wider grid of thirteen confirmation models plus a development-only two-cycle uint16 control. Of 20 rotations, 15 met the support rule. The archive stores all 810 fits, including every layout, in development/arm_b.csv. The 45 progressive checks all agreed with full projection. The 360 fault records cover raw and screened transfer, two corruption types, one or two sites and three repeats. The first layout is fixed for this stress test. A sign reversal changes the transmitted moment after screening. Site selection rotates once per repeat. The fault CSV uses the package codes raw for unguarded and bad for screened.
 
 The component bootstrap draws 400 shared exponential weight vectors with seed 9317, ordering components by first source position. It holds trained models and calibration fixed. It also excludes components used in adaptation in a separate panel with 14 supported rotations. For three cycles, the mean strict-coverage advantage over window accounting was 2.19 pp with a conditional 95% interval of 1.81–2.53 pp. Against the unrestricted forest it was 2.33 pp with interval 1.45–3.33 pp. This estimates test-population variability conditional on the development fits.
 
-**Communication comparison.** These fresh runs account for donor traffic for both paired and unrestricted forests. The forest upload includes four length bytes per tree, and delivery adds a ten-byte header. The modeled lookup upload charges four bytes per source for a count, then five bytes per observed pattern and two float32 masses. Lookup delivery charges a 16-byte header plus a five-byte key and one signed weight per union pattern. These are estimates of payload under specified encodings. They exclude transport and model distribution from the training column. Earlier raw tables retain their original boundaries.
+**Communication comparison.** These archived runs account for donor traffic for both paired and unrestricted forests. The forest upload includes four length bytes per tree, and delivery adds a ten-byte header. The modeled lookup upload charges four bytes per source for a count, then five bytes per observed pattern and two float32 masses. Lookup delivery charges a 16-byte header plus a five-byte key and one signed weight per union pattern. These are estimates of payload under specified encodings. They exclude transport and model distribution from the training column. Earlier raw tables retain their original boundaries.
 
-**Transfer rehearsal.** The second command separates one third of development components using the same fixed seed before fitting. It runs both evaluation arms. Arm A uses the recorded SHA-256 benign split, both calibration modes and both cosine strata. All test programs passed the dissimilarity filter by construction. Across 15 supported training rotations the three-cycle detector reached 90.07% matched coverage. Only 70/75 fits had enough training-side calibration for the strict threshold. Their frozen strict coverage was 85.71% at 0.62% benign alerts. The small model reached 85.01% at 0.58% on the same eligible fits. Arm B had only two supported rotations and neither could estimate the strict endpoint. The rehearsal checks the implementation within development data. It adds no independent confirmation cohort.
+**Transfer rehearsal.** The archived runner separated one third of development components using the same fixed seed before fitting. It ran both evaluation arms. Arm A uses the recorded SHA-256 benign split, both calibration modes and both cosine strata. All test programs passed the dissimilarity filter by construction. Across 15 supported training rotations the three-cycle detector reached 90.07% matched coverage. Only 70/75 fits had enough training-side calibration for the strict threshold. Their frozen strict coverage was 85.71% at 0.62% benign alerts. The small model reached 85.01% at 0.58% on the same eligible fits. Arm B had only two supported rotations and neither could estimate the strict endpoint. The rehearsal checks the implementation within development data. It adds no independent confirmation cohort.
 
-For a separately approved study, `--cohort DIRECTORY` accepts fresh programs.npz and windows.npz in the schema of §2.1. Verify the ordered feature definitions, collection conditions and expected input digests independently. The runner records input hashes, checks dimensions and rejects shared program identities and reserved identifiers. It reports dissimilarity separately in Arm A. Arm B builds components within the new collection. Check cross-collection similarity before attributing independence. Never repurpose the locked evaluation files. Missing strict support remains visible as undefined values, including when a summary would mix available and unavailable fits.
+The archived scripts depend on their original package interfaces. Treat the saved tables as fixed evidence. The current replication commands have the narrower scope described above.
 
 ### Current development replay
 

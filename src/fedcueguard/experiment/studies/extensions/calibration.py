@@ -1,12 +1,11 @@
 from dataclasses import dataclass
-from statistics import fmean
 
 import numpy as np
 
 from fedcueguard.config import study_config
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
-from fedcueguard.evaluation.metrics import fit_metrics
+from fedcueguard.evaluation.metrics import available_mean, fit_metrics
 from fedcueguard.evaluation.studies.extensions.calibration import (
     CalibrationCurveReport,
     CalibrationPointRow,
@@ -40,10 +39,6 @@ class _CalibrationSource:
     test_benign: BoolVector
 
 
-def _or_zero(value: Share | None) -> Share:
-    return Share(0.0) if value is None else value
-
-
 def _rotation_source(
     programs: Programs, manifest: SplitManifest, screen: SenderReport
 ) -> _CalibrationSource:
@@ -63,14 +58,14 @@ def _evaluate_sample_size(
     rng = np.random.default_rng(rules.seed + sample_count)
     rank = calibration_rank(sample_count, OperatingPoint.POPULATION_TAIL)
     eff = effective_alert_rate(sample_count, rank)
-    marg_fpr: list[Share] = []
-    tail_fpr: list[Share] = []
-    marg_cov: list[Share] = []
-    tail_cov: list[Share] = []
-    for src in sources:
-        replace = sample_count > src.cal_peaks.size
+    marg_fpr: list[Share | None] = []
+    tail_fpr: list[Share | None] = []
+    marg_cov: list[Share | None] = []
+    tail_cov: list[Share | None] = []
+    eligible = [s for s in sources if sample_count <= s.cal_peaks.size]
+    for src in eligible:
         for _ in range(rules.draws):
-            subset = rng.choice(src.cal_peaks, size=sample_count, replace=replace)
+            subset = rng.choice(src.cal_peaks, size=sample_count, replace=False)
             thresholds = {
                 OperatingPoint.MARGINAL: calibration_threshold(subset, OperatingPoint.MARGINAL),
                 OperatingPoint.POPULATION_TAIL: calibration_threshold(
@@ -78,17 +73,18 @@ def _evaluate_sample_size(
                 ),
             }
             metrics = fit_metrics(src.test_scores, src.test_lengths, src.test_benign, thresholds)
-            marg_fpr.append(_or_zero(metrics[OperatingPoint.MARGINAL][Metric.FALSE_ALERTS]))
-            tail_fpr.append(_or_zero(metrics[OperatingPoint.POPULATION_TAIL][Metric.FALSE_ALERTS]))
-            marg_cov.append(_or_zero(metrics[OperatingPoint.MARGINAL][Metric.COVERAGE]))
-            tail_cov.append(_or_zero(metrics[OperatingPoint.POPULATION_TAIL][Metric.COVERAGE]))
+            marg_fpr.append(metrics[OperatingPoint.MARGINAL][Metric.FALSE_ALERTS])
+            tail_fpr.append(metrics[OperatingPoint.POPULATION_TAIL][Metric.FALSE_ALERTS])
+            marg_cov.append(metrics[OperatingPoint.MARGINAL][Metric.COVERAGE])
+            tail_cov.append(metrics[OperatingPoint.POPULATION_TAIL][Metric.COVERAGE])
     return CalibrationPointRow(
+        eligible_rotations=ItemCount(len(eligible)),
         sample_count=sample_count,
         effective_rate=Share(1.0) if eff is None else eff,
-        marginal_false_alerts=Share(fmean(marg_fpr)) if marg_fpr else Share(0.0),
-        tail_false_alerts=Share(fmean(tail_fpr)) if tail_fpr else Share(0.0),
-        marginal_coverage=Share(fmean(marg_cov)) if marg_cov else Share(0.0),
-        tail_coverage=Share(fmean(tail_cov)) if tail_cov else Share(0.0),
+        marginal_false_alerts=available_mean(marg_fpr),
+        tail_false_alerts=available_mean(tail_fpr),
+        marginal_coverage=available_mean(marg_cov),
+        tail_coverage=available_mean(tail_cov),
     )
 
 

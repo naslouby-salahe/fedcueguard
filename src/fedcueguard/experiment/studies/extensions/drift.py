@@ -4,7 +4,7 @@ from statistics import fmean
 from fedcueguard.config import study_config
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport, deduplicate_runs
-from fedcueguard.evaluation.metrics import fit_metrics
+from fedcueguard.evaluation.metrics import available_mean, fit_metrics
 from fedcueguard.evaluation.studies.extensions.drift import (
     DedupRow,
     DriftPolicyRow,
@@ -15,6 +15,7 @@ from fedcueguard.experiment.screen import SenderReport
 from fedcueguard.experiment.support import peer_proxy_maxima, rotation_support
 from fedcueguard.learning.calibration import pooled_calibration_thresholds, run_maxima
 from fedcueguard.learning.stream_calibration import (
+    ScoredRuns,
     StreamOutcome,
     StreamPolicySpec,
     evaluate_stream_policy,
@@ -45,20 +46,16 @@ class _PolicyCase:
 @dataclass(frozen=True, slots=True)
 class _RotationStream:
     calibration: FloatVector
-    test_peaks: FloatVector
+    test_runs: ScoredRuns
     test_benign: BoolVector
 
 
 @dataclass(frozen=True, slots=True)
 class _DedupObs:
     calibration_runs: ItemCount
-    tail_false_alerts: Share
-    marginal_false_alerts: Share
-    tail_coverage: Share
-
-
-def _or_zero(value: Share | None) -> Share:
-    return Share(0.0) if value is None else value
+    tail_false_alerts: Share | None
+    marginal_false_alerts: Share | None
+    tail_coverage: Share | None
 
 
 def _rotation_stream(
@@ -66,8 +63,8 @@ def _rotation_stream(
 ) -> _RotationStream:
     donor = fitted_donor_rotation(programs, manifest, screen)
     cal_peaks = run_maxima(donor.fitted.scores[donor.cut :], donor.context.held.calibration)
-    test_peaks = run_maxima(donor.fitted.scores[: donor.cut], donor.context.held.lengths)
-    return _RotationStream(cal_peaks, test_peaks, donor.context.held.benign)
+    test_runs = ScoredRuns(donor.fitted.scores[: donor.cut], donor.context.held.lengths)
+    return _RotationStream(cal_peaks, test_runs, donor.context.held.benign)
 
 
 def _policy_cases() -> tuple[_PolicyCase, ...]:
@@ -140,28 +137,23 @@ def _dedup_rotation(
     )
     return _DedupObs(
         calibration_runs=ItemCount(len(kept)),
-        tail_false_alerts=_or_zero(metrics[OperatingPoint.POPULATION_TAIL][Metric.FALSE_ALERTS]),
-        marginal_false_alerts=_or_zero(metrics[OperatingPoint.MARGINAL][Metric.FALSE_ALERTS]),
-        tail_coverage=_or_zero(metrics[OperatingPoint.POPULATION_TAIL][Metric.COVERAGE]),
+        tail_false_alerts=metrics[OperatingPoint.POPULATION_TAIL][Metric.FALSE_ALERTS],
+        marginal_false_alerts=metrics[OperatingPoint.MARGINAL][Metric.FALSE_ALERTS],
+        tail_coverage=metrics[OperatingPoint.POPULATION_TAIL][Metric.COVERAGE],
     )
 
 
 def _mean_dedup_row(mode: DedupMode, per_rot: list[_DedupObs]) -> DedupRow:
-    if not per_rot:
-        zero = Share(0.0)
-        return DedupRow(
-            mode=mode,
-            calibration_runs=ItemCount(0),
-            tail_false_alerts=zero,
-            marginal_false_alerts=zero,
-            tail_coverage=zero,
-        )
+    tail = [item.tail_coverage for item in per_rot]
     return DedupRow(
         mode=mode,
-        calibration_runs=ItemCount(round(fmean(item.calibration_runs for item in per_rot))),
-        tail_false_alerts=Share(fmean(item.tail_false_alerts for item in per_rot)),
-        marginal_false_alerts=Share(fmean(item.marginal_false_alerts for item in per_rot)),
-        tail_coverage=Share(fmean(item.tail_coverage for item in per_rot)),
+        strict_fits=ItemCount(len(tail) - tail.count(None)),
+        calibration_runs=ItemCount(round(fmean(item.calibration_runs for item in per_rot)))
+        if per_rot
+        else ItemCount(0),
+        tail_false_alerts=available_mean([item.tail_false_alerts for item in per_rot]),
+        marginal_false_alerts=available_mean([item.marginal_false_alerts for item in per_rot]),
+        tail_coverage=available_mean(tail),
     )
 
 
@@ -179,7 +171,7 @@ def _dedup_rows(
 
 def _evaluate_policy_row(case: _PolicyCase, streams: list[_RotationStream]) -> DriftPolicyRow:
     outcomes: list[StreamOutcome] = [
-        evaluate_stream_policy(case.spec, st.calibration, st.test_peaks, st.test_benign)
+        evaluate_stream_policy(case.spec, st.calibration, st.test_runs, st.test_benign)
         for st in streams
     ]
     return DriftPolicyRow(

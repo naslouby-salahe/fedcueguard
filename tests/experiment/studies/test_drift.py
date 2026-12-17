@@ -24,3 +24,6 @@ def test_drift_study_evaluates_dedup_and_streaming_policies(
     assert len(report.policy_rows) == expected_policies
     assert {row.policy for row in report.policy_rows} == set(CalibrationPolicy)
     assert report.dedup_rows
+
+    assert all(row.coverage <= row.any_hit for row in report.policy_rows)
+    assert all(row.strict_fits <= report.rotations for row in report.dedup_rows)

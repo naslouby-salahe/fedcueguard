@@ -4,13 +4,13 @@ from fedcueguard.config import study_config
 from fedcueguard.learning.ferns import (
     active_columns,
     adapt_negative,
+    apply_cuts,
     cyclic_layout,
     evidence_weights,
+    fit_cuts,
     histogram,
     mixed_histogram,
     project,
-    project_with_cuts,
-    quantile_cuts,
     quantize,
     run_cells,
     score_windows,
@@ -137,10 +137,12 @@ def test_mixed_histogram_interpolates_exposure_and_window_negative_mass() -> Non
 
 def test_project_with_cuts_supports_positive_median_and_quartile_indicators() -> None:
     windows = np.array([[0.0, 4.0], [1.0, 1.0], [3.0, 2.0], [5.0, 0.0]])
-    cuts = quantile_cuts(windows, FeatureCut.MEDIAN)
+    cuts = apply_cuts(windows, fit_cuts([windows], FeatureCut.MEDIAN))
     assert cuts.shape[1] == 2
     layout = cyclic_layout(np.array([0, 1]), Seed(41), Repetition(5))
-    codes_pos = project_with_cuts(windows, layout, FeatureCut.POSITIVE)
+    codes_pos = project(
+        apply_cuts(windows, fit_cuts([windows], FeatureCut.POSITIVE)).astype(np.float64), layout
+    )
     np.testing.assert_array_equal(codes_pos, project(windows, layout))
-    q_cuts = quantile_cuts(windows, FeatureCut.QUARTILES)
+    q_cuts = apply_cuts(windows, fit_cuts([windows], FeatureCut.QUARTILES))
     assert q_cuts.shape[1] == 4

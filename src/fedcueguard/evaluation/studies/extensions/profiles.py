@@ -4,6 +4,7 @@ from statistics import fmean
 import numpy as np
 
 from fedcueguard.config import study_config
+from fedcueguard.evaluation.metrics import available_mean
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
     ByteCount,
@@ -25,8 +26,9 @@ class ProfileRow(FrozenRecord):
     kind: ProfileKind
     label: VariantLabel
     matched_coverage: Share
-    tail_coverage: Share
-    false_alerts: Share
+    strict_fits: ItemCount
+    tail_coverage: Share | None
+    false_alerts: Share | None
     roc_auc: Share
     detector_bytes: ByteCount
     upload_bytes: ByteCount
@@ -59,7 +61,9 @@ class ProfileObservation(FrozenRecord):
 
 def _metric_share(obs: ProfileObservation, point: OperatingPoint, metric: Metric) -> Share:
     found = obs.metrics[point][metric]
-    return Share(0.0) if found is None else found
+    if found is None:
+        raise ValueError("Supported profile lacks a ranking metric")
+    return found
 
 
 def _mean_share(values: Sequence[Share]) -> Share:
@@ -102,17 +106,16 @@ def _profile_row(label: VariantLabel, items: Sequence[ProfileObservation]) -> Pr
     matched = [
         _metric_share(item, OperatingPoint.RANKING, Metric.MATCHED_COVERAGE) for item in items
     ]
-    tail = [_metric_share(item, OperatingPoint.POPULATION_TAIL, Metric.COVERAGE) for item in items]
-    alerts = [
-        _metric_share(item, OperatingPoint.POPULATION_TAIL, Metric.FALSE_ALERTS) for item in items
-    ]
+    tail = [item.metrics[OperatingPoint.POPULATION_TAIL][Metric.COVERAGE] for item in items]
+    alerts = [item.metrics[OperatingPoint.POPULATION_TAIL][Metric.FALSE_ALERTS] for item in items]
     aucs = [_metric_share(item, OperatingPoint.RANKING, Metric.ROC_AUC) for item in items]
     return ProfileRow(
         kind=items[0].kind,
         label=label,
         matched_coverage=_mean_share(matched),
-        tail_coverage=_mean_share(tail),
-        false_alerts=_mean_share(alerts),
+        strict_fits=ItemCount(len(tail) - tail.count(None)),
+        tail_coverage=available_mean(tail),
+        false_alerts=available_mean(alerts),
         roc_auc=_mean_share(aucs),
         detector_bytes=ByteCount(round(fmean(item.detector_bytes for item in items))),
         upload_bytes=ByteCount(round(fmean(item.upload_bytes for item in items))),

@@ -1,0 +1,79 @@
+{
+  "rotations": 15,
+  "dedup_rows": [
+    {
+      "strict_fits": 15,
+      "mode": "raw",
+      "calibration_runs": 93,
+      "tail_false_alerts": 0.012422487933969932,
+      "marginal_false_alerts": 0.04231236059821099,
+      "tail_coverage": 0.8603097930386018
+    },
+    {
+      "strict_fits": 15,
+      "mode": "deduplicated",
+      "calibration_runs": 93,
+      "tail_false_alerts": 0.012422487933969932,
+      "marginal_false_alerts": 0.04231236059821099,
+      "tail_coverage": 0.8603097930386018
+    }
+  ],
+  "policy_rows": [
+    {
+      "policy": "static",
+      "parameter": 0.0,
+      "false_alerts": 1.2422487933969932,
+      "coverage": 86.03097930386019,
+      "any_hit": 98.36623596731414
+    },
+    {
+      "policy": "sliding_window",
+      "parameter": 60.0,
+      "false_alerts": 1.5592869967943899,
+      "coverage": 86.08888170524604,
+      "any_hit": 98.41874437743553
+    },
+    {
+      "policy": "sliding_window",
+      "parameter": 100.0,
+      "false_alerts": 1.7821799505630094,
+      "coverage": 87.28374435213878,
+      "any_hit": 98.54453054095755
+    },
+    {
+      "policy": "exponential_decay",
+      "parameter": 0.97,
+      "false_alerts": 5.315817982870402,
+      "coverage": 89.99354870999308,
+      "any_hit": 98.93646657528059
+    },
+    {
+      "policy": "exponential_decay",
+      "parameter": 0.95,
+      "false_alerts": 5.787753758930588,
+      "coverage": 89.90972484340794,
+      "any_hit": 98.93646657528059
+    },
+    {
+      "policy": "adaptive_conformal",
+      "parameter": 0.02,
+      "false_alerts": 5.4896562585303466,
+      "coverage": 90.18922913954448,
+      "any_hit": 99.0725209970493
+    },
+    {
+      "policy": "adaptive_conformal",
+      "parameter": 0.05,
+      "false_alerts": 5.704744930626713,
+      "coverage": 90.11955325432051,
+      "any_hit": 99.0725209970493
+    },
+    {
+      "policy": "adaptive_conformal",
+      "parameter": 0.1,
+      "false_alerts": 6.717021575306474,
+      "coverage": 89.92909318336316,
+      "any_hit": 98.94673483352729
+    }
+  ]
+}

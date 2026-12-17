@@ -4,20 +4,36 @@ from pathlib import Path
 import numpy as np
 from numpy.lib.npyio import NpzFile
 
+from fedcueguard.config import study_config
 from fedcueguard.datasets.external.ciciomt import build_ciciomt
 from fedcueguard.datasets.external.ciciot import build_ciciot
 from fedcueguard.datasets.external.ton_iot import build_ton_iot
-from fedcueguard.paths import external_cache_path
+from fedcueguard.paths import (
+    cache_digests_path,
+    ciciomt_csv_files,
+    ciciot_csv_files,
+    external_cache_path,
+    source_files,
+    ton_iot_csv_files,
+)
 from fedcueguard.runtime.logs import step
+from fedcueguard.runtime.reuse import fingerprint, sources_fingerprint
+from fedcueguard.runtime.storage import file_digest, read_record, write_record
 from fedcueguard.types import (
     ColumnName,
     ExternalCacheKey,
     ExternalCohort,
     ExternalDataset,
     ExternalSite,
+    ExternalSubdir,
+    FileDigest,
+    FileName,
     FloatMatrix,
+    FrozenRecord,
     IntVector,
     Panels,
+    SciencePackage,
+    Switch,
     TrafficBucket,
 )
 
@@ -104,10 +120,45 @@ def _load_cache(cache: Path, dataset: ExternalDataset) -> ExternalCohort:
     return ExternalCohort(dataset, columns, _split_sites(cached), calibration)
 
 
+class _Provenance(FrozenRecord):
+    source: FileDigest
+    settings: FileDigest
+    archive: FileDigest
+
+
+def _sources(dataset: ExternalDataset) -> FileDigest:
+    match dataset:
+        case ExternalDataset.TON_IOT:
+            linux, net = ton_iot_csv_files()
+            inputs = (*linux, *net)
+        case ExternalDataset.CIC_IOT_2023:
+            inputs = ciciot_csv_files()
+        case ExternalDataset.CICIOMT_2024:
+            inputs = (
+                *ciciomt_csv_files(ExternalSubdir.TRAIN),
+                *ciciomt_csv_files(ExternalSubdir.TEST),
+            )
+    files = source_files(SciencePackage.DATASETS)
+    files.update({FileName(f"{idx}:{path.name}"): path for idx, path in enumerate(inputs)})
+    return sources_fingerprint(files)
+
+
+def _matches(cache: Path, source: FileDigest, settings: FileDigest) -> Switch:
+    marker = cache_digests_path(cache)
+    if not cache.is_file() or not marker.is_file():
+        return Switch(0)
+    saved = read_record(marker, _Provenance)
+    return Switch(
+        saved == _Provenance(source=source, settings=settings, archive=file_digest(cache))
+    )
+
+
 @step
 def load_external_dataset(dataset: ExternalDataset) -> ExternalCohort:
     cache = external_cache_path(dataset)
-    if cache.is_file():
+    source = _sources(dataset)
+    settings = fingerprint(study_config())
+    if _matches(cache, source, settings):
         return _load_cache(cache, dataset)
     match dataset:
         case ExternalDataset.TON_IOT:
@@ -117,4 +168,8 @@ def load_external_dataset(dataset: ExternalDataset) -> ExternalCohort:
         case ExternalDataset.CICIOMT_2024:
             cohort = build_ciciomt()
     _save_cache(cache, cohort)
+    write_record(
+        cache_digests_path(cache),
+        _Provenance(source=source, settings=settings, archive=file_digest(cache)),
+    )
     return cohort

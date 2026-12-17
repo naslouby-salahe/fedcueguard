@@ -78,13 +78,16 @@ def cyclic_layout(active: IntVector, seed: Seed, repetition: Repetition) -> IntM
     return cycles_layout(active, seed, repetition, study_config().compact.cycles)
 
 
-def quantile_cuts(windows: FloatMatrix, cut: FeatureCut) -> BoolMatrix:
+def fit_cuts(sites: Sequence[FloatMatrix], cut: FeatureCut) -> FloatMatrix:
     if cut is FeatureCut.POSITIVE:
-        return np.greater(windows, 0)
+        return np.zeros((1, sites[0].shape[1]), dtype=np.float64)
     rules = study_config().profiles
     levels = rules.median_quantiles if cut is FeatureCut.MEDIAN else rules.quartile_quantiles
-    columns = [windows > np.quantile(windows, level, axis=0) for level in levels]
-    return np.hstack(columns)
+    return np.asarray(np.quantile(np.vstack(sites), levels, axis=0), dtype=np.float64)
+
+
+def apply_cuts(windows: FloatMatrix, cuts: FloatMatrix) -> BoolMatrix:
+    return np.hstack([windows > cuts[i] for i in range(len(cuts))])
 
 
 def project(windows: FloatMatrix, layout: IntMatrix) -> IntMatrix:
@@ -93,17 +96,6 @@ def project(windows: FloatMatrix, layout: IntMatrix) -> IntMatrix:
     for index in reversed(range(len(layout))):
         codes <<= 1
         codes |= positive[:, layout[index, :]].T
-    return codes.T
-
-
-def project_with_cuts(windows: FloatMatrix, layout: IntMatrix, cut: FeatureCut) -> IntMatrix:
-    if cut is FeatureCut.POSITIVE:
-        return project(windows, layout)
-    indicators = quantile_cuts(windows, cut)
-    codes = np.zeros((len(layout.T), len(windows)), dtype=np.int64)
-    for index in reversed(range(len(layout))):
-        codes <<= 1
-        codes |= indicators[:, layout[index, :]].T
     return codes.T
 
 

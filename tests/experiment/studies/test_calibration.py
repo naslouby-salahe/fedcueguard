@@ -20,3 +20,6 @@ def test_calibration_study_sweeps_sample_counts_and_tail_bounds(
     counts = [row.sample_count for row in report.rows]
     assert counts == list(study_config().calibration_curve.sample_counts)
     assert all(0.0 <= row.effective_rate <= 1.0 for row in report.rows)
+
+    assert report.rows[-1].eligible_rotations == 0
+    assert report.rows[-1].tail_false_alerts is None

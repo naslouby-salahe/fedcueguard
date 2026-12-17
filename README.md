@@ -2,7 +2,7 @@
 
 **Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry**
 
-[Research guide](docs/FINAL_RESEARCH_DESIGN.md) · [Confirmation](docs/FINAL_RESEARCH_DESIGN.md#confirmation) · [Evidence archive](results/studies.zip) · [Citation](CITATION.cff) · [License](LICENSE)
+[Current results](docs/EXPERIMENTS.md) · [Research guide](docs/FINAL_RESEARCH_DESIGN.md) · [Confirmation](docs/FINAL_RESEARCH_DESIGN.md#confirmation) · [Evidence archive](results/studies.zip) · [Citation](CITATION.cff) · [License](LICENSE)
 
 FedCueGuard trains a network-only malware detector from paired host and traffic records distributed across labs. Each source checks the relationship between its host activity and a traffic cue, then shares compact summaries. A second check determines whether a peer's proposed grouping is useful locally. Each source sends cell statistics for a shared collection of binary feature tests. Exposure weighting counts how many presumed benign runs reach a cell. A recipient calibrates the resulting score on its own trusted benign traffic.
 
@@ -13,7 +13,9 @@ FedCueGuard trains a network-only malware detector from paired host and traffic 
 | Three cycles, float32 uploads | 90.31% | 86.44% | 26,828 B | 2,267 B |
 | Two cycles, uint8 uploads | 90.25% | 86.00% | 6,257 B | 1,368 B |
 
-Both profiles reproduced the original development results on 15 supported rotations. The smaller configuration reduces modeled training traffic by **76.7%**. The totals include progressive donor exchange, feature masks and histogram uploads. Deployment, transport and optional feedback traffic are separate.
+The current replication reproduced these results on 15 supported rotations with five layouts each. Layouts and seeds reuse programs. The smaller configuration reduces modeled training traffic by **76.7%**. The totals include progressive donor exchange, feature masks and histogram uploads. Deployment, transport and optional feedback traffic are separate.
+
+**External limits.** The three-cycle max-z detector reached 82.81% strict coverage at 2.80% benign alerts on CICIoMT2024 and 51.29% at 3.60% on CIC-IoT-2023. On TON-IoT, guarded host transfer reached 82.72% at **10.39%** benign alerts. Three of four simulated recipients exceeded 5%. The [site-level results](docs/EXPERIMENTS.md#external-benchmarks) show why coverage alone is insufficient.
 
 On the saved sealed evaluation, the small detector reached **86.88% strict coverage** at 0.54% benign-run alerts with frozen thresholds, compared with 84.80% for the unrestricted forest. Coverage on development-dissimilar examples fell to 80.74%. Only 276 dissimilar test programs belonged to supported recipients. Recalibration under shift exceeded the 5% target. The [evidence guide](docs/FINAL_RESEARCH_DESIGN.md#confirmation) covers these limitations, unavailable endpoints and the provenance of the saved results.
 
@@ -43,7 +45,11 @@ make build
 uv run --locked pytest -n 0 --no-cov tests/evaluation/test_confirmation.py
 ```
 
-The last command replays summary arithmetic using saved fit rows without raw telemetry. The original sealed generator is unavailable. The [replication runner](docs/FINAL_RESEARCH_DESIGN.md#replication-from-input-data) trains and evaluates all comparison models from verified development data or a fresh eligible cohort. See [evidence and replay](docs/FINAL_RESEARCH_DESIGN.md#evidence-and-replay) for the archive contents and [C benchmarks](docs/FINAL_RESEARCH_DESIGN.md#c-benchmarks) for the desktop scorer measurements.
+The last command replays summary arithmetic using saved fit rows without raw telemetry. The original sealed generator is unavailable. The [replication runner](docs/FINAL_RESEARCH_DESIGN.md#replication-from-input-data) compares three compact variants across layouts. The broader comparison suite runs through `results`. The archived confirmation and transfer rehearsal are separate studies. See [evidence and replay](docs/FINAL_RESEARCH_DESIGN.md#evidence-and-replay) for the archive contents and [C benchmarks](docs/FINAL_RESEARCH_DESIGN.md#c-benchmarks) for the desktop scorer measurements.
+
+## External studies
+
+Place the three collections under `data/shared/` following the [input layout](docs/EXPERIMENTS.md#inputs-and-replay). Run `uv run --locked fedcueguard external` followed by `ton_iot`, `cic_iot_2023` or `ciciomt_2024`. These experiments use simulated sites and trusted benign references. Only TON-IoT includes paired host and traffic data. The CIC experiments assess traffic-only transfer. See [all variants and denominators](docs/EXPERIMENTS.md) before comparing results.
 
 ## Command reference
 
@@ -64,13 +70,13 @@ The last command replays summary arithmetic using saved fit rows without raw tel
 | `costs` | Bytes, memory and timing measurements | §10.1, §13.4 |
 | `results` | Runs the original comparison suite and writes the CSV tables under `results/` | §13.7 |
 | `edge` | Exports binary edge fixtures and reference scores verified by `docs/edge/verify.sh` | §10.2 |
-| `profiles` | Compact cycle, upload precision, lookup, negative mixture and feature cut profiles | §13.3, §13.5 |
-| `generalization` | Leave-one-family-out, cluster-split cross-validation and extended fault modes | §8, §14 |
-| `perturbations` | Moment and histogram upload noise perturbation sensitivity sweeps | §14 |
-| `drift` | Calibration deduplication and streaming conformal adaptation policy sweeps | §9.2 |
-| `calibration` | Finite-sample conformal calibration curves across sample budgets | §9.1 |
-| `external` | Cross-site and multi-cue evaluation on external benchmarks (`ton_iot`, `cic_iot_2023`, `ciciomt_2024`) | §14 |
-| `replicate` | Independent cohort replication on development splits or an external cohort archive | §13.7 |
+| `profiles` | Compact cycle, upload precision, lookup, negative mixture and feature cut profiles | [Experiments](docs/EXPERIMENTS.md) |
+| `generalization` | Leave-one-family-out, cluster-split cross-validation and extended fault modes | [Experiments](docs/EXPERIMENTS.md) |
+| `perturbations` | Moment and histogram upload noise perturbation sensitivity sweeps | [Experiments](docs/EXPERIMENTS.md) |
+| `drift` | Calibration deduplication and streaming conformal adaptation policy sweeps | [Experiments](docs/EXPERIMENTS.md) |
+| `calibration` | Finite-sample conformal calibration curves across sample budgets | [Experiments](docs/EXPERIMENTS.md) |
+| `external` | Cross-site and multi-cue evaluation on external benchmarks (`ton_iot`, `cic_iot_2023`, `ciciomt_2024`) | [Experiments](docs/EXPERIMENTS.md) |
+| `replicate` | Three compact variants on verified development splits or a cohort with a digest manifest | [Experiments](docs/EXPERIMENTS.md) |
 
 `results` writes `rotation_metrics.csv`, `variant_means.csv`, `contrasts.csv`, `uncertainty_intervals.csv` and `costs.csv` under `results/`. `development_comparisons.csv` there is the earlier saved evidence and is never overwritten.
 

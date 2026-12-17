@@ -1,5 +1,6 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from statistics import fmean
 
 import numpy as np
 
@@ -139,3 +140,8 @@ def fit_metrics(
     )
     calibrated = {point: _calibrated(sides, value) for point, value in thresholds.items()}
     return {OperatingPoint.RANKING: ranking, **calibrated}
+
+
+def available_mean(values: Sequence[Share | None]) -> Share | None:
+    valid = [v for v in values if v is not None]
+    return Share(fmean(valid)) if valid else None

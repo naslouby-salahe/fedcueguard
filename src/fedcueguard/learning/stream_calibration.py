@@ -10,6 +10,7 @@ from fedcueguard.types import (
     CalibrationPolicy,
     DecayFactor,
     FloatVector,
+    IntVector,
     ItemCount,
     OperatingPoint,
     Percent,
@@ -18,6 +19,12 @@ from fedcueguard.types import (
     Switch,
     Unit,
 )
+
+
+@dataclass(frozen=True, slots=True)
+class ScoredRuns:
+    scores: FloatVector
+    lengths: IntVector
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,18 +91,25 @@ def _step_alpha(alpha: Share, step_size: Share, alerted: Switch) -> Share:
 def evaluate_stream_policy(
     spec: StreamPolicySpec,
     calibration: FloatVector,
-    stream_peaks: FloatVector,
+    stream_peaks: FloatVector | ScoredRuns,
     stream_benign: BoolVector,
 ) -> StreamOutcome:
+    runs = (
+        stream_peaks
+        if isinstance(stream_peaks, ScoredRuns)
+        else ScoredRuns(stream_peaks, np.ones(len(stream_peaks), dtype=np.int64))
+    )
+    offsets = np.cumsum(runs.lengths) - runs.lengths
+    peaks: FloatVector = np.maximum.reduceat(runs.scores, offsets)
     static = _tail_or_quantile(calibration, Share(1 - study_config().calibration.alert_rate))
     buffer = [ScoreValue(value.item()) for value in calibration.flat]
     alpha = study_config().calibration.alert_rate
     thresholds: list[ScoreValue] = []
     benign_alerts: list[Switch] = []
     positive_alerts: list[Switch] = []
-    for index in range(len(stream_peaks)):
+    for index in range(len(peaks)):
         threshold = _policy_threshold(spec, buffer, alpha, static)
-        score = ScoreValue(stream_peaks.item(index))
+        score = ScoreValue(peaks.item(index))
         alerted = Switch(score > threshold)
         thresholds.append(threshold)
         if stream_benign.item(index):
@@ -106,5 +120,10 @@ def evaluate_stream_policy(
         else:
             positive_alerts.append(alerted)
     fpr = Percent(Unit.PERCENT * sum(benign_alerts) / max(1, len(benign_alerts)))
-    cov = Percent(Unit.PERCENT * sum(positive_alerts) / max(1, len(positive_alerts)))
-    return StreamOutcome(tuple(thresholds), fpr, cov, cov)
+    any_hit = Percent(Unit.PERCENT * sum(positive_alerts) / max(1, len(positive_alerts)))
+    hits = runs.scores > np.repeat(thresholds, runs.lengths)
+    fractions = np.add.reduceat(hits, offsets) / runs.lengths
+    cov = Percent(
+        Unit.PERCENT * fractions[~stream_benign].sum().item() / max(1, len(positive_alerts))
+    )
+    return StreamOutcome(tuple(thresholds), fpr, cov, any_hit)

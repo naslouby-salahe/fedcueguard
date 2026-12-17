@@ -10,11 +10,12 @@ from fedcueguard.types import (
 
 
 class DedupRow(FrozenRecord):
+    strict_fits: ItemCount
     mode: DedupMode
     calibration_runs: ItemCount
-    tail_false_alerts: Share
-    marginal_false_alerts: Share
-    tail_coverage: Share
+    tail_false_alerts: Share | None
+    marginal_false_alerts: Share | None
+    tail_coverage: Share | None
 
 
 class DriftPolicyRow(FrozenRecord):

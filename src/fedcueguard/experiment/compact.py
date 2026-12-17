@@ -445,10 +445,20 @@ def cross_site_compact_scores(
     scored_windows: FloatMatrix,
     spec: CrossSiteCompactSpec,
 ) -> FloatVector:
-    active = active_columns([panel.windows for panel in train_panels])
-    layout = cycles_layout(
-        active, spec.seed, Repetition(study_config().compact.first_layout), spec.cycles
+    detector, _ = _cross_detector(
+        train_panels, groups, spec, Repetition(study_config().compact.first_layout)
     )
+    return detector_scores(detector, scored_windows)
+
+
+def _cross_detector(
+    train_panels: Sequence[Panels],
+    groups: Sequence[FloatVector],
+    spec: CrossSiteCompactSpec,
+    repetition: Repetition,
+) -> tuple[Detector, ByteCount]:
+    active = active_columns([panel.windows for panel in train_panels])
+    layout = cycles_layout(active, spec.seed, repetition, spec.cycles)
     coverage = tuple(
         run_cells(cell_ids(project(panel.windows, layout)), panel.lengths) for panel in train_panels
     )
@@ -457,11 +467,38 @@ def cross_site_compact_scores(
         encode_upload_precision(summarize(cov, group), spec.precision)
         for cov, group in zip(coverage, groups, strict=True)
     ]
-    levels = quantize(
-        evidence_weights(aggregate_uploads_precision(uploads, coverage[0].cells, spec.precision))
+    pooled = aggregate_uploads_precision(uploads, coverage[0].cells, spec.precision)
+    weights = (
+        np.zeros(coverage[0].cells)
+        if all(np.ptp(found) == 0 for found in groups)
+        else evidence_weights(pooled)
     )
-    decoded = decode_detector_cycles(encode_detector(Detector(layout, levels, None)), spec.cycles)
-    return detector_scores(decoded, scored_windows)
+    encoded = encode_detector(Detector(layout, quantize(weights), None))
+    return decode_detector_cycles(encoded, spec.cycles), ByteCount(
+        sum(len(message) for message in uploads)
+    )
+
+
+def replicated_fit(
+    context: CompactContext,
+    proxies: tuple[Proxy, ...],
+    spec: CrossSiteCompactSpec,
+    repetition: Repetition,
+) -> LayoutFit:
+    groups = [p.groups for p in proxies]
+    model, upload = _cross_detector(context.sites.panels, groups, spec, repetition)
+    scores = detector_scores(model, context.held.windows)
+    peers = peer_proxy_maxima(context.sites.panels, groups, model.layout, model.levels)
+    metrics, thresholds = measure(context.held, scores, peers)
+    detector = Detector(model.layout, model.levels, thresholds[OperatingPoint.POPULATION_TAIL])
+    _verified_cycles(detector, context.held, scores, spec.cycles)
+    return LayoutFit(
+        metrics=metrics,
+        detector_bytes=ByteCount(len(encode_detector(detector))),
+        upload_bytes=upload,
+        donor_bytes=ByteCount(sum(p.payload for p in proxies)),
+        mask_bytes=_support_bytes(context.sites.panels),
+    )
 
 
 @stage

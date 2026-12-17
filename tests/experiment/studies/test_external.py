@@ -5,6 +5,7 @@ from typer.testing import CliRunner
 import fedcueguard.experiment.studies.extensions.external as external_mod
 from fedcueguard.cli import app
 from fedcueguard.config import load_config, study_config
+from fedcueguard.evaluation.metrics import available_mean
 from fedcueguard.evaluation.studies.extensions.external import ExternalReport
 from fedcueguard.paths import external_report_path
 from fedcueguard.types import (
@@ -15,6 +16,7 @@ from fedcueguard.types import (
     ExternalSite,
     LogEvent,
     Panels,
+    Share,
     TrafficBucket,
 )
 from tests.support.tables import write_signed_tables
@@ -66,3 +68,28 @@ def test_external_study_runs_for_each_dataset(
     assert report.dataset is dataset
     assert report.rows
     assert {row.cue for row in report.rows} == set(CueMode)
+
+
+def test_cue_indices_and_missing_observations() -> None:
+    cohort = _synthetic_cohort(ExternalDataset.CIC_IOT_2023)
+    assert external_mod.cue_columns(cohort, CueMode.MULTICUE_MAXZ) == study_config().cue.columns
+    assert available_mean([None, Share(0.5)]) == 0.5
+    assert available_mean([None]) is None
+
+
+def test_paired_transfer_runs(monkeypatch: pytest.MonkeyPatch) -> None:
+    write_signed_tables(monkeypatch, {"alert_rate": 0.5})
+    monkeypatch.setattr(external_mod, "load_external_dataset", _synthetic_cohort)
+    report = external_mod.evaluate_external(ExternalDataset.TON_IOT)
+    assert {row.supervision for row in report.rows} == {"traffic", "guarded_host"}
+    assert all(row.matched_sites == 4 for row in report.rows)
+    assert len(report.splits) == 4
+    assert all(len(split.accepted) == len(CueMode) for split in report.splits)
+
+
+def test_insufficient_tail_support_remains_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    write_signed_tables(monkeypatch, {"alert_rate": 0.05})
+    monkeypatch.setattr(external_mod, "load_external_dataset", _synthetic_cohort)
+    report = external_mod.evaluate_external(ExternalDataset.CIC_IOT_2023)
+    assert all(row.matched_sites == 4 and row.tail_sites == 0 for row in report.rows)
+    assert all(row.tail_false_alerts is None and row.tail_coverage is None for row in report.rows)

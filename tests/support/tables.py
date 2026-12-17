@@ -348,6 +348,7 @@ def settings(
             "command_vocab": 128,
             "windows_per_episode": 16,
             "site_count": 4,
+            "block_episodes": 60,
             "guard_episodes": 2,
             "benign_cap": 20,
             "attack_cap": 15,
