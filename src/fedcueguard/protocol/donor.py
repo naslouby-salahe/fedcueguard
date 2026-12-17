@@ -131,8 +131,30 @@ def _alone(site: SiteView, rule: GroupRule, panel: Panels, provider: RotationLab
             return traffic_groups(_teacher(site, rule, panel, provider))
         case GroupRule.BINARY_KMEANS | GroupRule.CONTINUOUS_KMEANS:
             return _summarized(site, rule, panel, provider)
-        case GroupRule.DONOR:
+        case GroupRule.DONOR | GroupRule.ADAPTIVE_DONOR:
             raise DataIntegrityError("A donor rule needs the donor protocol")
+
+
+def _local_checked(site: SiteView, rotation: Rotation) -> FloatVector:
+    outcome = receive(
+        site.cue,
+        site.hosts,
+        [site.moment],
+        RotationLab(rotation=rotation, lab=site.lab),
+    )
+    if outcome.source is TargetSource.PARTITION:
+        return np.array(outcome.groups, dtype=np.float64)
+    return traffic_groups(site.cue)
+
+
+def _adaptive_proxy(site: SiteView, field: DonorField, count: ItemCount) -> Proxy:
+    found = guarded_group(site, field, count)
+    if (
+        found.decision.source is TargetSource.PARTITION
+        and found.groups.sum() * 2 > found.groups.size
+    ):
+        return Proxy(found.groups, Switch(1))
+    return Proxy(_local_checked(site, field.rotation), Switch(0))
 
 
 @step
@@ -145,6 +167,8 @@ def proxy_groups(
             Proxy(item.groups, Switch(item.decision.source is TargetSource.PARTITION))
             for item in found
         )
+    if variant.rule is GroupRule.ADAPTIVE_DONOR:
+        return tuple(_adaptive_proxy(site, field, variant.donors) for site in field.views)
     return tuple(
         Proxy(
             _alone(site, variant.rule, panel, RotationLab(rotation=field.rotation, lab=site.lab)),

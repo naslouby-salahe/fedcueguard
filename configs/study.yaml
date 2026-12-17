@@ -173,6 +173,7 @@ compact:
   scale_floor: 0.001
   kmeans_restarts: 10
   level_bits: 8
+  upload_precision: float32
   released: {rule: donor, accounting: exposure, donors: 1}
   variants:
     - {rule: donor, accounting: exposure, donors: 1}

@@ -15,8 +15,15 @@ from fedcueguard.types import (
     ScoreValue,
     Seed,
 )
+from tests.support.tables import population, settings, unknown_manifests, write_tables
 
 CALIBRATION = FileDigest("ab" * 32)
+
+
+def use_schema(width: int) -> None:
+    programs = population()
+    columns = tuple(f"f{index}" for index in range(width))
+    write_tables(programs, settings(programs, unknown_manifests(), {"network_columns": columns}))
 
 
 def sample_detector(threshold: ScoreValue | None, width: int = 7) -> Detector:

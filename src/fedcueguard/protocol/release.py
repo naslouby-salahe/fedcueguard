@@ -103,6 +103,16 @@ def bind_release(data: DetectorBytes, context: ReleaseContext) -> ReleaseManifes
     )
 
 
+def _context(manifest: ReleaseManifest) -> ReleaseContext:
+    return ReleaseContext(
+        rotation=manifest.rotation,
+        layout=manifest.layout,
+        variant=manifest.variant,
+        calibration_sha256=manifest.calibration_sha256,
+        calibration_runs=manifest.calibration_runs,
+    )
+
+
 @step
 def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector:
     if len(data) != manifest.detector_bytes or _digest(data) != manifest.detector_sha256:
@@ -110,7 +120,7 @@ def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector:
     if manifest.schema_sha256 != schema_digest(study_config().contract.network_columns):
         raise DataIntegrityError("The release was built for another network schema")
     if manifest.format is not ReleaseFormat.CYCLIC or manifest.binding_sha256 != _binding(
-        manifest, manifest.detector_sha256
+        _context(manifest), manifest.detector_sha256
     ):
         raise DataIntegrityError(
             "Release binding disagrees with the context or study configuration"

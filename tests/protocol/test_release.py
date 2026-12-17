@@ -19,7 +19,12 @@ from fedcueguard.types import (
     FileDigest,
     ScoreValue,
 )
-from tests.support.detectors import CALIBRATION, release_context, sample_detector
+from tests.support.detectors import CALIBRATION, release_context, sample_detector, use_schema
+
+
+@pytest.fixture(autouse=True)
+def seven_columns() -> None:
+    use_schema(7)
 
 
 def _released(threshold: ScoreValue | None, runs: int = 90) -> tuple[DetectorBytes, ReleaseContext]:

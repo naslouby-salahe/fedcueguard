@@ -264,6 +264,7 @@ def settings(
             "scale_floor": 0.001,
             "kmeans_restarts": 2,
             "level_bits": 8,
+            "upload_precision": "float32",
             "teacher_folds": 4,
             "released": {"rule": "donor", "accounting": "exposure", "donors": 1},
             "variants": [

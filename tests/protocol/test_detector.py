@@ -4,6 +4,7 @@ import struct
 import numpy as np
 import pytest
 
+from fedcueguard.config import study_config
 from fedcueguard.learning.ferns import cyclic_layout, quantize
 from fedcueguard.protocol.detector import (
     Detector,
@@ -23,8 +24,14 @@ from fedcueguard.types import (
     ScoreValue,
     Seed,
     UploadBytes,
+    UploadPrecision,
 )
-from tests.support.detectors import sample_detector
+from tests.support.detectors import sample_detector, use_schema
+
+
+@pytest.fixture(autouse=True)
+def seven_columns() -> None:
+    use_schema(7)
 
 
 def _summary() -> FloatMatrix:
@@ -122,3 +129,41 @@ def test_mismatched_cycles_cannot_silently_change_the_reconstructed_layout() -> 
     data[first] = data[first + 1]
     with pytest.raises(ProtocolError):
         decode_detector(DetectorBytes(bytes(data)))
+
+
+def test_a_layout_with_a_column_outside_the_network_schema_is_refused() -> None:
+    limit = len(study_config().contract.network_columns)
+    layout = cyclic_layout(np.arange(limit, limit + 7), Seed(41), Repetition(5))
+    levels = quantize(np.ones(len(layout.T) * 64))
+    data = encode_detector(Detector(layout, levels, None))
+    with pytest.raises(ProtocolError):
+        decode_detector(data)
+
+
+@pytest.mark.parametrize(
+    ("precision", "width", "max_level"),
+    [(UploadPrecision.UINT16, 2, 65535), (UploadPrecision.UINT8, 1, 255)],
+)
+def test_quantized_uploads_round_trip_within_quantization_step_and_omit_zeros(
+    monkeypatch: pytest.MonkeyPatch,
+    precision: UploadPrecision,
+    width: int,
+    max_level: int,
+) -> None:
+    rules = study_config()
+    changed = rules.compact.model_copy(update={"upload_precision": precision})
+    monkeypatch.setattr(
+        "fedcueguard.protocol.detector.study_config",
+        lambda: rules.model_copy(update={"compact": changed}),
+    )
+    summary = _summary()
+    summary[0, 0] = 1e-6
+    upload = encode_upload(summary)
+    quantized = np.rint(np.clip(summary, 0, 1) * max_level)
+    nonzero = np.count_nonzero(quantized)
+    assert len(upload) == -(-summary.size // 8) + width * nonzero
+    decoded = decode_upload(upload, ItemCount(len(summary.T)))
+    np.testing.assert_allclose(decoded, quantized / max_level, atol=1e-12)
+    assert decoded[0, 0] == 0.0
+    with pytest.raises(ProtocolError):
+        decode_upload(UploadBytes(upload[:-1]), ItemCount(len(summary.T)))

@@ -485,6 +485,7 @@ class Pooling(StrEnum):
 
 class GroupRule(StrEnum):
     DONOR = "donor"
+    ADAPTIVE_DONOR = "adaptive_donor"
     LOCAL_HOST = "local_host"
     TWO_MEANS = "two_means"
     ABOVE_MEAN = "above_mean"
@@ -560,6 +561,12 @@ class WireFormat(StrEnum):
     SINGLE = "<f4"
     LEVEL = "i1"
     COLUMN = "u1"
+
+
+class UploadPrecision(StrEnum):
+    FLOAT32 = "float32"
+    UINT16 = "uint16"
+    UINT8 = "uint8"
 
 
 class FeatureSampling(StrEnum):
@@ -833,7 +840,8 @@ class CompactVariant(FrozenRecord):
 
     @model_validator(mode="after")
     def donors_only_for_the_donor_rule(self) -> Self:
-        if (self.rule is GroupRule.DONOR) != (self.donors > 0):
+        donor_rules = {GroupRule.DONOR, GroupRule.ADAPTIVE_DONOR}
+        if (self.rule in donor_rules) != (self.donors > 0):
             raise ValueError("Only the donor rule names a positive number of donors")
         return self
 

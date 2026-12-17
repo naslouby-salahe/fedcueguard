@@ -19,6 +19,7 @@ from fedcueguard.types import (
     ScoreValue,
     Unit,
     UploadBytes,
+    UploadPrecision,
     WireField,
     WireFormat,
 )
@@ -35,11 +36,42 @@ def _bitmap_bytes(count: ItemCount) -> ItemCount:
     return ItemCount(-(-count // Unit.BITS_PER_BYTE))
 
 
+def _upload_format() -> tuple[UploadPrecision, WireFormat]:
+    precision = study_config().compact.upload_precision
+    match precision:
+        case UploadPrecision.FLOAT32:
+            return precision, WireFormat.SINGLE
+        case UploadPrecision.UINT16:
+            return precision, WireFormat.COUNT
+        case UploadPrecision.UINT8:
+            return precision, WireFormat.COLUMN
+
+
+def _upload_values(
+    data: UploadBytes, head: ItemCount, fmt: WireFormat, precision: UploadPrecision
+) -> FloatVector:
+    values = np.frombuffer(data, dtype=fmt, offset=head)
+    if precision is UploadPrecision.FLOAT32:
+        if not np.all((values > 0) & (values <= 1)):
+            raise ProtocolError("Marked histogram frequencies must be finite and in (0, 1]")
+        return np.asarray(values, dtype=np.float64)
+    if not np.all(values > 0):
+        raise ProtocolError("Marked quantized histogram frequencies must be positive")
+    return np.asarray(values / np.iinfo(np.dtype(fmt)).max, dtype=np.float64)
+
+
 @step
 def encode_upload(summary: FloatMatrix) -> UploadBytes:
+    precision, fmt = _upload_format()
     flat = np.ravel(summary)
-    used = np.not_equal(flat, 0)
-    values = np.asarray(flat[used], dtype=WireFormat.SINGLE)
+    if precision is UploadPrecision.FLOAT32:
+        used = np.not_equal(flat, 0)
+        values = np.asarray(flat[used], dtype=fmt)
+    else:
+        limit = np.iinfo(np.dtype(fmt)).max
+        quantized = np.rint(np.clip(flat, 0, 1) * limit).astype(fmt)
+        used = np.not_equal(quantized, 0)
+        values = quantized[used]
     return UploadBytes(np.packbits(used).tobytes() + values.tobytes())
 
 
@@ -51,14 +83,12 @@ def decode_upload(data: UploadBytes, cells: ItemCount) -> FloatMatrix:
         raise ProtocolError(f"The upload is shorter than its bitmap: {len(data)} bytes")
     used = np.asarray(unpack_bits(MaskBytes(data[:head]), size, WireField.UPLOAD), dtype=np.bool_)
     marks = np.count_nonzero(used)
-    width = np.dtype(WireFormat.SINGLE).itemsize
+    precision, fmt = _upload_format()
+    width = np.dtype(fmt).itemsize
     if len(data) - head != width * marks:
         raise ProtocolError(f"The upload has {len(data) - head} value bytes for {marks} marks")
-    values = np.frombuffer(data, dtype=WireFormat.SINGLE, offset=head)
-    if not np.all((values > 0) & (values <= 1)):
-        raise ProtocolError("Marked histogram frequencies must be finite and in (0, 1]")
     decoded = np.zeros(size, dtype=np.float64)
-    decoded[used] = values
+    decoded[used] = _upload_values(data, head, fmt, precision)
     return decoded.reshape(2, cells)
 
 
@@ -99,6 +129,9 @@ def _threshold(value: np.float64) -> ScoreValue | None:
 
 def _layout(columns: IntMatrix) -> IntMatrix:
     bits = study_config().compact.cell_bits
+    limit = len(study_config().contract.network_columns)
+    if np.any(columns >= limit):
+        raise ProtocolError(f"A detector column index reaches {limit} or above")
     ordered = np.sort(columns, axis=1)
     if np.any(np.equal(np.diff(ordered), 0)) or np.any(np.not_equal(ordered, ordered[0, :])):
         raise ProtocolError("Every cycle must permute the same distinct features")

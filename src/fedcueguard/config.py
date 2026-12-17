@@ -67,6 +67,7 @@ from fedcueguard.types import (
     TreeCount,
     TrimDivisor,
     Unit,
+    UploadPrecision,
     WindowCount,
     WorkerCount,
 )
@@ -258,6 +259,7 @@ class CompactRules(FrozenRecord):
     scale_floor: ScaleFloor
     kmeans_restarts: RestartCount
     level_bits: Annotated[LevelBits, Ge(2), Le(Unit.BITS_PER_BYTE)]
+    upload_precision: UploadPrecision
     released: CompactVariant
     variants: Annotated[tuple[CompactVariant, ...], MinLen(1)]
 

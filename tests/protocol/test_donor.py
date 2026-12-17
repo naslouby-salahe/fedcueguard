@@ -31,6 +31,7 @@ from fedcueguard.types import (
     Panels,
     Rotation,
     Seed,
+    Switch,
     TargetSource,
 )
 
@@ -172,3 +173,45 @@ def test_the_ungated_rule_always_follows_the_largest_other_site_without_any_chec
     for item, groups in zip(found, expected, strict=True):
         np.testing.assert_array_equal(item.groups, groups)
         assert item.accepted
+
+
+def test_adaptive_donor_uses_external_cut_only_when_its_high_group_is_the_majority() -> None:
+    generator = np.random.default_rng(11)
+    # Site 0 has skewed positives (75% in col 0); sites 1 and 2 are balanced (50% in col 0)
+    skewed_hosts = np.zeros((80, 4), dtype=np.float64)
+    skewed_hosts[:60, 0] = 1.0
+    skewed_hosts[:, 1] = generator.integers(0, 2, size=80)
+    skewed_cue = 5.0 * skewed_hosts[:, 0] + generator.random(80)
+
+    bal1_cue, bal1_hosts = _lab(90, 5.0, 1)
+    bal2_cue, bal2_hosts = _lab(100, 5.0, 2)
+    # Force balanced sites to have <= 50% in high group
+    bal1_hosts[:50, 0] = 0.0
+    bal1_hosts[50:, 0] = 1.0
+    bal1_cue = 5.0 * bal1_hosts[:, 0] + generator.random(90)
+    bal2_hosts[:55, 0] = 0.0
+    bal2_hosts[55:, 0] = 1.0
+    bal2_cue = 5.0 * bal2_hosts[:, 0] + generator.random(100)
+
+    views = [
+        SiteView(
+            Architecture.MIPS,
+            skewed_cue,
+            skewed_hosts,
+            fixed_point_moment(skewed_cue, skewed_hosts),
+        ),
+        SiteView(
+            Architecture.MIPSEL, bal1_cue, bal1_hosts, fixed_point_moment(bal1_cue, bal1_hosts)
+        ),
+        SiteView(Architecture.X86, bal2_cue, bal2_hosts, fixed_point_moment(bal2_cue, bal2_hosts)),
+    ]
+    field = DonorField(views, frozenset(LABS), ROTATION)
+    found = proxy_groups(field, _variant(GroupRule.ADAPTIVE_DONOR, 1), _panels(views))
+    assert [item.accepted for item in found] == [Switch(1), Switch(0), Switch(0)]
+    np.testing.assert_array_equal(found[0].groups, skewed_hosts[:, 0])
+    np.testing.assert_array_equal(
+        found[1].groups, gap_cut(bal1_hosts.astype(np.int64) @ views[1].moment)
+    )
+    np.testing.assert_array_equal(
+        found[2].groups, gap_cut(bal2_hosts.astype(np.int64) @ views[2].moment)
+    )

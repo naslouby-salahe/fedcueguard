@@ -144,7 +144,8 @@ def layout_data(context: CompactContext, repetition: Repetition) -> LayoutData:
 
 def donor_variant() -> CompactVariant:
     rules = study_config().compact
-    if rules.released.rule is not GroupRule.DONOR or rules.released not in rules.variants:
+    donor_rules = {GroupRule.DONOR, GroupRule.ADAPTIVE_DONOR}
+    if rules.released.rule not in donor_rules or rules.released not in rules.variants:
         raise DataIntegrityError("The donor study must include the released donor variant")
     return rules.released
 
