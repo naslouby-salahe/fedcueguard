@@ -1,5 +1,5 @@
-from fedcueguard.datasets.programs import Programs
-from fedcueguard.datasets.splits import SplitReport
+from fedcueguard.datasets.programs import Programs, load_programs, verify_development_data
+from fedcueguard.datasets.splits import SplitReport, reproduce_splits
 from fedcueguard.experiment.compact import evaluate_compact
 from fedcueguard.experiment.evaluate import evaluate_detectors
 from fedcueguard.experiment.exchange import run_exchanges
@@ -12,16 +12,29 @@ from fedcueguard.experiment.teach import TeachingReport, teach_providers
 from fedcueguard.paths import (
     compact_report_path,
     cost_report_path,
+    doctor_report_path,
     enrichment_report_path,
     evaluation_report_path,
     exchange_report_path,
     screen_report_path,
+    split_report_path,
     subset_report_path,
     teaching_report_path,
     uncertainty_report_path,
 )
 from fedcueguard.runtime.logs import stage
 from fedcueguard.runtime.storage import write_record
+
+
+@stage
+def doctor_study() -> None:
+    write_record(doctor_report_path(), verify_development_data())
+
+
+@stage
+def split_study() -> None:
+    _ = verify_development_data()
+    write_record(split_report_path(), reproduce_splits(load_programs()))
 
 
 @stage

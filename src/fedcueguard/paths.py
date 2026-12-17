@@ -60,6 +60,10 @@ def attribution_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.ATTRIBUTION_REPORT
 
 
+def result_path(name: ArtifactName) -> Path:
+    return Path(DirectoryName.RESULTS) / name
+
+
 def cost_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.COST_REPORT
 

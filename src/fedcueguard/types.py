@@ -20,6 +20,7 @@ OperationName = NewType("OperationName", str)
 ProgramHash = NewType("ProgramHash", str)
 ColumnName = NewType("ColumnName", str)
 TableText = NewType("TableText", str)
+VariantLabel = NewType("VariantLabel", str)
 LibraryVersion = NewType("LibraryVersion", str)
 CommitId = NewType("CommitId", str)
 MaskBytes = NewType("MaskBytes", bytes)
@@ -343,6 +344,7 @@ class Membership(float, Enum):
 class Unit(IntEnum):
     BYTES_PER_GIBIBYTE = 1073741824
     BYTES_PER_KIBIBYTE = 1024
+    PERCENT = 100
     MICROSECONDS_PER_SECOND = 1000000
     BITS_PER_BYTE = 8
     DECADE = 10
@@ -534,6 +536,8 @@ class Verdict(StrEnum):
 class TableFormat(StrEnum):
     DELIMITER = ","
     NEWLINE = "\n"
+    NOT_AVAILABLE = "n/a"
+    JOIN = "-"
     SCORE = "score"
     VERDICT = "verdict"
 
@@ -645,6 +649,7 @@ class LogEvent(StrEnum):
     SUBSETS_EVALUATED = "subsets_evaluated"
     ENRICHMENT_EVALUATED = "enrichment_evaluated"
     COSTS_MEASURED = "costs_measured"
+    RESULTS_WRITTEN = "results_written"
     ATTRIBUTION_WRITTEN = "attribution_written"
     RELEASE_WRITTEN = "release_written"
     PREDICTIONS_WRITTEN = "predictions_written"
@@ -706,6 +711,7 @@ class DirectoryName(StrEnum):
     OUTPUTS = "outputs"
     LOGS = "logs"
     CACHE = "cache"
+    RESULTS = "results"
     REPORTS = "reports"
     RELEASES = "releases"
     GIT = ".git"
@@ -731,6 +737,11 @@ class ArtifactName(StrEnum):
     SUBSET_REPORT = "subsets.json"
     ENRICHMENT_REPORT = "enrichment.json"
     COST_REPORT = "costs.json"
+    ROTATION_METRICS = "rotation_metrics.csv"
+    VARIANT_MEANS = "variant_means.csv"
+    CONTRASTS = "contrasts.csv"
+    UNCERTAINTY_INTERVALS = "uncertainty_intervals.csv"
+    COST_TABLE = "costs.csv"
     ATTRIBUTION_REPORT = "attribution.json"
     DETECTOR_FILE = "detector.bin"
     RELEASE_MANIFEST = "release.json"
@@ -861,6 +872,60 @@ class GuardArm(StrEnum):
 class SubsetVariant(FrozenRecord):
     sites: tuple[SiteIndex, ...]
     rule: SubsetRule
+
+
+class ResultStudy(StrEnum):
+    COMPACT = "compact"
+    FORESTS = "forests"
+    BUDGET = "budget"
+    FEDERATED = "federated"
+    SUBSETS = "subsets"
+    ENRICHMENT = "enrichment"
+
+
+class RowField(StrEnum):
+    STUDY = "study"
+    VARIANT = "variant"
+    SEED = "seed"
+    RECIPIENT = "recipient"
+    SUPPORTED = "supported"
+    FITS = "within_rotation_count"
+
+
+class GainColumn(StrEnum):
+    NAME = "name"
+    MEAN = "mean_difference"
+    MEDIAN = "median_difference"
+    WINS = "wins"
+    LOSSES = "losses"
+    TIES = "ties"
+
+
+class IntervalColumn(StrEnum):
+    GROUP = "group"
+    COMPARATOR = "comparator"
+    FITS = "fits"
+    MEAN = "mean_difference"
+    MEDIAN = "median_difference"
+    LOWER = "lower"
+    UPPER = "upper"
+
+
+class CostQuantity(StrEnum):
+    DETECTOR_BYTES = "detector_bytes"
+    UPLOAD_BYTES = "upload_bytes"
+    DECODED_BYTES = "decoded_bytes"
+    WINDOW_MICROSECONDS = "window_microseconds"
+    FIT_SECONDS = "fit_seconds"
+    PROTOCOL_SECONDS = "protocol_seconds"
+
+
+class SpreadColumn(StrEnum):
+    QUANTITY = "quantity"
+    SMALLEST = "smallest"
+    MEDIAN = "median"
+    MEAN = "mean"
+    LARGEST = "largest"
 
 
 class EnrichmentArm(StrEnum):

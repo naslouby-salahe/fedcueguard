@@ -24,6 +24,7 @@ COMMANDS = (
     "subsets",
     "enrichment",
     "costs",
+    "results",
     "guards",
     "uncertainty",
     "federated",
