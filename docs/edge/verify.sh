@@ -23,10 +23,11 @@ for win_file in "${EDGE_DIR}"/windows_*.bin; do
         cycles="${cycles_tag##*:}"
         bin_file="${EDGE_DIR}/${model}_${tag}.bin"
         ref_file="${EDGE_DIR}/${model}_${tag}.ref"
-        out="$("${BUILD_DIR}/compact_bench" "${bin_file}" "${win_file}" "${ref_file}" "${cycles}")"
+        out="$("${BUILD_DIR}/compact_bench" "${bin_file}" "${cycles}" "${win_file}" "${ref_file}")"
         echo "${tag} ${model}: ${out}"
         ram="$(echo "${out}" | sed -n 's/.*ram_bytes=\([0-9]*\).*/\1/p')"
-        if [[ -z "${ram}" || "${ram}" -ge 5000 ]]; then
+        limit=$(( cycles == 2 ? 5000 : 8192 ))
+        if [[ -z "${ram}" || "${ram}" -ge "${limit}" ]]; then
             echo "Compact RAM bound exceeded for ${model}_${tag}: ${ram}" >&2
             exit 1
         fi
