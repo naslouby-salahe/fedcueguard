@@ -10,6 +10,7 @@ from fedcueguard.types import (
     ItemCount,
     OperatingPoint,
     ScoreValue,
+    Share,
     Thresholds,
 )
 
@@ -43,3 +44,11 @@ def calibration_thresholds(scores: FloatVector, lengths: IntVector) -> Threshold
     maxima = np.maximum.reduceat(scores, np.cumsum(lengths) - lengths)
     points = (OperatingPoint.MARGINAL, OperatingPoint.POPULATION_TAIL)
     return {point: calibration_threshold(maxima, point) for point in points}
+
+
+@step
+def effective_alert_rate(count: ItemCount) -> Share | None:
+    if count <= 0:
+        return None
+    excess = study_config().calibration.excess_probability
+    return Share(1 - math.pow(excess, 1 / count))

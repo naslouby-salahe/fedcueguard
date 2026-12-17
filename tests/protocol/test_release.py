@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 
 import pytest
 
@@ -112,3 +113,12 @@ def test_release_rejects_a_different_training_configuration(
     monkeypatch.setattr("fedcueguard.protocol.release.study_config", lambda: alternate)
     with pytest.raises(DataIntegrityError, match="binding"):
         verify_release(manifest, data)
+
+
+def test_release_binds_and_checks_the_effective_finite_sample_tail_bound() -> None:
+    data, context = _released(ScoreValue(0.25), runs=90)
+    manifest = bind_release(data, context)
+    assert manifest.tail_bound == pytest.approx(1 - math.pow(0.05, 1 / 90))
+    forged = manifest.model_copy(update={"tail_bound": 0.01})
+    with pytest.raises(DataIntegrityError, match="tail"):
+        verify_release(forged, data)

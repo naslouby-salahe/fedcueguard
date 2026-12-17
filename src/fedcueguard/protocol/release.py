@@ -3,7 +3,7 @@ import json
 from collections.abc import Sequence
 
 from fedcueguard.config import study_config
-from fedcueguard.learning.calibration import calibration_rank
+from fedcueguard.learning.calibration import calibration_rank, effective_alert_rate
 from fedcueguard.protocol.detector import Detector, decode_detector
 from fedcueguard.runtime.logs import step
 from fedcueguard.runtime.reuse import fingerprint
@@ -23,6 +23,7 @@ from fedcueguard.types import (
     Rotation,
     SchemaBytes,
     ScoreValue,
+    Share,
     TextEncoding,
 )
 
@@ -50,6 +51,7 @@ class ReleaseManifest(ReleaseContext):
     schema_sha256: FileDigest
     rank: ItemCount | None
     threshold: ScoreValue | None
+    tail_bound: Share | None
     comparison: Comparison
 
 
@@ -99,6 +101,7 @@ def bind_release(data: DetectorBytes, context: ReleaseContext) -> ReleaseManifes
         schema_sha256=schema_digest(study_config().contract.network_columns),
         rank=_consistent(context.calibration_runs, detector.threshold),
         threshold=detector.threshold,
+        tail_bound=effective_alert_rate(context.calibration_runs),
         comparison=Comparison.STRICTLY_ABOVE,
     )
 
@@ -130,4 +133,6 @@ def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector:
         raise DataIntegrityError("The threshold in the manifest differs from the detector")
     if _consistent(manifest.calibration_runs, detector.threshold) != manifest.rank:
         raise DataIntegrityError("The calibration rank in the manifest is not the one required")
+    if effective_alert_rate(manifest.calibration_runs) != manifest.tail_bound:
+        raise DataIntegrityError("The release tail bound in the manifest is not the one required")
     return detector

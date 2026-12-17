@@ -3,6 +3,7 @@ import numpy as np
 from fedcueguard.config import study_config
 from fedcueguard.learning.ferns import (
     active_columns,
+    adapt_negative,
     cyclic_layout,
     evidence_weights,
     histogram,
@@ -12,7 +13,7 @@ from fedcueguard.learning.ferns import (
     score_windows,
     window_histogram,
 )
-from fedcueguard.types import Repetition, Seed
+from fedcueguard.types import Repetition, Seed, Share
 from tests.support.tables import population, settings, true_manifests, with_rules, write_tables
 
 
@@ -102,3 +103,13 @@ def test_unoccupied_cells_do_not_allocate_dense_run_columns() -> None:
     result = histogram(coverage, np.array([0.0, 1.0]))
     assert result.shape == (2, 128)
     np.testing.assert_allclose(result[:, [0, 3, 65]], [[0.5, 0.5, 1], [1, 0, 1]])
+
+
+def test_adapt_negative_blends_local_benign_occupancy_without_changing_positives() -> None:
+    _cells(1)
+    summary = np.array([[0.8, 0.2], [0.4, 0.1]])
+    calibration = run_cells(np.array([[0], [0], [1]], dtype=np.int64), np.array([2, 1]))
+    np.testing.assert_array_equal(adapt_negative(summary, calibration, Share(0.0)), summary)
+    adapted = adapt_negative(summary, calibration, Share(0.5))
+    np.testing.assert_allclose(adapted[0, :], [0.8, 0.2])
+    np.testing.assert_allclose(adapted[1, :], [0.5 * 0.4 + 0.5 * 0.5, 0.5 * 0.1 + 0.5 * 0.5])

@@ -14,6 +14,7 @@ from fedcueguard.types import (
     ItemCount,
     Repetition,
     Seed,
+    Share,
 )
 
 
@@ -108,6 +109,17 @@ def histogram(coverage: Coverage, groups: FloatVector) -> FloatMatrix:
 @step
 def window_histogram(coverage: Coverage, groups: FloatVector) -> FloatMatrix:
     return coverage.summarize(groups, coverage.share)
+
+
+@step
+def adapt_negative(summary: FloatMatrix, calibration: Coverage, weight: Share) -> FloatMatrix:
+    if not weight or not calibration.occupied.size:
+        return summary
+    local = np.zeros_like(summary[1, :])
+    local[calibration.occupied] = np.mean(calibration.seen, axis=0)
+    adjusted = summary.copy()
+    adjusted[1, :] = (1 - weight) * summary[1, :] + weight * local
+    return adjusted
 
 
 def evidence_weights(summary: FloatMatrix) -> FloatVector:

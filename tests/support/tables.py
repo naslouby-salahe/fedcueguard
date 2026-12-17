@@ -265,6 +265,7 @@ def settings(
             "kmeans_restarts": 2,
             "level_bits": 8,
             "upload_precision": "float32",
+            "local_benign_weight": 0.0,
             "teacher_folds": 4,
             "released": {"rule": "donor", "accounting": "exposure", "donors": 1},
             "variants": [

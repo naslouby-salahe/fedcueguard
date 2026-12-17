@@ -2,15 +2,15 @@
 
 **Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry**
 
-[Development audit](docs/DEVELOPMENT_AUDIT.md) · [Full research design](docs/FINAL_RESEARCH_DESIGN.md) · [Experimental results](docs/FINAL_RESEARCH_DESIGN.md#73-main-measurements) · [Citation](CITATION.cff) · [MIT license](LICENSE)
+[Development audit](docs/DEVELOPMENT_AUDIT.md) · [Confirmation protocol](docs/CONFIRMATION_PROTOCOL.md) · [Confirmation results](docs/CONFIRMATION_RESULTS.md) · [Strengthening summary](docs/STRENGTHENING_SUMMARY.md) · [Full research design](docs/FINAL_RESEARCH_DESIGN.md) · [Citation](CITATION.cff) · [MIT license](LICENSE)
 
 FedCueGuard studies how a laboratory can train a malware detector with help from other labs when the device running the detector will **only ever see network traffic**. Peers contribute small summaries of how host behavior relates to traffic. The training lab checks that those summaries are useful on its own records before using them to supervise a local model.
 
 > **Research status**
 >
-> The December audit reproduced all 2,360 production rotation rows. A two-cycle compact detector reduced median delivery from 2,267 to 1,519 bytes and mean histogram traffic by 32.8%. Matched coverage changed from 90.31% to 90.26%. The paired conditional interval includes zero. The three-cycle reference remains the default.
+> All 2,360 baseline production rows in `results/` remain reproducible and unchanged. Subsequent hardening and research extensions added schema/release integrity checks, quantized histogram uploads (`UploadPrecision`), zero-label regime-adaptive donor selection (`GroupRule.ADAPTIVE_DONOR`), local benign denominator adaptation (`local_benign_weight`), and finite-sample tail bounds (`ReleaseManifest.tail_bound`) while keeping all default study settings unchanged in [configs/study.yaml](configs/study.yaml).
 >
-> All results are developmental. The same programs recur across seeds. [Audit and limitations](docs/DEVELOPMENT_AUDIT.md) · [Replay instructions](docs/AUDIT_REPLAY.md)
+> Consolidated dev studies, C99 edge benchmarks, cross-modal **TON-IoT**, **CIC-IoT-2023**, and **CICIoMT2024** external validations, differential privacy & adaptive calibration ablations, and the pre-registered one-shot confirmation on the sealed `cdef` split are documented in [Confirmation results](docs/CONFIRMATION_RESULTS.md) and [Strengthening summary](docs/STRENGTHENING_SUMMARY.md). · [Audit and limitations](docs/DEVELOPMENT_AUDIT.md) · [Replay instructions](docs/AUDIT_REPLAY.md)
 
 ## The research question
 

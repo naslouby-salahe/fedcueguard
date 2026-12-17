@@ -1,9 +1,14 @@
 from math import comb
+from math import pow as float_pow
 
 import numpy as np
 import pytest
 
-from fedcueguard.learning.calibration import calibration_rank, calibration_threshold
+from fedcueguard.learning.calibration import (
+    calibration_rank,
+    calibration_threshold,
+    effective_alert_rate,
+)
 from fedcueguard.types import ItemCount, OperatingPoint
 
 
@@ -39,3 +44,15 @@ def test_the_threshold_is_that_order_statistic_of_the_run_maxima(
 ) -> None:
     maxima = np.random.default_rng(1).permutation(np.arange(1.0, count + 1))
     assert calibration_threshold(maxima, point) == expected
+
+
+def test_effective_alert_rate_gives_exact_finite_sample_tail_guarantee() -> None:
+    assert effective_alert_rate(ItemCount(0)) is None
+    below = effective_alert_rate(ItemCount(58))
+    at_boundary = effective_alert_rate(ItemCount(59))
+    small = effective_alert_rate(ItemCount(20))
+    assert below is not None
+    assert below > 0.05
+    assert at_boundary is not None
+    assert at_boundary <= 0.05
+    assert small == pytest.approx(1 - float_pow(0.05, 1 / 20))

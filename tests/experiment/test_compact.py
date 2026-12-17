@@ -123,3 +123,27 @@ def test_donor_selection_is_invariant_to_ablation_order(monkeypatch: pytest.Monk
     changed = rules.model_copy(update={"compact": reordered})
     monkeypatch.setattr("fedcueguard.experiment.compact.study_config", lambda: changed)
     assert donor_variant() == rules.compact.released
+
+
+def test_local_benign_weight_adapts_compact_negative_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_signed_tables(monkeypatch, {"alert_rate": 0.5})
+    assert study_config().compact.local_benign_weight == 0.0
+    programs = load_programs()
+    splits = reproduce_splits(programs)
+    manifest = splits.manifests[0]
+    context = rotation_context(programs, manifest, frozenset())
+    data = panel_layout(context.sites.panels, context.held, context.rotation.seed, Repetition(5))
+    groups = tuple(
+        Proxy(np.array([i % 2 for i in range(len(panel.lengths))], dtype=np.float64), Switch(1))
+        for panel in context.sites.panels
+    )
+    baseline = fit_proxies(context, data, groups, Accounting.EXPOSURE)
+    path = study_config_path()
+    _ = path.write_text(
+        path.read_text().replace("local_benign_weight: 0.0", "local_benign_weight: 0.5")
+    )
+    reload_configuration()
+    adapted = fit_proxies(context, data, groups, Accounting.EXPOSURE)
+    assert not np.array_equal(adapted.scores, baseline.scores)

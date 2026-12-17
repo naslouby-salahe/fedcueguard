@@ -260,6 +260,7 @@ class CompactRules(FrozenRecord):
     kmeans_restarts: RestartCount
     level_bits: Annotated[LevelBits, Ge(2), Le(Unit.BITS_PER_BYTE)]
     upload_precision: UploadPrecision
+    local_benign_weight: Share
     released: CompactVariant
     variants: Annotated[tuple[CompactVariant, ...], MinLen(1)]
 
