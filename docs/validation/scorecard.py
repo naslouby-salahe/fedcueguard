@@ -8,6 +8,7 @@ from pathlib import Path
 from statistics import fmean
 
 from docs.validation.followup import N_EXTERNAL, ROOT, write
+from docs.validation.frontier import comparisons
 
 RESULTS = ROOT.parent
 CURRENT = RESULTS / "current"
@@ -274,6 +275,7 @@ def main() -> None:
     robustness()
     subgroups()
     rows = [*development(), *controls(), *benchmarks(), *followups(), *diagnostics()]
+    rows.extend(row(name, variant, **values) for name, variant, values in comparisons())
     with (RESULTS / "scorecard.csv").open("w", newline="") as f:
         writer = csv.DictWriter(
             f,

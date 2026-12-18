@@ -2,6 +2,8 @@
 
 18 December 2026 · Exploratory experiments
 
+See the [next study](FRONTIER.md) for early-only TON under episode resets, DIAD specialists and additional controls. The findings below describe the earlier models.
+
 **The clearest gain came from combining broader source references with a conservative threshold on recent verified benign traffic.** TON-IoT results were consistent across 0, 10, 25 and 50 episodes of delay with spread references. Early-only references still failed under delay. On DIAD, fitting with separate recipient benign examples sharply reduced sensitivity to the reference schedule. ARP remains the largest gap.
 
 Use the [filterable results](../results/scorecard.html) offline or open the [CSV](../results/scorecard.csv). The [previous study](FOLLOWUP.md) gives the compact alternatives and the sealed replay. The new forests pool training rows in a research simulation. They require more resources and access to data than the compact federated protocol. No release default changed.

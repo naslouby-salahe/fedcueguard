@@ -1,0 +1,1944 @@
+{
+  "packet": [
+    {
+      "file": "BenignTraffic.csv",
+      "attack": false,
+      "packets": 65536,
+      "conflicts": 1,
+      "first_alarm": null,
+      "fraction_after_alarm": 0.0,
+      "blocks": {
+        "1024": 0.0,
+        "4096": 0.0,
+        "16384": 0.0
+      }
+    },
+    {
+      "file": "BenignTraffic1.csv",
+      "attack": false,
+      "packets": 65536,
+      "conflicts": 0,
+      "first_alarm": null,
+      "fraction_after_alarm": 0.0,
+      "blocks": {
+        "1024": 0.0,
+        "4096": 0.0,
+        "16384": 0.0
+      }
+    },
+    {
+      "file": "BenignTraffic2.csv",
+      "attack": false,
+      "packets": 65536,
+      "conflicts": 0,
+      "first_alarm": null,
+      "fraction_after_alarm": 0.0,
+      "blocks": {
+        "1024": 0.0,
+        "4096": 0.0,
+        "16384": 0.0
+      }
+    },
+    {
+      "file": "BenignTraffic3.csv",
+      "attack": false,
+      "packets": 65536,
+      "conflicts": 0,
+      "first_alarm": null,
+      "fraction_after_alarm": 0.0,
+      "blocks": {
+        "1024": 0.0,
+        "4096": 0.0,
+        "16384": 0.0
+      }
+    },
+    {
+      "file": "MITM-ArpSpoofing.csv",
+      "attack": true,
+      "packets": 65536,
+      "conflicts": 3,
+      "first_alarm": 459,
+      "fraction_after_alarm": 0.993011474609375,
+      "blocks": {
+        "1024": 0.25,
+        "4096": 0.9375,
+        "16384": 1.0
+      }
+    },
+    {
+      "file": "MITM-ArpSpoofing1.csv",
+      "attack": true,
+      "packets": 65536,
+      "conflicts": 3,
+      "first_alarm": 3067,
+      "fraction_after_alarm": 0.953216552734375,
+      "blocks": {
+        "1024": 0.25,
+        "4096": 0.75,
+        "16384": 1.0
+      }
+    }
+  ],
+  "device": [
+    {
+      "device": "88dc59e8ce",
+      "method": "volume",
+      "floor": 0,
+      "threshold": 2.0,
+      "negative_blocks": 6730,
+      "fpr": 0.004160475482912333,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "88dc59e8ce",
+      "method": "volume",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 6730,
+      "fpr": 0.0005943536404160475,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "88dc59e8ce",
+      "method": "volume",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 6730,
+      "fpr": 0.00029717682020802375,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 0.875,
+          "full_coverage": 0.8,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "88dc59e8ce",
+      "method": "imbalance",
+      "floor": 0,
+      "threshold": 0,
+      "negative_blocks": 6730,
+      "fpr": 0.0007429420505200594,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "88dc59e8ce",
+      "method": "imbalance",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 6730,
+      "fpr": 0.00029717682020802375,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "88dc59e8ce",
+      "method": "imbalance",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 6730,
+      "fpr": 0.00029717682020802375,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 0.875,
+          "full_coverage": 0.8,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "c8eae73e0c",
+      "method": "volume",
+      "floor": 0,
+      "threshold": 11.0,
+      "negative_blocks": 4121,
+      "fpr": 0.0002426595486532395,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "c8eae73e0c",
+      "method": "volume",
+      "floor": 10,
+      "threshold": 11.0,
+      "negative_blocks": 4121,
+      "fpr": 0.0002426595486532395,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "c8eae73e0c",
+      "method": "volume",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 4121,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "c8eae73e0c",
+      "method": "imbalance",
+      "floor": 0,
+      "threshold": 1.0,
+      "negative_blocks": 4121,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "c8eae73e0c",
+      "method": "imbalance",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 4121,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "c8eae73e0c",
+      "method": "imbalance",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 4121,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dab06b650b",
+      "method": "volume",
+      "floor": 0,
+      "threshold": 3.0,
+      "negative_blocks": 4159,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dab06b650b",
+      "method": "volume",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 4159,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dab06b650b",
+      "method": "volume",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 4159,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dab06b650b",
+      "method": "imbalance",
+      "floor": 0,
+      "threshold": 0,
+      "negative_blocks": 4159,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dab06b650b",
+      "method": "imbalance",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 4159,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dab06b650b",
+      "method": "imbalance",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 4159,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "349df32c9e",
+      "method": "volume",
+      "floor": 0,
+      "threshold": 1.0,
+      "negative_blocks": 6765,
+      "fpr": 0.02025129342202513,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "349df32c9e",
+      "method": "volume",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 6765,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "349df32c9e",
+      "method": "volume",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 6765,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 0.875,
+          "full_coverage": 0.8,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "349df32c9e",
+      "method": "imbalance",
+      "floor": 0,
+      "threshold": 0,
+      "negative_blocks": 6765,
+      "fpr": 0.0004434589800443459,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "349df32c9e",
+      "method": "imbalance",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 6765,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "349df32c9e",
+      "method": "imbalance",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 6765,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 0.875,
+          "full_coverage": 0.8,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "1154605b5b",
+      "method": "volume",
+      "floor": 0,
+      "threshold": 3.0,
+      "negative_blocks": 6778,
+      "fpr": 0.0014753614635585719,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 6,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "1154605b5b",
+      "method": "volume",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 6778,
+      "fpr": 0.00029507229271171436,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 6,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "1154605b5b",
+      "method": "volume",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 6778,
+      "fpr": 0.00014753614635585718,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 6,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 0.875,
+          "full_coverage": 0.8,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "1154605b5b",
+      "method": "imbalance",
+      "floor": 0,
+      "threshold": 0,
+      "negative_blocks": 6778,
+      "fpr": 0.0010327530244910003,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 6,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "1154605b5b",
+      "method": "imbalance",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 6778,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 6,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "1154605b5b",
+      "method": "imbalance",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 6778,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 6,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 0.875,
+          "full_coverage": 0.8,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "ee94a674fe",
+      "method": "volume",
+      "floor": 0,
+      "threshold": 0,
+      "negative_blocks": 4171,
+      "fpr": 0.0011987532965715656,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "ee94a674fe",
+      "method": "volume",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 4171,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "ee94a674fe",
+      "method": "volume",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 4171,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "ee94a674fe",
+      "method": "imbalance",
+      "floor": 0,
+      "threshold": 0,
+      "negative_blocks": 4171,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "ee94a674fe",
+      "method": "imbalance",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 4171,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "ee94a674fe",
+      "method": "imbalance",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 4171,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "2d749f1213",
+      "method": "volume",
+      "floor": 0,
+      "threshold": 1.0,
+      "negative_blocks": 4147,
+      "fpr": 0.0019291053773812395,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "2d749f1213",
+      "method": "volume",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 4147,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "2d749f1213",
+      "method": "volume",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 4147,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "2d749f1213",
+      "method": "imbalance",
+      "floor": 0,
+      "threshold": 0,
+      "negative_blocks": 4147,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "2d749f1213",
+      "method": "imbalance",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 4147,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "2d749f1213",
+      "method": "imbalance",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 4147,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "0cb2f7aca5",
+      "method": "volume",
+      "floor": 0,
+      "threshold": 3.0,
+      "negative_blocks": 6762,
+      "fpr": 0.047619047619047616,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "0cb2f7aca5",
+      "method": "volume",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 6762,
+      "fpr": 0.0005915409642117716,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "0cb2f7aca5",
+      "method": "volume",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 6762,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "0cb2f7aca5",
+      "method": "imbalance",
+      "floor": 0,
+      "threshold": 0,
+      "negative_blocks": 6762,
+      "fpr": 0.011978704525288377,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "0cb2f7aca5",
+      "method": "imbalance",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 6762,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "0cb2f7aca5",
+      "method": "imbalance",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 6762,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dba9cfe04d",
+      "method": "volume",
+      "floor": 0,
+      "threshold": 3.0,
+      "negative_blocks": 6748,
+      "fpr": 0.003260225251926497,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dba9cfe04d",
+      "method": "volume",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 6748,
+      "fpr": 0.0007409602845287492,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dba9cfe04d",
+      "method": "volume",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 6748,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dba9cfe04d",
+      "method": "imbalance",
+      "floor": 0,
+      "threshold": 0,
+      "negative_blocks": 6748,
+      "fpr": 0.0016301126259632484,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dba9cfe04d",
+      "method": "imbalance",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 6748,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "dba9cfe04d",
+      "method": "imbalance",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 6748,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "3f729e2609",
+      "method": "volume",
+      "floor": 0,
+      "threshold": 3.0,
+      "negative_blocks": 4127,
+      "fpr": 0.003392294645020596,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "3f729e2609",
+      "method": "volume",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 4127,
+      "fpr": 0.000726920281075842,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "3f729e2609",
+      "method": "volume",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 4127,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "3f729e2609",
+      "method": "imbalance",
+      "floor": 0,
+      "threshold": 0,
+      "negative_blocks": 4127,
+      "fpr": 0.000242306760358614,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "3f729e2609",
+      "method": "imbalance",
+      "floor": 10,
+      "threshold": 10,
+      "negative_blocks": 4127,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "device": "3f729e2609",
+      "method": "imbalance",
+      "floor": 30,
+      "threshold": 30,
+      "negative_blocks": 4127,
+      "fpr": 0.0,
+      "attacks": [
+        {
+          "label": "ArpSpoof100L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 1.0,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof1L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        },
+        {
+          "label": "ArpSpoof10L2D",
+          "minutes": 8,
+          "coverage": 1.0,
+          "full_coverage": 0.9,
+          "hit": true
+        }
+      ]
+    }
+  ]
+}
