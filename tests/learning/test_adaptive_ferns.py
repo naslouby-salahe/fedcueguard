@@ -4,7 +4,7 @@ from fedcueguard.learning.adaptive_ferns import (
     AdaptiveTest,
     DiscoverySpec,
     boosted_episode_weights,
-    discover_tests_with_spec,
+    discover_with_cost,
     disjoint_local_adapt,
     evaluate_oof_utility,
     invariant_pooled_summary,
@@ -62,9 +62,9 @@ def test_discover_adaptive_tests_recovers_continuous_and_respects_budget() -> No
     p0, g0 = _make_site_panel(11, always_positive=True)
     p1, g1 = _make_site_panel(12, always_positive=True)
     spec = DiscoverySpec(ItemCount(6), ItemCount(2), StabilityPenalty(0.3), Switch(0))
-    tests = discover_tests_with_spec(
-        [p0, p1], [masses_from_groups(g0), masses_from_groups(g1)], spec
-    )
+    tests = discover_with_cost(
+        [p0, p1], [masses_from_groups(g0), masses_from_groups(g1)], spec, Switch(0)
+    ).tests
     assert 2 <= len(tests) <= 6
     assert any(test.threshold > 0.0 for test in tests)
     layout = cycles_layout(
@@ -140,3 +140,20 @@ def test_reference_masses_anchor_known_benign_episodes_as_the_only_negatives() -
     np.testing.assert_array_equal(anchored.negative, [0.0, 0.0, 1.0, 1.0])
     plain = masses_from_groups(groups)
     np.testing.assert_array_equal(plain.positive + plain.negative, np.ones(4))
+
+
+def test_base_presence_test_uses_one_slot_per_column() -> None:
+    rng = np.random.default_rng(41)
+    windows = rng.uniform(0.1, 2.0, size=(80, 16))
+    windows[::4, :] = 0
+    groups = np.repeat([0.0, 1.0], 40)
+    windows[40:, 0] *= 10
+    panel = Panels(windows, np.ones(80, dtype=np.int64))
+    spec = DiscoverySpec(ItemCount(31), ItemCount(2), StabilityPenalty(0.0), Switch(1))
+    result = discover_with_cost([panel], [masses_from_groups(groups)], spec, Switch(0))
+    for col in range(16):
+        cuts = [test.threshold for test in result.tests if test.column == col]
+        assert 0 in cuts
+        assert len(cuts) <= 2
+    assert result.uplink > 0
+    assert result.downlink > 0

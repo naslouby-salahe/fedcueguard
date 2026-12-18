@@ -24,6 +24,10 @@ class ExternalModelRow(FrozenRecord):
     tail_sites: ItemCount
     matched_coverage: Share | None
     roc_auc: Share | None
+    calibration_runs: tuple[ItemCount, ...]
+    novel_matched: Share | None
+    novel_strict: Share | None
+    marginal_coverage: Share | None
     marginal_false_alerts: Share | None
     tail_false_alerts: Share | None
     tail_coverage: Share | None
@@ -37,6 +41,7 @@ class ExternalSplit(FrozenRecord):
     calibration: ItemCount
     test_benign: ItemCount
     test_positive: ItemCount
+    repeated_positive: ItemCount
     rows: tuple[ExternalModelRow, ...]
     accepted: tuple[ItemCount, ...]
     donor_bytes: tuple[ItemCount, ...]
@@ -52,6 +57,8 @@ class ExternalReport(FrozenRecord):
 @dataclass(frozen=True, slots=True)
 class ModelOutcome:
     metrics: FitMetrics
+    novel: FitMetrics
+    calibration_runs: ItemCount
     stream_false_alerts: Share
     stream_coverage: Share
 
@@ -74,6 +81,14 @@ def _stream_means(items: list[ModelOutcome]) -> tuple[Share | None, Share | None
     )
 
 
+def _extra_means(items: list[ModelOutcome]) -> tuple[Share | None, Share | None, Share | None]:
+    return (
+        available_mean([i.novel[OperatingPoint.RANKING][Metric.MATCHED_COVERAGE] for i in items]),
+        available_mean([i.novel[OperatingPoint.POPULATION_TAIL][Metric.COVERAGE] for i in items]),
+        available_mean([i.metrics[OperatingPoint.MARGINAL][Metric.COVERAGE] for i in items]),
+    )
+
+
 def _row(dataset: ExternalDataset, key: ExternalKey, items: list[ModelOutcome]) -> ExternalModelRow:
     rank = [item.metrics[OperatingPoint.RANKING] for item in items]
     tail = [item.metrics[OperatingPoint.POPULATION_TAIL] for item in items]
@@ -81,6 +96,7 @@ def _row(dataset: ExternalDataset, key: ExternalKey, items: list[ModelOutcome]) 
     coverage = [r[Metric.COVERAGE] for r in tail]
     marginal = [item.metrics[OperatingPoint.MARGINAL][Metric.FALSE_ALERTS] for item in items]
     stream_false, stream_cover = _stream_means(items)
+    filtered, strict, marginal_cover = _extra_means(items)
     return ExternalModelRow(
         dataset=dataset,
         cue=key.cue,
@@ -90,6 +106,10 @@ def _row(dataset: ExternalDataset, key: ExternalKey, items: list[ModelOutcome]) 
         tail_sites=_present(coverage),
         matched_coverage=available_mean(matched),
         roc_auc=available_mean([r[Metric.ROC_AUC] for r in rank]),
+        calibration_runs=tuple(i.calibration_runs for i in items),
+        novel_matched=filtered,
+        novel_strict=strict,
+        marginal_coverage=marginal_cover,
         marginal_false_alerts=available_mean(marginal),
         tail_false_alerts=available_mean([r[Metric.FALSE_ALERTS] for r in tail]),
         tail_coverage=available_mean(coverage),

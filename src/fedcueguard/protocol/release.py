@@ -5,7 +5,12 @@ from collections.abc import Sequence
 
 from fedcueguard.config import study_config
 from fedcueguard.learning.calibration import calibration_rank, effective_alert_rate
-from fedcueguard.protocol.detector import Detector, decode_detector
+from fedcueguard.protocol.detector import (
+    AdaptiveDetector,
+    Detector,
+    decode_adaptive_detector,
+    decode_detector,
+)
 from fedcueguard.runtime.logs import step
 from fedcueguard.runtime.reuse import fingerprint
 from fedcueguard.types import (
@@ -85,26 +90,39 @@ def _bound(runs: ItemCount, rank: ItemCount | None) -> Share | None:
     return effective_alert_rate(runs, rank) if rank is not None else None
 
 
-def _binding(context: ReleaseContext, detector: FileDigest) -> FileDigest:
+def _binding(context: ReleaseContext, detector: FileDigest, profile: ReleaseFormat) -> FileDigest:
     return fingerprint(
         _Binding(
             context=context,
-            format=ReleaseFormat.CYCLIC,
+            format=profile,
             study=fingerprint(study_config()),
             detector=detector,
         )
     )
 
 
+def _decode_profile(data: DetectorBytes, profile: ReleaseFormat) -> Detector | AdaptiveDetector:
+    if profile is ReleaseFormat.CYCLIC:
+        return decode_detector(data)
+    detector = decode_adaptive_detector(data)
+    rules = study_config().adaptive
+    cycles = rules.base_cycles + (0 if profile is ReleaseFormat.LEAN else rules.boost_cycles)
+    if len(detector.layout.T) != cycles * len(detector.tests):
+        raise DataIntegrityError("Unexpected adaptive cycle count")
+    return detector
+
+
 @step
-def bind_release(data: DetectorBytes, context: ReleaseContext) -> ReleaseManifest:
-    detector = decode_detector(data)
+def bind_release(
+    data: DetectorBytes, context: ReleaseContext, profile: ReleaseFormat = ReleaseFormat.CYCLIC
+) -> ReleaseManifest:
+    detector = _decode_profile(data, profile)
     digest = _digest(data)
     rank = _consistent(context.calibration_runs, detector.threshold)
     return ReleaseManifest(
         operating_point=OperatingPoint.POPULATION_TAIL,
-        format=ReleaseFormat.CYCLIC,
-        binding_sha256=_binding(context, digest),
+        format=profile,
+        binding_sha256=_binding(context, digest, profile),
         rotation=context.rotation,
         layout=context.layout,
         variant=context.variant,
@@ -139,20 +157,20 @@ def _matches(expected: ScoreValue | Share | None, found: ScoreValue | Share | No
 
 
 @step
-def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector:
+def verify_release(manifest: ReleaseManifest, data: DetectorBytes) -> Detector | AdaptiveDetector:
     if len(data) != manifest.detector_bytes or _digest(data) != manifest.detector_sha256:
         raise DataIntegrityError("The detector does not match the digest in its release manifest")
     if manifest.schema_sha256 != schema_digest(study_config().contract.network_columns):
         raise DataIntegrityError("The release was built for another network schema")
     if (
         manifest.operating_point is not OperatingPoint.POPULATION_TAIL
-        or manifest.format is not ReleaseFormat.CYCLIC
-        or manifest.binding_sha256 != _binding(_context(manifest), manifest.detector_sha256)
+        or manifest.binding_sha256
+        != _binding(_context(manifest), manifest.detector_sha256, manifest.format)
     ):
         raise DataIntegrityError(
             "Release binding disagrees with the context or study configuration"
         )
-    detector = decode_detector(data)
+    detector = _decode_profile(data, manifest.format)
     if not _matches(detector.threshold, manifest.threshold):
         raise DataIntegrityError("The threshold in the manifest differs from the detector")
     if _consistent(manifest.calibration_runs, detector.threshold) != manifest.rank:

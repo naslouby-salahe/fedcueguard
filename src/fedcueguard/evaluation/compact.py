@@ -27,6 +27,12 @@ class LayoutFit(FrozenRecord):
     mask_bytes: ByteCount
 
 
+class AdaptiveLayoutFit(LayoutFit):
+    discovery_up: ByteCount
+    discovery_down: ByteCount
+    boost_down: ByteCount
+
+
 class VariantFit(FrozenRecord):
     variant: CompactVariant
     layouts: tuple[LayoutFit, ...]

@@ -22,6 +22,9 @@ from fedcueguard.experiment.adaptive.transfer import (
     adaptive_scores,
     gated_groups,
     host_groups,
+    novel_episodes,
+    novel_metrics,
+    reference_subset,
     stream_outcome,
 )
 from fedcueguard.experiment.compact import CrossSiteCompactSpec, cross_site_compact_scores
@@ -171,20 +174,37 @@ def _baseline_scores(loso: LosoSite, groups: list[FloatVector], cfg: _ModelConfi
     return Scored(scores, loso.cal_panel)
 
 
-def _score_loso_model(
-    loso: LosoSite,
-    groups: list[FloatVector],
-    cfg: _ModelConfig,
-    supervision: Supervision,
-) -> ModelOutcome:
-    scored = (
-        _baseline_scores(loso, groups, cfg)
-        if cfg.boosted is None
-        else adaptive_scores(loso, groups, cfg.boosted, supervision)
-    )
+def _outcome(loso: LosoSite, scored: Scored, novel: BoolVector) -> ModelOutcome:
     metrics = measure_panels(loso.test_panel, scored.calibration, scored.scores, loso.test_ben)
     false_alerts, coverage = stream_outcome(loso, scored)
-    return ModelOutcome(metrics, false_alerts, coverage)
+    filtered = novel_metrics(loso, scored, novel) if not novel.all() else metrics
+    return ModelOutcome(
+        metrics, filtered, ItemCount(len(scored.calibration.lengths)), false_alerts, coverage
+    )
+
+
+def _controls(
+    loso: LosoSite, groups: list[FloatVector], supervision: Supervision
+) -> dict[ExternalModelName, Scored]:
+    subset, target = reference_subset(loso, groups)
+    models = {cfg.model: cfg for cfg in _cross_site_models()}
+    result = {
+        ExternalModelName.REFERENCE_COMPACT: _baseline_scores(
+            subset, target, models[ExternalModelName.COMPACT_THREE_CYCLE_FLOAT32]
+        ),
+        ExternalModelName.REFERENCE_FOREST: _baseline_scores(
+            subset, target, models[ExternalModelName.FOREST_FULL_DONOR]
+        ),
+    }
+    if supervision is Supervision.HOST:
+        result[ExternalModelName.REFERENCE_ADAPTIVE] = adaptive_scores(
+            loso, groups, Switch(1), Supervision.TRAFFIC
+        )
+    else:
+        result[ExternalModelName.REFERENCE_UNLABELED] = adaptive_scores(
+            loso, [np.ones_like(g) for g in groups], Switch(1), supervision
+        )
+    return result
 
 
 @dataclass(frozen=True, slots=True)
@@ -284,7 +304,7 @@ def _supervision_paths(loso: LosoSite, cues: Sequence[FloatVector]) -> _Paths:
 
 
 def _eval_mode(
-    loso: LosoSite, mode: CueMode, sink: dict[ExternalKey, list[ModelOutcome]]
+    loso: LosoSite, mode: CueMode, novel: BoolVector, sink: dict[ExternalKey, list[ModelOutcome]]
 ) -> Transfer | None:
     cols = cue_columns(loso.cohort, mode)
     cues = [
@@ -295,9 +315,15 @@ def _eval_mode(
     for supervision, target in paths.baseline.items():
         for cfg in _cross_site_models():
             chosen = target if cfg.boosted is None else paths.adaptive[supervision]
-            sink[ExternalKey(supervision, mode, cfg.model)] = [
-                _score_loso_model(loso, chosen, cfg, supervision)
-            ]
+            scored = (
+                _baseline_scores(loso, chosen, cfg)
+                if cfg.boosted is None
+                else adaptive_scores(loso, chosen, cfg.boosted, supervision)
+            )
+            sink[ExternalKey(supervision, mode, cfg.model)] = [_outcome(loso, scored, novel)]
+        if mode is CueMode.MULTICUE_MAXZ:
+            for name, scored in _controls(loso, target, supervision).items():
+                sink[ExternalKey(supervision, mode, name)] = [_outcome(loso, scored, novel)]
     return paths.transfer
 
 
@@ -307,8 +333,9 @@ def _eval_site_data(
     local: dict[ExternalKey, list[ModelOutcome]] = {}
     accepted: list[ItemCount] = []
     payload: list[ItemCount] = []
+    novel = novel_episodes(loso)
     for mode in CueMode:
-        transfer = _eval_mode(loso, mode, local)
+        transfer = _eval_mode(loso, mode, novel, local)
         if transfer is not None:
             accepted.append(transfer.accepted)
             payload.append(transfer.cost)
@@ -318,6 +345,7 @@ def _eval_site_data(
         recipient=recipient,
         calibration=ItemCount(len(loso.cal_panel.lengths)),
         test_benign=ItemCount(loso.test_ben.sum(dtype=np.int64).item()),
+        repeated_positive=ItemCount((~novel & ~loso.test_ben).sum(dtype=np.int64).item()),
         test_positive=ItemCount((~loso.test_ben).sum(dtype=np.int64).item()),
         rows=aggregate_rows(loso.cohort.dataset, local),
         accepted=tuple(accepted),

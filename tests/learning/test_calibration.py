@@ -15,7 +15,17 @@ from fedcueguard.learning.calibration import (
     pooled_calibration_thresholds,
     run_maxima,
 )
-from fedcueguard.types import ItemCount, OperatingPoint, ScoreValue, Share, Switch, Verdict
+from fedcueguard.learning.stream_calibration import StreamPolicySpec, evaluate_stream_policy
+from fedcueguard.types import (
+    CalibrationPolicy,
+    DecayFactor,
+    ItemCount,
+    OperatingPoint,
+    ScoreValue,
+    Share,
+    Switch,
+    Verdict,
+)
 from tests.support.tables import population, settings, unknown_manifests, with_rules, write_tables
 
 
@@ -113,3 +123,36 @@ def test_adaptive_conformal_inference_adjusts_threshold_under_drift() -> None:
     assert set(adaptive_verdicts(scores, start, ())) == {Verdict.ALERT}
     confirmed = tuple(ScoreValue(x.item()) for x in stream[20:].flat)
     assert set(adaptive_verdicts(scores, start, confirmed)) == {Verdict.CLEAR}
+
+
+def test_feedback_uses_the_finite_tail_rank() -> None:
+    history = tuple(ScoreValue(float(i)) for i in range(1, 121))
+    assert aci_threshold(AdaptiveState(Share(0.05), history)) == 119
+    assert adaptive_verdicts(np.array([115.0, 119.0, 120.0]), history, ()) == (
+        Verdict.CLEAR,
+        Verdict.CLEAR,
+        Verdict.ALERT,
+    )
+
+
+def test_feedback_and_stream_agree_after_each_verified_observation() -> None:
+    programs = population()
+    document = with_rules(
+        settings(programs, unknown_manifests()), "calibration", {"aci_step": 0.02}
+    )
+    write_tables(programs, document)
+    spec = StreamPolicySpec(
+        CalibrationPolicy.ADAPTIVE_CONFORMAL, ItemCount(120), DecayFactor(0.95), Share(0.02)
+    )
+    initial = np.arange(1, 131, dtype=np.float64)
+    incoming = (128.0, 131.0, 214.0, 120.0, 133.0, 125.0, 129.0)
+    stream = np.array(incoming, dtype=np.float64)
+    benign = np.array([True, True, False, True, True, True, True])
+    outcome = evaluate_stream_policy(spec, initial, stream, benign)
+    trusted = tuple(ScoreValue(value.item()) for value in initial.flat)
+    history: list[ScoreValue] = []
+    for index, threshold in enumerate(outcome.thresholds):
+        scores = np.array([threshold, np.nextafter(threshold, np.inf)])
+        assert adaptive_verdicts(scores, trusted, tuple(history)) == (Verdict.CLEAR, Verdict.ALERT)
+        if benign[index]:
+            history.append(ScoreValue(incoming[index]))

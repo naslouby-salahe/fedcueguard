@@ -17,6 +17,7 @@ from fedcueguard.types import (
     FileName,
     LogFileFormat,
     PreparedTable,
+    ReleaseFormat,
     ReservedPrefix,
     Rotation,
     SciencePackage,
@@ -44,13 +45,15 @@ def compact_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.COMPACT_REPORT
 
 
-def release_directory(rotation: Rotation) -> Path:
+def release_directory(rotation: Rotation, profile: ReleaseFormat = ReleaseFormat.CYCLIC) -> Path:
     name = SourcePattern.RELEASE.format(seed=rotation.seed, recipient=rotation.recipient)
+    if profile is not ReleaseFormat.CYCLIC:
+        name = SourcePattern.PROFILE_RELEASE.format(name=name, profile=profile)
     return Path(DirectoryName.OUTPUTS) / DirectoryName.RELEASES / name
 
 
-def feedback_path(rotation: Rotation) -> Path:
-    name = SourcePattern.CACHED.format(key=release_directory(rotation).name)
+def feedback_path(rotation: Rotation, profile: ReleaseFormat = ReleaseFormat.CYCLIC) -> Path:
+    name = SourcePattern.CACHED.format(key=release_directory(rotation, profile).name)
     return Path(DirectoryName.OUTPUTS) / DirectoryName.FEEDBACK / name
 
 
@@ -184,6 +187,7 @@ def shared_dataset_directory(dataset: ExternalDataset) -> Path:
         ExternalDataset.N_BAIOT: ExternalDirectory.N_BAIOT,
         ExternalDataset.GOTHAM_2025: ExternalDirectory.GOTHAM_2025,
         ExternalDataset.EDGE_IIOTSET: ExternalDirectory.EDGE_IIOTSET,
+        ExternalDataset.HITL: ExternalDirectory.HITL,
         ExternalDataset.CIC_IOT_DIAD_2024: ExternalDirectory.CIC_IOT_DIAD_2024,
     }
     return Path(DirectoryName.DATA) / DirectoryName.SHARED / names[dataset]
@@ -262,6 +266,10 @@ def edge_iiot_csv_files() -> tuple[tuple[Path, ...], tuple[Path, ...]]:
     normal = tuple(sorted((root / ExternalSubdir.EDGE_NORMAL).glob(f"*/{ExternalGlob.CSV}")))
     attack = tuple(sorted((root / ExternalSubdir.EDGE_ATTACK).glob(ExternalGlob.CSV)))
     return normal, attack
+
+
+def hitl_csv_file() -> Path:
+    return shared_dataset_directory(ExternalDataset.HITL) / ExternalSubdir.HITL_FILE
 
 
 def diad_csv_files() -> tuple[Path, ...]:

@@ -1,8 +1,10 @@
+from dataclasses import dataclass
 from pathlib import Path
 
 from fedcueguard.config import study_config
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
+from fedcueguard.experiment.adaptive.fit import dev_adaptive_spec, release_adaptive_detector
 from fedcueguard.experiment.compact import release_detector
 from fedcueguard.experiment.screen import screen_senders
 from fedcueguard.paths import (
@@ -12,7 +14,7 @@ from fedcueguard.paths import (
     manifest_path,
     release_directory,
 )
-from fedcueguard.protocol.detector import encode_detector
+from fedcueguard.protocol.detector import encode_adaptive_detector, encode_detector
 from fedcueguard.protocol.release import (
     ReleaseContext,
     ReleaseManifest,
@@ -32,12 +34,14 @@ from fedcueguard.reporting.edge import EdgeSummary, export_edge_fixtures
 from fedcueguard.runtime.logs import emit, stage
 from fedcueguard.runtime.storage import read_record, write_bytes, write_record, write_text
 from fedcueguard.types import (
+    CycleCount,
     DataIntegrityError,
     DetectorBytes,
     ItemCount,
     LogEvent,
     LogField,
     LogLevel,
+    ReleaseFormat,
     Repetition,
     Rotation,
     TableText,
@@ -59,31 +63,46 @@ def _present(path: Path) -> Path:
     return path
 
 
+@dataclass(frozen=True, slots=True)
+class ReleasePlan:
+    layout: Repetition
+    profile: ReleaseFormat
+
+
 @stage
 def release_model(
-    programs: Programs, splits: SplitReport, rotation: Rotation, layout: Repetition
+    programs: Programs, splits: SplitReport, rotation: Rotation, plan: ReleasePlan
 ) -> ReleaseManifest:
     manifest = _manifest_of(splits, rotation)
-    released = release_detector(programs, manifest, screen_senders(programs, splits), layout)
-    data = encode_detector(released.detector)
+    screen = screen_senders(programs, splits)
+    if plan.profile is ReleaseFormat.CYCLIC:
+        released = release_detector(programs, manifest, screen, plan.layout)
+        data = encode_detector(released.detector)
+    else:
+        spec = dev_adaptive_spec(rotation.seed, plan.layout, plan.profile)
+        released = release_adaptive_detector(programs, manifest, screen, spec)
+        detector = released.detector
+        data = encode_adaptive_detector(
+            detector, CycleCount(len(detector.layout.T) // len(detector.tests))
+        )
     feedback = study_config().calibration.aci_step and released.detector.threshold is not None
     context = ReleaseContext(
         feedback_sha256=maxima_digest(released.maxima) if feedback else None,
         rotation=rotation,
-        layout=layout,
+        layout=plan.layout,
         variant=study_config().compact.released,
         calibration_sha256=study_config().expected_manifests[rotation.seed][rotation.recipient],
         calibration_runs=released.calibration_runs,
     )
-    bound = bind_release(data, context)
-    directory = release_directory(rotation)
+    bound = bind_release(data, context, plan.profile)
+    directory = release_directory(rotation, plan.profile)
     write_bytes(detector_path(directory), data)
     write_record(manifest_path(directory), bound)
     if feedback:
         history = BenignHistory(
             detector_sha256=bound.detector_sha256, calibration=released.maxima, verified=()
         )
-        write_record(feedback_path(rotation), history)
+        write_record(feedback_path(rotation, plan.profile), history)
     emit(
         LogLevel.INFO,
         LogEvent.RELEASE_WRITTEN,

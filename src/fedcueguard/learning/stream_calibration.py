@@ -5,9 +5,9 @@ import numpy as np
 
 from fedcueguard.config import study_config
 from fedcueguard.learning.calibration import (
-    binomial_tail_rank,
     calibration_rank,
     calibration_threshold,
+    finite_aci_threshold,
 )
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
@@ -78,17 +78,6 @@ def _decay_threshold(values: FloatVector, decay: DecayFactor) -> ScoreValue:
     return weighted_quantile(values, weights, level)
 
 
-def _finite_aci_threshold(values: FloatVector, rate: Share) -> ScoreValue:
-    ordered = np.sort(values)
-    rank = binomial_tail_rank(
-        ItemCount(len(ordered)),
-        rate,
-        study_config().calibration.excess_probability,
-    )
-    index = rank - 1 if rank is not None else len(ordered) - 1
-    return ScoreValue(ordered.item(index))
-
-
 def _policy_threshold(
     spec: StreamPolicySpec, buffer: list[ScoreValue], alpha: Share, static: ScoreValue
 ) -> ScoreValue:
@@ -104,7 +93,7 @@ def _policy_threshold(
             return _decay_threshold(tail, spec.decay)
         case CalibrationPolicy.ADAPTIVE_CONFORMAL:
             tail = np.asarray(buffer[-rules.calibration.aci_window :], dtype=np.float64)
-            return _finite_aci_threshold(tail, alpha)
+            return finite_aci_threshold(tail, alpha)
 
 
 def _step_alpha(alpha: Share, step_size: Share, alerted: Switch) -> Share:

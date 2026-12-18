@@ -1,0 +1,53 @@
+schedule,features,bucket,n,coverage,min_coverage,fpr,worst_fpr,over_5
+early,changes,arp,20,29.166,5.281,2.5,7.937,1
+early,changes,icmp_dos,20,54.85,43.936,2.5,7.937,1
+early,changes,mirai,20,40.091,18.904,2.5,7.937,1
+early,changes,other_attack,20,56.535,35.739,2.5,7.937,1
+early,changes,recon,20,82.633,35.156,2.5,7.937,1
+early,changes,syn_dos,20,90.094,82.281,2.5,7.937,1
+early,changes,tcp_dos,20,81.457,70.883,2.5,7.937,1
+early,changes,udp_dos,20,60.109,38.095,2.5,7.937,1
+early,full,all,20,77.879,68.777,3.175,7.143,2
+early,full,arp,20,45.08,15.937,3.175,7.143,2
+early,full,icmp_dos,20,77.32,63.032,3.175,7.143,2
+early,full,mirai,20,74.306,62.438,3.175,7.143,2
+early,full,other_attack,20,66.392,50.138,3.175,7.143,2
+early,full,recon,20,84.364,39.594,3.175,7.143,2
+early,full,syn_dos,20,96.312,92.625,3.175,7.143,2
+early,full,tcp_dos,20,92.206,84.495,3.175,7.143,2
+early,full,udp_dos,20,85.173,73.839,3.175,7.143,2
+early,no ports,all,20,76.59,67.796,3.333,7.937,3
+early,no ports,arp,20,43.653,23.281,3.333,7.937,3
+early,no ports,icmp_dos,20,76.376,60.931,3.333,7.937,3
+early,no ports,mirai,20,73.043,64.009,3.333,7.937,3
+early,no ports,other_attack,20,65.278,48.964,3.333,7.937,3
+early,no ports,recon,20,83.525,36.938,3.333,7.937,3
+early,no ports,syn_dos,20,96.373,91.938,3.333,7.937,3
+early,no ports,tcp_dos,20,91.381,87.44,3.333,7.937,3
+early,no ports,udp_dos,20,81.278,47.946,3.333,7.937,3
+spread,changes,arp,20,31.136,5.844,2.063,4.762,0
+spread,changes,icmp_dos,20,44.593,31.037,2.063,4.762,0
+spread,changes,mirai,20,40.984,19.212,2.063,4.762,0
+spread,changes,other_attack,20,54.77,32.873,2.063,4.762,0
+spread,changes,recon,20,81.58,34.469,2.063,4.762,0
+spread,changes,syn_dos,20,86.109,74.594,2.063,4.762,0
+spread,changes,tcp_dos,20,81.578,68.51,2.063,4.762,0
+spread,changes,udp_dos,20,50.708,26.696,2.063,4.762,0
+spread,full,all,20,76.139,66.639,2.103,3.968,0
+spread,full,arp,20,45.287,25.094,2.103,3.968,0
+spread,full,icmp_dos,20,70.128,50.691,2.103,3.968,0
+spread,full,mirai,20,76.125,57.635,2.103,3.968,0
+spread,full,other_attack,20,63.381,46.305,2.103,3.968,0
+spread,full,recon,20,83.33,36.531,2.103,3.968,0
+spread,full,syn_dos,20,96.838,90.844,2.103,3.968,0
+spread,full,tcp_dos,20,92.831,88.792,2.103,3.968,0
+spread,full,udp_dos,20,80.168,68.065,2.103,3.968,0
+spread,no ports,all,20,74.353,66.807,2.024,6.349,3
+spread,no ports,arp,20,43.272,25.688,2.024,6.349,3
+spread,no ports,icmp_dos,20,67.702,54.043,2.024,6.349,3
+spread,no ports,mirai,20,74.046,62.346,2.024,6.349,3
+spread,no ports,other_attack,20,62.22,47.825,2.024,6.349,3
+spread,no ports,recon,20,82.842,35.5,2.024,6.349,3
+spread,no ports,syn_dos,20,96.214,93.031,2.024,6.349,3
+spread,no ports,tcp_dos,20,91.881,88.431,2.024,6.349,3
+spread,no ports,udp_dos,20,75.887,62.232,2.024,6.349,3

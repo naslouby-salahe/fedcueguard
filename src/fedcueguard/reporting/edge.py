@@ -7,7 +7,7 @@ import numpy as np
 from fedcueguard.config import study_config
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
-from fedcueguard.experiment.adaptive.fit import release_adaptive_detector
+from fedcueguard.experiment.adaptive.fit import dev_adaptive_spec, release_adaptive_detector
 from fedcueguard.experiment.compact import ReleaseSpec, release_detector_cycles
 from fedcueguard.experiment.screen import SenderReport
 from fedcueguard.experiment.support import (
@@ -43,6 +43,7 @@ from fedcueguard.types import (
     FrozenRecord,
     ItemCount,
     PackFormat,
+    ReleaseFormat,
     Repetition,
     TeachingRule,
 )
@@ -137,7 +138,14 @@ def _export_adaptive(
     programs: Programs, screen: SenderReport, target: RotationTarget
 ) -> EdgeModelMetrics:
     layout = study_config().compact.first_layout
-    released = release_adaptive_detector(programs, target.manifest, screen, Repetition(layout))
+    released = release_adaptive_detector(
+        programs,
+        target.manifest,
+        screen,
+        dev_adaptive_spec(
+            target.manifest.rotation.seed, Repetition(layout), ReleaseFormat.ADAPTIVE
+        ),
+    )
     detector = released.detector
     cycles = CycleCount(len(detector.layout.T) // len(detector.tests))
     raw = encode_adaptive_detector(detector, cycles)

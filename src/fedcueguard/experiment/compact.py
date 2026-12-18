@@ -445,6 +445,8 @@ def cross_site_compact_scores(
     scored_windows: FloatMatrix,
     spec: CrossSiteCompactSpec,
 ) -> FloatVector:
+    if not active_columns([panel.windows for panel in train_panels]).size:
+        return np.zeros(len(scored_windows), dtype=np.float64)
     detector, _ = _cross_detector(
         train_panels, groups, spec, Repetition(study_config().compact.first_layout)
     )

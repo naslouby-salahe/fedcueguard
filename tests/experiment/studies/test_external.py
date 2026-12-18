@@ -110,3 +110,21 @@ def test_loso_site_flags_only_the_leading_benign_reference_episodes() -> None:
             flags[np.flatnonzero(benign)[:flagged]], np.ones(flagged, dtype=np.bool_)
         )
         assert len(ref) == flagged
+
+
+def test_constant_sign_traffic_returns_neutral_scores(monkeypatch: pytest.MonkeyPatch) -> None:
+    write_signed_tables(monkeypatch, {"alert_rate": 0.5})
+    cohort = _synthetic_cohort(ExternalDataset.HITL)
+    for site in cohort.sites:
+        site.panels.windows[:] += 1
+
+    def constant_sign(dataset: ExternalDataset) -> ExternalCohort:
+        assert dataset is cohort.dataset
+        return cohort
+
+    monkeypatch.setattr(external_mod, "load_external_dataset", constant_sign)
+    report = external_mod.evaluate_external(ExternalDataset.HITL)
+    baseline = next(row for row in report.rows if row.model == "compact_three_cycle_float32")
+    assert baseline.roc_auc == 0.5
+    assert baseline.tail_false_alerts == 0.0
+    assert baseline.tail_coverage == 0.0

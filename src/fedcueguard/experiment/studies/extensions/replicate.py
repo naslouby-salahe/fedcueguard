@@ -6,9 +6,13 @@ from fedcueguard.config import study_config
 from fedcueguard.datasets.cohort import load_cohort
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
-from fedcueguard.evaluation.compact import LayoutFit
+from fedcueguard.evaluation.compact import AdaptiveLayoutFit, LayoutFit
 from fedcueguard.evaluation.metrics import available_mean
-from fedcueguard.evaluation.studies.extensions.replicate import ReplicateReport, ReplicateRow
+from fedcueguard.evaluation.studies.extensions.replicate import (
+    ReplicateFit,
+    ReplicateReport,
+    ReplicateRow,
+)
 from fedcueguard.experiment.adaptive.fit import dev_adaptive_spec, replicated_adaptive_fit
 from fedcueguard.experiment.compact import (
     CrossSiteCompactSpec,
@@ -32,9 +36,10 @@ from fedcueguard.types import (
     ItemCount,
     Metric,
     OperatingPoint,
+    ReleaseFormat,
     Repetition,
     ReplicateMode,
-    Switch,
+    Rotation,
     UploadPrecision,
     VariantLabel,
 )
@@ -46,7 +51,7 @@ class _ReplicateSpec:
     cycles: CycleCount
     precision: UploadPrecision
     accounting: Accounting
-    adaptive: Switch
+    profile: ReleaseFormat
 
 
 def _specs() -> tuple[_ReplicateSpec, ...]:
@@ -57,28 +62,42 @@ def _specs() -> tuple[_ReplicateSpec, ...]:
             rules.compact.cycles,
             UploadPrecision.FLOAT32,
             Accounting.EXPOSURE,
-            Switch(0),
+            ReleaseFormat.CYCLIC,
         ),
         _ReplicateSpec(
             VariantLabel(ExternalModelName.COMPACT_TWO_CYCLE_UINT8),
             rules.edge.secondary_cycles,
             UploadPrecision.UINT8,
             Accounting.EXPOSURE,
-            Switch(0),
+            ReleaseFormat.CYCLIC,
         ),
         _ReplicateSpec(
             VariantLabel(ExternalModelName.COMPACT_THREE_CYCLE_WINDOW),
             rules.compact.cycles,
             UploadPrecision.FLOAT32,
             Accounting.WINDOW,
-            Switch(0),
+            ReleaseFormat.CYCLIC,
+        ),
+        _ReplicateSpec(
+            VariantLabel(ReleaseFormat.LEAN),
+            rules.adaptive.base_cycles,
+            rules.adaptive.upload_precision,
+            Accounting.EXPOSURE,
+            ReleaseFormat.LEAN,
+        ),
+        _ReplicateSpec(
+            VariantLabel(ReleaseFormat.LEAN_BOOSTED),
+            rules.compact.cycles,
+            rules.adaptive.upload_precision,
+            Accounting.EXPOSURE,
+            ReleaseFormat.LEAN_BOOSTED,
         ),
         _ReplicateSpec(
             VariantLabel(ExternalModelName.COMPACT_ADAPTIVE_BOOSTED),
             rules.compact.cycles,
             rules.adaptive.upload_precision,
             Accounting.EXPOSURE,
-            Switch(1),
+            ReleaseFormat.ADAPTIVE,
         ),
     )
 
@@ -93,12 +112,14 @@ def _evaluate_manifest(
         DonorField(context.sites.views, passed, manifest.rotation), variant, context.sites.panels
     )
     rules = study_config().compact
-    if spec.adaptive:
+    if spec.profile is not ReleaseFormat.CYCLIC:
         return [
             replicated_adaptive_fit(
                 context,
                 proxies,
-                dev_adaptive_spec(manifest.rotation.seed, Repetition(rules.first_layout + i)),
+                dev_adaptive_spec(
+                    manifest.rotation.seed, Repetition(rules.first_layout + i), spec.profile
+                ),
             )
             for i in range(rules.layouts)
         ]
@@ -111,38 +132,62 @@ def _evaluate_manifest(
     ]
 
 
+def _detail(rotation: Rotation, layout: Repetition, fit: LayoutFit) -> ReplicateFit:
+    tail = fit.metrics[OperatingPoint.POPULATION_TAIL]
+    up = down = boost = ByteCount(0)
+    if isinstance(fit, AdaptiveLayoutFit):
+        up, down, boost = fit.discovery_up, fit.discovery_down, fit.boost_down
+    return ReplicateFit(
+        rotation=rotation,
+        layout=layout,
+        matched=fit.metrics[OperatingPoint.RANKING][Metric.MATCHED_COVERAGE],
+        strict=tail[Metric.COVERAGE],
+        false_alerts=tail[Metric.FALSE_ALERTS],
+        detector_bytes=fit.detector_bytes,
+        upload_bytes=fit.upload_bytes,
+        donor_bytes=fit.donor_bytes,
+        mask_bytes=fit.mask_bytes,
+        discovery_up=up,
+        discovery_down=down,
+        boost_down=boost,
+        training_bytes=ByteCount(
+            fit.upload_bytes + fit.donor_bytes + fit.mask_bytes + up + down + boost
+        ),
+    )
+
+
 def _mean_replicate_row(
     programs: Programs, valid: list[SplitManifest], screen: SenderReport, spec: _ReplicateSpec
 ) -> ReplicateRow:
-    fits = [fit for m in valid for fit in _evaluate_manifest(programs, m, screen, spec)]
-    return _summarize(spec, ItemCount(len(valid)), fits)
+    start = study_config().compact.first_layout
+    fits = tuple(
+        _detail(m.rotation, Repetition(start + i), fit)
+        for m in valid
+        for i, fit in enumerate(_evaluate_manifest(programs, m, screen, spec))
+    )
+    return _summary(spec, ItemCount(len(valid)), fits)
 
 
-def _size(fits: list[LayoutFit]) -> ByteCount | None:
+def _size(fits: tuple[ReplicateFit, ...]) -> ByteCount | None:
     return ByteCount(round(median(f.detector_bytes for f in fits))) if fits else None
 
 
-def _summarize(spec: _ReplicateSpec, count: ItemCount, fits: list[LayoutFit]) -> ReplicateRow:
-    tail = [f.metrics[OperatingPoint.POPULATION_TAIL] for f in fits]
-    coverage = [t[Metric.COVERAGE] for t in tail]
+def _summary(
+    spec: _ReplicateSpec, count: ItemCount, fits: tuple[ReplicateFit, ...]
+) -> ReplicateRow:
     return ReplicateRow(
         variant=spec.label,
+        fits=fits,
         supported_fits=count,
         evaluated_rotations=count,
         layouts_evaluated=ItemCount(len(fits)),
-        strict_fits=ItemCount(len(coverage) - coverage.count(None)),
-        matched_coverage=available_mean(
-            [f.metrics[OperatingPoint.RANKING][Metric.MATCHED_COVERAGE] for f in fits]
-        ),
-        tail_coverage=available_mean(coverage),
-        false_alerts=available_mean([t[Metric.FALSE_ALERTS] for t in tail]),
+        strict_fits=ItemCount(sum(f.strict is not None for f in fits)),
+        matched_coverage=available_mean([f.matched for f in fits]),
+        tail_coverage=available_mean([f.strict for f in fits]),
+        false_alerts=available_mean([f.false_alerts for f in fits]),
         detector_bytes=_size(fits),
         upload_bytes=ByteCount(round(fmean(f.upload_bytes for f in fits))) if fits else None,
-        training_bytes=ByteCount(
-            round(fmean(f.upload_bytes + f.donor_bytes + f.mask_bytes for f in fits))
-        )
-        if fits
-        else None,
+        training_bytes=ByteCount(round(fmean(f.training_bytes for f in fits))) if fits else None,
     )
 
 

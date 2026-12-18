@@ -6,7 +6,7 @@ import numpy as np
 from fedcueguard.config import study_config
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest
-from fedcueguard.evaluation.compact import LayoutFit
+from fedcueguard.evaluation.compact import AdaptiveLayoutFit
 from fedcueguard.experiment.compact import CompactContext, donor_variant, support_bytes
 from fedcueguard.experiment.screen import SenderReport
 from fedcueguard.experiment.support import (
@@ -21,7 +21,7 @@ from fedcueguard.learning.adaptive_ferns import (
     EpisodeMasses,
     adaptive_evidence,
     boosted_episode_weights,
-    discover_tests_with_spec,
+    discover_with_cost,
     disjoint_local_adapt,
     masses_from_groups,
     project_tests,
@@ -56,6 +56,7 @@ from fedcueguard.types import (
     ItemCount,
     OperatingPoint,
     Panels,
+    ReleaseFormat,
     Repetition,
     ScoreValue,
     Seed,
@@ -73,12 +74,16 @@ class AdaptiveFitSpec:
     worst_mix: Share
     boosted: Switch
     discovery: DiscoverySpec
+    single_cut: Switch
 
 
 @dataclass(frozen=True, slots=True)
 class AdaptiveFit:
     detector: AdaptiveDetector
     upload_bytes: ByteCount
+    discovery_up: ByteCount
+    discovery_down: ByteCount
+    boost_down: ByteCount
     calibration: Panels | None
 
 
@@ -97,7 +102,9 @@ class _StageFit:
     calibration: Panels | None
 
 
-def dev_adaptive_spec(seed: Seed, repetition: Repetition) -> AdaptiveFitSpec:
+def dev_adaptive_spec(
+    seed: Seed, repetition: Repetition, profile: ReleaseFormat
+) -> AdaptiveFitSpec:
     rules = study_config().adaptive
     discovery = DiscoverySpec(
         max_tests=rules.max_tests,
@@ -110,8 +117,9 @@ def dev_adaptive_spec(seed: Seed, repetition: Repetition) -> AdaptiveFitSpec:
         repetition,
         study_config().compact.smoothing,
         rules.dev_worst_mix,
-        Switch(1),
+        Switch(profile is not ReleaseFormat.LEAN),
         discovery,
+        Switch(profile is not ReleaseFormat.ADAPTIVE),
     )
 
 
@@ -131,6 +139,7 @@ def external_adaptive_spec(seed: Seed, boosted: Switch) -> AdaptiveFitSpec:
         rules.external_worst_mix,
         boosted,
         discovery,
+        Switch(0),
     )
 
 
@@ -195,7 +204,8 @@ def fit_adaptive_model(
     adaptation: Panels | None,
 ) -> AdaptiveFit:
     rules = study_config().adaptive
-    tests = discover_tests_with_spec(panels, masses, spec.discovery)
+    discovery = discover_with_cost(panels, masses, spec.discovery, spec.single_cut)
+    tests = discovery.tests
     total = rules.base_cycles + spec.boosted * rules.boost_cycles
     layout = cycles_layout(
         np.arange(len(tests), dtype=np.int64), spec.seed, spec.repetition, CycleCount(total)
@@ -206,14 +216,21 @@ def fit_adaptive_model(
     base = _fit_stage(panels, masses, uniform, first)
     weights = base.weights
     upload = base.upload_bytes
+    broadcast = ByteCount(0)
     if spec.boosted:
+        intermediate = AdaptiveDetector(tests, first.layout, quantize(weights), None)
+        broadcast = ByteCount(
+            len(panels) * len(encode_adaptive_detector(intermediate, rules.base_cycles))
+        )
         second = replace(first, layout=layout[:, split:])
         boost = _boost_weights(panels, masses, first, base.weights)
         extra = _fit_stage(panels, masses, boost, second)
         weights = np.concatenate([base.weights, extra.weights])
         upload = ByteCount(upload + extra.upload_bytes)
     detector = AdaptiveDetector(tests, layout, quantize(weights), None)
-    return AdaptiveFit(detector, upload, base.calibration)
+    return AdaptiveFit(
+        detector, upload, discovery.uplink, discovery.downlink, broadcast, base.calibration
+    )
 
 
 def _adaptive_cycles(detector: AdaptiveDetector) -> CycleCount:
@@ -233,7 +250,7 @@ def _verified_adaptive(
 
 def replicated_adaptive_fit(
     context: CompactContext, proxies: tuple[Proxy, ...], spec: AdaptiveFitSpec
-) -> LayoutFit:
+) -> AdaptiveLayoutFit:
     masses = [masses_from_groups(proxy.groups) for proxy in proxies]
     fit = fit_adaptive_model(context.sites.panels, masses, spec, None)
     scores = adaptive_detector_scores(fit.detector, context.held.windows)
@@ -241,7 +258,10 @@ def replicated_adaptive_fit(
     detector = replace(fit.detector, threshold=thresholds[OperatingPoint.POPULATION_TAIL])
     _verified_adaptive(detector, context.held.windows, scores)
     cycles = _adaptive_cycles(detector)
-    return LayoutFit(
+    return AdaptiveLayoutFit(
+        discovery_up=fit.discovery_up,
+        discovery_down=fit.discovery_down,
+        boost_down=fit.boost_down,
         metrics=metrics,
         detector_bytes=ByteCount(len(encode_adaptive_detector(detector, cycles))),
         upload_bytes=fit.upload_bytes,
@@ -259,14 +279,13 @@ class ReleasedAdaptive:
 
 @step
 def release_adaptive_detector(
-    programs: Programs, manifest: SplitManifest, screen: SenderReport, layout: Repetition
+    programs: Programs, manifest: SplitManifest, screen: SenderReport, spec: AdaptiveFitSpec
 ) -> ReleasedAdaptive:
     sites = training_sites(programs, manifest)
     passed = frozenset(passed_senders(screen, manifest.rotation))
     field = DonorField(sites.views, passed, manifest.rotation)
     proxies = proxy_groups(field, donor_variant(), sites.panels)
     calibration = calibration_panels(programs, manifest)
-    spec = dev_adaptive_spec(manifest.rotation.seed, layout)
     masses = [masses_from_groups(proxy.groups) for proxy in proxies]
     fit = fit_adaptive_model(sites.panels, masses, spec, None)
     scores = adaptive_detector_scores(fit.detector, calibration.windows)

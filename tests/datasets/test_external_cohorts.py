@@ -5,6 +5,7 @@ import pytest
 import fedcueguard.datasets.external.cohorts.diad as diad_mod
 import fedcueguard.datasets.external.cohorts.edge_iiot as edge_mod
 import fedcueguard.datasets.external.cohorts.gotham as gotham_mod
+import fedcueguard.datasets.external.cohorts.hitl as hitl_mod
 import fedcueguard.datasets.external.cohorts.nbaiot as nbaiot_mod
 import fedcueguard.datasets.external.loader as loader_mod
 from fedcueguard.config import study_config
@@ -19,6 +20,7 @@ from fedcueguard.types import (
     ExternalDataset,
     FileName,
     GothamFeature,
+    HitlFeature,
     TrafficBucket,
 )
 from tests.support.files import write_csv
@@ -208,3 +210,22 @@ def test_diad_flow_files_are_bucketed_by_name_and_headerless_stubs_are_skipped(
         diad_mod.bucket_for_stem(FileName("Mirai-greeth_flood21.pcap_Flow")) is TrafficBucket.MIRAI
     )
     assert diad_mod.bucket_for_stem(FileName("XSS.pcap_Flow")) is TrafficBucket.OTHER_ATTACK
+
+
+def test_hitl_uses_flow_fields_only(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "flows.csv"
+    write_csv(
+        path,
+        ["timestamp", "is_attack", "risk_score", *HitlFeature],
+        [
+            [f"{i:02}", i % 2 == 1, int(i % 2 == 1), *([i + 1] * len(HitlFeature))]
+            for i in reversed(range(16))
+        ],
+    )
+    _cache(tmp_path, monkeypatch)
+    monkeypatch.setattr(hitl_mod, "hitl_csv_file", lambda: path)
+    monkeypatch.setattr(loader_mod, "hitl_csv_file", lambda: path)
+    cohort = load_external_dataset(ExternalDataset.HITL)
+    assert cohort.columns == tuple(HitlFeature)
+    assert [s.panels.windows[0, 0] for s in cohort.sites] == [1, 5, 9, 13]
+    assert all(s.panels.lengths.tolist() == [1] * 4 for s in cohort.sites)

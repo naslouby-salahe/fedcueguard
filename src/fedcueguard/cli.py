@@ -28,7 +28,7 @@ from fedcueguard.experiment.studies.reports import (
     guard_study,
     sensitivity_study,
 )
-from fedcueguard.reporting.release import export_edge, predict_windows, release_model
+from fedcueguard.reporting.release import ReleasePlan, export_edge, predict_windows, release_model
 from fedcueguard.reporting.results import extension_study, write_results
 from fedcueguard.runtime.accelerator import verify_cuda
 from fedcueguard.runtime.logs import configure_logging, prune_run_logs, stage, timed_run
@@ -42,6 +42,7 @@ from fedcueguard.types import (
     ExternalDataset,
     FedCueGuardError,
     LogVerbosity,
+    ReleaseFormat,
     Repetition,
     Rotation,
     Seed,
@@ -207,12 +208,16 @@ def release(
     seed: Seed,
     recipient: Architecture,
     layout: Repetition | None = None,
+    profile: ReleaseFormat = ReleaseFormat.CYCLIC,
 ) -> None:
     _ = verify_development_data()
     programs = load_programs()
     chosen = study_config().compact.first_layout if layout is None else layout
     _ = release_model(
-        programs, reproduce_splits(programs), Rotation(seed=seed, recipient=recipient), chosen
+        programs,
+        reproduce_splits(programs),
+        Rotation(seed=seed, recipient=recipient),
+        ReleasePlan(chosen, profile),
     )
 
 

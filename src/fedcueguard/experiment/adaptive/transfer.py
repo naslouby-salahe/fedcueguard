@@ -1,15 +1,18 @@
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from hashlib import sha256
 
 import numpy as np
 
 from fedcueguard.config import study_config
 from fedcueguard.core.moments import fixed_point_moment
 from fedcueguard.core.sender import screen_sender
+from fedcueguard.datasets.external.parsing import slice_site_panels
+from fedcueguard.evaluation.metrics import fit_metrics
 from fedcueguard.experiment.adaptive.fit import external_adaptive_spec, fit_adaptive_model
 from fedcueguard.experiment.compact import donor_variant
 from fedcueguard.learning.adaptive_ferns import evaluate_oof_utility, reference_masses
-from fedcueguard.learning.calibration import run_maxima
+from fedcueguard.learning.calibration import calibration_thresholds, run_maxima
 from fedcueguard.learning.stream_calibration import (
     ScoredRuns,
     StreamPolicySpec,
@@ -24,6 +27,8 @@ from fedcueguard.types import (
     DataIntegrityError,
     ExternalCohort,
     ExternalSite,
+    FileDigest,
+    FitMetrics,
     FloatVector,
     ItemCount,
     Panels,
@@ -131,3 +136,44 @@ def stream_outcome(loso: LosoSite, scored: Scored) -> tuple[Share, Share]:
         loso.test_ben,
     )
     return Share(outcome.false_alerts / Unit.PERCENT), Share(outcome.coverage / Unit.PERCENT)
+
+
+def _episode_keys(panel: Panels) -> list[FileDigest]:
+    stops = np.cumsum(panel.lengths)
+    starts = stops - panel.lengths
+    return [
+        FileDigest(sha256(panel.windows[starts.item(i) : stops.item(i)].tobytes()).hexdigest())
+        for i in range(len(stops))
+    ]
+
+
+def novel_episodes(loso: LosoSite) -> BoolVector:
+    training = {key for panel in loso.train_panels for key in _episode_keys(panel)}
+    return np.array([key not in training for key in _episode_keys(loso.test_panel)], dtype=np.bool_)
+
+
+def novel_metrics(loso: LosoSite, scored: Scored, novel: BoolVector) -> FitMetrics:
+    keep = novel | loso.test_ben
+    cut = len(loso.test_panel.windows)
+    thresholds = calibration_thresholds(scored.scores[cut:], scored.calibration.lengths)
+    lengths = loso.test_panel.lengths
+    return fit_metrics(
+        scored.scores[:cut][np.repeat(keep, lengths)],
+        lengths[keep],
+        loso.test_ben[keep],
+        thresholds,
+    )
+
+
+def reference_subset(
+    loso: LosoSite, groups: list[FloatVector]
+) -> tuple[LosoSite, list[FloatVector]]:
+    panels: list[Panels] = []
+    targets: list[FloatVector] = []
+    for site, group, known in zip(loso.train_sites, groups, loso.references, strict=True):
+        selected = known | (group > 0)
+        panels.append(
+            slice_site_panels(site, [ItemCount(i.item()) for i in np.flatnonzero(selected)])
+        )
+        targets.append((group * ~known)[selected])
+    return replace(loso, train_panels=panels), targets

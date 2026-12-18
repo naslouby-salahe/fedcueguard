@@ -10,6 +10,7 @@ from fedcueguard.datasets.external.ciciot import build_ciciot
 from fedcueguard.datasets.external.cohorts.diad import build_diad
 from fedcueguard.datasets.external.cohorts.edge_iiot import build_edge_iiot
 from fedcueguard.datasets.external.cohorts.gotham import build_gotham
+from fedcueguard.datasets.external.cohorts.hitl import build_hitl
 from fedcueguard.datasets.external.cohorts.nbaiot import build_nbaiot
 from fedcueguard.datasets.external.ton_iot import build_ton_iot
 from fedcueguard.paths import (
@@ -20,6 +21,7 @@ from fedcueguard.paths import (
     edge_iiot_csv_files,
     external_cache_path,
     gotham_csv_files,
+    hitl_csv_file,
     nbaiot_csv_files,
     source_files,
     ton_iot_csv_files,
@@ -161,6 +163,8 @@ def _cohort_inputs(dataset: ExternalDataset) -> tuple[Path, ...]:
             return tuple(path for group in edge_iiot_csv_files() for path in group)
         case ExternalDataset.CIC_IOT_DIAD_2024:
             return diad_csv_files()
+        case ExternalDataset.HITL:
+            return (hitl_csv_file(),)
         case _:
             return _benchmark_inputs(dataset)
 
@@ -204,6 +208,8 @@ def load_external_dataset(dataset: ExternalDataset) -> ExternalCohort:
             cohort = build_edge_iiot()
         case ExternalDataset.CIC_IOT_DIAD_2024:
             cohort = build_diad()
+        case ExternalDataset.HITL:
+            cohort = build_hitl()
     _save_cache(cache, cohort)
     write_record(
         cache_digests_path(cache),

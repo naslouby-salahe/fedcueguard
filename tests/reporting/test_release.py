@@ -12,7 +12,12 @@ from fedcueguard.evaluation.compact import CompactReport
 from fedcueguard.experiment.support import held_out
 from fedcueguard.learning.calibration import calibration_thresholds
 from fedcueguard.paths import compact_report_path, detector_path, manifest_path, release_directory
-from fedcueguard.protocol.detector import decode_detector, detector_scores
+from fedcueguard.protocol.detector import (
+    adaptive_detector_scores,
+    decode_adaptive_detector,
+    decode_detector,
+    detector_scores,
+)
 from fedcueguard.protocol.release import ReleaseManifest
 from fedcueguard.protocol.request import BenignHistory
 from fedcueguard.types import (
@@ -23,6 +28,7 @@ from fedcueguard.types import (
     LogEvent,
     OperatingPoint,
     ProtocolError,
+    ReleaseFormat,
     Repetition,
     Rotation,
     Seed,
@@ -159,3 +165,28 @@ def test_feedback_is_explicit_and_bound_to_the_release(
     ):
         _ = feedback.write_text(history.model_copy(update=changed).model_dump_json())
         assert isinstance(CliRunner().invoke(app, args).exception, DataIntegrityError)
+
+
+@pytest.mark.parametrize(
+    "profile", [ReleaseFormat.LEAN, ReleaseFormat.LEAN_BOOSTED, ReleaseFormat.ADAPTIVE]
+)
+def test_adaptive_release_round_trip(
+    profile: ReleaseFormat, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_signed_tables(monkeypatch, {"alert_rate": 0.5, "excess_probability": 0.5})
+    result = CliRunner().invoke(app, ["release", "41", "arm", "--profile", profile])
+    assert result.exit_code == 0, result.output
+    directory = release_directory(ROTATION, profile)
+    manifest = load_config(manifest_path(directory), ReleaseManifest)
+    assert manifest.format is profile
+    windows = np.array([[0.0], [1.0], [2.0]], dtype=np.float32)
+    request = _request(tmp_path / "request.csv", "cue", windows)
+    output = tmp_path / "predictions.csv"
+    assert _predict(directory, request, output) == (0, None)
+    model = decode_adaptive_detector(DetectorBytes(detector_path(directory).read_bytes()))
+    scores = adaptive_detector_scores(model, windows.astype(np.float64))
+    assert len(model.layout.T) == (2 if profile is ReleaseFormat.LEAN else 3) * len(model.tests)
+    assert [
+        float(line.split(",")[0]) for line in output.read_text().splitlines()[1:]
+    ] == scores.tolist()
+    _refuses_damage(directory, tmp_path)

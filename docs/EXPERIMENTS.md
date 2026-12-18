@@ -1,23 +1,43 @@
 # Experiment results · 18 December 2026
 
-The development study supports a smaller detector with similar coverage. External performance depends strongly on the input representation. The adaptive-fern detector improved six open external cohorts but did not transfer to the one holdout cohort evaluated afterwards. The evidence for generalization to rare families remains limited.
+The lean adaptive detector improves development strict coverage while reducing modeled traffic. The full boosted detector has the lowest development false-alert rate among the replication profiles. On the six open external cohorts a forest with the same trusted benign supervision outperforms adaptive ferns in average coverage, with more false alerts. DIAD remains a negative holdout. The new [HITL-IoT check](HITL_PROTOCOL.md) gives a different result on single flows. Neither cohort enters the six-cohort average.
 
 [Research methods](FINAL_RESEARCH_DESIGN.md) · [Current reports](../results/current/) · [All baseline variants](../results/variant_means.csv) · [Individual rotation metrics](../results/rotation_metrics.csv) · [Replay instructions](#inputs-and-replay)
 
 All coverage and false-alert values below are percentages. Each execution gets equal weight within its class. Coverage measures the fraction of malicious windows flagged per positive execution. Any-hit measures whether an execution produced at least one alert. FPR is the fraction of benign executions with any alert. Matched coverage uses labels retrospectively. Strict coverage uses a threshold from benign calibration for a nominal 5% tail target. A dash means unavailable. The empirical 5% criterion is informative only for the indicated population. Dependence, repeated subjects and distribution shifts limit any interpretation as a future risk guarantee.
 
+The [follow-up study](FOLLOWUP.md) reports separate post-hoc comparisons of host selection, running scores, delayed feedback and sealed threshold transfer. All original holdout results below refer to the earlier protocol.
+
+## Latest robustness experiments
+
+The [robustness report](ROBUSTNESS.md) compares delayed verification, source-only training, recipient personalization and DIAD attack families. See the [searchable scorecard](../results/scorecard.html) or [CSV table](../results/scorecard.csv) for all settings and ratings. Download the HTML file to filter it offline.
+
 ## Development replication
 
-**Strong efficiency evidence.** Each row averages five layouts on each of 15 eligible rotations. The five ARM rotations lacked support. Recipient rotations overlap across seeds. These 75 fits are dependent. Detector sizes are medians. Mean training bytes include uploads, donor exchange and masks. They exclude transport, setup outside the model, delivery and feedback.
+The [replication file](../results/current/replicate.json) records all 450 fits. Each profile uses five layouts on each of 15 eligible rotations. The five ARM rotations lacked support. Programs recur across seeds. Detector sizes are medians. Upload is the mean histogram payload alone. Training includes donor exchange, support masks, histogram uploads and all modeled adaptive discovery and boosting messages. It excludes transport, setup outside the model, final delivery and feedback.
 
 | Detector | Rotations | Strict fits | Matched | Strict | FPR | Detector B | Upload B | Training B |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | compact_three_cycle_float32 | 15 | 75 | 90.31 | 86.44 | 1.25 | 2267 | 26470 | 26828 |
 | compact_two_cycle_uint8 | 15 | 75 | 90.25 | 86.00 | 1.25 | 1368 | 5900 | 6257 |
 | compact_three_cycle_window | 15 | 75 | 89.35 | 84.25 | 1.33 | 2254 | 26470 | 26828 |
-| compact_adaptive_boosted | 15 | 75 | 90.22 | 87.99 | 1.01 | 2489 | 9984 | 10342 |
+| lean | 15 | 75 | 90.17 | 87.67 | 1.49 | 1749 | 6803 | 12471 |
+| lean-boosted | 15 | 75 | 90.30 | 87.94 | 1.57 | 2519 | 10192 | 21102 |
+| compact_adaptive_boosted | 15 | 75 | 90.10 | 87.91 | 0.99 | 2485 | 9958 | 31554 |
 
-The adaptive-fern detector (two base cycles plus one boosted cycle in a single model) raises strict coverage by 1.55 points over the three-cycle float32 baseline at a lower mean FPR of 1.01%, while sending 62.3% fewer upload bytes (9,984 B against 26,470 B) and a detector 222 B larger (2,489 B against 2,267 B). Matched coverage is unchanged within 0.1 points (90.22 against 90.31). The adaptive row is a development result on the same rotations used to choose its configuration. It is not an independent confirmation. The smaller model saves 76.7% of modeled training bytes and 39.7% of detector bytes. The unrounded strict difference is 0.43 percentage points. Exposure weighting improves strict coverage by 2.19 points over window accounting on the reference layout grid. A paired advantage in these runs does not imply equivalence, population superiority or independent confirmation.
+**The lean profiles improved strict coverage in all five seed averages.** Relative to the original three-cycle float32 model, lean saves 53.5% of training traffic and gains 1.23 percentage points of strict coverage. Lean-boosted saves 21.3% and gains 1.50 points. Both have higher FPR and slightly lower matched coverage. Full adaptive reduces FPR from 1.25% to 0.99% while costing 17.6% more to train. The small fixed model saves 76.7% of training bytes for a 0.43 point strict loss. Exposure weighting gains 2.19 points over window accounting.
+
+Development adaptive profiles retain at most 31 tests with at most two per column, counting the zero cut. The old counter allowed a third test on some columns. Correcting it changed full adaptive from 87.99% to 87.91% strict coverage. Lean uses one positive-value quantile per column at the midpoint of the configured range (0.55). Full discovery uses five. Both average per-site quantiles. Lean stops after two cycles. Both boosted profiles add one cycle weighted by residuals from the quantized base model.
+
+| Profile | Discovery up B | Discovery down B | Intermediate model down B |
+| --- | ---: | ---: | ---: |
+| lean | 3,905.6 | 1,405 | 0 |
+| lean-boosted | 3,905.6 | 1,405 | 5,241.5 |
+| compact_adaptive_boosted | 13,000 | 3,077 | 5,161.4 |
+
+Each training site sends one dense float64 quantile grid and two float64 candidate-rate vectors. It receives candidate and selected test lists, each with a uint16 count and five bytes per entry (uint8 column, float32 cut). Boosting distributes the serialized first-stage detector to each site. Layout seeds and settings are shared in advance. Other mean costs are 312.6 donor bytes and 45 support-mask bytes. Totals are rounded once. These are per-fit application payload estimates from a centralized simulation. The former 10,342 B estimate omitted discovery and intermediate delivery.
+
+The [paired sensitivity analysis](../results/current/paired_contrasts.json) averages paired differences across recipients and layouts within each seed, then resamples the five seed means with replacement 10,000 times. The middle 95% of strict differences span +0.23 to +2.34 points for lean, +0.48 to +2.68 for lean-boosted and +0.49 to +2.67 for full adaptive. These ranges describe sensitivity to these splits. Overlap and development selection preclude interpreting them as independent population intervals.
 
 ## Profile experiments
 
@@ -124,7 +144,7 @@ Available means across 15 ranking and 5 strict rows among 20 candidates give 90.
 
 ## Streaming calibration
 
-**Improved, with two limits.** The stream follows the development test order. This is a simulation with immediate, complete verification of benign executions after prediction. It does not measure deployable adaptation to chronological drift. Each execution receives one threshold before its scores enter the update. Static and sliding policies use a quantile fallback if the tail threshold is unavailable. Exponential decay and adaptive conformal thresholds now use the Kish effective sample size and an exact binomial tail rank instead of the raw window length. Exponential decay fell from 5.32% and 5.79% FPR to 0.49%, at the cost of 5.6 coverage points (84.39% against 89.99% and 89.91%). Adaptive conformal fell from 5.49%, 5.70% and 6.72% to 3.82%, 4.30% and 5.00% and kept 88.63% to 89.20% coverage. The 0.10 setting sits exactly at the 5% target and the empirical value remains descriptive. Exponential decay with these two decay rates now yields identical outcomes. The JSON policy rows already use percentage units. Other JSON metrics use fractions.
+**Improved, with two limits.** The stream follows the development test order. This is a simulation with immediate, complete verification of benign executions after prediction. It does not measure deployable adaptation to chronological drift. Each execution receives one threshold before its scores enter the update. Static and sliding policies use a quantile fallback if the tail threshold is unavailable. Decay uses the floored Kish effective sample size to select a binomial rank for a weighted quantile. This is a heuristic for unequal weights. Adaptive conformal uses the actual buffer length and the current alert rate for its binomial rank. The predictor now uses this same rank. If no rank qualifies, both adaptive paths use the observed maximum. Exponential decay fell from 5.32% and 5.79% FPR to 0.49%, at the cost of 5.6 coverage points (84.39% against 89.99% and 89.91%). Adaptive conformal fell from 5.49%, 5.70% and 6.72% to 3.82%, 4.30% and 5.00% and kept 88.63% to 89.20% coverage. The 0.10 setting rounds to 5.00% but exceeds the target at 5.0024% and the empirical value remains descriptive. Exponential decay with these two decay rates now yields identical outcomes. The JSON policy rows already use percentage units. The replication and external reports use fractions.
 
 | Policy | Parameter | FPR | Coverage | Any-hit |
 | --- | --- | --- | --- | --- |
@@ -148,26 +168,26 @@ Available means across 15 ranking and 5 strict rows among 20 candidates give 90.
 
 | Nominal epsilon | Denoise | Strict fits | Matched | Strict | FPR |
 | --- | --- | --- | --- | --- | --- |
-| 16.0 | 0 | 15 | 89.28 | 81.58 | 0.90 |
-| 16.0 | 1 | 15 | 89.29 | 82.40 | 1.08 |
-| 8.0 | 0 | 15 | 86.31 | 78.74 | 1.26 |
-| 8.0 | 1 | 15 | 88.28 | 79.40 | 0.84 |
-| 4.0 | 0 | 15 | 78.50 | 61.64 | 1.04 |
-| 4.0 | 1 | 15 | 76.70 | 63.76 | 1.27 |
-| 2.0 | 0 | 15 | 55.75 | 40.90 | 1.11 |
-| 2.0 | 1 | 15 | 53.88 | 28.20 | 1.06 |
-| 1.0 | 0 | 15 | 21.30 | 12.25 | 1.34 |
-| 1.0 | 1 | 15 | 23.41 | 13.66 | 1.01 |
+| 16.0 | 0 | 15 | 88.11 | 80.39 | 0.75 |
+| 16.0 | 1 | 15 | 89.18 | 82.00 | 0.91 |
+| 8.0 | 0 | 15 | 86.23 | 75.36 | 1.18 |
+| 8.0 | 1 | 15 | 88.16 | 79.17 | 0.84 |
+| 4.0 | 0 | 15 | 76.31 | 59.64 | 0.74 |
+| 4.0 | 1 | 15 | 83.14 | 70.92 | 1.37 |
+| 2.0 | 0 | 15 | 62.80 | 36.20 | 0.85 |
+| 2.0 | 1 | 15 | 59.85 | 39.58 | 1.17 |
+| 1.0 | 0 | 15 | 28.53 | 16.08 | 1.87 |
+| 1.0 | 1 | 15 | 30.92 | 13.84 | 0.99 |
 
 ## External benchmarks
 
-**The 5% false-alert target failed on TON-IoT.** With the three-cycle max-z detector, guarded host transfer reached 82.72% strict coverage at 10.39% mean FPR. Three of four recipients exceeded 5%, with FPRs of 1.64%, 8.74%, 18.84% and 12.34%. The traffic control reached 80.93% at 9.49%. At matched alert rates, guarded coverage fell to 30.44% versus 62.79% for traffic. The 34 accepted proposals out of 36 show that the gates operated, but acceptance did not predict benefit under this shift. The single-column comparison favored guarded transfer at matched rates. These heterogeneous results weaken a general claim of host-transfer superiority.
+**The 5% false-alert target failed on TON-IoT.** With the three-cycle max-z detector, guarded host transfer reached 82.72% strict coverage at 10.39% mean FPR. Three of four recipients exceeded 5%, with FPRs of 1.64%, 8.74%, 18.84% and 12.34%. The traffic control reached 80.93% at 9.49%. At matched alert rates, guarded coverage fell to 30.44% versus 62.79% for traffic. The 46 accepted proposals out of 48 across four cues show that the gates operated, but acceptance did not predict benefit under this shift. The single-column comparison favored guarded transfer at matched rates. These heterogeneous results weaken a general claim of host-transfer superiority.
 
 On CIC-IoT-2023, one recipient reached 8.80% FPR despite a 3.60% mean. On CICIoMT2024, the unrestricted forest reached 87.05% strict coverage at 4.00% FPR, ahead of the three-cycle max-z model at 82.81% and 2.80%. Assess operating points jointly. Strict identifies the calibration policy. Its empirical FPR can exceed the target. No test-based threshold adjustment was applied.
 
-**Adaptive ferns across seven cohorts.** The adaptive-fern detector discovers up to 28 per-column threshold tests, groups them into cyclic six-bit fern cells and sums int8 log evidence. The boosted variant reweights episodes by residual in a second cycle. Each training site already holds a known-benign reference, the first 80 benign episodes that also define the cue. The model now treats cue-1 episodes outside the reference as positives and the reference episodes as the only negatives, so benign episodes that the cue wrongly flags no longer train the model as negatives. Upload size and edge format are unchanged. The development path keeps the cue-derived masses and its replication result is byte-identical.
+**Adaptive ferns.** External discovery selects up to 28 tests in total and at most two per column. A boosted fit adds a residual-weighted cycle after two base cycles. Up to 80 trusted benign episodes per source supply the only negatives. Positive proxy episodes outside that reference supply the positives. Other episodes carry zero histogram mass, although their windows can influence candidate cuts. This differs from development, where proxy groups define both masses.
 
-The table compares the same boosted detector with the traffic supervision before and after this change. The earlier numbers come from the pre-change reruns recorded in the project tracker. A development-set tuning round selected the configuration on the six open cohorts. The seventh cohort, CIC-IoT-DIAD-2024, was evaluated once after every code and hyperparameter was frozen.
+**Historical tuning comparison.** The before column comes from project notes for the earlier adaptive implementation. It is not a rerun of an archived executable. The after column uses reference supervision. The six open cohorts informed configuration choices. The unchanged DIAD report follows the original protocol. The separate HITL-IoT evaluation is outside this comparison.
 
 | Cohort | Cue | Before M | After M | Three-cycle baseline M | Forest M | After AUC |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -190,11 +210,11 @@ The table compares the same boosted detector with the traffic supervision before
 | TON-IoT guarded host | robust_deviation | 46.7 | 62.1 | 30.4 | 28.7 | 0.977 |
 | TON-IoT guarded host | multicue_maxz | 70.5 | 62.6 | 30.4 | 20.6 | 0.978 |
 
-The mean matched coverage over the six open cohorts under max-z went from 70.6 to 82.9. Layout seeds move any single cohort by about 3 points and the shipped seed sits at the upper end on Gotham2025 and Edge-IIoTset, so the expected mean over layouts is nearer 82.3. Two cells regressed: N-BaIoT max-z (99.9 to 97.1) and TON-IoT guarded-host max-z (70.5 to 62.6). Anchoring alone, with the reference forced benign and the other cue-0 episodes kept as negatives, gives 74.7, so part of the gain comes from using the reference. The baseline compact models and the forests do not use the reference in this way. With true episode labels the same model reaches 98 on Edge-IIoTset, 71 on Gotham2025 and 87 on CIC-IoT-2023, so pseudo-label noise was the main limit. A fully supervised gradient-boosting model on the same windows reaches 100, 97 and 91 on those three.
+Mean matched max-z traffic coverage rose from about 70.6% to 82.94% on the six open cohorts. N-BaIoT regressed and CICIoMT2024 was effectively unchanged. TON-IoT guarded host also regressed. Use the controls below to distinguish supervision from architecture.
 
-**Operating points still miss the target.** The adaptive detector exceeds the 5% benign-alert target on TON-IoT (8.86% to 10.55% mean FPR in the traffic rows and 7.54% to 9.50% in the guarded-host rows) and equals 5.20% on CICIoMT2024. On Edge-IIoTset the strict tail coverage stays between 53.6% and 58.7% while matched coverage is 96% to 98%, because a single benign outlier in the calibration maxima sets the population-tail threshold. Matched coverage uses labels retrospectively, so the strict column is the deployable one.
+**Operating limits.** Across cues, boosted adaptive TON-IoT FPR ranges from 8.86% to 10.55% for traffic and 7.54% to 9.66% for guarded host. CICIoMT2024 ranges from 5.20% to 5.60%. On Edge-IIoTset max-z, strict coverage is 56.32% at 0.00% FPR. The marginal policy reaches 88.11% at 3.20% FPR, with a different statistical objective. The strict rank at 125 benign calibration episodes is 123, the third-highest score. The saved evidence cannot attribute the gap to a single outlier.
 
-**Holdout cohort: the gains did not hold.** CIC-IoT-DIAD-2024 was evaluated once with every code and hyperparameter frozen. The loader uses only the flow CSVs, takes labels from file names, skips five header-less one-row TCP-flood stubs and cuts each file into four chronological sites, giving 126 benign calibration, 126 benign test and 1,637 attack test episodes per site. The adaptive detector did worse than the baseline under max-z (9.4 against 15.1 matched, 3.6 against 3.9 strict) and under benign deviation (13.6 against 17.7). The unrestricted forest was best (30.6 matched and 22.0 strict under max-z, AUC 0.832). Every model is weak on this cohort, with AUC between 0.67 and 0.83. The six-cohort improvement therefore cannot be called general. The cause is not established, and the result was left as measured without any change to code or configuration.
+**Holdout cohort: the gains did not hold.** CIC-IoT-DIAD-2024 was evaluated once under the original freeze, according to the project record. The loader uses only the flow CSVs, takes labels from file names, skips five header-less one-row TCP-flood stubs and cuts each file into four chronological sites, giving 126 benign calibration, 126 benign test and 1,637 attack test episodes per site. The adaptive detector did worse than the baseline under max-z (9.4 against 15.1 matched, 3.6 against 3.9 strict) and under benign deviation (13.6 against 17.7). The unrestricted forest was best (30.6 matched and 22.0 strict under max-z, AUC 0.832). Every model is weak on this cohort, with AUC between 0.67 and 0.83. The six-cohort improvement therefore cannot be called general. The cause is not established, and the result was left as measured without any change to code or configuration.
 
 **CIC-IoT-2023 gives mixed results.** Sorted merged files are divided into four disjoint file groups. Each synthetic episode combines 16 rows from a label-derived category. The file grouping cannot prove independent capture sessions. The configured max-z compact model trails the forest and the full-vector benign-deviation control. The previous 68.69% matched result used all columns for max-z. It is superseded for this configuration.
 
@@ -202,11 +222,68 @@ The mean matched coverage over the six open cohorts under max-z went from 70.6 t
 
 **TON-IoT tests paired supervision.** The loader aligns host and traffic by minute, hashes command names into 128 bins using the first eight SHA-256 bytes interpreted on the study machine and includes host flags. This avoids learning a command vocabulary from held-out data. Sixty consecutive observed episodes form a block. Two observed episodes are omitted after each block, and the next block goes to the next site cyclically. This yields four simulated sites. It is a retrospective blocked evaluation, with possible campaign dependence and no claim of forecasting. Interleaving replaces the original contiguous split after its class imbalance became known. Treat this design as exploratory. The earlier 38.92% matched and 1.35% strict FPR combined missing observations with zeros and should be retired.
 
-The CIC datasets and the traffic control use traffic groups. For the paired condition, senders screen the source cue against host indicators, exchange progressive moments and check the proposed partition locally with fallback to traffic. Synthetic architecture identifiers determine random streams. Forest identifiers describe capacity settings from the shared experiment grid. The supervision column identifies the grouping actually supplied to each learner.
+The traffic condition uses traffic groups. For the paired condition, senders screen the cue against host indicators, exchange progressive moments and check the proposed grouping locally. Guarded adaptive fits further compare host, traffic and their intersection by out-of-fold utility. They reserve the first half of the recipient benign pool for local negative adaptation, leaving 152, 155, 165 and 154 runs for calibration. The two sets are disjoint. The JSON calibration_runs field gives each model’s actual calibration counts. The split field calibration describes the original pool. Accepted proposals count the initial guard before utility selection.
 
-Single-column uses the configured development feature on CIC and connection failure on TON-IoT. Benign deviation uses the full vector. Max-z maps the ten configured CIC indices through the ordered feature names. The TON-IoT set is unestablished connections, duration, source and destination bytes, missed bytes, source and destination packets, source and destination IP bytes and state S0. The two reference-based cues use up to 80 known benign training episodes per site. The external studies therefore assume access to trusted references. They do not establish performance under the primary label budget.
+On TON-IoT the single cue is connection failure and max-z uses the ten specified connection features. Other cohorts map the configured names when available, falling back to the first column for single and all columns for max-z. Benign and robust deviation use the full vector. Reference-dependent cues and learners require trusted benign examples. All sliding results assume immediate verification of benign episodes. Several loaders interleave files or construct label-homogeneous episodes. Their ordering is synthetic.
 
 The numeric columns are unweighted means across eligible recipients, with counts shown separately for ranking and strict metrics. The strict threshold requires sufficient calibration and both test classes. Per-site results, including the marginal operating point, are in the linked JSON. False-alert rates are descriptive under dependence.
+
+### Reference supervision and repeated features
+
+The following means give each of the six open cohorts equal weight. They use the traffic max-z path. Both reference controls restrict training to the trusted negative examples and the cue-positive examples outside the reference. The adaptive model uses these same supervision masses, with all training windows available for unsupervised cut discovery. The `reference_unlabeled` control ignores the cue and treats every unverified run as positive. Its performance depends on the training mixture. The six open studies are exploratory.
+
+| Model | Matched | Strict | FPR | Strict after removing matches | Sliding coverage | Sliding FPR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| compact_three_cycle_float32 | 59.85 | 46.89 | 2.78 | 46.96 | 51.39 | 1.51 |
+| reference_compact | 64.88 | 52.58 | 3.46 | 52.85 | 54.65 | 1.39 |
+| forest_full_donor | 72.86 | 65.65 | 5.59 | 65.88 | 64.00 | 1.69 |
+| reference_forest | 87.30 | 87.03 | 5.60 | 86.62 | 83.20 | 1.75 |
+| compact_adaptive_boosted | 82.93 | 76.84 | 3.29 | 78.10 | 76.29 | 1.26 |
+| reference_unlabeled | 82.13 | 79.50 | 3.41 | 80.77 | 77.03 | 1.24 |
+
+The reference forest gains 21.38 strict points over its original supervision. It also exceeds the mean 5% alert target. The adaptive advantage over the original forest therefore cannot be assigned to architecture alone. The unlabeled control gains 2.65 strict points over adaptive max-z while losing 0.80 matched points. This weakens the case for universal cue benefit. On Edge-IIoTset it reaches 65.3% strict coverage versus 56.3% with the cue.
+
+For each recipient the sensitivity analysis hashes the entire ordered numeric episode after preprocessing. It removes only positive test episodes whose feature bytes occur in a source panel. All test benign observations, model weights and calibration thresholds stay fixed. Numeric repetitions may occur in distinct captures. This check does not establish independence or detect near duplication.
+
+| Cohort | Repeated / total positive | Adaptive strict | After removal | Matched after removal |
+| --- | ---: | ---: | ---: | ---: |
+| cic_iot_2023 | 0 / 4800 | 85.91 | 85.91 | 87.09 |
+| ciciomt_2024 | 0 / 1270 | 85.14 | 85.14 | 85.07 |
+| ton_iot | 9 / 4881 | 75.55 | 75.71 | 63.14 |
+| n_baiot | 442 / 3838 | 90.21 | 96.20 | 99.57 |
+| gotham_2025 | 730 / 8000 | 67.92 | 69.20 | 69.10 |
+| edge_iiotset | 12 / 4688 | 56.32 | 56.46 | 97.42 |
+
+### Paired host study
+
+The [180 fits](../results/current/ton_paired.json) cover four TON-IoT recipients, five layouts per recipient, three grouping rules and three training policies. All use max-z, two base cycles and one boosted cycle. The same disjoint local adaptation is applied to every arm, including traffic. This differs from the main table, where only adaptive host rows use local adaptation. Guarded uses the initial checked host proposals with fallback. Agreement intersects them with traffic positives. Reference uses at most 28 tests and two per column. Wide allows 34 and three. Proxy uses the complement of the proposed positives for negatives. Sliding uses 100 verified benign observations. ACI uses a 120-observation buffer and step 0.02. Each uses immediate verified benign feedback after prediction.
+
+| Policy | Grouping | Matched | Strict | FPR | Sliding | Sliding FPR | ACI | ACI FPR |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| reference | traffic | 62.47 | 71.38 | 9.96 | 61.89 | 2.00 | 64.92 | 4.81 |
+| reference | guarded | 57.77 | 70.96 | 9.66 | 56.40 | 1.93 | 57.29 | 4.77 |
+| reference | agreement | 62.05 | 72.10 | 10.00 | 61.38 | 2.05 | 60.75 | 4.81 |
+| reference-wide | traffic | 64.90 | 81.91 | 10.58 | 62.82 | 2.58 | 64.58 | 4.92 |
+| reference-wide | guarded | 54.60 | 78.91 | 10.81 | 56.75 | 2.70 | 55.86 | 4.82 |
+| reference-wide | agreement | 63.05 | 79.55 | 10.50 | 61.32 | 2.60 | 62.88 | 4.89 |
+| proxy-wide | traffic | 67.40 | 78.86 | 10.03 | 63.99 | 2.64 | 67.73 | 4.92 |
+| proxy-wide | guarded | 35.34 | 68.14 | 10.64 | 48.52 | 2.26 | 51.83 | 4.71 |
+| proxy-wide | agreement | 62.89 | 77.98 | 10.84 | 62.37 | 2.63 | 58.48 | 4.87 |
+
+Every static variant missed the 5% target. Verified feedback reduced mean alerts in all nine comparisons, with lower coverage than static scoring in most cases. Under the same adaptation budget, agreement mitigated some negative transfer, but traffic alone led matched and sliding coverage in every policy. This experiment does not support general host superiority. Reused layouts and simulated sites limit inference.
+
+### Supplementary HITL-IoT evaluation
+
+The [protocol](HITL_PROTOCOL.md) and [scoring hashes](../results/hitl_scoring.sha256) describe the data and a baseline failure before metrics were computed. One completed evaluation used 16,000 flows from four blocks. The adaptive max-z detector reached 82.69% strict coverage at 3.95% FPR. All four blocks stayed below 5%. The full forest reached 87.73% at 3.70%. Constant sign tests left the original compact model with no discriminating features. Its 5% matched value comes entirely from interpolation. This dataset supports continuous cuts over fixed positive tests in this setting. It provides no evidence of a host-transfer advantage. The source provenance is unverified.
+
+| Block | Calibration | Benign test | Attack test | Adaptive strict | FPR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | 1707 | 1708 | 585 | 78.46 | 4.68 |
+| 1 | 1710 | 1710 | 580 | 82.07 | 2.92 |
+| 2 | 1698 | 1699 | 603 | 87.06 | 4.36 |
+| 3 | 1688 | 1689 | 623 | 83.15 | 3.85 |
+
+The linked reports include per-recipient calibration sizes, marginal results and strict and matched estimates after excluding repeated positive features. DIAD retains its original fields.
 
 ### [cic_iot_2023](../results/current/cic_iot_2023.json)
 
@@ -240,6 +317,9 @@ The numeric columns are unweighted means across eligible recipients, with counts
 | traffic | multicue_maxz | forest_full_donor | 4 | 4 | 71.00 | 70.41 | 3.00 | 83.38 | 0.8932 | 70.59 | 3.00 |
 | traffic | multicue_maxz | compact_adaptive | 4 | 4 | 87.00 | 85.69 | 2.60 | 99.06 | 0.9497 | 84.35 | 1.40 |
 | traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 87.09 | 85.91 | 2.60 | 99.17 | 0.9487 | 84.72 | 1.40 |
+| traffic | multicue_maxz | reference_compact | 4 | 4 | 69.10 | 57.56 | 4.00 | 87.56 | 0.8735 | 51.89 | 1.80 |
+| traffic | multicue_maxz | reference_forest | 4 | 4 | 87.02 | 86.65 | 3.40 | 99.75 | 0.9815 | 86.39 | 2.40 |
+| traffic | multicue_maxz | reference_unlabeled | 4 | 4 | 87.15 | 86.04 | 2.00 | 99.35 | 0.9300 | 85.45 | 1.20 |
 | traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 68.47 | 59.71 | 2.60 | 87.06 | 0.8481 | 48.18 | 2.00 |
 | traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 68.43 | 60.42 | 3.00 | 87.02 | 0.8515 | 47.60 | 2.00 |
 | traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 66.62 | 59.65 | 3.20 | 87.65 | 0.9254 | 49.40 | 1.80 |
@@ -277,6 +357,9 @@ The numeric columns are unweighted means across eligible recipients, with counts
 | traffic | multicue_maxz | forest_full_donor | 1 | 1 | 91.55 | 87.05 | 4.00 | 97.17 | 0.9939 | 87.47 | 0.00 |
 | traffic | multicue_maxz | compact_adaptive | 1 | 1 | 84.85 | 84.81 | 4.80 | 89.13 | 0.9866 | 80.47 | 2.40 |
 | traffic | multicue_maxz | compact_adaptive_boosted | 1 | 1 | 85.07 | 85.14 | 5.20 | 89.76 | 0.9882 | 83.30 | 2.40 |
+| traffic | multicue_maxz | reference_compact | 1 | 1 | 82.83 | 82.81 | 2.80 | 88.58 | 0.9356 | 78.07 | 2.00 |
+| traffic | multicue_maxz | reference_forest | 1 | 1 | 93.36 | 94.28 | 5.20 | 99.06 | 0.9937 | 88.84 | 2.00 |
+| traffic | multicue_maxz | reference_unlabeled | 1 | 1 | 85.09 | 85.16 | 5.20 | 89.76 | 0.9880 | 83.28 | 2.40 |
 | traffic | robust_deviation | compact_three_cycle_float32 | 1 | 1 | 82.81 | 82.79 | 2.80 | 88.58 | 0.9354 | 78.06 | 2.00 |
 | traffic | robust_deviation | compact_two_cycle_uint8 | 1 | 1 | 82.70 | 82.67 | 2.80 | 88.58 | 0.9347 | 77.94 | 2.00 |
 | traffic | robust_deviation | compact_three_cycle_window | 1 | 1 | 79.20 | 79.18 | 4.40 | 87.64 | 0.9302 | 74.45 | 2.00 |
@@ -340,6 +423,9 @@ Accepted host transfers and donor bytes are listed in single-column, benign-devi
 | traffic | multicue_maxz | forest_full_donor | 4 | 4 | 45.45 | 47.62 | 11.06 | 69.13 | 0.9377 | 46.15 | 3.20 |
 | traffic | multicue_maxz | compact_adaptive | 4 | 4 | 64.79 | 81.17 | 9.43 | 97.43 | 0.9789 | 57.22 | 1.91 |
 | traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 63.09 | 75.55 | 8.86 | 95.38 | 0.9792 | 57.94 | 2.00 |
+| traffic | multicue_maxz | reference_compact | 4 | 4 | 68.06 | 86.73 | 10.65 | 98.81 | 0.9789 | 62.18 | 2.16 |
+| traffic | multicue_maxz | reference_forest | 4 | 4 | 64.68 | 87.35 | 10.33 | 98.61 | 0.9724 | 65.05 | 2.33 |
+| traffic | multicue_maxz | reference_unlabeled | 4 | 4 | 57.54 | 81.98 | 9.75 | 97.42 | 0.9472 | 54.64 | 2.08 |
 | guarded_host | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 30.44 | 82.72 | 10.39 | 97.56 | 0.9661 | 43.33 | 1.92 |
 | guarded_host | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 30.42 | 82.66 | 10.39 | 97.54 | 0.9654 | 43.59 | 1.84 |
 | guarded_host | multicue_maxz | compact_three_cycle_window | 4 | 4 | 19.75 | 27.65 | 9.51 | 55.84 | 0.9582 | 21.45 | 1.60 |
@@ -347,6 +433,9 @@ Accepted host transfers and donor bytes are listed in single-column, benign-devi
 | guarded_host | multicue_maxz | forest_full_donor | 4 | 4 | 20.56 | 69.10 | 10.88 | 81.59 | 0.9636 | 33.95 | 3.02 |
 | guarded_host | multicue_maxz | compact_adaptive | 4 | 4 | 61.42 | 67.04 | 9.28 | 86.41 | 0.9782 | 61.79 | 2.00 |
 | guarded_host | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 62.60 | 67.79 | 9.50 | 88.68 | 0.9780 | 62.34 | 2.00 |
+| guarded_host | multicue_maxz | reference_compact | 4 | 4 | 58.18 | 83.43 | 10.63 | 97.60 | 0.9779 | 53.56 | 2.23 |
+| guarded_host | multicue_maxz | reference_forest | 4 | 4 | 50.67 | 84.15 | 10.81 | 96.99 | 0.9689 | 37.58 | 1.85 |
+| guarded_host | multicue_maxz | reference_adaptive | 4 | 4 | 54.87 | 82.14 | 10.08 | 97.52 | 0.9774 | 52.67 | 2.16 |
 | traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 30.10 | 47.62 | 9.13 | 73.28 | 0.9629 | 37.76 | 1.44 |
 | traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 30.22 | 51.98 | 9.13 | 77.73 | 0.9628 | 31.03 | 1.52 |
 | traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 30.13 | 37.50 | 9.28 | 63.64 | 0.9612 | 26.28 | 1.52 |
@@ -394,6 +483,9 @@ Accepted host transfers and donor bytes are listed in single-column, benign-devi
 | traffic | multicue_maxz | forest_full_donor | 4 | 4 | 94.40 | 94.32 | 10.20 | 94.50 | 0.9992 | 94.40 | 2.20 |
 | traffic | multicue_maxz | compact_adaptive | 4 | 4 | 97.07 | 90.22 | 1.40 | 90.72 | 0.9993 | 95.83 | 0.80 |
 | traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 97.10 | 90.21 | 1.20 | 90.72 | 0.9992 | 95.96 | 0.80 |
+| traffic | multicue_maxz | reference_compact | 4 | 4 | 61.43 | 0.30 | 0.00 | 2.08 | 0.9887 | 48.44 | 1.20 |
+| traffic | multicue_maxz | reference_forest | 4 | 4 | 99.98 | 99.60 | 11.00 | 99.92 | 1.0000 | 99.97 | 1.80 |
+| traffic | multicue_maxz | reference_unlabeled | 4 | 4 | 97.11 | 90.26 | 1.60 | 90.72 | 0.9977 | 95.85 | 0.80 |
 | traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 48.32 | 0.80 | 0.00 | 1.03 | 0.9435 | 31.82 | 0.80 |
 | traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 48.28 | 0.80 | 0.00 | 1.03 | 0.9431 | 31.81 | 0.80 |
 | traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 40.08 | 0.79 | 0.00 | 0.97 | 0.8879 | 24.92 | 1.79 |
@@ -434,6 +526,9 @@ Accepted host transfers and donor bytes are listed in single-column, benign-devi
 | traffic | multicue_maxz | forest_full_donor | 4 | 4 | 57.11 | 60.12 | 2.68 | 64.50 | 0.8598 | 52.55 | 0.76 |
 | traffic | multicue_maxz | compact_adaptive | 4 | 4 | 59.70 | 59.96 | 1.89 | 75.39 | 0.8350 | 59.53 | 0.38 |
 | traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 67.83 | 67.92 | 1.89 | 75.11 | 0.8573 | 67.66 | 0.38 |
+| traffic | multicue_maxz | reference_compact | 4 | 4 | 36.87 | 36.37 | 1.89 | 40.30 | 0.7856 | 31.48 | 0.38 |
+| traffic | multicue_maxz | reference_forest | 4 | 4 | 78.86 | 79.22 | 2.48 | 81.25 | 0.9350 | 78.26 | 0.77 |
+| traffic | multicue_maxz | reference_unlabeled | 4 | 4 | 68.15 | 68.24 | 1.89 | 75.42 | 0.8793 | 67.98 | 0.38 |
 | traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 42.78 | 43.06 | 2.48 | 44.29 | 0.7389 | 26.08 | 0.57 |
 | traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 42.77 | 43.06 | 2.48 | 44.29 | 0.7391 | 26.08 | 0.57 |
 | traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 27.15 | 24.30 | 0.00 | 26.69 | 0.7343 | 24.30 | 0.00 |
@@ -474,6 +569,9 @@ Accepted host transfers and donor bytes are listed in single-column, benign-devi
 | traffic | multicue_maxz | forest_full_donor | 4 | 4 | 77.66 | 34.36 | 2.60 | 57.55 | 0.9878 | 32.84 | 1.00 |
 | traffic | multicue_maxz | compact_adaptive | 4 | 4 | 97.59 | 54.21 | 0.00 | 76.77 | 0.9927 | 71.42 | 0.60 |
 | traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 97.43 | 56.32 | 0.00 | 79.59 | 0.9911 | 68.19 | 0.60 |
+| traffic | multicue_maxz | reference_compact | 4 | 4 | 70.99 | 51.74 | 1.40 | 71.33 | 0.9041 | 55.82 | 0.80 |
+| traffic | multicue_maxz | reference_forest | 4 | 4 | 99.89 | 75.08 | 1.20 | 85.58 | 0.9991 | 80.68 | 1.20 |
+| traffic | multicue_maxz | reference_unlabeled | 4 | 4 | 97.77 | 65.32 | 0.00 | 87.73 | 0.9922 | 74.97 | 0.60 |
 | traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 8.64 | 8.64 | 0.00 | 9.15 | 0.8165 | 8.64 | 0.00 |
 | traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 12.95 | 12.95 | 0.00 | 13.74 | 0.8063 | 12.95 | 0.00 |
 | traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 17.49 | 17.49 | 0.00 | 18.32 | 0.8385 | 17.49 | 0.00 |
@@ -481,6 +579,42 @@ Accepted host transfers and donor bytes are listed in single-column, benign-devi
 | traffic | robust_deviation | forest_full_donor | 4 | 4 | 29.46 | 0.00 | 0.00 | 0.00 | 0.9403 | 0.00 | 0.00 |
 | traffic | robust_deviation | compact_adaptive | 4 | 4 | 91.88 | 58.77 | 0.00 | 81.72 | 0.9866 | 60.85 | 0.60 |
 | traffic | robust_deviation | compact_adaptive_boosted | 4 | 4 | 96.44 | 58.75 | 0.00 | 81.72 | 0.9890 | 63.59 | 0.60 |
+
+### [hitl_iot](../results/current/hitl_iot.json)
+
+| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC | Stream cov | Stream FPR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| traffic | single_column | compact_three_cycle_float32 | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | single_column | compact_two_cycle_uint8 | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | single_column | compact_three_cycle_window | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | single_column | forest_small_pair | 4 | 4 | 4.99 | 3.69 | 3.59 | 3.69 | 0.4948 | 1.60 | 1.98 |
+| traffic | single_column | forest_full_donor | 4 | 4 | 3.89 | 0.00 | 0.00 | 0.00 | 0.5113 | 0.00 | 0.00 |
+| traffic | single_column | compact_adaptive | 4 | 4 | 49.99 | 48.45 | 3.57 | 48.45 | 0.7527 | 45.76 | 1.76 |
+| traffic | single_column | compact_adaptive_boosted | 4 | 4 | 49.59 | 48.93 | 3.94 | 48.93 | 0.7545 | 46.31 | 1.70 |
+| traffic | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | benign_deviation | compact_three_cycle_window | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | benign_deviation | forest_small_pair | 4 | 4 | 90.71 | 89.72 | 3.91 | 89.72 | 0.9629 | 78.22 | 1.95 |
+| traffic | benign_deviation | forest_full_donor | 4 | 4 | 87.40 | 84.88 | 3.88 | 84.88 | 0.9476 | 74.19 | 1.91 |
+| traffic | benign_deviation | compact_adaptive | 4 | 4 | 83.00 | 82.03 | 4.09 | 82.03 | 0.9496 | 77.62 | 2.01 |
+| traffic | benign_deviation | compact_adaptive_boosted | 4 | 4 | 82.97 | 82.03 | 3.98 | 82.03 | 0.9503 | 77.63 | 2.03 |
+| traffic | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | multicue_maxz | compact_three_cycle_window | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | multicue_maxz | forest_small_pair | 4 | 4 | 90.62 | 90.19 | 4.01 | 90.19 | 0.9625 | 82.79 | 1.85 |
+| traffic | multicue_maxz | forest_full_donor | 4 | 4 | 89.44 | 87.73 | 3.70 | 87.73 | 0.9532 | 76.99 | 1.87 |
+| traffic | multicue_maxz | compact_adaptive | 4 | 4 | 84.00 | 82.74 | 3.88 | 82.74 | 0.9520 | 78.17 | 1.95 |
+| traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 84.08 | 82.69 | 3.95 | 82.69 | 0.9525 | 78.37 | 2.03 |
+| traffic | multicue_maxz | reference_compact | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | multicue_maxz | reference_forest | 4 | 4 | 86.94 | 86.70 | 4.32 | 86.70 | 0.9613 | 79.41 | 1.90 |
+| traffic | multicue_maxz | reference_unlabeled | 4 | 4 | 82.35 | 81.31 | 4.14 | 81.31 | 0.9341 | 76.38 | 2.04 |
+| traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 5.00 | 0.00 | 0.00 | 0.00 | 0.5000 | 0.00 | 0.00 |
+| traffic | robust_deviation | forest_small_pair | 4 | 4 | 76.73 | 73.39 | 3.75 | 73.39 | 0.9251 | 61.30 | 1.84 |
+| traffic | robust_deviation | forest_full_donor | 4 | 4 | 60.04 | 56.91 | 4.12 | 56.91 | 0.8994 | 29.83 | 1.69 |
+| traffic | robust_deviation | compact_adaptive | 4 | 4 | 78.09 | 77.16 | 3.88 | 77.16 | 0.9311 | 71.65 | 1.98 |
+| traffic | robust_deviation | compact_adaptive_boosted | 4 | 4 | 78.97 | 78.21 | 3.92 | 78.21 | 0.9322 | 72.62 | 1.88 |
 
 ### [cic_iot_diad_2024](../results/current/cic_iot_diad_2024.json)
 
@@ -809,25 +943,25 @@ Teaching accepted 60 proposals, with 0 fallbacks. The following source-wide pair
 
 | Fixture | Detector | Wire B | RAM B | Max error | Alerts / reference | Median ns | p95 ns | p99 ns |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| s41_mips | compact_3c | 2284 | 6162 | 0.000e+00 | 697/697 | 192.6 | 240.5 | 288.6 |
-| s41_mips | compact_2c | 1545 | 4132 | 0.000e+00 | 673/673 | 129.0 | 161.0 | 186.0 |
-| s41_mips | adaptive_3c | 2381 | 6737 | 0.000e+00 | 701/701 | 131.4 | 149.6 | 234.6 |
-| s41_mips | forest_10 | 1594 | 3768 | 0.000e+00 | 709/709 | 35.4 | 40.7 | 58.6 |
-| s41_mips | forest_16 | 101894 | 244488 | 0.000e+00 | 732/732 | 127.1 | 155.8 | 180.6 |
-| s42_mipsel | compact_3c | 2193 | 6162 | 0.000e+00 | 648/648 | 193.5 | 224.6 | 262.1 |
-| s42_mipsel | compact_2c | 1529 | 4132 | 0.000e+00 | 639/639 | 129.1 | 146.1 | 177.4 |
-| s42_mipsel | adaptive_3c | 2390 | 6737 | 0.000e+00 | 623/623 | 129.9 | 157.9 | 190.0 |
-| s42_mipsel | forest_10 | 1594 | 3768 | 0.000e+00 | 667/667 | 35.8 | 40.8 | 54.8 |
-| s42_mipsel | forest_16 | 105854 | 253992 | 0.000e+00 | 686/686 | 133.5 | 189.1 | 215.3 |
-| s43_x86 | compact_3c | 2099 | 5952 | 0.000e+00 | 672/672 | 186.8 | 226.0 | 253.3 |
-| s43_x86 | compact_2c | 1408 | 3992 | 0.000e+00 | 673/673 | 124.6 | 155.7 | 188.2 |
-| s43_x86 | adaptive_3c | 2492 | 6737 | 0.000e+00 | 683/683 | 129.9 | 152.2 | 219.1 |
-| s43_x86 | forest_10 | 1594 | 3768 | 0.000e+00 | 600/600 | 32.2 | 40.5 | 57.5 |
-| s43_x86 | forest_16 | 90494 | 217128 | 0.000e+00 | 719/719 | 131.7 | 191.6 | 218.7 |
+| s41_mips | compact_3c | 2284 | 6162 | 0.000e+00 | 697/697 | 197.7 | 256.6 | 348.9 |
+| s41_mips | compact_2c | 1545 | 4132 | 0.000e+00 | 673/673 | 132.2 | 166.2 | 201.1 |
+| s41_mips | adaptive_3c | 2381 | 6737 | 0.000e+00 | 701/701 | 136.3 | 238.2 | 263.4 |
+| s41_mips | forest_10 | 1594 | 3768 | 0.000e+00 | 709/709 | 35.1 | 43.8 | 62.4 |
+| s41_mips | forest_16 | 101894 | 244488 | 0.000e+00 | 732/732 | 129.2 | 198.4 | 238.1 |
+| s42_mipsel | compact_3c | 2193 | 6162 | 0.000e+00 | 648/648 | 197.7 | 340.2 | 367.4 |
+| s42_mipsel | compact_2c | 1529 | 4132 | 0.000e+00 | 639/639 | 132.9 | 219.0 | 235.9 |
+| s42_mipsel | adaptive_3c | 2386 | 6737 | 0.000e+00 | 614/614 | 138.7 | 235.7 | 272.6 |
+| s42_mipsel | forest_10 | 1594 | 3768 | 0.000e+00 | 667/667 | 37.9 | 67.1 | 131.3 |
+| s42_mipsel | forest_16 | 105854 | 253992 | 0.000e+00 | 686/686 | 137.7 | 211.4 | 275.9 |
+| s43_x86 | compact_3c | 2099 | 5952 | 0.000e+00 | 672/672 | 193.0 | 301.5 | 378.2 |
+| s43_x86 | compact_2c | 1408 | 3992 | 0.000e+00 | 673/673 | 128.6 | 206.7 | 254.6 |
+| s43_x86 | adaptive_3c | 2492 | 6737 | 0.000e+00 | 683/683 | 137.5 | 218.7 | 288.8 |
+| s43_x86 | forest_10 | 1594 | 3768 | 0.000e+00 | 600/600 | 33.2 | 51.3 | 72.9 |
+| s43_x86 | forest_16 | 90494 | 217128 | 0.000e+00 | 719/719 | 142.0 | 232.0 | 293.4 |
 
 ## Inputs and replay
 
-Run from the project root with the published configuration and verified development tables. The [quick start](../README.md#quick-start) describes preparation. The seven external input roots relative to `data/shared/` are listed below. Keep telemetry and generated caches local.
+Run from the project root with the published configuration and verified development tables. The [quick start](../README.md#quick-start) describes preparation. The eight external input roots relative to `data/shared/` are listed below. Keep telemetry and generated caches local.
 
 - `TON-IoT/Processed_datasets/` with `Processed_Linux_dataset/Linux_process_*.csv` and `Processed_Network_dataset/Network_dataset_*.csv`
 - `CIC_IOT_Dataset2023/CSV/MERGED_CSV/Merged*.csv`
@@ -835,7 +969,8 @@ Run from the project root with the published configuration and verified developm
 - `N-BaIoT/` with one folder per device holding benign and attack CSVs
 - `Gotham2025/extracted/processed/` with the processed CSV files
 - `Edge-IIoTset/Edge-IIoTset dataset/` with the normal-traffic and attack CSV folders
-- `CIC_IoT_DIAD_2024/` flow CSVs (the holdout cohort, evaluated once)
+- `CIC_IoT_DIAD_2024/` flow CSVs (the original holdout cohort, subsequently revisited)
+- `HITL-IoT/HITL-IoT_dataset.csv` with the checksum in the [protocol](HITL_PROTOCOL.md)
 
 ```bash
 set -e
@@ -844,7 +979,7 @@ for stage in results exchange sensitivity replicate profiles generalization pert
 do
     uv run --locked fedcueguard "$stage"
 done
-for dataset in ton_iot cic_iot_2023 ciciomt_2024 n_baiot gotham_2025 edge_iiotset cic_iot_diad_2024
+for dataset in ton_iot cic_iot_2023 ciciomt_2024 n_baiot gotham_2025 edge_iiotset
 do
     uv run --locked fedcueguard external "$dataset"
 done
@@ -853,6 +988,6 @@ make check
 make build
 ```
 
-The baseline suite writes five CSVs in `results/`. Its scientific tables matched the prior run exactly. Timings vary. Extension reports are written to `outputs/reports/`, with per-dataset `external.json` files and a separate `outputs/replicate/split_development/replicate.json`. The [published snapshots](../results/current/) contain aggregate metrics and per-site external results. The controls snapshot omits assignments, predictions and bootstrap draws. The cache sidecars bind source contents, dataset code, study settings and the resulting archive. The caches are local and should be rebuilt if a sidecar is corrupted. Hashes check reproducibility within a trusted workspace.
+The six open external commands produce `outputs/reports/<dataset>/external.json`. Development replication writes `outputs/replicate/split_development/replicate.json`. The [snapshots](../results/current/) retain development fit details and recipient results. The [paired script](validation/paired.py) reads the local TON-IoT cache after its CLI run and checks the archive and settings digests. Run `uv run --locked python docs/validation/paired.py` to generate `outputs/paired.json`. Run `uv run --locked python docs/validation/contrasts.py` to recompute paired seed summaries from the published replication. The two held-out reports are excluded from routine replay. Their CLI identifiers are `cic_iot_diad_2024` and `hitl_iot`. Replaying either cannot supply a new independent result.
 
-The wider confirmation archive, previous profile grid, adaptation grid and earlier interval tables are retained as previously recorded evidence. The independent sealed files remained closed. The above replay excludes the earlier confirmation generator and any new hardware or fresh-cohort evaluation. External episodes, alternative layouts and policy choices are exploratory. Selection for release requires a new prespecified evaluation.
+The earlier confirmation archive, profile and adaptation grids and interval tables remain unchanged. The initial audit fixes kept sealed inputs closed. The subsequent follow-up reused them for exploratory Arm A comparisons. The historical DIAD JSON keeps its original schema. The revised experiments use verified local development inputs and simulated external sites. A future confirmatory claim needs a new prespecified study.

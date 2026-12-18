@@ -27,9 +27,9 @@ Each donor path in the guarded compact learner sends progressive bit planes thro
 
 ### Verified feedback
 
-Static prediction never learns from incoming traffic. To replay the chronological experiment set a positive `calibration.aci_step` before release and supply `predict --feedback PATH`. A supported release writes the initial record outside the detector bundle, for example `outputs/feedback/seed41_mips.json`. Copy it before starting a session because a new release for that rotation refreshes the initial file. The manifest binds its initial maxima. The JSON record contains `detector_sha256` from release.json, `calibration` with one trusted initial maximum per local calibration run and `verified` with prior verified-benign run maxima in chronological order. Keep this history locally under access control. The digest and count checks cannot authenticate an operator's labels.
+Static prediction never learns from incoming traffic. To use the same threshold rule as the development feedback simulation set a positive `calibration.aci_step` before release and supply `predict --feedback PATH`. A supported release writes the initial record outside the detector bundle, for example `outputs/feedback/seed41_mips.json`. Copy it before starting a session because a new release for that rotation refreshes the initial file. The manifest binds its initial maxima. The JSON record contains `detector_sha256` from release.json, `calibration` with one trusted initial maximum per local calibration run and `verified` with prior verified-benign run maxima in chronological order. Keep this history locally under access control. The digest and count checks cannot authenticate an operator's labels.
 
-Pass one complete run per request. Reuse the complete history across requests. The predictor reconstructs the last 120 observations by default and updates the rate once per prior verified run using its alert under the preceding quantile. It uses one threshold for every window of the current run. Append its maximum only after independent benign verification. Never append an unverified or malicious run. The caller owns the history. Adaptive predictions have no static population-tail guarantee. The reported chronological study assumed immediate trusted feedback.
+Pass one complete run per request. Reuse the complete history across requests. The predictor reconstructs the last 120 observations by default and updates the rate once per prior verified run using its alert under the preceding threshold. It uses one threshold for every window of the current run. Append its maximum only after independent benign verification. Never append an unverified or malicious run. The caller owns the history. Adaptive predictions have no static population-tail guarantee. The development study assumes immediate trusted feedback in test order. Prediction and evaluation share the same binomial rank at the current bounded rate, using the maximum when no rank qualifies. For maxima 1 through 120 at rate 0.05, the threshold is 119. Older feedback releases used an interpolated quantile. Regenerate releases and restart feedback histories when upgrading. The ACI step of 0.10 reached 5.0024% FPR on development, just above the target.
 
 ### Perturbation experiments
 
@@ -39,7 +39,7 @@ There is **no formal differential privacy guarantee**. The nominal noise scales 
 
 ## Confirmation
 
-The archive contains the exact protocol text, recorded hashes and saved results of the 17 December 2026 evaluation. The protocol and results first appear together in commit `5d85e4f`. Their matching hash establishes content identity. Independent preregistration timing and a single execution cannot be established from that history. No new sealed evaluation was performed during the audit fixes.
+The archive contains the exact protocol text, recorded hashes and saved results of the 17 December 2026 evaluation. The protocol and results first appear together in commit `5d85e4f`. Their matching hash establishes content identity. Independent preregistration timing and a single execution cannot be established from that history. A subsequent [exploratory replay](FOLLOWUP.md) reopened Arm A and DIAD. Its additional policies were studied after the original results were known. All confirmation tables here retain their original meaning.
 
 Of 4,207 sealed programs, 2,325 were benign and 1,882 positive. Mirai supplied 1,808 positives. Only 596 programs had maximum cosine similarity below 0.99 against development. That filter measures dissimilarity. It cannot establish independent collection. The supported dissimilar test population consists of 173 benign and 103 positive programs.
 
@@ -96,13 +96,15 @@ Training counts one standalone layout, including uploads, actual simulated donor
 
 ## External studies
 
-**The 5% false-alert target failed on TON-IoT.** With the three-cycle max-z detector, guarded host transfer reached 82.72% strict coverage at 10.39% mean FPR. Three of four recipients exceeded 5%, with FPRs of 1.64%, 8.74%, 18.84% and 12.34%. The traffic control reached 80.93% at 9.49%. At matched alert rates, guarded coverage fell to 30.44% versus 62.79% for traffic. The 34 accepted proposals out of 36 show that the gates operated, but acceptance did not predict benefit under this shift. The single-column comparison favored guarded transfer at matched rates. These heterogeneous results weaken a general claim of host-transfer superiority.
+**The 5% false-alert target failed on TON-IoT.** With the three-cycle max-z detector, guarded host transfer reached 82.72% strict coverage at 10.39% mean FPR. Three of four recipients exceeded 5%, with FPRs of 1.64%, 8.74%, 18.84% and 12.34%. The traffic control reached 80.93% at 9.49%. At matched alert rates, guarded coverage fell to 30.44% versus 62.79% for traffic. The 46 accepted proposals out of 48 across four cues show that the gates operated, but acceptance did not predict benefit under this shift. The single-column comparison favored guarded transfer at matched rates. These heterogeneous results weaken a general claim of host-transfer superiority.
 
 On CIC-IoT-2023, one recipient reached 8.80% FPR despite a 3.60% mean. On CICIoMT2024, the unrestricted forest reached 87.05% strict coverage at 4.00% FPR, ahead of the three-cycle max-z model at 82.81% and 2.80%. Assess operating points jointly. Strict names the calibration policy, not a guarantee of achieved FPR. No test-based threshold adjustment was applied.
 
-**Adaptive ferns and the holdout cohort.** The release adds an adaptive-fern detector: up to 28 per-column threshold tests grouped into cyclic six-bit fern cells that sum int8 log evidence, with one boosted cycle that reweights episodes by residual. Each training site anchors it to its known-benign reference (the 80 benign episodes that define the cue). Cue-1 episodes outside the reference are positives, the reference is the only set of negatives and cue-0 episodes carry no weight. On the development rotations it reaches 87.99% strict coverage at 1.01% FPR, against 86.44% at 1.25%, with a 9,984 B upload against 26,470 B and a 2,489 B detector. On six open external cohorts its max-z matched coverage averaged 82.9% against 70.6% before the anchoring change (about 82.3% averaged over layout seeds). Edge-IIoTset rose from 59.0 to 97.4, Gotham2025 from 41.9 to 67.8 and CIC-IoT-2023 from 77.9 to 87.1. N-BaIoT max-z fell from 99.9 to 97.1 and TON-IoT guarded-host max-z from 70.5 to 62.6. Its FPR stays above 5% on TON-IoT and CICIoMT2024, and strict coverage on Edge-IIoTset stays near 55% when matched coverage is 97%.
+**Adaptive ferns and supervision.** External fits select up to 28 tests in total, with at most two thresholds on one column. The tests feed cyclic six-bit cells. The boosted model uses two base cycles and one residual-weighted cycle. Each site uses up to 80 known benign episodes for negative mass. Proxy positives outside that set contribute positive mass. The six open max-z traffic cohorts averaged 82.94% matched and 76.84% strict coverage at 3.29% FPR. Giving the full forest the same supervised examples produced 87.03% strict coverage at 5.60% FPR. Removing repeated positive feature sequences left 78.10% adaptive strict coverage. In the [paired TON-IoT study](EXPERIMENTS.md#paired-host-study), traffic alone led matched and sliding coverage across the three training policies. The evidence supports adaptive learning under limited supervision. It does not establish a consistent benefit from host features.
 
-These gains did not hold on CIC-IoT-DIAD-2024, the holdout cohort. It was evaluated once after every code and hyperparameter was frozen. Under max-z the adaptive detector reached 9.4% matched and 3.6% strict coverage, below the three-cycle baseline (15.1% and 3.9%) and well below the unrestricted forest (30.6% and 22.0%). Every model is weak there, with AUC between 0.67 and 0.83, and the cause has not been established. The six-cohort improvement is development evidence, so it supports no general external claim. The per-cohort tables are in [the experiment results](EXPERIMENTS.md#external-benchmarks).
+These gains did not hold on CIC-IoT-DIAD-2024, the holdout cohort. It was evaluated once under the original recorded freeze. Under max-z the adaptive detector reached 9.4% matched and 3.6% strict coverage, below the three-cycle baseline (15.1% and 3.9%) and well below the unrestricted forest (30.6% and 22.0%). Every model is weak there, with AUC between 0.67 and 0.83, and the cause has not been established. The six-cohort improvement is development evidence, so it supports no general external claim. The per-cohort tables are in [the experiment results](EXPERIMENTS.md#external-benchmarks).
+
+**HITL-IoT.** The [supplementary protocol](HITL_PROTOCOL.md) used single flows and ten numeric traffic columns. All sign tests were constant, which stopped the first baseline fit before measurement. After documenting the constant-score fallback, the completed evaluation found 82.69% strict coverage at 3.95% FPR for adaptive max-z versus 87.73% at 3.70% for the full forest. Each of the four adaptive recipients stayed under 5%. The CSV provenance is uncertain. This is a separate exploratory result with a different observation unit.
 
 The [current experiment tables](EXPERIMENTS.md) document the reruns, including the training-only feature cuts, independent components, explicit support counts and guarded TON-IoT transfer. The following figures describe the original archived studies. They used different sampling and evaluation procedures. Use the current tables for the promoted CLI.
 
@@ -135,10 +137,10 @@ uv run --locked fedcueguard external ciciomt_2024
 uv run --locked fedcueguard external n_baiot
 uv run --locked fedcueguard external gotham_2025
 uv run --locked fedcueguard external edge_iiotset
-uv run --locked fedcueguard external cic_iot_diad_2024
+uv run --locked python docs/validation/paired.py
 ```
 
-The last command evaluates the holdout cohort. Run it once for a fresh locked evaluation and do not tune against its output. The confirmation tests check saved fit rows, reported means, violation counts, protocol identity, contrasts and communication accounting in the archive. These checks establish arithmetic consistency. They cannot establish the original execution time, independence or a new confirmation. The current CLI outputs are listed in [Experiments](EXPERIMENTS.md).
+The last command generates the paired TON-IoT controls from the cache. The routine replay omits the DIAD and HITL-IoT evaluations. Preserve their saved outcomes. The confirmation tests check saved fit rows, reported means, violation counts, protocol identity, contrasts and communication accounting in the archive. These checks establish arithmetic consistency. They cannot establish the original execution time, independence or a new confirmation. The current CLI outputs are listed in [Experiments](EXPERIMENTS.md).
 
 ### Replication from input data
 
@@ -149,7 +151,7 @@ uv run --locked fedcueguard replicate --cohort path/to/cohort
 
 The first command uses verified development data. The second requires the development installation and an approved cohort directory containing `programs.npz`, `windows.npz` and `digests.json`. The JSON object must map those two filenames to their independently supplied SHA-256 hex digests. Confirm feature order, population, participant permissions and independence separately. File integrity cannot establish provenance or freedom from overlap.
 
-The development run uses 20 rotations and excludes the five that fail the support rule. The cohort option constructs components within that cohort, uses the first configured edge seed and holds out each architecture once. It trains and evaluates within the supplied cohort. Neither command measures frozen cross-corpus transfer. Both compare three-cycle exposure, two-cycle uint8 exposure and three-cycle window accounting with five layouts per supported rotation under the published configuration. The JSON under `outputs/replicate/` records support, strict availability, median encoded detector bytes and rounded mean upload and training payloads. Training includes donor and feature-mask traffic. Undefined endpoints are null. The broad forest and federated comparisons use `results`.
+The development run uses 20 rotations and excludes the five that fail the support rule. The cohort option constructs components within that cohort, uses the first configured edge seed and holds out each architecture once. It trains and evaluates within the supplied cohort. Neither command measures frozen cross-corpus transfer. Both compare three-cycle exposure, two-cycle uint8 exposure and three-cycle window accounting alongside the lean, lean-boosted and full adaptive profiles with five layouts per supported rotation under the published configuration. The JSON under `outputs/replicate/` records support, strict availability, median encoded detector bytes and rounded mean upload and training payloads. Per-layout records include bytes for donor traffic, masks, histogram uploads, adaptive discovery in both directions and intermediate model redistribution. The [cost specification](EXPERIMENTS.md#development-replication) gives the encoding assumptions. All adaptive discovery messages are modeled in a single process. Undefined endpoints are null. The broad forest and federated comparisons use `results`.
 
 ### Archived development and rehearsal evidence
 
@@ -171,8 +173,17 @@ Run `compact`, `costs` and `release 41 mips` in a fresh directory with a copy of
 |---|---:|---:|---:|---:|---:|---:|
 | Three cycles float32 | 90.31% | 86.44% | 1.25% | 26,470 B | 26,828 B | 2,267 B |
 | Two cycles uint8 | 90.25% | 86.00% | 1.25% | 5,900 B | 6,257 B | 1,368 B |
+| Lean adaptive | 90.17% | 87.67% | 1.49% | 6,803 B | 12,471 B | 1,749 B |
+| Lean boosted | 90.30% | 87.94% | 1.57% | 10,192 B | 21,102 B | 2,519 B |
+| Full adaptive boosted | 90.10% | 87.91% | 0.99% | 9,958 B | 31,554 B | 2,485 B |
 
-Both profiles use 312.6 B mean progressive donor payload. The small profile saves 76.7% of modeled training bytes with 0.43 pp less strict coverage, computed before rounding. These development results reuse the original study partitions.
+The two fixed profiles use 312.6 B mean progressive donor payload. The small profile saves 76.7% of modeled training bytes with 0.43 pp less strict coverage, computed before rounding. These development results reuse the original study partitions.
+
+### Adaptive release and scoring
+
+Development uses proxy masses and up to 31 tests. A mandatory presence test consumes one of the two allowed slots on its column. The lean profiles evaluate one candidate quantile at 0.55 alongside presence. Full adaptive uses five candidate quantiles per positive-valued column. The learner averages local cuts and evaluates per-site rates at shared cut values. Test lists use float32 thresholds. The detector stores signed int8 evidence. Boosting distributes the quantized first stage to compute local residual weights.
+
+Use `release 41 mips --profile lean`, `--profile lean-boosted` or `--profile adaptive`. The directory and feedback file append the profile to the rotation name. The default remains the configured fixed detector. The manifest binds profile, layout, rotation, study settings, calibration and detector digest. Prediction checks the network schema and follows the manifest format. The adaptive path applies only local calibration. It does not pool peer maxima. The archived confirmation row named `compact_3c_adaptive` predates adaptive ferns and does not confirm these profiles.
 
 ## C benchmarks
 
@@ -973,7 +984,7 @@ For weights bounded away from scale underflow, nearest rounding alone perturbs a
 | Delivered detector, min / median / max bytes | 2,099 / 2,267 / 2,557 |
 | Decoded index matrix, float64 weights and threshold, median bytes | 45,074 |
 | Three histogram uploads together, mean bytes | 26,470.4 |
-| Median vectorized batch scoring time per window | 0.49 µs |
+| Median vectorized batch scoring time per window | 0.58 µs |
 | Small forest control, encoded bytes | 2,650 |
 | Unrestricted 16-tree, one-peer forest, median encoded bytes | 104,030 |
 

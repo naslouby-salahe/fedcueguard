@@ -436,6 +436,10 @@ class ExternalModelName(StrEnum):
     COMPACT_THREE_CYCLE_FLOAT32 = "compact_three_cycle_float32"
     COMPACT_TWO_CYCLE_UINT8 = "compact_two_cycle_uint8"
     COMPACT_THREE_CYCLE_WINDOW = "compact_three_cycle_window"
+    REFERENCE_COMPACT = "reference_compact"
+    REFERENCE_FOREST = "reference_forest"
+    REFERENCE_ADAPTIVE = "reference_adaptive"
+    REFERENCE_UNLABELED = "reference_unlabeled"
     COMPACT_ADAPTIVE = "compact_adaptive"
     COMPACT_ADAPTIVE_BOOSTED = "compact_adaptive_boosted"
     FOREST_SMALL_PAIR = "forest_small_pair"
@@ -485,6 +489,7 @@ class ExternalDataset(StrEnum):
     N_BAIOT = "n_baiot"
     GOTHAM_2025 = "gotham_2025"
     EDGE_IIOTSET = "edge_iiotset"
+    HITL = "hitl_iot"
     CIC_IOT_DIAD_2024 = "cic_iot_diad_2024"
 
 
@@ -495,6 +500,7 @@ class ExternalDirectory(StrEnum):
     N_BAIOT = "N-BaIoT"
     GOTHAM_2025 = "Gotham2025"
     EDGE_IIOTSET = "Edge-IIoTset"
+    HITL = "HITL-IoT"
     CIC_IOT_DIAD_2024 = "CIC_IoT_DIAD_2024"
 
 
@@ -517,6 +523,7 @@ class ExternalSubdir(StrEnum):
     NBAIOT_MIRAI = "mirai_attacks"
     NBAIOT_GAFGYT = "gafgyt_attacks"
     NBAIOT_BENIGN_FILE = "benign_traffic.csv"
+    HITL_FILE = "HITL-IoT_dataset.csv"
     DIAD_FLOW = "Anomaly Detection - Flow Based features"
 
 
@@ -535,6 +542,26 @@ class NbaiotAttack(StrEnum):
     ACK = "ack"
     TCP = "tcp"
     SCAN = "scan"
+
+
+class HitlFeature(StrEnum):
+    SIZE = "packet_size"
+    TTL = "ttl"
+    SOURCE = "src_port"
+    DESTINATION = "dst_port"
+    DURATION = "duration"
+    SENT = "bytes_sent"
+    RECEIVED = "bytes_received"
+    RATIO = "bytes_ratio"
+    RATE = "bytes_per_second"
+    PACKETS = "packet_rate"
+
+
+class HitlMetadata(StrEnum):
+    TIME = "timestamp"
+    LABEL = "is_attack"
+    ATTACK = "True"
+    BENIGN = "False"
 
 
 class GothamLabel(StrEnum):
@@ -1018,6 +1045,9 @@ class ExchangePolicy(StrEnum):
 
 class ReleaseFormat(StrEnum):
     CYCLIC = "cyclic-int8-v1"
+    ADAPTIVE = "adaptive"
+    LEAN = "lean"
+    LEAN_BOOSTED = "lean-boosted"
 
 
 class Comparison(StrEnum):
@@ -1081,6 +1111,7 @@ class SourcePattern(StrEnum):
     EDGE_META = "meta_{tag}.json"
     RUN_LOG = "*.jsonl"
     RELEASE = "seed{seed}_{recipient}"
+    PROFILE_RELEASE = "{name}_{profile}"
 
 
 class GitRecord(StrEnum):

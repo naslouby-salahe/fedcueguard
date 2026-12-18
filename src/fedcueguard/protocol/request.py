@@ -4,7 +4,12 @@ import numpy as np
 
 from fedcueguard.config import study_config
 from fedcueguard.learning.calibration import adaptive_verdicts
-from fedcueguard.protocol.detector import Detector, detector_scores
+from fedcueguard.protocol.detector import (
+    AdaptiveDetector,
+    Detector,
+    adaptive_detector_scores,
+    detector_scores,
+)
 from fedcueguard.protocol.release import ReleaseManifest, schema_digest
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
@@ -71,7 +76,7 @@ def validate_request(request: Request, manifest: ReleaseManifest) -> None:
         raise ProtocolError("The request schema is not the one this release was built for")
 
 
-def _verdict(score: ScoreValue, detector: Detector) -> Verdict:
+def _verdict(score: ScoreValue, detector: Detector | AdaptiveDetector) -> Verdict:
     if detector.threshold is None:
         return Verdict.ABSTAIN
     return Verdict.ALERT if score > detector.threshold else Verdict.CLEAR
@@ -79,11 +84,20 @@ def _verdict(score: ScoreValue, detector: Detector) -> Verdict:
 
 @step
 def predict(
-    detector: Detector, request: Request, history: BenignHistory | None = None
+    detector: Detector | AdaptiveDetector, request: Request, history: BenignHistory | None = None
 ) -> Predictions:
-    if np.max(detector.layout) >= len(request.windows.T):
-        raise ProtocolError("The detector reads columns that the request does not have")
-    scores = detector_scores(detector, np.asarray(request.windows, dtype=np.float64))
+    width = len(request.windows.T)
+    windows = np.asarray(request.windows, dtype=np.float64)
+    if isinstance(detector, AdaptiveDetector):
+        if any(test.column >= width for test in detector.tests):
+            raise ProtocolError(
+                "The adaptive detector reads columns that the request does not have"
+            )
+        scores = adaptive_detector_scores(detector, windows)
+    else:
+        if np.max(detector.layout) >= width:
+            raise ProtocolError("The detector reads columns that the request does not have")
+        scores = detector_scores(detector, windows)
     if history is not None:
         if (
             not history.calibration

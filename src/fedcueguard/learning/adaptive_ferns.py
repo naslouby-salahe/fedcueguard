@@ -20,6 +20,7 @@ from fedcueguard.learning.ferns import (
 from fedcueguard.types import (
     BoolMatrix,
     BoolVector,
+    ByteCount,
     ColumnIndex,
     FloatMatrix,
     FloatVector,
@@ -34,6 +35,7 @@ from fedcueguard.types import (
     StabilityPenalty,
     Switch,
     ThresholdValue,
+    WireFormat,
 )
 
 
@@ -105,11 +107,8 @@ def _column_candidates(
 
 def _candidate_thresholds(
     panels: Sequence[Panels],
+    q_grid: FloatVector,
 ) -> tuple[tuple[AdaptiveTest, ...], tuple[ColumnIndex, ...]]:
-    rules = study_config().adaptive
-    q_grid: FloatVector = np.linspace(
-        rules.quantile_low, rules.quantile_high, rules.quantile_points
-    )
     dim = ItemCount(len(panels[0].windows.T))
     pos_flags: BoolMatrix = np.stack([np.any(p.windows > 0, axis=0) for p in panels])
     all_flags: BoolMatrix = np.stack([np.all(p.windows > 0, axis=0) for p in panels])
@@ -224,7 +223,7 @@ def _select_with_base(
     spec: DiscoverySpec,
 ) -> tuple[AdaptiveTest, ...]:
     selected = [AdaptiveTest(col, ThresholdValue(0)) for col in base_cols]
-    counts: dict[ColumnIndex, ItemCount] = {}
+    counts: dict[ColumnIndex, ItemCount] = {col: ItemCount(1) for col in base_cols}
     return _fill_remaining(selected, counts, _ranked_positive(candidates, scores), spec)
 
 
@@ -247,19 +246,43 @@ def _select_diverse(
     return _fill_remaining(selected, counts, _ranked_positive(candidates, scores), spec)
 
 
-def discover_tests_with_spec(
+@dataclass(frozen=True, slots=True)
+class Discovery:
+    tests: tuple[AdaptiveTest, ...]
+    uplink: ByteCount
+    downlink: ByteCount
+
+
+def _test_bytes(count: ItemCount) -> ByteCount:
+    entry = np.dtype(WireFormat.COLUMN).itemsize + np.dtype(WireFormat.SINGLE).itemsize
+    return ByteCount(np.dtype(WireFormat.COUNT).itemsize + count * entry)
+
+
+def discover_with_cost(
     panels: Sequence[Panels],
     masses: Sequence[EpisodeMasses],
     spec: DiscoverySpec,
-) -> tuple[AdaptiveTest, ...]:
-    min_base = study_config().adaptive.min_base_columns
-    candidates, base_cols = _candidate_thresholds(panels)
+    single_cut: Switch,
+) -> Discovery:
+    rules = study_config().adaptive
+    grid = (
+        np.array([np.mean([rules.quantile_low, rules.quantile_high])])
+        if single_cut
+        else np.linspace(rules.quantile_low, rules.quantile_high, rules.quantile_points)
+    )
+    candidates, base_cols = _candidate_thresholds(panels, grid)
     stats = _candidate_site_rates(panels, masses, candidates)
     scores = _score_candidates(stats, spec.stability_penalty)
-    use_base = spec.keep_base == 1 and min_base <= len(base_cols) <= spec.max_tests
-    if use_base:
-        return _select_with_base(candidates, base_cols, scores, spec)
-    return _select_diverse(candidates, scores, spec)
+    use_base = spec.keep_base == 1 and rules.min_base_columns <= len(base_cols) <= spec.max_tests
+    tests = (
+        _select_with_base(candidates, base_cols, scores, spec)
+        if use_base
+        else _select_diverse(candidates, scores, spec)
+    )
+    quantiles = len(panels) * len(panels[0].windows.T) * grid.nbytes
+    rates = stats.positive.nbytes + stats.negative.nbytes
+    lists = _test_bytes(ItemCount(len(candidates))) + _test_bytes(ItemCount(len(tests)))
+    return Discovery(tests, ByteCount(quantiles + rates), ByteCount(len(panels) * lists))
 
 
 def project_tests(

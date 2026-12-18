@@ -90,10 +90,19 @@ def pooled_calibration_thresholds(
     return thresholds
 
 
-def aci_threshold(state: AdaptiveState) -> ScoreValue:
-    return ScoreValue(
-        np.quantile(np.asarray(state.buffer, dtype=np.float64), 1 - state.alpha).item()
+def finite_aci_threshold(values: FloatVector, rate: Share) -> ScoreValue:
+    ordered = np.sort(values)
+    rank = binomial_tail_rank(
+        ItemCount(len(ordered)),
+        rate,
+        study_config().calibration.excess_probability,
     )
+    index = rank - 1 if rank is not None else len(ordered) - 1
+    return ScoreValue(ordered.item(index))
+
+
+def aci_threshold(state: AdaptiveState) -> ScoreValue:
+    return finite_aci_threshold(np.asarray(state.buffer, dtype=np.float64), state.alpha)
 
 
 def aci_step(state: AdaptiveState, score: ScoreValue, alerted: Switch) -> AdaptiveState:
