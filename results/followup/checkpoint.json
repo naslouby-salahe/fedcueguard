@@ -1,0 +1,69 @@
+{
+  "cache": {
+    "source": "2cc0a0248b7bdd5d882c3ca96395f6d5707604a97727e2aa86b79f997a0500d0",
+    "settings": "b2b0a634bab1e6badd5845d058ca28ef4b9e26f6c7d2e3d6833b0cbc01cd37e3",
+    "archive": "63b706501547703e188009f87779f0d19a24e6d17fc1b3d31977ecd103e57776"
+  },
+  "rows": [
+    {
+      "site": 0,
+      "attack_episodes": 80,
+      "benign_episodes": 160,
+      "coverage": 0.9765625,
+      "fpr": 1.0,
+      "families": {
+        "arp": 0.9765625
+      }
+    },
+    {
+      "site": 1,
+      "attack_episodes": 80,
+      "benign_episodes": 160,
+      "coverage": 0.9953125,
+      "fpr": 1.0,
+      "families": {
+        "arp": 0.9953125
+      }
+    },
+    {
+      "site": 2,
+      "attack_episodes": 80,
+      "benign_episodes": 160,
+      "coverage": 0.9921875,
+      "fpr": 1.0,
+      "families": {
+        "arp": 0.9921875
+      }
+    },
+    {
+      "site": 3,
+      "attack_episodes": 80,
+      "benign_episodes": 160,
+      "coverage": 0.96796875,
+      "fpr": 1.0,
+      "families": {
+        "arp": 0.96796875
+      }
+    },
+    {
+      "site": 4,
+      "attack_episodes": 160,
+      "benign_episodes": 320,
+      "coverage": 0.410546875,
+      "fpr": 0.8875,
+      "families": {
+        "arp": 0.410546875
+      }
+    },
+    {
+      "site": 5,
+      "attack_episodes": 160,
+      "benign_episodes": 320,
+      "coverage": 0.789453125,
+      "fpr": 1.0,
+      "families": {
+        "arp": 0.789453125
+      }
+    }
+  ]
+}

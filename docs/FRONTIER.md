@@ -2,9 +2,11 @@
 
 18 December 2026 · Exploratory follow-up to [the delayed feedback study](ROBUSTNESS.md)
 
+See [the later host and DIAD tests](CONSISTENCY.md) for the expanded scorecard and the failed transfer to the ends of the flow files.
+
 **The most useful change on TON was to reset evidence at episode boundaries. On DIAD the largest ARP gain required source attack labels.** For deployments with ARP counters, the UNSW results justify a separate sensor study. The traffic-only controls remain competitive. These experiments do not establish a consistent incremental benefit from privileged host information.
 
-Of 5,601 comparisons, 1,379 are strong, 4,076 weak and 146 unrated. These include correlated parameter sweeps and family breakdowns. The [offline table](../results/scorecard.html) and [CSV](../results/scorecard.csv) include failed settings, family results and the previous comparisons. The [per-fit records](../results/followup/) retain the original precision. All rates below are percentages. Strong means at least 80 mean coverage with mean and reported worst benign alert rates at most 5. Minimum coverage can still be poor. The threshold is descriptive.
+At the time of this study, of 5,601 comparisons, 1,379 were strong, 4,076 weak and 146 unrated. These include correlated parameter sweeps and family breakdowns. The [offline table](../results/scorecard.html) and [CSV](../results/scorecard.csv) include failed settings, family results and the previous comparisons. The [per-fit records](../results/followup/) retain the original precision. All rates below are percentages. Strong means at least 80 mean coverage with mean and reported worst benign alert rates at most 5. Minimum coverage can still be poor. The threshold is descriptive.
 
 The flow studies average the fraction of flagged windows per attack episode and count any alert in a benign episode as a false alert. Each fit holds out one of four constructed recipient sites. Repeats reuse episodes. Family rows share the detector's benign denominator. The experiments use pooled training, known episode boundaries and previously examined panels. Hyperparameters, margins and examples were selected after inspecting results. They are unsuitable as fresh confirmation. The compact federated implementation and [sealed evidence](FOLLOWUP.md) are unchanged.
 

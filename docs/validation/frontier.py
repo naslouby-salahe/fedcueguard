@@ -38,11 +38,21 @@ def comparisons() -> Iterator[tuple[str, str, dict]]:
         yield name, variant, result
     yield from transfers()
     yield from bindings()
+    yield from paired_controls()
+    yield from holdouts()
 
 
 def transfers() -> Iterator[tuple[str, str, dict]]:
     groups = defaultdict(list)
-    for name in ("specialist", "ensemble", "crossfit", "transfer_stress"):
+    for name in (
+        "specialist",
+        "ensemble",
+        "crossfit",
+        "transfer_stress",
+        "consensus",
+        "contrast",
+        "signatures",
+    ):
         for r in json.loads((ROOT / f"{name}.json").read_text())["rows"]:
             if name == "transfer_stress":
                 variant = f"{r['dataset']} {r['target']} {r['model']} {r['method']}"
@@ -50,7 +60,7 @@ def transfers() -> Iterator[tuple[str, str, dict]]:
                 variant = f"{r['model']} {r['method']} {r['margin']}"
             groups[name, variant].append(r)
     for (name, variant), group in sorted(groups.items()):
-        n = 40 if name == "specialist" else 20
+        n = {"specialist": 40, "consensus": 4}.get(name, 20)
         yield name, variant, aggregate(group, n)
         for family in sorted(set().union(*(r["families"] for r in group))):
             subset = [
@@ -90,3 +100,39 @@ def bindings() -> Iterator[tuple[str, str, dict]]:
             )
     for variant, group in sorted(groups.items()):
         yield "UNSW ARP minutes", variant, aggregate(group, 10)
+
+
+def paired_controls() -> Iterator[tuple[str, str, dict]]:
+    for name in ("swaps", "swaps_extra"):
+        groups = defaultdict(dict)
+        for r in json.loads((ROOT / f"{name}.json").read_text()):
+            mode = "single" if isinstance(r["repeat"], int) else r["repeat"]
+            key = (r["recipient"], r["seed"], r["repeat"])
+            group = groups[mode, r["target"]]
+            if key in group:
+                raise ValueError("Duplicate paired fit")
+            group[key] = r
+        for (mode, target), data in sorted(groups.items()):
+            base = groups[mode, "donor"]
+            if base.keys() != data.keys():
+                raise ValueError("Missing paired controls")
+            stats = aggregate(list(data.values()), 75 if mode == "single" else 15)
+            stats["matched"] = 100 * fmean(r["matched"] for r in data.values())
+            delta = [base[key]["coverage"] - r["coverage"] for key, r in data.items()]
+            stats["detail"] = (
+                f"Donor minus row {100 * fmean(delta):+.3f} pp. "
+                f"Donor wins/ties/losses {sum(d > 0 for d in delta)}/"
+                f"{delta.count(0)}/{sum(d < 0 for d in delta)}"
+            )
+            yield name, f"{mode} {target}", stats
+
+
+def holdouts() -> Iterator[tuple[str, str, dict]]:
+    rows = json.loads((ROOT / "checkpoint.json").read_text())["rows"]
+    yield "DIAD suffix", "original sites", aggregate(rows[:4], 4)
+    yield "DIAD suffix", "recording split", aggregate(rows[4:], 2)
+    groups = defaultdict(list)
+    for r in json.loads((ROOT / "chronology.json").read_text())["rows"]:
+        groups[r["width"], r["method"]].append(r)
+    for (width, method), group in sorted(groups.items()):
+        yield "DIAD timestamp ARP", f"{width} {method}", aggregate(group, 8)

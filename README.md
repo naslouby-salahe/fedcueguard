@@ -51,6 +51,8 @@ Prediction expects a CSV header matching the ordered network schema and one row 
 
 ## Latest robustness experiments
 
+The [host and DIAD consistency study](docs/CONSISTENCY.md) compares paired traffic controls and tests whole recordings. The original DIAD model failed on file endings. Timestamp-ordered ARP transfer improved with longer episodes. See the [research handoff](RESUME.md) for open questions.
+
 The [early calibration and ARP study](docs/FRONTIER.md) evaluates episode resets on TON, supervised DIAD specialists, UNSW counters, GOTHAM transfer and noisy host controls. These experiments use additional assumptions and leave the release defaults unchanged.
 
 The [robustness report](docs/ROBUSTNESS.md) compares delayed verification, source-only training, recipient personalization and DIAD attack families. See the [searchable scorecard](results/scorecard.html) or [CSV table](results/scorecard.csv) for all settings and ratings. Download the HTML file to filter it offline.

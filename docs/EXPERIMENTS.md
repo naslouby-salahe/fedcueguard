@@ -10,6 +10,8 @@ The [follow-up study](FOLLOWUP.md) reports separate post-hoc comparisons of host
 
 ## Latest robustness experiments
 
+Read the [paired host and DIAD transfer tests](CONSISTENCY.md) for the latest results, the failed file-order check and the limits of the timestamp-ordered benchmark.
+
 See the [early calibration and ARP study](FRONTIER.md) for the later TON, DIAD, GOTHAM, UNSW and noise experiments.
 
 The [robustness report](ROBUSTNESS.md) compares delayed verification, source-only training, recipient personalization and DIAD attack families. See the [searchable scorecard](../results/scorecard.html) or [CSV table](../results/scorecard.csv) for all settings and ratings. Download the HTML file to filter it offline.
