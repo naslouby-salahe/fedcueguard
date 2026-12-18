@@ -48,10 +48,16 @@ def test_compact_replication_matches_rotation_table() -> None:
         ):
             assert value is not None
             assert fmean(Decimal(r[key]) for r in subset) == pytest.approx(100 * value, abs=1e-6)
-    reference, small, _ = report.rows
+    reference, small, _, adaptive = report.rows
     assert small.training_bytes
     assert reference.training_bytes
     assert small.training_bytes < reference.training_bytes
     assert small.detector_bytes
     assert reference.detector_bytes
     assert small.detector_bytes < reference.detector_bytes
+    assert adaptive.training_bytes
+    assert adaptive.training_bytes < reference.training_bytes
+    assert adaptive.layouts_evaluated == adaptive.strict_fits == reference.layouts_evaluated
+    assert adaptive.tail_coverage is not None
+    assert reference.tail_coverage is not None
+    assert adaptive.tail_coverage > reference.tail_coverage

@@ -5,17 +5,24 @@ import numpy as np
 import pytest
 
 from fedcueguard.config import study_config
+from fedcueguard.learning.adaptive_ferns import AdaptiveTest
 from fedcueguard.learning.ferns import cyclic_layout, quantize
 from fedcueguard.protocol.detector import (
+    AdaptiveDetector,
     Detector,
+    adaptive_detector_scores,
     aggregate_uploads,
+    decode_adaptive_detector,
     decode_detector,
     decode_upload,
     detector_scores,
+    encode_adaptive_detector,
     encode_detector,
     encode_upload,
 )
 from fedcueguard.types import (
+    ColumnIndex,
+    CycleCount,
     DetectorBytes,
     FloatMatrix,
     ItemCount,
@@ -23,6 +30,7 @@ from fedcueguard.types import (
     Repetition,
     ScoreValue,
     Seed,
+    ThresholdValue,
     UploadBytes,
     UploadPrecision,
 )
@@ -67,6 +75,19 @@ def test_uploads_are_averaged_after_the_single_precision_round_trip() -> None:
     np.testing.assert_allclose(got, expected, rtol=1e-6)
 
 
+def _assert_detector_payload(
+    decoded: Detector | AdaptiveDetector,
+    expected: Detector | AdaptiveDetector,
+    scores_decoded: np.ndarray,
+    scores_expected: np.ndarray,
+) -> None:
+    np.testing.assert_array_equal(decoded.layout, expected.layout)
+    np.testing.assert_array_equal(decoded.levels.codes, expected.levels.codes)
+    assert decoded.levels.scale == expected.levels.scale
+    assert decoded.threshold == expected.threshold
+    np.testing.assert_array_equal(scores_decoded, scores_expected)
+
+
 def test_a_detector_round_trips_with_its_exact_size_and_scores() -> None:
     detector = sample_detector(ScoreValue(0.25))
     data = encode_detector(detector)
@@ -75,13 +96,9 @@ def test_a_detector_round_trips_with_its_exact_size_and_scores() -> None:
     header = struct.calcsize("<Hd")
     assert len(data) == header + groups + 4 + groups * 64 // 8 + kept
     decoded = decode_detector(data)
-    np.testing.assert_array_equal(decoded.layout, detector.layout)
-    np.testing.assert_array_equal(decoded.levels.codes, detector.levels.codes)
-    assert decoded.levels.scale == detector.levels.scale
-    assert decoded.threshold == detector.threshold
     windows = np.random.default_rng(6).normal(size=(50, 7))
-    np.testing.assert_array_equal(
-        detector_scores(decoded, windows), detector_scores(detector, windows)
+    _assert_detector_payload(
+        decoded, detector, detector_scores(decoded, windows), detector_scores(detector, windows)
     )
 
 
@@ -197,3 +214,25 @@ def test_marked_detector_levels_reject_zero_and_out_of_range_codes(code: int) ->
     corrupted = DetectorBytes(bytes(raw))
     with pytest.raises(ProtocolError):
         decode_detector(corrupted)
+
+
+def test_an_adaptive_detector_round_trips_thresholds_and_scores_identically() -> None:
+    tests = tuple(AdaptiveTest(ColumnIndex(i), ThresholdValue(0.25 * i)) for i in range(7))
+    layout = cyclic_layout(np.arange(7, dtype=np.int64), Seed(41), Repetition(5))
+    levels = quantize(np.random.default_rng(14).normal(size=len(layout.T) * 64))
+    detector = AdaptiveDetector(tests, layout, levels, ScoreValue(0.15))
+    data = encode_adaptive_detector(detector, CycleCount(3))
+    decoded = decode_adaptive_detector(data)
+    assert decoded.tests == detector.tests
+    assert decoded.tests == detector.tests
+    windows = np.random.default_rng(15).normal(size=(40, 7))
+    _assert_detector_payload(
+        decoded,
+        detector,
+        adaptive_detector_scores(decoded, windows),
+        adaptive_detector_scores(detector, windows),
+    )
+    with pytest.raises(ProtocolError):
+        decode_adaptive_detector(DetectorBytes(data[:10]))
+    with pytest.raises(ProtocolError):
+        decode_adaptive_detector(DetectorBytes(data + b"\x00"))

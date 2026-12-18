@@ -8,7 +8,12 @@ from tests.support.tables import population, settings, unknown_manifests, with_r
 
 @pytest.mark.parametrize(
     "mode",
-    [CueMode.SINGLE_COLUMN, CueMode.BENIGN_DEVIATION, CueMode.MULTICUE_MAXZ],
+    [
+        CueMode.SINGLE_COLUMN,
+        CueMode.BENIGN_DEVIATION,
+        CueMode.MULTICUE_MAXZ,
+        CueMode.ROBUST_DEVIATION,
+    ],
 )
 def test_extract_cue_supports_single_column_benign_deviation_and_multicue(mode: CueMode) -> None:
     programs = population()

@@ -29,6 +29,28 @@ def _standardized_deviation(run_means: FloatMatrix, reference_means: FloatMatrix
     return np.clip(np.abs(run_means - mu) / sd, 0, rules.z_clip)
 
 
+def _signed_log(values: FloatMatrix) -> FloatMatrix:
+    return np.asarray(np.sign(values) * np.log1p(np.abs(values)), dtype=np.float64)
+
+
+def _robust_deviation(run_means: FloatMatrix, reference_means: FloatMatrix) -> FloatVector:
+    rules = study_config().cue
+    ref_log = _signed_log(reference_means)
+    run_log = _signed_log(run_means)
+    median = np.median(ref_log, axis=0)
+    iqr = np.quantile(ref_log, rules.upper_quartile, axis=0) - np.quantile(
+        ref_log, rules.lower_quartile, axis=0
+    )
+    mad = np.median(np.abs(ref_log - median), axis=0) * rules.mad_scale
+    scale = np.maximum(np.maximum(iqr, mad), rules.robust_floor)
+    scaled: FloatMatrix = np.asarray(
+        np.clip(np.abs(run_log - median) / scale, 0, rules.z_clip), dtype=np.float64
+    )
+    topk = max(rules.min_topk, len(scaled.T) // rules.topk_divisor)
+    tail: FloatMatrix = np.sort(scaled, axis=1)[:, -topk:]
+    return np.sqrt(np.mean(tail * tail, axis=1))
+
+
 def extract_cue_mode(
     run_means: FloatMatrix,
     reference_means: FloatMatrix,
@@ -44,6 +66,8 @@ def extract_cue_mode(
         case CueMode.MULTICUE_MAXZ:
             z = _standardized_deviation(run_means, reference_means)
             return np.asarray(z[:, list(columns)].max(axis=1), dtype=np.float64)
+        case CueMode.ROBUST_DEVIATION:
+            return _robust_deviation(run_means, reference_means)
 
 
 def extract_cue(run_means: FloatMatrix, reference_means: FloatMatrix) -> FloatVector:

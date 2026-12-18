@@ -1,9 +1,14 @@
+import math
 from dataclasses import dataclass
 
 import numpy as np
 
 from fedcueguard.config import study_config
-from fedcueguard.learning.calibration import AdaptiveState, aci_threshold, calibration_threshold
+from fedcueguard.learning.calibration import (
+    binomial_tail_rank,
+    calibration_rank,
+    calibration_threshold,
+)
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
     BoolVector,
@@ -60,6 +65,30 @@ def _tail_or_quantile(values: FloatVector, level: Share) -> ScoreValue:
     return ScoreValue(np.quantile(values, level).item())
 
 
+def _decay_threshold(values: FloatVector, decay: DecayFactor) -> ScoreValue:
+    exponents: FloatVector = np.arange(len(values) - 1, -1, -1, dtype=np.float64)
+    weights: FloatVector = np.asarray(np.power(decay, exponents), dtype=np.float64)
+    norm_floor = study_config().split.norm_floor
+    total_w = np.asarray(np.sum(weights), dtype=np.float64).item(0)
+    sq_w = np.asarray(np.sum(weights * weights), dtype=np.float64).item(0)
+    eff_samples = (total_w * total_w) / max(norm_floor, sq_w)
+    eff_count = ItemCount(max(1, math.floor(eff_samples)))
+    rank = calibration_rank(eff_count, OperatingPoint.POPULATION_TAIL)
+    level = Share(rank / eff_count) if rank is not None else Share(1)
+    return weighted_quantile(values, weights, level)
+
+
+def _finite_aci_threshold(values: FloatVector, rate: Share) -> ScoreValue:
+    ordered = np.sort(values)
+    rank = binomial_tail_rank(
+        ItemCount(len(ordered)),
+        rate,
+        study_config().calibration.excess_probability,
+    )
+    index = rank - 1 if rank is not None else len(ordered) - 1
+    return ScoreValue(ordered.item(index))
+
+
 def _policy_threshold(
     spec: StreamPolicySpec, buffer: list[ScoreValue], alpha: Share, static: ScoreValue
 ) -> ScoreValue:
@@ -72,13 +101,10 @@ def _policy_threshold(
             return _tail_or_quantile(np.asarray(buffer[-spec.window :], dtype=np.float64), level)
         case CalibrationPolicy.EXPONENTIAL_DECAY:
             tail = np.asarray(buffer[-rules.drift.decay_buffer :], dtype=np.float64)
-            exponents = np.arange(len(tail) - 1, -1, -1, dtype=np.float64)
-            weights = np.power(spec.decay, exponents)
-            return weighted_quantile(tail, weights, level)
+            return _decay_threshold(tail, spec.decay)
         case CalibrationPolicy.ADAPTIVE_CONFORMAL:
-            return aci_threshold(
-                AdaptiveState(alpha, tuple(buffer[-rules.calibration.aci_window :]))
-            )
+            tail = np.asarray(buffer[-rules.calibration.aci_window :], dtype=np.float64)
+            return _finite_aci_threshold(tail, alpha)
 
 
 def _step_alpha(alpha: Share, step_size: Share, alerted: Switch) -> Share:

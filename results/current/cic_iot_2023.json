@@ -20,7 +20,9 @@
           "marginal_false_alerts": 0.08,
           "tail_false_alerts": 0.016,
           "tail_coverage": 0.17666666666666667,
-          "tail_any_hit": 0.4775
+          "tail_any_hit": 0.4775,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.17666666666666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -34,7 +36,9 @@
           "marginal_false_alerts": 0.088,
           "tail_false_alerts": 0.024,
           "tail_coverage": 0.17802083333333332,
-          "tail_any_hit": 0.485
+          "tail_any_hit": 0.485,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.17796875
         },
         {
           "dataset": "cic_iot_2023",
@@ -48,7 +52,9 @@
           "marginal_false_alerts": 0.112,
           "tail_false_alerts": 0.056,
           "tail_coverage": 0.18625,
-          "tail_any_hit": 0.5341666666666667
+          "tail_any_hit": 0.5341666666666667,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.185625
         },
         {
           "dataset": "cic_iot_2023",
@@ -62,7 +68,9 @@
           "marginal_false_alerts": 0.048,
           "tail_false_alerts": 0.032,
           "tail_coverage": 0.34703125,
-          "tail_any_hit": 0.49833333333333335
+          "tail_any_hit": 0.49833333333333335,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.34703125
         },
         {
           "dataset": "cic_iot_2023",
@@ -76,7 +84,41 @@
           "marginal_false_alerts": 0.024,
           "tail_false_alerts": 0.0,
           "tail_coverage": 0.18359375,
-          "tail_any_hit": 0.36666666666666664
+          "tail_any_hit": 0.36666666666666664,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.18359375
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "single_column",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.86578125,
+          "roc_auc": 0.9564394921875001,
+          "marginal_false_alerts": 0.072,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8610416666666667,
+          "tail_any_hit": 0.9958333333333333,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.84796875
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "single_column",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8661458333333333,
+          "roc_auc": 0.9568751302083334,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8605729166666667,
+          "tail_any_hit": 0.9966666666666667,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.845
         },
         {
           "dataset": "cic_iot_2023",
@@ -90,7 +132,9 @@
           "marginal_false_alerts": 0.096,
           "tail_false_alerts": 0.08,
           "tail_coverage": 0.7415104166666666,
-          "tail_any_hit": 0.9841666666666666
+          "tail_any_hit": 0.9841666666666666,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.7389583333333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -104,7 +148,9 @@
           "marginal_false_alerts": 0.08,
           "tail_false_alerts": 0.08,
           "tail_coverage": 0.7422395833333333,
-          "tail_any_hit": 0.985
+          "tail_any_hit": 0.985,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.7395833333333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -118,7 +164,9 @@
           "marginal_false_alerts": 0.08,
           "tail_false_alerts": 0.08,
           "tail_coverage": 0.7423958333333334,
-          "tail_any_hit": 0.985
+          "tail_any_hit": 0.985,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.7396875
         },
         {
           "dataset": "cic_iot_2023",
@@ -132,7 +180,9 @@
           "marginal_false_alerts": 0.104,
           "tail_false_alerts": 0.088,
           "tail_coverage": 0.8690625,
-          "tail_any_hit": 0.9991666666666666
+          "tail_any_hit": 0.9991666666666666,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.8629166666666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -146,7 +196,41 @@
           "marginal_false_alerts": 0.048,
           "tail_false_alerts": 0.032,
           "tail_coverage": 0.8716145833333333,
-          "tail_any_hit": 0.9991666666666666
+          "tail_any_hit": 0.9991666666666666,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8674479166666668
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "benign_deviation",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8680729166666666,
+          "roc_auc": 0.9481445442708333,
+          "marginal_false_alerts": 0.088,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8584895833333334,
+          "tail_any_hit": 0.9975,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8575
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "benign_deviation",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8711458333333333,
+          "roc_auc": 0.9484518098958333,
+          "marginal_false_alerts": 0.072,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8591666666666666,
+          "tail_any_hit": 0.9983333333333333,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8580208333333332
         },
         {
           "dataset": "cic_iot_2023",
@@ -160,7 +244,9 @@
           "marginal_false_alerts": 0.088,
           "tail_false_alerts": 0.088,
           "tail_coverage": 0.6771354166666667,
-          "tail_any_hit": 0.9866666666666667
+          "tail_any_hit": 0.9866666666666667,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.6748958333333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -174,7 +260,9 @@
           "marginal_false_alerts": 0.088,
           "tail_false_alerts": 0.088,
           "tail_coverage": 0.6803125,
-          "tail_any_hit": 0.9866666666666667
+          "tail_any_hit": 0.9866666666666667,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.6780729166666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -188,7 +276,9 @@
           "marginal_false_alerts": 0.112,
           "tail_false_alerts": 0.08,
           "tail_coverage": 0.6646875,
-          "tail_any_hit": 0.9891666666666666
+          "tail_any_hit": 0.9891666666666666,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.6622395833333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -202,7 +292,9 @@
           "marginal_false_alerts": 0.08,
           "tail_false_alerts": 0.056,
           "tail_coverage": 0.6795833333333333,
-          "tail_any_hit": 0.8008333333333333
+          "tail_any_hit": 0.8008333333333333,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.6773958333333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -216,7 +308,153 @@
           "marginal_false_alerts": 0.064,
           "tail_false_alerts": 0.024,
           "tail_coverage": 0.6980208333333333,
-          "tail_any_hit": 0.8316666666666667
+          "tail_any_hit": 0.8316666666666667,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.7033333333333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "multicue_maxz",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8694270833333333,
+          "roc_auc": 0.9534001041666665,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.048,
+          "tail_coverage": 0.8669270833333333,
+          "tail_any_hit": 0.9991666666666666,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8461979166666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "multicue_maxz",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8713541666666667,
+          "roc_auc": 0.9512018489583333,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.048,
+          "tail_coverage": 0.86859375,
+          "tail_any_hit": 0.9991666666666666,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8488541666666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_three_cycle_float32",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.72451171875,
+          "roc_auc": 0.8563918489583333,
+          "marginal_false_alerts": 0.072,
+          "tail_false_alerts": 0.056,
+          "tail_coverage": 0.7269270833333333,
+          "tail_any_hit": 0.9633333333333334,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.7263541666666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_two_cycle_uint8",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.7205533854166666,
+          "roc_auc": 0.8574248958333333,
+          "marginal_false_alerts": 0.072,
+          "tail_false_alerts": 0.072,
+          "tail_coverage": 0.7279166666666667,
+          "tail_any_hit": 0.965,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.7271875
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_three_cycle_window",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.6840429687499999,
+          "roc_auc": 0.9299016927083334,
+          "marginal_false_alerts": 0.08,
+          "tail_false_alerts": 0.08,
+          "tail_coverage": 0.7396875,
+          "tail_any_hit": 0.9841666666666666,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.7370833333333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "forest_small_pair",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8679817708333333,
+          "roc_auc": 0.9671180598958333,
+          "marginal_false_alerts": 0.088,
+          "tail_false_alerts": 0.048,
+          "tail_coverage": 0.8667708333333334,
+          "tail_any_hit": 0.9983333333333333,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8655208333333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "forest_full_donor",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8728645833333334,
+          "roc_auc": 0.9813827083333334,
+          "marginal_false_alerts": 0.048,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.8693229166666666,
+          "tail_any_hit": 0.9975,
+          "stream_false_alerts": 0.04,
+          "stream_coverage": 0.8693229166666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8672395833333333,
+          "roc_auc": 0.9503701953125,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8596354166666667,
+          "tail_any_hit": 0.9975,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8570833333333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.86953125,
+          "roc_auc": 0.9482316796875,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.86203125,
+          "tail_any_hit": 0.9983333333333333,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8581770833333333
         }
       ],
       "accepted": [],
@@ -240,7 +478,9 @@
           "marginal_false_alerts": 0.0,
           "tail_false_alerts": 0.0,
           "tail_coverage": 0.16515625,
-          "tail_any_hit": 0.40166666666666667
+          "tail_any_hit": 0.40166666666666667,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.16515625
         },
         {
           "dataset": "cic_iot_2023",
@@ -254,7 +494,9 @@
           "marginal_false_alerts": 0.0,
           "tail_false_alerts": 0.0,
           "tail_coverage": 0.16213541666666667,
-          "tail_any_hit": 0.37916666666666665
+          "tail_any_hit": 0.37916666666666665,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.16213541666666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -268,7 +510,9 @@
           "marginal_false_alerts": 0.008,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.17505208333333333,
-          "tail_any_hit": 0.4683333333333333
+          "tail_any_hit": 0.4683333333333333,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.17505208333333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -282,7 +526,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.032,
           "tail_coverage": 0.18255208333333334,
-          "tail_any_hit": 0.30416666666666664
+          "tail_any_hit": 0.30416666666666664,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.1825520833333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -296,7 +542,41 @@
           "marginal_false_alerts": 0.04,
           "tail_false_alerts": 0.0,
           "tail_coverage": 0.1771875,
-          "tail_any_hit": 0.2941666666666667
+          "tail_any_hit": 0.2941666666666667,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.1771875
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "single_column",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8655208333333333,
+          "roc_auc": 0.9582344791666666,
+          "marginal_false_alerts": 0.04,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.81078125,
+          "tail_any_hit": 0.9916666666666667,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.7728645833333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "single_column",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8688541666666667,
+          "roc_auc": 0.9584563932291668,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.855625,
+          "tail_any_hit": 0.9933333333333333,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.8170833333333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -310,7 +590,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.032,
           "tail_coverage": 0.6284375,
-          "tail_any_hit": 0.9483333333333334
+          "tail_any_hit": 0.9483333333333334,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.5965625
         },
         {
           "dataset": "cic_iot_2023",
@@ -324,7 +606,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.032,
           "tail_coverage": 0.6608333333333334,
-          "tail_any_hit": 0.9475
+          "tail_any_hit": 0.9475,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.60109375
         },
         {
           "dataset": "cic_iot_2023",
@@ -338,7 +622,9 @@
           "marginal_false_alerts": 0.048,
           "tail_false_alerts": 0.032,
           "tail_coverage": 0.6373958333333334,
-          "tail_any_hit": 0.9508333333333333
+          "tail_any_hit": 0.9508333333333333,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.61703125
         },
         {
           "dataset": "cic_iot_2023",
@@ -352,7 +638,9 @@
           "marginal_false_alerts": 0.04,
           "tail_false_alerts": 0.016,
           "tail_coverage": 0.8569791666666666,
-          "tail_any_hit": 0.9908333333333333
+          "tail_any_hit": 0.9908333333333333,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8519791666666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -366,7 +654,41 @@
           "marginal_false_alerts": 0.064,
           "tail_false_alerts": 0.016,
           "tail_coverage": 0.86859375,
-          "tail_any_hit": 0.9966666666666667
+          "tail_any_hit": 0.9966666666666667,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8678645833333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "benign_deviation",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8756380208333333,
+          "roc_auc": 0.9534554687499999,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.8592708333333333,
+          "tail_any_hit": 0.9941666666666666,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8603645833333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "benign_deviation",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8760546875,
+          "roc_auc": 0.9521713802083333,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.8591145833333333,
+          "tail_any_hit": 0.9941666666666666,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8602083333333332
         },
         {
           "dataset": "cic_iot_2023",
@@ -380,7 +702,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.032,
           "tail_coverage": 0.5622395833333333,
-          "tail_any_hit": 0.9466666666666667
+          "tail_any_hit": 0.9466666666666667,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.46791666666666665
         },
         {
           "dataset": "cic_iot_2023",
@@ -394,7 +718,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.032,
           "tail_coverage": 0.5618229166666666,
-          "tail_any_hit": 0.9466666666666667
+          "tail_any_hit": 0.9466666666666667,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.46791666666666665
         },
         {
           "dataset": "cic_iot_2023",
@@ -408,7 +734,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.032,
           "tail_coverage": 0.49807291666666664,
-          "tail_any_hit": 0.7341666666666666
+          "tail_any_hit": 0.7341666666666666,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.4783854166666666
         },
         {
           "dataset": "cic_iot_2023",
@@ -422,7 +750,9 @@
           "marginal_false_alerts": 0.04,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.67234375,
-          "tail_any_hit": 0.76
+          "tail_any_hit": 0.76,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.67046875
         },
         {
           "dataset": "cic_iot_2023",
@@ -436,7 +766,153 @@
           "marginal_false_alerts": 0.024,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.7008333333333333,
-          "tail_any_hit": 0.8341666666666666
+          "tail_any_hit": 0.8341666666666666,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.7022916666666668
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "multicue_maxz",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8751692708333333,
+          "roc_auc": 0.9499458072916667,
+          "marginal_false_alerts": 0.024,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.8590104166666667,
+          "tail_any_hit": 0.9966666666666667,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8525
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "multicue_maxz",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8752734375,
+          "roc_auc": 0.9495758203125,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.8625,
+          "tail_any_hit": 0.9975,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8547395833333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_three_cycle_float32",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.7276399739583334,
+          "roc_auc": 0.8409694010416666,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.032,
+          "tail_coverage": 0.63109375,
+          "tail_any_hit": 0.9483333333333334,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.59640625
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_two_cycle_uint8",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.7298274739583333,
+          "roc_auc": 0.844428828125,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.032,
+          "tail_coverage": 0.6565104166666667,
+          "tail_any_hit": 0.9475,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.62609375
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_three_cycle_window",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.69359375,
+          "roc_auc": 0.9253444921875,
+          "marginal_false_alerts": 0.048,
+          "tail_false_alerts": 0.032,
+          "tail_coverage": 0.6388541666666666,
+          "tail_any_hit": 0.9508333333333333,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.6180208333333334
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "forest_small_pair",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.85921875,
+          "roc_auc": 0.9619347135416667,
+          "marginal_false_alerts": 0.048,
+          "tail_false_alerts": 0.032,
+          "tail_coverage": 0.8515625,
+          "tail_any_hit": 0.9775,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8490104166666668
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "forest_full_donor",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8677604166666667,
+          "roc_auc": 0.9786735677083334,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8584375,
+          "tail_any_hit": 0.985,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8511979166666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8746744791666666,
+          "roc_auc": 0.9563694140624999,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.85890625,
+          "tail_any_hit": 0.9941666666666666,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.85984375
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8746223958333333,
+          "roc_auc": 0.954612109375,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.85953125,
+          "tail_any_hit": 0.995,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.86046875
         }
       ],
       "accepted": [],
@@ -460,7 +936,9 @@
           "marginal_false_alerts": 0.016,
           "tail_false_alerts": 0.0,
           "tail_coverage": 0.15885416666666666,
-          "tail_any_hit": 0.36833333333333335
+          "tail_any_hit": 0.36833333333333335,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.14666666666666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -474,7 +952,9 @@
           "marginal_false_alerts": 0.016,
           "tail_false_alerts": 0.0,
           "tail_coverage": 0.1478125,
-          "tail_any_hit": 0.2941666666666667
+          "tail_any_hit": 0.2941666666666667,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.14447916666666666
         },
         {
           "dataset": "cic_iot_2023",
@@ -488,7 +968,9 @@
           "marginal_false_alerts": 0.016,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.15880208333333334,
-          "tail_any_hit": 0.35583333333333333
+          "tail_any_hit": 0.35583333333333333,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.14197916666666666
         },
         {
           "dataset": "cic_iot_2023",
@@ -502,7 +984,9 @@
           "marginal_false_alerts": 0.048,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.31744791666666666,
-          "tail_any_hit": 0.5425
+          "tail_any_hit": 0.5425,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.31744791666666666
         },
         {
           "dataset": "cic_iot_2023",
@@ -516,7 +1000,41 @@
           "marginal_false_alerts": 0.056,
           "tail_false_alerts": 0.04,
           "tail_coverage": 0.18182291666666667,
-          "tail_any_hit": 0.3541666666666667
+          "tail_any_hit": 0.3541666666666667,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.1753125
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "single_column",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8703776041666667,
+          "roc_auc": 0.9575211458333333,
+          "marginal_false_alerts": 0.016,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8230729166666667,
+          "tail_any_hit": 0.9816666666666667,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.786875
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "single_column",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8715755208333333,
+          "roc_auc": 0.9575982682291667,
+          "marginal_false_alerts": 0.016,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8466666666666667,
+          "tail_any_hit": 0.9833333333333333,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8405729166666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -530,7 +1048,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.016,
           "tail_coverage": 0.5532291666666667,
-          "tail_any_hit": 0.8758333333333334
+          "tail_any_hit": 0.8758333333333334,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.40260416666666665
         },
         {
           "dataset": "cic_iot_2023",
@@ -544,7 +1064,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.37635416666666666,
-          "tail_any_hit": 0.6841666666666667
+          "tail_any_hit": 0.6841666666666667,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.24291666666666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -558,7 +1080,9 @@
           "marginal_false_alerts": 0.04,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.46260416666666665,
-          "tail_any_hit": 0.8716666666666667
+          "tail_any_hit": 0.8716666666666667,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.22697916666666668
         },
         {
           "dataset": "cic_iot_2023",
@@ -572,7 +1096,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.0,
           "tail_coverage": 0.8603645833333333,
-          "tail_any_hit": 0.9866666666666667
+          "tail_any_hit": 0.9866666666666667,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8603645833333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -586,7 +1112,41 @@
           "marginal_false_alerts": 0.016,
           "tail_false_alerts": 0.016,
           "tail_coverage": 0.8734375,
-          "tail_any_hit": 0.9966666666666667
+          "tail_any_hit": 0.9966666666666667,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.86734375
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "benign_deviation",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8687825520833333,
+          "roc_auc": 0.9506858854166668,
+          "marginal_false_alerts": 0.016,
+          "tail_false_alerts": 0.008,
+          "tail_coverage": 0.8461458333333334,
+          "tail_any_hit": 0.9816666666666667,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8355729166666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "benign_deviation",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.86966796875,
+          "roc_auc": 0.9513151692708333,
+          "marginal_false_alerts": 0.016,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8473958333333333,
+          "tail_any_hit": 0.9816666666666667,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8433854166666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -600,7 +1160,9 @@
           "marginal_false_alerts": 0.072,
           "tail_false_alerts": 0.016,
           "tail_coverage": 0.3394270833333333,
-          "tail_any_hit": 0.5183333333333333
+          "tail_any_hit": 0.5183333333333333,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.20854166666666668
         },
         {
           "dataset": "cic_iot_2023",
@@ -614,7 +1176,9 @@
           "marginal_false_alerts": 0.072,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.33927083333333335,
-          "tail_any_hit": 0.5183333333333333
+          "tail_any_hit": 0.5183333333333333,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.2084375
         },
         {
           "dataset": "cic_iot_2023",
@@ -628,7 +1192,9 @@
           "marginal_false_alerts": 0.016,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.33932291666666664,
-          "tail_any_hit": 0.5183333333333333
+          "tail_any_hit": 0.5183333333333333,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.20859375
         },
         {
           "dataset": "cic_iot_2023",
@@ -642,7 +1208,9 @@
           "marginal_false_alerts": 0.04,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.6864583333333333,
-          "tail_any_hit": 0.8275
+          "tail_any_hit": 0.8275,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.6864583333333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -656,7 +1224,153 @@
           "marginal_false_alerts": 0.056,
           "tail_false_alerts": 0.024,
           "tail_coverage": 0.7059895833333333,
-          "tail_any_hit": 0.8308333333333333
+          "tail_any_hit": 0.8308333333333333,
+          "stream_false_alerts": 0.032,
+          "stream_coverage": 0.7055729166666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "multicue_maxz",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8690885416666666,
+          "roc_auc": 0.9515967838541667,
+          "marginal_false_alerts": 0.016,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8447916666666667,
+          "tail_any_hit": 0.975,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8317708333333332
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "multicue_maxz",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8715885416666667,
+          "roc_auc": 0.9499272005208333,
+          "marginal_false_alerts": 0.024,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.84703125,
+          "tail_any_hit": 0.9783333333333334,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8411458333333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_three_cycle_float32",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.635146484375,
+          "roc_auc": 0.8479508984375,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.008,
+          "tail_coverage": 0.43453125,
+          "tail_any_hit": 0.6875,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.30328125
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_two_cycle_uint8",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.6316048177083333,
+          "roc_auc": 0.8509070182291666,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.008,
+          "tail_coverage": 0.433125,
+          "tail_any_hit": 0.685,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.24864583333333332
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_three_cycle_window",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.635927734375,
+          "roc_auc": 0.9244318880208333,
+          "marginal_false_alerts": 0.016,
+          "tail_false_alerts": 0.008,
+          "tail_coverage": 0.41182291666666665,
+          "tail_any_hit": 0.6875,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.23197916666666668
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "forest_small_pair",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8602815755208333,
+          "roc_auc": 0.9683591536458334,
+          "marginal_false_alerts": 0.04,
+          "tail_false_alerts": 0.032,
+          "tail_coverage": 0.8571354166666667,
+          "tail_any_hit": 0.9825,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8563541666666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "forest_full_donor",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8661458333333333,
+          "roc_auc": 0.9797369531250001,
+          "marginal_false_alerts": 0.072,
+          "tail_false_alerts": 0.04,
+          "tail_coverage": 0.8635416666666667,
+          "tail_any_hit": 0.995,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8635416666666668
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8707877604166666,
+          "roc_auc": 0.9501430208333332,
+          "marginal_false_alerts": 0.016,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.84734375,
+          "tail_any_hit": 0.975,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8402083333333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8708658854166667,
+          "roc_auc": 0.9520628776041666,
+          "marginal_false_alerts": 0.016,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8499479166666667,
+          "tail_any_hit": 0.9808333333333333,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8463020833333332
         }
       ],
       "accepted": [],
@@ -680,7 +1394,9 @@
           "marginal_false_alerts": 0.024,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.1715625,
-          "tail_any_hit": 0.44166666666666665
+          "tail_any_hit": 0.44166666666666665,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.1716666666666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -694,7 +1410,9 @@
           "marginal_false_alerts": 0.024,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.1709375,
-          "tail_any_hit": 0.44083333333333335
+          "tail_any_hit": 0.44083333333333335,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.17109375
         },
         {
           "dataset": "cic_iot_2023",
@@ -708,7 +1426,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.016,
           "tail_coverage": 0.17541666666666667,
-          "tail_any_hit": 0.4675
+          "tail_any_hit": 0.4675,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.17567708333333332
         },
         {
           "dataset": "cic_iot_2023",
@@ -722,7 +1442,9 @@
           "marginal_false_alerts": 0.048,
           "tail_false_alerts": 0.04,
           "tail_coverage": 0.27703125,
-          "tail_any_hit": 0.4975
+          "tail_any_hit": 0.4975,
+          "stream_false_alerts": 0.04,
+          "stream_coverage": 0.27848958333333335
         },
         {
           "dataset": "cic_iot_2023",
@@ -736,7 +1458,41 @@
           "marginal_false_alerts": 0.056,
           "tail_false_alerts": 0.056,
           "tail_coverage": 0.19541666666666666,
-          "tail_any_hit": 0.4875
+          "tail_any_hit": 0.4875,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.18
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "single_column",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8591666666666666,
+          "roc_auc": 0.9582734505208336,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.056,
+          "tail_coverage": 0.8593229166666667,
+          "tail_any_hit": 0.995,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.83859375
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "single_column",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8593229166666667,
+          "roc_auc": 0.9563183333333335,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.048,
+          "tail_coverage": 0.85796875,
+          "tail_any_hit": 0.995,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8383333333333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -750,7 +1506,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.5952083333333333,
-          "tail_any_hit": 0.8833333333333333
+          "tail_any_hit": 0.8833333333333333,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.39651041666666664
         },
         {
           "dataset": "cic_iot_2023",
@@ -764,7 +1522,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.5986458333333333,
-          "tail_any_hit": 0.8833333333333333
+          "tail_any_hit": 0.8833333333333333,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.4072395833333334
         },
         {
           "dataset": "cic_iot_2023",
@@ -778,7 +1538,9 @@
           "marginal_false_alerts": 0.016,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.59515625,
-          "tail_any_hit": 0.8833333333333333
+          "tail_any_hit": 0.8833333333333333,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.33296875
         },
         {
           "dataset": "cic_iot_2023",
@@ -792,7 +1554,9 @@
           "marginal_false_alerts": 0.056,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.8611979166666667,
-          "tail_any_hit": 0.995
+          "tail_any_hit": 0.995,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8611979166666667
         },
         {
           "dataset": "cic_iot_2023",
@@ -806,7 +1570,41 @@
           "marginal_false_alerts": 0.064,
           "tail_false_alerts": 0.064,
           "tail_coverage": 0.8813020833333334,
-          "tail_any_hit": 0.9991666666666666
+          "tail_any_hit": 0.9991666666666666,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8773958333333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "benign_deviation",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8616666666666667,
+          "roc_auc": 0.9564734765625,
+          "marginal_false_alerts": 0.048,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.8500520833333334,
+          "tail_any_hit": 0.985,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8369791666666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "benign_deviation",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8623958333333334,
+          "roc_auc": 0.9540272005208333,
+          "marginal_false_alerts": 0.056,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.8569270833333333,
+          "tail_any_hit": 0.99,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8409375
         },
         {
           "dataset": "cic_iot_2023",
@@ -820,7 +1618,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.47265625,
-          "tail_any_hit": 0.7191666666666666
+          "tail_any_hit": 0.7191666666666666,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.3094270833333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -834,7 +1634,9 @@
           "marginal_false_alerts": 0.032,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.4820833333333333,
-          "tail_any_hit": 0.7191666666666666
+          "tail_any_hit": 0.7191666666666666,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.3094270833333333
         },
         {
           "dataset": "cic_iot_2023",
@@ -848,7 +1650,9 @@
           "marginal_false_alerts": 0.016,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.3421354166666667,
-          "tail_any_hit": 0.6725
+          "tail_any_hit": 0.6725,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.34208333333333335
         },
         {
           "dataset": "cic_iot_2023",
@@ -862,7 +1666,9 @@
           "marginal_false_alerts": 0.008,
           "tail_false_alerts": 0.008,
           "tail_coverage": 0.6603125,
-          "tail_any_hit": 0.6983333333333334
+          "tail_any_hit": 0.6983333333333334,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.6603125
         },
         {
           "dataset": "cic_iot_2023",
@@ -876,7 +1682,153 @@
           "marginal_false_alerts": 0.096,
           "tail_false_alerts": 0.064,
           "tail_coverage": 0.7115625,
-          "tail_any_hit": 0.8383333333333334
+          "tail_any_hit": 0.8383333333333334,
+          "stream_false_alerts": 0.055999999999999994,
+          "stream_coverage": 0.71234375
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "multicue_maxz",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8662109375,
+          "roc_auc": 0.9438462239583333,
+          "marginal_false_alerts": 0.04,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8569791666666666,
+          "tail_any_hit": 0.9916666666666667,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8433333333333333
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "multicue_maxz",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8654296874999999,
+          "roc_auc": 0.9439508984375,
+          "marginal_false_alerts": 0.048,
+          "tail_false_alerts": 0.016,
+          "tail_coverage": 0.8583854166666667,
+          "tail_any_hit": 0.9916666666666667,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8440625
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_three_cycle_float32",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.6513975694444445,
+          "roc_auc": 0.8469959895833333,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.008,
+          "tail_coverage": 0.5957291666666666,
+          "tail_any_hit": 0.8833333333333333,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.3013541666666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_two_cycle_uint8",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.6553559027777778,
+          "roc_auc": 0.8533288151041667,
+          "marginal_false_alerts": 0.032,
+          "tail_false_alerts": 0.008,
+          "tail_coverage": 0.599375,
+          "tail_any_hit": 0.8833333333333333,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.30203125
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_three_cycle_window",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.6512413194444444,
+          "roc_auc": 0.9218401953125,
+          "marginal_false_alerts": 0.016,
+          "tail_false_alerts": 0.008,
+          "tail_coverage": 0.5957291666666666,
+          "tail_any_hit": 0.8833333333333333,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.38901041666666664
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "forest_small_pair",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.86140625,
+          "roc_auc": 0.9648289973958334,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.008,
+          "tail_coverage": 0.8563541666666666,
+          "tail_any_hit": 0.9833333333333333,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8563541666666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "forest_full_donor",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8584895833333334,
+          "roc_auc": 0.9787406901041666,
+          "marginal_false_alerts": 0.104,
+          "tail_false_alerts": 0.064,
+          "tail_coverage": 0.8611979166666667,
+          "tail_any_hit": 0.9916666666666667,
+          "stream_false_alerts": 0.04,
+          "stream_coverage": 0.8594791666666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8619205729166667,
+          "roc_auc": 0.9588798177083333,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.8530208333333333,
+          "tail_any_hit": 0.9916666666666667,
+          "stream_false_alerts": 0.008,
+          "stream_coverage": 0.8363541666666667
+        },
+        {
+          "dataset": "cic_iot_2023",
+          "cue": "robust_deviation",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8635091145833333,
+          "roc_auc": 0.9559264453125,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.024,
+          "tail_coverage": 0.85859375,
+          "tail_any_hit": 0.9925,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.8448958333333333
         }
       ],
       "accepted": [],
@@ -896,7 +1848,9 @@
       "marginal_false_alerts": 0.03,
       "tail_false_alerts": 0.006,
       "tail_coverage": 0.16805989583333333,
-      "tail_any_hit": 0.4222916666666667
+      "tail_any_hit": 0.4222916666666667,
+      "stream_false_alerts": 0.014,
+      "stream_coverage": 0.1650390625
     },
     {
       "dataset": "cic_iot_2023",
@@ -910,7 +1864,9 @@
       "marginal_false_alerts": 0.032,
       "tail_false_alerts": 0.008,
       "tail_coverage": 0.1647265625,
-      "tail_any_hit": 0.39979166666666666
+      "tail_any_hit": 0.39979166666666666,
+      "stream_false_alerts": 0.014,
+      "stream_coverage": 0.16391927083333332
     },
     {
       "dataset": "cic_iot_2023",
@@ -924,7 +1880,9 @@
       "marginal_false_alerts": 0.042,
       "tail_false_alerts": 0.022,
       "tail_coverage": 0.17388020833333334,
-      "tail_any_hit": 0.45645833333333335
+      "tail_any_hit": 0.45645833333333335,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.16958333333333334
     },
     {
       "dataset": "cic_iot_2023",
@@ -938,7 +1896,9 @@
       "marginal_false_alerts": 0.044,
       "tail_false_alerts": 0.028,
       "tail_coverage": 0.281015625,
-      "tail_any_hit": 0.460625
+      "tail_any_hit": 0.460625,
+      "stream_false_alerts": 0.026000000000000002,
+      "stream_coverage": 0.2813802083333333
     },
     {
       "dataset": "cic_iot_2023",
@@ -952,7 +1912,41 @@
       "marginal_false_alerts": 0.044,
       "tail_false_alerts": 0.024,
       "tail_coverage": 0.18450520833333334,
-      "tail_any_hit": 0.375625
+      "tail_any_hit": 0.375625,
+      "stream_false_alerts": 0.012,
+      "stream_coverage": 0.1790234375
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "single_column",
+      "model": "compact_adaptive",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.8652115885416667,
+      "roc_auc": 0.9576171419270834,
+      "marginal_false_alerts": 0.048,
+      "tail_false_alerts": 0.028,
+      "tail_coverage": 0.8385546875000001,
+      "tail_any_hit": 0.9910416666666667,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.8115755208333333
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "single_column",
+      "model": "compact_adaptive_boosted",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.866474609375,
+      "roc_auc": 0.9573120312500001,
+      "marginal_false_alerts": 0.044,
+      "tail_false_alerts": 0.026000000000000002,
+      "tail_coverage": 0.8552083333333333,
+      "tail_any_hit": 0.9920833333333333,
+      "stream_false_alerts": 0.022,
+      "stream_coverage": 0.8352473958333333
     },
     {
       "dataset": "cic_iot_2023",
@@ -966,7 +1960,9 @@
       "marginal_false_alerts": 0.048,
       "tail_false_alerts": 0.034,
       "tail_coverage": 0.6295963541666667,
-      "tail_any_hit": 0.9229166666666666
+      "tail_any_hit": 0.9229166666666666,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.5336588541666667
     },
     {
       "dataset": "cic_iot_2023",
@@ -980,7 +1976,9 @@
       "marginal_false_alerts": 0.044,
       "tail_false_alerts": 0.032,
       "tail_coverage": 0.5945182291666666,
-      "tail_any_hit": 0.875
+      "tail_any_hit": 0.875,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.4977083333333333
     },
     {
       "dataset": "cic_iot_2023",
@@ -994,7 +1992,9 @@
       "marginal_false_alerts": 0.046,
       "tail_false_alerts": 0.032,
       "tail_coverage": 0.6093880208333333,
-      "tail_any_hit": 0.9227083333333334
+      "tail_any_hit": 0.9227083333333334,
+      "stream_false_alerts": 0.018000000000000002,
+      "stream_coverage": 0.4791666666666667
     },
     {
       "dataset": "cic_iot_2023",
@@ -1008,7 +2008,9 @@
       "marginal_false_alerts": 0.057999999999999996,
       "tail_false_alerts": 0.027999999999999997,
       "tail_coverage": 0.8619010416666666,
-      "tail_any_hit": 0.9929166666666667
+      "tail_any_hit": 0.9929166666666667,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.8591145833333333
     },
     {
       "dataset": "cic_iot_2023",
@@ -1022,7 +2024,41 @@
       "marginal_false_alerts": 0.048,
       "tail_false_alerts": 0.032,
       "tail_coverage": 0.8737369791666667,
-      "tail_any_hit": 0.9979166666666667
+      "tail_any_hit": 0.9979166666666667,
+      "stream_false_alerts": 0.016,
+      "stream_coverage": 0.8700130208333333
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "benign_deviation",
+      "model": "compact_adaptive",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.8685400390625,
+      "roc_auc": 0.95218984375,
+      "marginal_false_alerts": 0.046,
+      "tail_false_alerts": 0.018000000000000002,
+      "tail_coverage": 0.8534895833333334,
+      "tail_any_hit": 0.9895833333333334,
+      "stream_false_alerts": 0.014,
+      "stream_coverage": 0.8476041666666667
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "benign_deviation",
+      "model": "compact_adaptive_boosted",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.8698160807291666,
+      "roc_auc": 0.9514913899739583,
+      "marginal_false_alerts": 0.044,
+      "tail_false_alerts": 0.02,
+      "tail_coverage": 0.8556510416666667,
+      "tail_any_hit": 0.9910416666666666,
+      "stream_false_alerts": 0.012,
+      "stream_coverage": 0.8506380208333333
     },
     {
       "dataset": "cic_iot_2023",
@@ -1036,7 +2072,9 @@
       "marginal_false_alerts": 0.055999999999999994,
       "tail_false_alerts": 0.036,
       "tail_coverage": 0.5128645833333333,
-      "tail_any_hit": 0.7927083333333333
+      "tail_any_hit": 0.7927083333333333,
+      "stream_false_alerts": 0.018000000000000002,
+      "stream_coverage": 0.41519531249999997
     },
     {
       "dataset": "cic_iot_2023",
@@ -1050,7 +2088,9 @@
       "marginal_false_alerts": 0.055999999999999994,
       "tail_false_alerts": 0.034,
       "tail_coverage": 0.5158723958333333,
-      "tail_any_hit": 0.7927083333333333
+      "tail_any_hit": 0.7927083333333333,
+      "stream_false_alerts": 0.018000000000000002,
+      "stream_coverage": 0.41596354166666666
     },
     {
       "dataset": "cic_iot_2023",
@@ -1064,7 +2104,9 @@
       "marginal_false_alerts": 0.044,
       "tail_false_alerts": 0.032,
       "tail_coverage": 0.4610546875,
-      "tail_any_hit": 0.7285416666666666
+      "tail_any_hit": 0.7285416666666666,
+      "stream_false_alerts": 0.018000000000000002,
+      "stream_coverage": 0.4228255208333333
     },
     {
       "dataset": "cic_iot_2023",
@@ -1078,7 +2120,9 @@
       "marginal_false_alerts": 0.042,
       "tail_false_alerts": 0.02,
       "tail_coverage": 0.6746744791666667,
-      "tail_any_hit": 0.7716666666666667
+      "tail_any_hit": 0.7716666666666667,
+      "stream_false_alerts": 0.012,
+      "stream_coverage": 0.6736588541666666
     },
     {
       "dataset": "cic_iot_2023",
@@ -1092,7 +2136,153 @@
       "marginal_false_alerts": 0.06,
       "tail_false_alerts": 0.03,
       "tail_coverage": 0.7041015625,
-      "tail_any_hit": 0.83375
+      "tail_any_hit": 0.83375,
+      "stream_false_alerts": 0.03,
+      "stream_coverage": 0.7058854166666667
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "multicue_maxz",
+      "model": "compact_adaptive",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.8699739583333332,
+      "roc_auc": 0.9496972298177083,
+      "marginal_false_alerts": 0.036000000000000004,
+      "tail_false_alerts": 0.026000000000000002,
+      "tail_coverage": 0.8569270833333333,
+      "tail_any_hit": 0.990625,
+      "stream_false_alerts": 0.014,
+      "stream_coverage": 0.8434505208333333
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "multicue_maxz",
+      "model": "compact_adaptive_boosted",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.8709114583333333,
+      "roc_auc": 0.9486639420572917,
+      "marginal_false_alerts": 0.042,
+      "tail_false_alerts": 0.026000000000000002,
+      "tail_coverage": 0.8591276041666667,
+      "tail_any_hit": 0.9916666666666667,
+      "stream_false_alerts": 0.014,
+      "stream_coverage": 0.8472005208333333
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "robust_deviation",
+      "model": "compact_three_cycle_float32",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.6846739366319444,
+      "roc_auc": 0.8480770345052083,
+      "marginal_false_alerts": 0.041999999999999996,
+      "tail_false_alerts": 0.026000000000000002,
+      "tail_coverage": 0.5970703125,
+      "tail_any_hit": 0.870625,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.48184895833333335
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "robust_deviation",
+      "model": "compact_two_cycle_uint8",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.6843353949652777,
+      "roc_auc": 0.8515223893229167,
+      "marginal_false_alerts": 0.041999999999999996,
+      "tail_false_alerts": 0.03,
+      "tail_coverage": 0.6042317708333333,
+      "tail_any_hit": 0.8702083333333334,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.4759895833333333
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "robust_deviation",
+      "model": "compact_three_cycle_window",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.6662014431423611,
+      "roc_auc": 0.9253795670572917,
+      "marginal_false_alerts": 0.04,
+      "tail_false_alerts": 0.032,
+      "tail_coverage": 0.5965234375,
+      "tail_any_hit": 0.8764583333333333,
+      "stream_false_alerts": 0.018000000000000002,
+      "stream_coverage": 0.4940234375
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "robust_deviation",
+      "model": "forest_small_pair",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.8622220865885417,
+      "roc_auc": 0.9655602311197917,
+      "marginal_false_alerts": 0.06,
+      "tail_false_alerts": 0.03,
+      "tail_coverage": 0.8579557291666666,
+      "tail_any_hit": 0.9854166666666666,
+      "stream_false_alerts": 0.018000000000000002,
+      "stream_coverage": 0.8568098958333334
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "robust_deviation",
+      "model": "forest_full_donor",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.8663151041666667,
+      "roc_auc": 0.9796334798177084,
+      "marginal_false_alerts": 0.064,
+      "tail_false_alerts": 0.036000000000000004,
+      "tail_coverage": 0.8631249999999999,
+      "tail_any_hit": 0.9922916666666667,
+      "stream_false_alerts": 0.03,
+      "stream_coverage": 0.8608854166666667
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "robust_deviation",
+      "model": "compact_adaptive",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.8686555989583333,
+      "roc_auc": 0.9539406119791666,
+      "marginal_false_alerts": 0.044,
+      "tail_false_alerts": 0.02,
+      "tail_coverage": 0.8547265625,
+      "tail_any_hit": 0.9895833333333334,
+      "stream_false_alerts": 0.014,
+      "stream_coverage": 0.8483723958333333
+    },
+    {
+      "dataset": "cic_iot_2023",
+      "cue": "robust_deviation",
+      "model": "compact_adaptive_boosted",
+      "supervision": "traffic",
+      "matched_sites": 4,
+      "tail_sites": 4,
+      "matched_coverage": 0.8696321614583333,
+      "roc_auc": 0.9527082779947916,
+      "marginal_false_alerts": 0.044,
+      "tail_false_alerts": 0.022,
+      "tail_coverage": 0.8575260416666667,
+      "tail_any_hit": 0.9916666666666667,
+      "stream_false_alerts": 0.014,
+      "stream_coverage": 0.8524609375
     }
   ]
 }

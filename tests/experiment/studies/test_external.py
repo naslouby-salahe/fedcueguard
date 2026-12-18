@@ -14,6 +14,7 @@ from fedcueguard.types import (
     ExternalCohort,
     ExternalDataset,
     ExternalSite,
+    ItemCount,
     LogEvent,
     Panels,
     Share,
@@ -93,3 +94,19 @@ def test_insufficient_tail_support_remains_missing(monkeypatch: pytest.MonkeyPat
     report = external_mod.evaluate_external(ExternalDataset.CIC_IOT_2023)
     assert all(row.matched_sites == 4 and row.tail_sites == 0 for row in report.rows)
     assert all(row.tail_false_alerts is None and row.tail_coverage is None for row in report.rows)
+
+
+def test_loso_site_flags_only_the_leading_benign_reference_episodes() -> None:
+    cohort = _synthetic_cohort(ExternalDataset.CIC_IOT_2023)
+    loso = external_mod.build_loso_site(cohort, ItemCount(0))
+    cap = study_config().external.reference_cap
+    assert len(loso.references) == len(loso.train_panels)
+    for flags, ref, site in zip(loso.references, loso.ben_refs, loso.train_sites, strict=True):
+        benign = np.array([bucket is TrafficBucket.BENIGN for bucket in site.buckets])
+        flagged = int(np.count_nonzero(flags))
+        assert flagged == min(cap, int(np.count_nonzero(benign)))
+        assert int(np.count_nonzero(flags & ~benign)) == 0
+        assert np.array_equal(
+            flags[np.flatnonzero(benign)[:flagged]], np.ones(flagged, dtype=np.bool_)
+        )
+        assert len(ref) == flagged

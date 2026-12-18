@@ -1,23 +1,34 @@
 import math
+import struct
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
 
 from fedcueguard.config import study_config
+from fedcueguard.learning.adaptive_ferns import (
+    AdaptiveTest,
+    invariant_pooled_summary,
+    project_tests,
+)
 from fedcueguard.learning.ferns import Quantized, cell_ids, project, score_windows
 from fedcueguard.protocol.wire import unpack_bits
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
+    ColumnIndex,
     CycleCount,
     DetectorBytes,
     FloatMatrix,
     FloatVector,
     IntMatrix,
+    IntVector,
     ItemCount,
     MaskBytes,
+    PackFormat,
     ProtocolError,
     ScoreValue,
+    Share,
+    ThresholdValue,
     Unit,
     UploadBytes,
     UploadPrecision,
@@ -28,6 +39,14 @@ from fedcueguard.types import (
 
 @dataclass(frozen=True, slots=True)
 class Detector:
+    layout: IntMatrix
+    levels: Quantized
+    threshold: ScoreValue | None
+
+
+@dataclass(frozen=True, slots=True)
+class AdaptiveDetector:
+    tests: tuple[AdaptiveTest, ...]
     layout: IntMatrix
     levels: Quantized
     threshold: ScoreValue | None
@@ -124,6 +143,17 @@ def aggregate_uploads(uploads: Sequence[UploadBytes], cells: ItemCount) -> Float
     return np.mean([decode_upload(upload, cells) for upload in uploads], axis=0)
 
 
+@step
+def aggregate_invariant_uploads(
+    uploads: Sequence[UploadBytes],
+    cells: ItemCount,
+    precision: UploadPrecision,
+    worst_mix: Share,
+) -> FloatMatrix:
+    decoded = [decode_upload_precision(upload, cells, precision) for upload in uploads]
+    return invariant_pooled_summary(decoded, worst_mix)
+
+
 def _levels_bytes(levels: Quantized) -> DetectorBytes:
     scale = np.asarray(levels.scale, dtype=WireFormat.SINGLE).tobytes()
     used = np.not_equal(levels.codes, 0)
@@ -154,9 +184,8 @@ def _threshold(value: np.float64) -> ScoreValue | None:
     return None if np.isinf(value) else ScoreValue(value.item())
 
 
-def _layout(columns: IntMatrix) -> IntMatrix:
+def _build_cyclic_layout(columns: IntMatrix, limit: ItemCount) -> IntMatrix:
     bits = study_config().compact.cell_bits
-    limit = len(study_config().contract.network_columns)
     if np.any(columns >= limit):
         raise ProtocolError(f"A detector column index reaches {limit} or above")
     ordered = np.sort(columns, axis=1)
@@ -190,7 +219,9 @@ def _levels(data: DetectorBytes, start: ItemCount, cells: ItemCount) -> Quantize
 
 
 @step
-def decode_detector_cycles(data: DetectorBytes, cycles: CycleCount) -> Detector:
+def decode_detector_cycles(
+    data: DetectorBytes, cycles: CycleCount, width_limit: ItemCount | None = None
+) -> Detector:
     rules = study_config().compact
     width = ItemCount(np.dtype(WireFormat.COUNT).itemsize)
     head = ItemCount(width + np.dtype(WireFormat.THRESHOLD).itemsize)
@@ -203,7 +234,8 @@ def decode_detector_cycles(data: DetectorBytes, cycles: CycleCount) -> Detector:
     _need(data, ItemCount(head + groups))
     columns = np.frombuffer(data, dtype=WireFormat.COLUMN, count=groups, offset=head)
     levels = _levels(data, ItemCount(head + groups), ItemCount(groups << rules.cell_bits))
-    layout = _layout(np.asarray(columns, dtype=np.int64).reshape(cycles, -1))
+    limit = width_limit or ItemCount(len(study_config().contract.network_columns))
+    layout = _build_cyclic_layout(np.asarray(columns, dtype=np.int64).reshape(cycles, -1), limit)
     return Detector(layout, levels, _threshold(np.float64(threshold)))
 
 
@@ -216,4 +248,74 @@ def decode_detector(data: DetectorBytes) -> Detector:
 @step
 def detector_scores(detector: Detector, windows: FloatMatrix) -> FloatVector:
     ids = cell_ids(project(windows, detector.layout))
+    return score_windows(ids, detector.levels.values())
+
+
+@step
+def encode_adaptive_detector(detector: AdaptiveDetector, cycles: CycleCount) -> DetectorBytes:
+    groups = len(detector.layout.T)
+    tests_count = len(detector.tests)
+    if not tests_count or not groups or groups % cycles:
+        raise ProtocolError("Adaptive detector dimensions are inconsistent with cycle count")
+    columns = detector.layout[0, :]
+    test_cols = np.array([t.column for t in detector.tests], dtype=np.int64)
+    byte_max = np.iinfo(WireFormat.COLUMN).max
+    if np.any(columns > byte_max) or np.any(test_cols > byte_max):
+        raise ProtocolError("A column or test index does not fit one byte")
+    threshold = math.inf if detector.threshold is None else detector.threshold
+    header = struct.pack(PackFormat.ADAPTIVE_HEADER, cycles, tests_count, groups, threshold)
+    cols_bytes = np.asarray(test_cols, dtype=WireFormat.COLUMN).tobytes()
+    thresh_bytes = np.asarray(
+        [t.threshold for t in detector.tests], dtype=WireFormat.SINGLE
+    ).tobytes()
+    cycles_bytes = np.asarray(columns, dtype=WireFormat.COLUMN).tobytes()
+    return DetectorBytes(
+        header + cols_bytes + thresh_bytes + cycles_bytes + _levels_bytes(detector.levels)
+    )
+
+
+@step
+def decode_adaptive_detector(data: DetectorBytes) -> AdaptiveDetector:
+    rules = study_config().compact
+    head = ItemCount(struct.calcsize(PackFormat.ADAPTIVE_HEADER))
+    _need(data, head)
+    short_bytes = np.dtype(WireFormat.COUNT).itemsize
+    cycles = int.from_bytes(data[:short_bytes], "little")
+    tests_count = int.from_bytes(data[short_bytes : 2 * short_bytes], "little")
+    fields_end = 2 * short_bytes + short_bytes
+    groups = int.from_bytes(data[2 * short_bytes : fields_end], "little")
+    raw_thresh_val = np.frombuffer(data, dtype=WireFormat.THRESHOLD, count=1, offset=fields_end)
+    threshold = np.asarray(raw_thresh_val, dtype=np.float64).item(0)
+    if cycles < 1 or tests_count < 1 or groups < 1 or groups % cycles:
+        raise ProtocolError(f"{groups} groups do not divide into {cycles} cycles")
+    cols_end = ItemCount(head + tests_count)
+    thresh_end = ItemCount(cols_end + tests_count * np.dtype(WireFormat.SINGLE).itemsize)
+    groups_end = ItemCount(thresh_end + groups)
+    _need(data, groups_end)
+    cols_vec: IntVector = np.asarray(
+        np.frombuffer(data, dtype=WireFormat.COLUMN, count=tests_count, offset=head),
+        dtype=np.int64,
+    )
+    thresh_vec: FloatVector = np.asarray(
+        np.frombuffer(data, dtype=WireFormat.SINGLE, count=tests_count, offset=cols_end),
+        dtype=np.float64,
+    )
+    if not np.all(np.isfinite(thresh_vec)):
+        raise ProtocolError("Adaptive test threshold must be finite")
+    columns = np.frombuffer(data, dtype=WireFormat.COLUMN, count=groups, offset=thresh_end)
+    levels = _levels(data, groups_end, ItemCount(groups << rules.cell_bits))
+    layout = _build_cyclic_layout(
+        np.asarray(columns, dtype=np.int64).reshape(cycles, -1),
+        ItemCount(tests_count),
+    )
+    tests = tuple(
+        AdaptiveTest(ColumnIndex(cols_vec.item(idx)), ThresholdValue(thresh_vec.item(idx)))
+        for idx in range(tests_count)
+    )
+    return AdaptiveDetector(tests, layout, levels, _threshold(np.float64(threshold)))
+
+
+@step
+def adaptive_detector_scores(detector: AdaptiveDetector, windows: FloatMatrix) -> FloatVector:
+    ids = cell_ids(project_tests(windows, detector.tests, detector.layout))
     return score_windows(ids, detector.levels.values())

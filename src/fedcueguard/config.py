@@ -46,6 +46,7 @@ from fedcueguard.types import (
     LevelBits,
     LogRetention,
     ManifestDigests,
+    MinTopk,
     MixtureShare,
     NormFloor,
     PairLimit,
@@ -57,6 +58,7 @@ from fedcueguard.types import (
     PreparedTable,
     PrivacyDelta,
     PrivacyEpsilon,
+    QuantileCount,
     RepeatCount,
     Repetition,
     RestartCount,
@@ -71,6 +73,7 @@ from fedcueguard.types import (
     SiteCount,
     Smoothing,
     SpreadFloor,
+    StabilityPenalty,
     StepCount,
     SubsetVariant,
     SupportMinimum,
@@ -78,10 +81,12 @@ from fedcueguard.types import (
     TeachingRule,
     TextEncoding,
     TieTolerance,
+    TopkDivisor,
     TreeCount,
     TrimDivisor,
     Unit,
     UploadPrecision,
+    UtilityMargin,
     WindowCount,
     WorkerCount,
 )
@@ -142,6 +147,12 @@ class CueRules(FrozenRecord):
     spread_floor: SpreadFloor
     deviation_floor: ScaleFloor
     z_clip: ClipLimit
+    robust_floor: ScaleFloor
+    mad_scale: ScaleFactor
+    lower_quartile: Share
+    upper_quartile: Share
+    topk_divisor: TopkDivisor
+    min_topk: MinTopk
 
 
 class PrivacyRules(FrozenRecord):
@@ -357,6 +368,40 @@ class ExternalRules(FrozenRecord):
     attack_cap: SampleCap
     max_window_value: ClipLimit
     reference_cap: SampleCap
+    stream_window: ItemCount
+
+
+class AdaptiveRules(FrozenRecord):
+    max_tests: ItemCount
+    external_max_tests: ItemCount
+    max_per_column: ItemCount
+    stability_penalty: StabilityPenalty
+    dev_stability_penalty: StabilityPenalty
+    base_cycles: CycleCount
+    boost_cycles: CycleCount
+    boost_eta: Share
+    dev_worst_mix: Share
+    external_worst_mix: Share
+    external_smoothing: Smoothing
+    local_adapt_fraction: Share
+    local_adapt_weight: Share
+    oof_margin: UtilityMargin
+    quantile_low: Share
+    quantile_high: Share
+    upload_precision: UploadPrecision
+    logit_clip: ClipLimit
+    boost_floor: Share
+    rate_floor: NormFloor
+    var_floor: NormFloor
+    tie_tolerance: TieTolerance
+    oof_low_quantile: Share
+    oof_high_quantile: Share
+    min_positive_samples: ItemCount
+    quantile_points: QuantileCount
+    min_base_columns: ItemCount
+    min_adapt_runs: ItemCount
+    min_strict_runs: ItemCount
+    oof_cycles: CycleCount
 
 
 class StudyConfig(FrozenRecord):
@@ -389,6 +434,7 @@ class StudyConfig(FrozenRecord):
     drift: DriftStudyRules
     calibration_curve: CalibrationCurveRules
     external: ExternalRules
+    adaptive: AdaptiveRules
     expected_manifests: Annotated[ManifestDigests, MinLen(1)]
 
     @model_validator(mode="after")

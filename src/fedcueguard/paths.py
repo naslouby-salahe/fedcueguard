@@ -181,6 +181,10 @@ def shared_dataset_directory(dataset: ExternalDataset) -> Path:
         ExternalDataset.TON_IOT: ExternalDirectory.TON_IOT,
         ExternalDataset.CIC_IOT_2023: ExternalDirectory.CIC_IOT_2023,
         ExternalDataset.CICIOMT_2024: ExternalDirectory.CICIOMT_2024,
+        ExternalDataset.N_BAIOT: ExternalDirectory.N_BAIOT,
+        ExternalDataset.GOTHAM_2025: ExternalDirectory.GOTHAM_2025,
+        ExternalDataset.EDGE_IIOTSET: ExternalDirectory.EDGE_IIOTSET,
+        ExternalDataset.CIC_IOT_DIAD_2024: ExternalDirectory.CIC_IOT_DIAD_2024,
     }
     return Path(DirectoryName.DATA) / DirectoryName.SHARED / names[dataset]
 
@@ -227,6 +231,42 @@ def ciciomt_csv_files(split: ExternalSubdir) -> tuple[Path, ...]:
         / split
     )
     return tuple(sorted(root.glob(ExternalGlob.CSV)))
+
+
+def nbaiot_devices() -> tuple[Path, ...]:
+    root = shared_dataset_directory(ExternalDataset.N_BAIOT)
+    return tuple(
+        sorted(
+            path for path in root.iterdir() if (path / ExternalSubdir.NBAIOT_BENIGN_FILE).is_file()
+        )
+    )
+
+
+def nbaiot_csv_files() -> tuple[Path, ...]:
+    return tuple(
+        path for device in nbaiot_devices() for path in sorted(device.rglob(ExternalGlob.CSV))
+    )
+
+
+def gotham_csv_files() -> tuple[Path, ...]:
+    root = (
+        shared_dataset_directory(ExternalDataset.GOTHAM_2025)
+        / ExternalSubdir.GOTHAM_EXTRACTED
+        / ExternalSubdir.GOTHAM_PROCESSED
+    )
+    return tuple(sorted(root.glob(ExternalGlob.GOTHAM_CSV)))
+
+
+def edge_iiot_csv_files() -> tuple[tuple[Path, ...], tuple[Path, ...]]:
+    root = shared_dataset_directory(ExternalDataset.EDGE_IIOTSET) / ExternalSubdir.EDGE_INNER
+    normal = tuple(sorted((root / ExternalSubdir.EDGE_NORMAL).glob(f"*/{ExternalGlob.CSV}")))
+    attack = tuple(sorted((root / ExternalSubdir.EDGE_ATTACK).glob(ExternalGlob.CSV)))
+    return normal, attack
+
+
+def diad_csv_files() -> tuple[Path, ...]:
+    root = shared_dataset_directory(ExternalDataset.CIC_IOT_DIAD_2024) / ExternalSubdir.DIAD_FLOW
+    return tuple(sorted(root.rglob(ExternalGlob.CSV)))
 
 
 def partial_path(target: Path) -> Path:

@@ -13,7 +13,7 @@ from fedcueguard.config import (
 from fedcueguard.core.cue import extract_cue
 from fedcueguard.core.sender import SenderResult, screen_sender
 from fedcueguard.datasets.programs import Programs
-from fedcueguard.datasets.splits import SplitReport
+from fedcueguard.datasets.splits import SplitReport, build_components, split_programs
 from fedcueguard.runtime.logs import emit, stage, step
 from fedcueguard.runtime.reuse import code_fingerprint, fingerprint, reuse
 from fedcueguard.types import (
@@ -29,6 +29,7 @@ from fedcueguard.types import (
     LogField,
     LogLevel,
     PermutationStatus,
+    Rotation,
     RotationLab,
     SciencePackage,
 )
@@ -96,3 +97,24 @@ def screen_senders(programs: Programs, splits: SplitReport) -> SenderReport:
         {LogField.TOTAL: ItemCount(len(report.results)), LogField.PASSED: report.passed},
     )
     return report
+
+
+def cohort_splits_and_screen(programs: Programs) -> tuple[SplitReport, SenderReport]:
+    components = build_components(programs)
+    seed = study_config().edge.rotations[0].seed
+    manifests = tuple(
+        split_programs(programs, components, Rotation(seed=seed, recipient=recipient))
+        for recipient in Architecture
+    )
+    results: list[SenderResult] = []
+    for manifest in manifests:
+        for lab in Architecture:
+            if lab is manifest.rotation.recipient:
+                continue
+            rows = programs.rows_of(manifest.roles[lab])
+            sender = RotationLab(rotation=manifest.rotation, lab=lab)
+            results.append(screen_sender(programs.cues[rows], programs.hosts[rows], sender))
+    passed_count = ItemCount(sum(1 for res in results if res.status is PermutationStatus.PASSED))
+    return SplitReport(components=ItemCount(len(components)), manifests=manifests), SenderReport(
+        passed=passed_count, results=tuple(results)
+    )

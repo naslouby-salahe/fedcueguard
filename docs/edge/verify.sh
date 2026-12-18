@@ -18,12 +18,11 @@ checked=0
 for win_file in "${EDGE_DIR}"/windows_*.bin; do
     base="$(basename "${win_file}" .bin)"
     tag="${base#windows_}"
-    for cycles_tag in compact_3c:3 compact_2c:2; do
-        model="${cycles_tag%%:*}"
-        cycles="${cycles_tag##*:}"
+    for cycles_tag in compact_3c:3: compact_2c:2: adaptive_3c:3:adaptive; do
+        IFS=: read -r model cycles flavor <<< "${cycles_tag}"
         bin_file="${EDGE_DIR}/${model}_${tag}.bin"
         ref_file="${EDGE_DIR}/${model}_${tag}.ref"
-        out="$("${BUILD_DIR}/compact_bench" "${bin_file}" "${cycles}" "${win_file}" "${ref_file}")"
+        out="$("${BUILD_DIR}/compact_bench" "${bin_file}" "${cycles}" "${win_file}" "${ref_file}" ${flavor})"
         echo "${tag} ${model}: ${out}"
         ram="$(echo "${out}" | sed -n 's/.*ram_bytes=\([0-9]*\).*/\1/p')"
         limit=$(( cycles == 2 ? 5000 : 8192 ))

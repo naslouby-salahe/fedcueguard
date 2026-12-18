@@ -41,6 +41,19 @@
       "false_alerts": 0.013299908784214358,
       "detector_bytes": 2254,
       "upload_bytes": 26470
+    },
+    {
+      "variant": "compact_adaptive_boosted",
+      "supported_fits": 15,
+      "evaluated_rotations": 15,
+      "layouts_evaluated": 75,
+      "strict_fits": 75,
+      "training_bytes": 10342,
+      "matched_coverage": 0.9021857563832201,
+      "tail_coverage": 0.8799008648382073,
+      "false_alerts": 0.01011085072133584,
+      "detector_bytes": 2489,
+      "upload_bytes": 9984
     }
   ]
 }

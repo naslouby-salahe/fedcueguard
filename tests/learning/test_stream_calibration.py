@@ -72,3 +72,32 @@ def test_window_weighted_stream() -> None:
     result = evaluate_stream_policy(spec, np.zeros(100), runs, np.array([False, True]))
     assert result.coverage == 50
     assert result.any_hit == 100
+
+
+@pytest.mark.parametrize(
+    ("policy", "param"),
+    [
+        (CalibrationPolicy.EXPONENTIAL_DECAY, 0.97),
+        (CalibrationPolicy.ADAPTIVE_CONFORMAL, 0.05),
+    ],
+)
+def test_finite_sample_stream_policies_control_stationary_false_alerts(
+    policy: CalibrationPolicy, param: float
+) -> None:
+    programs = population()
+    write_tables(programs, settings(programs, unknown_manifests()))
+    rng = np.random.default_rng(77)
+    calibration = rng.normal(0.0, 1.0, size=90)
+    benign_stream = rng.normal(0.0, 1.0, size=120)
+    attack_stream = rng.normal(5.0, 0.5, size=60)
+    stream_peaks = np.concatenate([benign_stream, attack_stream])
+    stream_benign = np.concatenate([np.ones(120, dtype=np.bool_), np.zeros(60, dtype=np.bool_)])
+    spec = StreamPolicySpec(
+        policy=policy,
+        window=ItemCount(100),
+        decay=DecayFactor(param if policy is CalibrationPolicy.EXPONENTIAL_DECAY else 0.97),
+        step=Share(param if policy is CalibrationPolicy.ADAPTIVE_CONFORMAL else 0.05),
+    )
+    outcome = evaluate_stream_policy(spec, calibration, stream_peaks, stream_benign)
+    assert outcome.false_alerts <= 6.0
+    assert outcome.coverage >= 90.0

@@ -7,12 +7,20 @@ from numpy.lib.npyio import NpzFile
 from fedcueguard.config import study_config
 from fedcueguard.datasets.external.ciciomt import build_ciciomt
 from fedcueguard.datasets.external.ciciot import build_ciciot
+from fedcueguard.datasets.external.cohorts.diad import build_diad
+from fedcueguard.datasets.external.cohorts.edge_iiot import build_edge_iiot
+from fedcueguard.datasets.external.cohorts.gotham import build_gotham
+from fedcueguard.datasets.external.cohorts.nbaiot import build_nbaiot
 from fedcueguard.datasets.external.ton_iot import build_ton_iot
 from fedcueguard.paths import (
     cache_digests_path,
     ciciomt_csv_files,
     ciciot_csv_files,
+    diad_csv_files,
+    edge_iiot_csv_files,
     external_cache_path,
+    gotham_csv_files,
+    nbaiot_csv_files,
     source_files,
     ton_iot_csv_files,
 )
@@ -21,6 +29,7 @@ from fedcueguard.runtime.reuse import fingerprint, sources_fingerprint
 from fedcueguard.runtime.storage import file_digest, read_record, write_record
 from fedcueguard.types import (
     ColumnName,
+    DataIntegrityError,
     ExternalCacheKey,
     ExternalCohort,
     ExternalDataset,
@@ -126,18 +135,38 @@ class _Provenance(FrozenRecord):
     archive: FileDigest
 
 
-def _sources(dataset: ExternalDataset) -> FileDigest:
+def _benchmark_inputs(dataset: ExternalDataset) -> tuple[Path, ...]:
     match dataset:
         case ExternalDataset.TON_IOT:
             linux, net = ton_iot_csv_files()
-            inputs = (*linux, *net)
+            return (*linux, *net)
         case ExternalDataset.CIC_IOT_2023:
-            inputs = ciciot_csv_files()
+            return ciciot_csv_files()
         case ExternalDataset.CICIOMT_2024:
-            inputs = (
+            return (
                 *ciciomt_csv_files(ExternalSubdir.TRAIN),
                 *ciciomt_csv_files(ExternalSubdir.TEST),
             )
+        case _:
+            raise DataIntegrityError(f"Unsupported external dataset: {dataset}")
+
+
+def _cohort_inputs(dataset: ExternalDataset) -> tuple[Path, ...]:
+    match dataset:
+        case ExternalDataset.N_BAIOT:
+            return nbaiot_csv_files()
+        case ExternalDataset.GOTHAM_2025:
+            return gotham_csv_files()
+        case ExternalDataset.EDGE_IIOTSET:
+            return tuple(path for group in edge_iiot_csv_files() for path in group)
+        case ExternalDataset.CIC_IOT_DIAD_2024:
+            return diad_csv_files()
+        case _:
+            return _benchmark_inputs(dataset)
+
+
+def _sources(dataset: ExternalDataset) -> FileDigest:
+    inputs = _cohort_inputs(dataset)
     files = source_files(SciencePackage.DATASETS)
     files.update({FileName(f"{idx}:{path.name}"): path for idx, path in enumerate(inputs)})
     return sources_fingerprint(files)
@@ -167,6 +196,14 @@ def load_external_dataset(dataset: ExternalDataset) -> ExternalCohort:
             cohort = build_ciciot()
         case ExternalDataset.CICIOMT_2024:
             cohort = build_ciciomt()
+        case ExternalDataset.N_BAIOT:
+            cohort = build_nbaiot()
+        case ExternalDataset.GOTHAM_2025:
+            cohort = build_gotham()
+        case ExternalDataset.EDGE_IIOTSET:
+            cohort = build_edge_iiot()
+        case ExternalDataset.CIC_IOT_DIAD_2024:
+            cohort = build_diad()
     _save_cache(cache, cohort)
     write_record(
         cache_digests_path(cache),

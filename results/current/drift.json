@@ -43,37 +43,37 @@
     {
       "policy": "exponential_decay",
       "parameter": 0.97,
-      "false_alerts": 5.315817982870402,
-      "coverage": 89.99354870999308,
-      "any_hit": 98.93646657528059
+      "false_alerts": 0.49094161650018414,
+      "coverage": 84.38951100344913,
+      "any_hit": 97.83849746385528
     },
     {
       "policy": "exponential_decay",
       "parameter": 0.95,
-      "false_alerts": 5.787753758930588,
-      "coverage": 89.90972484340794,
-      "any_hit": 98.93646657528059
+      "false_alerts": 0.49094161650018414,
+      "coverage": 84.38951100344913,
+      "any_hit": 97.83849746385528
     },
     {
       "policy": "adaptive_conformal",
       "parameter": 0.02,
-      "false_alerts": 5.4896562585303466,
-      "coverage": 90.18922913954448,
-      "any_hit": 99.0725209970493
+      "false_alerts": 3.8198907040361676,
+      "coverage": 88.63011892636898,
+      "any_hit": 98.81068041175858
     },
     {
       "policy": "adaptive_conformal",
       "parameter": 0.05,
-      "false_alerts": 5.704744930626713,
-      "coverage": 90.11955325432051,
-      "any_hit": 99.0725209970493
+      "false_alerts": 4.301190069050066,
+      "coverage": 89.20364172395244,
+      "any_hit": 98.93646657528059
     },
     {
       "policy": "adaptive_conformal",
       "parameter": 0.1,
-      "false_alerts": 6.717021575306474,
-      "coverage": 89.92909318336316,
-      "any_hit": 98.94673483352729
+      "false_alerts": 5.002406877792839,
+      "coverage": 88.67267708692229,
+      "any_hit": 98.69956930064747
     }
   ]
 }

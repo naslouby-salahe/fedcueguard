@@ -49,7 +49,9 @@ The last command replays summary arithmetic using saved fit rows without raw tel
 
 ## External studies
 
-Place the three collections under `data/shared/` following the [input layout](docs/EXPERIMENTS.md#inputs-and-replay). Run `uv run --locked fedcueguard external` followed by `ton_iot`, `cic_iot_2023` or `ciciomt_2024`. These experiments use simulated sites and trusted benign references. Only TON-IoT includes paired host and traffic data. The CIC experiments assess traffic-only transfer. See [all variants and denominators](docs/EXPERIMENTS.md) before comparing results.
+Place the collections under `data/shared/` following the [input layout](docs/EXPERIMENTS.md#inputs-and-replay). Run `uv run --locked fedcueguard external` followed by `ton_iot`, `cic_iot_2023`, `ciciomt_2024`, `n_baiot`, `gotham_2025`, `edge_iiotset` or `cic_iot_diad_2024`. These experiments use simulated sites and trusted benign references. Only TON-IoT includes paired host and traffic data. The other experiments assess traffic-only transfer.
+
+The adaptive-fern detector raised matched coverage on six open cohorts (mean 70.6% to 82.9% under max-z) and on development strict coverage (86.44% to 87.99% at 1.01% FPR with a 62% smaller upload). **The gains did not hold on the CIC-IoT-DIAD-2024 holdout**, which was evaluated once after freezing the code: the adaptive detector reached 9.4% matched coverage against 15.1% for the three-cycle baseline and 30.6% for the unrestricted forest. See the [per-cohort tables](docs/EXPERIMENTS.md#external-benchmarks). See [all variants and denominators](docs/EXPERIMENTS.md) before comparing results.
 
 ## Command reference
 
@@ -75,8 +77,8 @@ Place the three collections under `data/shared/` following the [input layout](do
 | `perturbations` | Moment and histogram upload noise perturbation sensitivity sweeps | [Experiments](docs/EXPERIMENTS.md) |
 | `drift` | Calibration deduplication and streaming conformal adaptation policy sweeps | [Experiments](docs/EXPERIMENTS.md) |
 | `calibration` | Finite-sample conformal calibration curves across sample budgets | [Experiments](docs/EXPERIMENTS.md) |
-| `external` | Cross-site and multi-cue evaluation on external benchmarks (`ton_iot`, `cic_iot_2023`, `ciciomt_2024`) | [Experiments](docs/EXPERIMENTS.md) |
-| `replicate` | Three compact variants on verified development splits or a cohort with a digest manifest | [Experiments](docs/EXPERIMENTS.md) |
+| `external` | Cross-site and multi-cue evaluation on external benchmarks (`ton_iot`, `cic_iot_2023`, `ciciomt_2024`, `n_baiot`, `gotham_2025`, `edge_iiotset`, `cic_iot_diad_2024`) | [Experiments](docs/EXPERIMENTS.md) |
+| `replicate` | Three compact variants plus the adaptive-fern detector on verified development splits or a cohort with a digest manifest | [Experiments](docs/EXPERIMENTS.md) |
 
 `results` writes `rotation_metrics.csv`, `variant_means.csv`, `contrasts.csv`, `uncertainty_intervals.csv` and `costs.csv` under `results/`. `development_comparisons.csv` there is the earlier saved evidence and is never overwritten.
 

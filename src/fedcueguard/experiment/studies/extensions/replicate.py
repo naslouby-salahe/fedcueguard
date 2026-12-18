@@ -3,20 +3,20 @@ from pathlib import Path
 from statistics import fmean, median
 
 from fedcueguard.config import study_config
-from fedcueguard.core.sender import SenderResult, screen_sender
 from fedcueguard.datasets.cohort import load_cohort
 from fedcueguard.datasets.programs import Programs
-from fedcueguard.datasets.splits import SplitManifest, SplitReport, build_components, split_programs
+from fedcueguard.datasets.splits import SplitManifest, SplitReport
 from fedcueguard.evaluation.compact import LayoutFit
 from fedcueguard.evaluation.metrics import available_mean
 from fedcueguard.evaluation.studies.extensions.replicate import ReplicateReport, ReplicateRow
+from fedcueguard.experiment.adaptive.fit import dev_adaptive_spec, replicated_adaptive_fit
 from fedcueguard.experiment.compact import (
     CrossSiteCompactSpec,
     donor_variant,
     replicated_fit,
     rotation_context,
 )
-from fedcueguard.experiment.screen import SenderReport, screen_senders
+from fedcueguard.experiment.screen import SenderReport, cohort_splits_and_screen, screen_senders
 from fedcueguard.experiment.support import (
     passed_senders,
     rotation_support,
@@ -25,7 +25,6 @@ from fedcueguard.protocol.donor import DonorField, proxy_groups
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
     Accounting,
-    Architecture,
     ByteCount,
     CycleCount,
     ExternalModelName,
@@ -33,11 +32,9 @@ from fedcueguard.types import (
     ItemCount,
     Metric,
     OperatingPoint,
-    PermutationStatus,
     Repetition,
     ReplicateMode,
-    Rotation,
-    RotationLab,
+    Switch,
     UploadPrecision,
     VariantLabel,
 )
@@ -49,27 +46,7 @@ class _ReplicateSpec:
     cycles: CycleCount
     precision: UploadPrecision
     accounting: Accounting
-
-
-def _cohort_splits_and_screen(programs: Programs) -> tuple[SplitReport, SenderReport]:
-    components = build_components(programs)
-    seed = study_config().edge.rotations[0].seed
-    manifests = tuple(
-        split_programs(programs, components, Rotation(seed=seed, recipient=recipient))
-        for recipient in Architecture
-    )
-    results: list[SenderResult] = []
-    for manifest in manifests:
-        for lab in Architecture:
-            if lab is manifest.rotation.recipient:
-                continue
-            rows = programs.rows_of(manifest.roles[lab])
-            sender = RotationLab(rotation=manifest.rotation, lab=lab)
-            results.append(screen_sender(programs.cues[rows], programs.hosts[rows], sender))
-    passed_count = ItemCount(sum(1 for res in results if res.status is PermutationStatus.PASSED))
-    return SplitReport(components=ItemCount(len(components)), manifests=manifests), SenderReport(
-        passed=passed_count, results=tuple(results)
-    )
+    adaptive: Switch
 
 
 def _specs() -> tuple[_ReplicateSpec, ...]:
@@ -80,18 +57,28 @@ def _specs() -> tuple[_ReplicateSpec, ...]:
             rules.compact.cycles,
             UploadPrecision.FLOAT32,
             Accounting.EXPOSURE,
+            Switch(0),
         ),
         _ReplicateSpec(
             VariantLabel(ExternalModelName.COMPACT_TWO_CYCLE_UINT8),
             rules.edge.secondary_cycles,
             UploadPrecision.UINT8,
             Accounting.EXPOSURE,
+            Switch(0),
         ),
         _ReplicateSpec(
             VariantLabel(ExternalModelName.COMPACT_THREE_CYCLE_WINDOW),
             rules.compact.cycles,
             UploadPrecision.FLOAT32,
             Accounting.WINDOW,
+            Switch(0),
+        ),
+        _ReplicateSpec(
+            VariantLabel(ExternalModelName.COMPACT_ADAPTIVE_BOOSTED),
+            rules.compact.cycles,
+            rules.adaptive.upload_precision,
+            Accounting.EXPOSURE,
+            Switch(1),
         ),
     )
 
@@ -106,6 +93,15 @@ def _evaluate_manifest(
         DonorField(context.sites.views, passed, manifest.rotation), variant, context.sites.panels
     )
     rules = study_config().compact
+    if spec.adaptive:
+        return [
+            replicated_adaptive_fit(
+                context,
+                proxies,
+                dev_adaptive_spec(manifest.rotation.seed, Repetition(rules.first_layout + i)),
+            )
+            for i in range(rules.layouts)
+        ]
     profile = CrossSiteCompactSpec(
         manifest.rotation.seed, spec.cycles, spec.precision, spec.accounting
     )
@@ -165,7 +161,7 @@ def evaluate_replication(
 ) -> ReplicateReport:
     if cohort_dir is not None:
         loaded = load_cohort(cohort_dir)
-        cohort_splits, cohort_screen = _cohort_splits_and_screen(loaded)
+        cohort_splits, cohort_screen = cohort_splits_and_screen(loaded)
         rows = _rows_for_split(loaded, cohort_splits, cohort_screen)
         return ReplicateReport(
             mode=ReplicateMode.COHORT,

@@ -20,7 +20,9 @@
           "marginal_false_alerts": 0.084,
           "tail_false_alerts": 0.016,
           "tail_coverage": 0.3169291338582677,
-          "tail_any_hit": 0.35039370078740156
+          "tail_any_hit": 0.35039370078740156,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.3169291338582677
         },
         {
           "dataset": "ciciomt_2024",
@@ -34,7 +36,9 @@
           "marginal_false_alerts": 0.088,
           "tail_false_alerts": 0.016,
           "tail_coverage": 0.315501968503937,
-          "tail_any_hit": 0.3543307086614173
+          "tail_any_hit": 0.3543307086614173,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.315501968503937
         },
         {
           "dataset": "ciciomt_2024",
@@ -48,7 +52,9 @@
           "marginal_false_alerts": 0.1,
           "tail_false_alerts": 0.036,
           "tail_coverage": 0.21254921259842519,
-          "tail_any_hit": 0.26456692913385826
+          "tail_any_hit": 0.26456692913385826,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.2124507874015748
         },
         {
           "dataset": "ciciomt_2024",
@@ -62,7 +68,9 @@
           "marginal_false_alerts": 0.052,
           "tail_false_alerts": 0.052,
           "tail_coverage": 0.45221456692913387,
-          "tail_any_hit": 0.5204724409448819
+          "tail_any_hit": 0.5204724409448819,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.2670767716535433
         },
         {
           "dataset": "ciciomt_2024",
@@ -76,7 +84,41 @@
           "marginal_false_alerts": 0.088,
           "tail_false_alerts": 0.064,
           "tail_coverage": 0.2703248031496063,
-          "tail_any_hit": 0.3188976377952756
+          "tail_any_hit": 0.3188976377952756,
+          "stream_false_alerts": 0.016,
+          "stream_coverage": 0.2596456692913386
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "single_column",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.7974409448818898,
+          "roc_auc": 0.9828575848917324,
+          "marginal_false_alerts": 0.068,
+          "tail_false_alerts": 0.04,
+          "tail_coverage": 0.7961614173228346,
+          "tail_any_hit": 0.8362204724409449,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.7973917322834646
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "single_column",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.7961122047244095,
+          "roc_auc": 0.9817618048720473,
+          "marginal_false_alerts": 0.064,
+          "tail_false_alerts": 0.056,
+          "tail_coverage": 0.7974409448818898,
+          "tail_any_hit": 0.8401574803149606,
+          "stream_false_alerts": 0.027999999999999997,
+          "stream_coverage": 0.7974409448818898
         },
         {
           "dataset": "ciciomt_2024",
@@ -90,7 +132,9 @@
           "marginal_false_alerts": 0.028,
           "tail_false_alerts": 0.028,
           "tail_coverage": 0.8273622047244095,
-          "tail_any_hit": 0.8858267716535433
+          "tail_any_hit": 0.8858267716535433,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.78001968503937
         },
         {
           "dataset": "ciciomt_2024",
@@ -104,7 +148,9 @@
           "marginal_false_alerts": 0.028,
           "tail_false_alerts": 0.028,
           "tail_coverage": 0.8265748031496063,
-          "tail_any_hit": 0.8858267716535433
+          "tail_any_hit": 0.8858267716535433,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.779232283464567
         },
         {
           "dataset": "ciciomt_2024",
@@ -118,7 +164,9 @@
           "marginal_false_alerts": 0.076,
           "tail_false_alerts": 0.044,
           "tail_coverage": 0.7885826771653544,
-          "tail_any_hit": 0.8755905511811024
+          "tail_any_hit": 0.8755905511811024,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.7412893700787402
         },
         {
           "dataset": "ciciomt_2024",
@@ -132,7 +180,9 @@
           "marginal_false_alerts": 0.108,
           "tail_false_alerts": 0.04,
           "tail_coverage": 0.7600885826771654,
-          "tail_any_hit": 0.8929133858267716
+          "tail_any_hit": 0.8929133858267716,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.7294783464566928
         },
         {
           "dataset": "ciciomt_2024",
@@ -146,7 +196,41 @@
           "marginal_false_alerts": 0.076,
           "tail_false_alerts": 0.04,
           "tail_coverage": 0.9402066929133859,
-          "tail_any_hit": 0.9748031496062992
+          "tail_any_hit": 0.9748031496062992,
+          "stream_false_alerts": 0.012,
+          "stream_coverage": 0.9330216535433071
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "benign_deviation",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8473056102362205,
+          "roc_auc": 0.9870532295767717,
+          "marginal_false_alerts": 0.076,
+          "tail_false_alerts": 0.048,
+          "tail_coverage": 0.8471948818897638,
+          "tail_any_hit": 0.8913385826771654,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.804232283464567
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "benign_deviation",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8499507874015748,
+          "roc_auc": 0.9880538570374018,
+          "marginal_false_alerts": 0.076,
+          "tail_false_alerts": 0.052,
+          "tail_coverage": 0.8499507874015748,
+          "tail_any_hit": 0.8929133858267716,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8323818897637796
         },
         {
           "dataset": "ciciomt_2024",
@@ -160,7 +244,9 @@
           "marginal_false_alerts": 0.028,
           "tail_false_alerts": 0.028,
           "tail_coverage": 0.8281496062992126,
-          "tail_any_hit": 0.8858267716535433
+          "tail_any_hit": 0.8858267716535433,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.7808070866141732
         },
         {
           "dataset": "ciciomt_2024",
@@ -174,7 +260,9 @@
           "marginal_false_alerts": 0.028,
           "tail_false_alerts": 0.028,
           "tail_coverage": 0.8271653543307087,
-          "tail_any_hit": 0.8858267716535433
+          "tail_any_hit": 0.8858267716535433,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.7798228346456694
         },
         {
           "dataset": "ciciomt_2024",
@@ -188,7 +276,9 @@
           "marginal_false_alerts": 0.076,
           "tail_false_alerts": 0.044,
           "tail_coverage": 0.7920275590551181,
-          "tail_any_hit": 0.8763779527559055
+          "tail_any_hit": 0.8763779527559055,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.744734251968504
         },
         {
           "dataset": "ciciomt_2024",
@@ -202,7 +292,9 @@
           "marginal_false_alerts": 0.096,
           "tail_false_alerts": 0.04,
           "tail_coverage": 0.7434547244094488,
-          "tail_any_hit": 0.8779527559055118
+          "tail_any_hit": 0.8779527559055118,
+          "stream_false_alerts": 0.027999999999999997,
+          "stream_coverage": 0.8475885826771653
         },
         {
           "dataset": "ciciomt_2024",
@@ -216,7 +308,153 @@
           "marginal_false_alerts": 0.052,
           "tail_false_alerts": 0.04,
           "tail_coverage": 0.8705216535433071,
-          "tail_any_hit": 0.9716535433070866
+          "tail_any_hit": 0.9716535433070866,
+          "stream_false_alerts": 0.0,
+          "stream_coverage": 0.8746555118110235
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "multicue_maxz",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8484744094488189,
+          "roc_auc": 0.9865579047736219,
+          "marginal_false_alerts": 0.076,
+          "tail_false_alerts": 0.048,
+          "tail_coverage": 0.8480807086614173,
+          "tail_any_hit": 0.8913385826771654,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.804724409448819
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "multicue_maxz",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.850738188976378,
+          "roc_auc": 0.9882183624507874,
+          "marginal_false_alerts": 0.076,
+          "tail_false_alerts": 0.052,
+          "tail_coverage": 0.8513779527559056,
+          "tail_any_hit": 0.8976377952755905,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8329724409448819
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "robust_deviation",
+          "model": "compact_three_cycle_float32",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8281471456692914,
+          "roc_auc": 0.9354329662893702,
+          "marginal_false_alerts": 0.028,
+          "tail_false_alerts": 0.028,
+          "tail_coverage": 0.8279035433070866,
+          "tail_any_hit": 0.8858267716535433,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.7805610236220473
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "robust_deviation",
+          "model": "compact_two_cycle_uint8",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8269660433070867,
+          "roc_auc": 0.9347266424704725,
+          "marginal_false_alerts": 0.028,
+          "tail_false_alerts": 0.028,
+          "tail_coverage": 0.8267224409448819,
+          "tail_any_hit": 0.8858267716535433,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.7793799212598426
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "robust_deviation",
+          "model": "compact_three_cycle_window",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.7920275590551181,
+          "roc_auc": 0.9302228900098425,
+          "marginal_false_alerts": 0.076,
+          "tail_false_alerts": 0.044,
+          "tail_coverage": 0.7917814960629921,
+          "tail_any_hit": 0.8763779527559055,
+          "stream_false_alerts": 0.02,
+          "stream_coverage": 0.7444881889763779
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "robust_deviation",
+          "model": "forest_small_pair",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8276820866141733,
+          "roc_auc": 0.986191344734252,
+          "marginal_false_alerts": 0.104,
+          "tail_false_alerts": 0.04,
+          "tail_coverage": 0.7387303149606299,
+          "tail_any_hit": 0.8881889763779528,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8214566929133857
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "robust_deviation",
+          "model": "forest_full_donor",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.9416215551181103,
+          "roc_auc": 0.9925920152559056,
+          "marginal_false_alerts": 0.108,
+          "tail_false_alerts": 0.072,
+          "tail_coverage": 0.9464074803149606,
+          "tail_any_hit": 0.9858267716535433,
+          "stream_false_alerts": 0.012,
+          "stream_coverage": 0.8778543307086615
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "robust_deviation",
+          "model": "compact_adaptive",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.8476008858267717,
+          "roc_auc": 0.9870092827263779,
+          "marginal_false_alerts": 0.076,
+          "tail_false_alerts": 0.048,
+          "tail_coverage": 0.847490157480315,
+          "tail_any_hit": 0.8913385826771654,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8043799212598425
+        },
+        {
+          "dataset": "ciciomt_2024",
+          "cue": "robust_deviation",
+          "model": "compact_adaptive_boosted",
+          "supervision": "traffic",
+          "matched_sites": 1,
+          "tail_sites": 1,
+          "matched_coverage": 0.85,
+          "roc_auc": 0.9881222625492125,
+          "marginal_false_alerts": 0.076,
+          "tail_false_alerts": 0.052,
+          "tail_coverage": 0.8503937007874016,
+          "tail_any_hit": 0.8929133858267716,
+          "stream_false_alerts": 0.024,
+          "stream_coverage": 0.8324311023622047
         }
       ],
       "accepted": [],
@@ -236,7 +474,9 @@
       "marginal_false_alerts": 0.084,
       "tail_false_alerts": 0.016,
       "tail_coverage": 0.3169291338582677,
-      "tail_any_hit": 0.35039370078740156
+      "tail_any_hit": 0.35039370078740156,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.3169291338582677
     },
     {
       "dataset": "ciciomt_2024",
@@ -250,7 +490,9 @@
       "marginal_false_alerts": 0.088,
       "tail_false_alerts": 0.016,
       "tail_coverage": 0.315501968503937,
-      "tail_any_hit": 0.3543307086614173
+      "tail_any_hit": 0.3543307086614173,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.315501968503937
     },
     {
       "dataset": "ciciomt_2024",
@@ -264,7 +506,9 @@
       "marginal_false_alerts": 0.1,
       "tail_false_alerts": 0.036,
       "tail_coverage": 0.21254921259842519,
-      "tail_any_hit": 0.26456692913385826
+      "tail_any_hit": 0.26456692913385826,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.2124507874015748
     },
     {
       "dataset": "ciciomt_2024",
@@ -278,7 +522,9 @@
       "marginal_false_alerts": 0.052,
       "tail_false_alerts": 0.052,
       "tail_coverage": 0.45221456692913387,
-      "tail_any_hit": 0.5204724409448819
+      "tail_any_hit": 0.5204724409448819,
+      "stream_false_alerts": 0.024,
+      "stream_coverage": 0.2670767716535433
     },
     {
       "dataset": "ciciomt_2024",
@@ -292,7 +538,41 @@
       "marginal_false_alerts": 0.088,
       "tail_false_alerts": 0.064,
       "tail_coverage": 0.2703248031496063,
-      "tail_any_hit": 0.3188976377952756
+      "tail_any_hit": 0.3188976377952756,
+      "stream_false_alerts": 0.016,
+      "stream_coverage": 0.2596456692913386
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "single_column",
+      "model": "compact_adaptive",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.7974409448818898,
+      "roc_auc": 0.9828575848917324,
+      "marginal_false_alerts": 0.068,
+      "tail_false_alerts": 0.04,
+      "tail_coverage": 0.7961614173228346,
+      "tail_any_hit": 0.8362204724409449,
+      "stream_false_alerts": 0.024,
+      "stream_coverage": 0.7973917322834646
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "single_column",
+      "model": "compact_adaptive_boosted",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.7961122047244095,
+      "roc_auc": 0.9817618048720473,
+      "marginal_false_alerts": 0.064,
+      "tail_false_alerts": 0.056,
+      "tail_coverage": 0.7974409448818898,
+      "tail_any_hit": 0.8401574803149606,
+      "stream_false_alerts": 0.027999999999999997,
+      "stream_coverage": 0.7974409448818898
     },
     {
       "dataset": "ciciomt_2024",
@@ -306,7 +586,9 @@
       "marginal_false_alerts": 0.028,
       "tail_false_alerts": 0.028,
       "tail_coverage": 0.8273622047244095,
-      "tail_any_hit": 0.8858267716535433
+      "tail_any_hit": 0.8858267716535433,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.78001968503937
     },
     {
       "dataset": "ciciomt_2024",
@@ -320,7 +602,9 @@
       "marginal_false_alerts": 0.028,
       "tail_false_alerts": 0.028,
       "tail_coverage": 0.8265748031496063,
-      "tail_any_hit": 0.8858267716535433
+      "tail_any_hit": 0.8858267716535433,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.779232283464567
     },
     {
       "dataset": "ciciomt_2024",
@@ -334,7 +618,9 @@
       "marginal_false_alerts": 0.076,
       "tail_false_alerts": 0.044,
       "tail_coverage": 0.7885826771653544,
-      "tail_any_hit": 0.8755905511811024
+      "tail_any_hit": 0.8755905511811024,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.7412893700787402
     },
     {
       "dataset": "ciciomt_2024",
@@ -348,7 +634,9 @@
       "marginal_false_alerts": 0.108,
       "tail_false_alerts": 0.04,
       "tail_coverage": 0.7600885826771654,
-      "tail_any_hit": 0.8929133858267716
+      "tail_any_hit": 0.8929133858267716,
+      "stream_false_alerts": 0.024,
+      "stream_coverage": 0.7294783464566928
     },
     {
       "dataset": "ciciomt_2024",
@@ -362,7 +650,41 @@
       "marginal_false_alerts": 0.076,
       "tail_false_alerts": 0.04,
       "tail_coverage": 0.9402066929133859,
-      "tail_any_hit": 0.9748031496062992
+      "tail_any_hit": 0.9748031496062992,
+      "stream_false_alerts": 0.012,
+      "stream_coverage": 0.9330216535433071
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "benign_deviation",
+      "model": "compact_adaptive",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.8473056102362205,
+      "roc_auc": 0.9870532295767717,
+      "marginal_false_alerts": 0.076,
+      "tail_false_alerts": 0.048,
+      "tail_coverage": 0.8471948818897638,
+      "tail_any_hit": 0.8913385826771654,
+      "stream_false_alerts": 0.024,
+      "stream_coverage": 0.804232283464567
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "benign_deviation",
+      "model": "compact_adaptive_boosted",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.8499507874015748,
+      "roc_auc": 0.9880538570374018,
+      "marginal_false_alerts": 0.076,
+      "tail_false_alerts": 0.052,
+      "tail_coverage": 0.8499507874015748,
+      "tail_any_hit": 0.8929133858267716,
+      "stream_false_alerts": 0.024,
+      "stream_coverage": 0.8323818897637796
     },
     {
       "dataset": "ciciomt_2024",
@@ -376,7 +698,9 @@
       "marginal_false_alerts": 0.028,
       "tail_false_alerts": 0.028,
       "tail_coverage": 0.8281496062992126,
-      "tail_any_hit": 0.8858267716535433
+      "tail_any_hit": 0.8858267716535433,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.7808070866141732
     },
     {
       "dataset": "ciciomt_2024",
@@ -390,7 +714,9 @@
       "marginal_false_alerts": 0.028,
       "tail_false_alerts": 0.028,
       "tail_coverage": 0.8271653543307087,
-      "tail_any_hit": 0.8858267716535433
+      "tail_any_hit": 0.8858267716535433,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.7798228346456694
     },
     {
       "dataset": "ciciomt_2024",
@@ -404,7 +730,9 @@
       "marginal_false_alerts": 0.076,
       "tail_false_alerts": 0.044,
       "tail_coverage": 0.7920275590551181,
-      "tail_any_hit": 0.8763779527559055
+      "tail_any_hit": 0.8763779527559055,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.744734251968504
     },
     {
       "dataset": "ciciomt_2024",
@@ -418,7 +746,9 @@
       "marginal_false_alerts": 0.096,
       "tail_false_alerts": 0.04,
       "tail_coverage": 0.7434547244094488,
-      "tail_any_hit": 0.8779527559055118
+      "tail_any_hit": 0.8779527559055118,
+      "stream_false_alerts": 0.027999999999999997,
+      "stream_coverage": 0.8475885826771653
     },
     {
       "dataset": "ciciomt_2024",
@@ -432,7 +762,153 @@
       "marginal_false_alerts": 0.052,
       "tail_false_alerts": 0.04,
       "tail_coverage": 0.8705216535433071,
-      "tail_any_hit": 0.9716535433070866
+      "tail_any_hit": 0.9716535433070866,
+      "stream_false_alerts": 0.0,
+      "stream_coverage": 0.8746555118110235
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "multicue_maxz",
+      "model": "compact_adaptive",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.8484744094488189,
+      "roc_auc": 0.9865579047736219,
+      "marginal_false_alerts": 0.076,
+      "tail_false_alerts": 0.048,
+      "tail_coverage": 0.8480807086614173,
+      "tail_any_hit": 0.8913385826771654,
+      "stream_false_alerts": 0.024,
+      "stream_coverage": 0.804724409448819
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "multicue_maxz",
+      "model": "compact_adaptive_boosted",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.850738188976378,
+      "roc_auc": 0.9882183624507874,
+      "marginal_false_alerts": 0.076,
+      "tail_false_alerts": 0.052,
+      "tail_coverage": 0.8513779527559056,
+      "tail_any_hit": 0.8976377952755905,
+      "stream_false_alerts": 0.024,
+      "stream_coverage": 0.8329724409448819
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "robust_deviation",
+      "model": "compact_three_cycle_float32",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.8281471456692914,
+      "roc_auc": 0.9354329662893702,
+      "marginal_false_alerts": 0.028,
+      "tail_false_alerts": 0.028,
+      "tail_coverage": 0.8279035433070866,
+      "tail_any_hit": 0.8858267716535433,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.7805610236220473
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "robust_deviation",
+      "model": "compact_two_cycle_uint8",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.8269660433070867,
+      "roc_auc": 0.9347266424704725,
+      "marginal_false_alerts": 0.028,
+      "tail_false_alerts": 0.028,
+      "tail_coverage": 0.8267224409448819,
+      "tail_any_hit": 0.8858267716535433,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.7793799212598426
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "robust_deviation",
+      "model": "compact_three_cycle_window",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.7920275590551181,
+      "roc_auc": 0.9302228900098425,
+      "marginal_false_alerts": 0.076,
+      "tail_false_alerts": 0.044,
+      "tail_coverage": 0.7917814960629921,
+      "tail_any_hit": 0.8763779527559055,
+      "stream_false_alerts": 0.02,
+      "stream_coverage": 0.7444881889763779
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "robust_deviation",
+      "model": "forest_small_pair",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.8276820866141733,
+      "roc_auc": 0.986191344734252,
+      "marginal_false_alerts": 0.104,
+      "tail_false_alerts": 0.04,
+      "tail_coverage": 0.7387303149606299,
+      "tail_any_hit": 0.8881889763779528,
+      "stream_false_alerts": 0.024,
+      "stream_coverage": 0.8214566929133857
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "robust_deviation",
+      "model": "forest_full_donor",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.9416215551181103,
+      "roc_auc": 0.9925920152559056,
+      "marginal_false_alerts": 0.108,
+      "tail_false_alerts": 0.072,
+      "tail_coverage": 0.9464074803149606,
+      "tail_any_hit": 0.9858267716535433,
+      "stream_false_alerts": 0.012,
+      "stream_coverage": 0.8778543307086615
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "robust_deviation",
+      "model": "compact_adaptive",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.8476008858267717,
+      "roc_auc": 0.9870092827263779,
+      "marginal_false_alerts": 0.076,
+      "tail_false_alerts": 0.048,
+      "tail_coverage": 0.847490157480315,
+      "tail_any_hit": 0.8913385826771654,
+      "stream_false_alerts": 0.024,
+      "stream_coverage": 0.8043799212598425
+    },
+    {
+      "dataset": "ciciomt_2024",
+      "cue": "robust_deviation",
+      "model": "compact_adaptive_boosted",
+      "supervision": "traffic",
+      "matched_sites": 1,
+      "tail_sites": 1,
+      "matched_coverage": 0.85,
+      "roc_auc": 0.9881222625492125,
+      "marginal_false_alerts": 0.076,
+      "tail_false_alerts": 0.052,
+      "tail_coverage": 0.8503937007874016,
+      "tail_any_hit": 0.8929133858267716,
+      "stream_false_alerts": 0.024,
+      "stream_coverage": 0.8324311023622047
     }
   ]
 }

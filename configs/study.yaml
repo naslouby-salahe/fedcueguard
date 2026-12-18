@@ -70,6 +70,12 @@ cue:
   spread_floor: 1.0e-14
   deviation_floor: 0.05
   z_clip: 10.0
+  robust_floor: 0.1
+  mad_scale: 1.4826
+  lower_quartile: 0.25
+  upper_quartile: 0.75
+  topk_divisor: 4
+  min_topk: 3
 privacy:
   moment_epsilon: 0.0
   upload_epsilon: 0.0
@@ -250,6 +256,38 @@ external:
   attack_cap: 200
   max_window_value: 1.0e12
   reference_cap: 80
+  stream_window: 100
+adaptive:
+  max_tests: 31
+  external_max_tests: 28
+  max_per_column: 2
+  stability_penalty: 0.3
+  dev_stability_penalty: 0.0
+  base_cycles: 2
+  boost_cycles: 1
+  boost_eta: 1.0
+  dev_worst_mix: 0.25
+  external_worst_mix: 0.35
+  external_smoothing: 0.002
+  local_adapt_fraction: 0.5
+  local_adapt_weight: 0.9
+  oof_margin: 0.05
+  quantile_low: 0.2
+  quantile_high: 0.9
+  upload_precision: uint8
+  logit_clip: 10.0
+  boost_floor: 0.2
+  rate_floor: 1.0e-4
+  var_floor: 1.0e-6
+  tie_tolerance: 1.0e-9
+  oof_low_quantile: 0.3
+  oof_high_quantile: 0.7
+  min_positive_samples: 10
+  quantile_points: 5
+  min_base_columns: 15
+  min_adapt_runs: 80
+  min_strict_runs: 59
+  oof_cycles: 2
 expected_manifests:
   41:
     arm: 0d799b77088dfffc384bc5dd1911d7362d95d343752a4c4b2e1b280ead84a7a7

@@ -28,6 +28,8 @@ class ExternalModelRow(FrozenRecord):
     tail_false_alerts: Share | None
     tail_coverage: Share | None
     tail_any_hit: Share | None
+    stream_false_alerts: Share | None
+    stream_coverage: Share | None
 
 
 class ExternalSplit(FrozenRecord):
@@ -48,37 +50,56 @@ class ExternalReport(FrozenRecord):
 
 
 @dataclass(frozen=True, slots=True)
+class ModelOutcome:
+    metrics: FitMetrics
+    stream_false_alerts: Share
+    stream_coverage: Share
+
+
+@dataclass(frozen=True, slots=True)
 class ExternalKey:
     supervision: Supervision
     cue: CueMode
     model: ExternalModelName
 
 
+def _present(values: list[Share | None]) -> ItemCount:
+    return ItemCount(len(values) - values.count(None))
+
+
+def _stream_means(items: list[ModelOutcome]) -> tuple[Share | None, Share | None]:
+    return (
+        available_mean([item.stream_false_alerts for item in items]),
+        available_mean([item.stream_coverage for item in items]),
+    )
+
+
+def _row(dataset: ExternalDataset, key: ExternalKey, items: list[ModelOutcome]) -> ExternalModelRow:
+    rank = [item.metrics[OperatingPoint.RANKING] for item in items]
+    tail = [item.metrics[OperatingPoint.POPULATION_TAIL] for item in items]
+    matched = [r[Metric.MATCHED_COVERAGE] for r in rank]
+    coverage = [r[Metric.COVERAGE] for r in tail]
+    marginal = [item.metrics[OperatingPoint.MARGINAL][Metric.FALSE_ALERTS] for item in items]
+    stream_false, stream_cover = _stream_means(items)
+    return ExternalModelRow(
+        dataset=dataset,
+        cue=key.cue,
+        model=key.model,
+        supervision=key.supervision,
+        matched_sites=_present(matched),
+        tail_sites=_present(coverage),
+        matched_coverage=available_mean(matched),
+        roc_auc=available_mean([r[Metric.ROC_AUC] for r in rank]),
+        marginal_false_alerts=available_mean(marginal),
+        tail_false_alerts=available_mean([r[Metric.FALSE_ALERTS] for r in tail]),
+        tail_coverage=available_mean(coverage),
+        tail_any_hit=available_mean([r[Metric.ANY_HIT] for r in tail]),
+        stream_false_alerts=stream_false,
+        stream_coverage=stream_cover,
+    )
+
+
 def aggregate_rows(
-    dataset: ExternalDataset, store: dict[ExternalKey, list[FitMetrics]]
+    dataset: ExternalDataset, store: dict[ExternalKey, list[ModelOutcome]]
 ) -> tuple[ExternalModelRow, ...]:
-    rows: list[ExternalModelRow] = []
-    for key, items in store.items():
-        rank = [item[OperatingPoint.RANKING] for item in items]
-        tail = [item[OperatingPoint.POPULATION_TAIL] for item in items]
-        matched = [r[Metric.MATCHED_COVERAGE] for r in rank]
-        coverage = [r[Metric.COVERAGE] for r in tail]
-        rows.append(
-            ExternalModelRow(
-                dataset=dataset,
-                cue=key.cue,
-                model=key.model,
-                supervision=key.supervision,
-                matched_sites=ItemCount(len(matched) - matched.count(None)),
-                tail_sites=ItemCount(len(coverage) - coverage.count(None)),
-                matched_coverage=available_mean(matched),
-                roc_auc=available_mean([r[Metric.ROC_AUC] for r in rank]),
-                marginal_false_alerts=available_mean(
-                    [m[OperatingPoint.MARGINAL][Metric.FALSE_ALERTS] for m in items]
-                ),
-                tail_false_alerts=available_mean([r[Metric.FALSE_ALERTS] for r in tail]),
-                tail_coverage=available_mean(coverage),
-                tail_any_hit=available_mean([r[Metric.ANY_HIT] for r in tail]),
-            )
-        )
-    return tuple(rows)
+    return tuple(_row(dataset, key, items) for key, items in store.items())

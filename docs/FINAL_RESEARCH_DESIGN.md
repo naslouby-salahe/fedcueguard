@@ -100,6 +100,10 @@ Training counts one standalone layout, including uploads, actual simulated donor
 
 On CIC-IoT-2023, one recipient reached 8.80% FPR despite a 3.60% mean. On CICIoMT2024, the unrestricted forest reached 87.05% strict coverage at 4.00% FPR, ahead of the three-cycle max-z model at 82.81% and 2.80%. Assess operating points jointly. Strict names the calibration policy, not a guarantee of achieved FPR. No test-based threshold adjustment was applied.
 
+**Adaptive ferns and the holdout cohort.** The release adds an adaptive-fern detector: up to 28 per-column threshold tests grouped into cyclic six-bit fern cells that sum int8 log evidence, with one boosted cycle that reweights episodes by residual. Each training site anchors it to its known-benign reference (the 80 benign episodes that define the cue). Cue-1 episodes outside the reference are positives, the reference is the only set of negatives and cue-0 episodes carry no weight. On the development rotations it reaches 87.99% strict coverage at 1.01% FPR, against 86.44% at 1.25%, with a 9,984 B upload against 26,470 B and a 2,489 B detector. On six open external cohorts its max-z matched coverage averaged 82.9% against 70.6% before the anchoring change (about 82.3% averaged over layout seeds). Edge-IIoTset rose from 59.0 to 97.4, Gotham2025 from 41.9 to 67.8 and CIC-IoT-2023 from 77.9 to 87.1. N-BaIoT max-z fell from 99.9 to 97.1 and TON-IoT guarded-host max-z from 70.5 to 62.6. Its FPR stays above 5% on TON-IoT and CICIoMT2024, and strict coverage on Edge-IIoTset stays near 55% when matched coverage is 97%.
+
+These gains did not hold on CIC-IoT-DIAD-2024, the holdout cohort. It was evaluated once after every code and hyperparameter was frozen. Under max-z the adaptive detector reached 9.4% matched and 3.6% strict coverage, below the three-cycle baseline (15.1% and 3.9%) and well below the unrestricted forest (30.6% and 22.0%). Every model is weak there, with AUC between 0.67 and 0.83, and the cause has not been established. The six-cohort improvement is development evidence, so it supports no general external claim. The per-cohort tables are in [the experiment results](EXPERIMENTS.md#external-benchmarks).
+
 The [current experiment tables](EXPERIMENTS.md) document the reruns, including the training-only feature cuts, independent components, explicit support counts and guarded TON-IoT transfer. The following figures describe the original archived studies. They used different sampling and evaluation procedures. Use the current tables for the promoted CLI.
 
 ### Archived external experiments
@@ -128,9 +132,13 @@ uv run --locked fedcueguard calibration
 uv run --locked fedcueguard external ton_iot
 uv run --locked fedcueguard external cic_iot_2023
 uv run --locked fedcueguard external ciciomt_2024
+uv run --locked fedcueguard external n_baiot
+uv run --locked fedcueguard external gotham_2025
+uv run --locked fedcueguard external edge_iiotset
+uv run --locked fedcueguard external cic_iot_diad_2024
 ```
 
-The confirmation tests check saved fit rows, reported means, violation counts, protocol identity, contrasts and communication accounting in the archive. These checks establish arithmetic consistency. They cannot establish the original execution time, independence or a new confirmation. The current CLI outputs are listed in [Experiments](EXPERIMENTS.md).
+The last command evaluates the holdout cohort. Run it once for a fresh locked evaluation and do not tune against its output. The confirmation tests check saved fit rows, reported means, violation counts, protocol identity, contrasts and communication accounting in the archive. These checks establish arithmetic consistency. They cannot establish the original execution time, independence or a new confirmation. The current CLI outputs are listed in [Experiments](EXPERIMENTS.md).
 
 ### Replication from input data
 
@@ -175,7 +183,7 @@ uv run --locked fedcueguard edge
 bash docs/edge/verify.sh
 ```
 
-The script builds both C99 references with GCC (`-O3 -std=c99 -Wall -Wextra -Werror`) and checks all 12 fixtures under `outputs/edge/`. For one compact fixture use the following commands.
+The script builds both C99 references with GCC (`-O3 -std=c99 -Wall -Wextra -Werror`) and checks all 15 fixtures under `outputs/edge/` (compact three-cycle, compact two-cycle, adaptive three-cycle, and the two forests for each of three seeds). For one compact fixture use the following commands.
 
 ```bash
 gcc -O3 -std=c99 -Wall -Wextra -Wpedantic docs/edge/compact_bench.c -o /tmp/compact_bench -lm
@@ -185,7 +193,7 @@ a=outputs/edge
 
 The forest command takes model, windows and reference paths without a cycle argument. Supply matching trusted fixtures on little-endian hosts. Windows begin with two uint32 counts (windows, columns), followed by row-major float32 features. The reference contains one float64 score per window. Use the producer's cycle count. The threshold is embedded. A release that abstains requires the caller to honor abstention.
 
-The desktop replay in edge/edge.txt matched every Python score and per-window decision on 12 fixtures. For seed 41 MIPS the two-cycle model used 1,545 serialized bytes and 4,116 decoded model bytes, down from 15,244 with expanded float weights. The median was 136.5 ns per window on this host. Timing uses 500 repeated calls per sampled window. Decoded bytes include the model structure, layout and weights. They exclude loader buffers, inputs, allocator overhead, stack and executable. Scoring allocates nothing after loading. Benchmark the same fixtures on the intended physical target before claiming device latency, peak memory or energy.
+The desktop replay in edge/edge.txt matched every Python score and per-window decision on 12 fixtures. For seed 41 MIPS the two-cycle model used 1,545 serialized bytes and 4,116 decoded model bytes, down from 15,244 with expanded float weights. The median was 136.5 ns per window on this host. Timing uses 500 repeated calls per sampled window. The adaptive-fern scorer passed on all three fixtures with zero score error, using 2,381 B to 2,492 B on the wire, 6,737 B of decoded RAM against the 8,192 B edge limit and a median near 130 ns per window. Decoded sizes of the older compact scorers rose by 16 B to 6,162 B and 4,132 B for seed 41 MIPS when the scorer structure gained fields. Decoded bytes include the model structure, layout and weights. They exclude loader buffers, inputs, allocator overhead, stack and executable. Scoring allocates nothing after loading. Benchmark the same fixtures on the intended physical target before claiming device latency, peak memory or energy.
 
 ## Reading the technical record
 

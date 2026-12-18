@@ -25,20 +25,30 @@ class AdaptiveState:
     buffer: tuple[ScoreValue, ...]
 
 
+def binomial_tail_rank(count: ItemCount, rate: Share, excess: Share) -> ItemCount | None:
+    if count < 1:
+        return None
+    if rate <= 0:
+        return ItemCount(1)
+    if rate >= 1:
+        return None
+    ranks = np.arange(count + 1)
+    choices = np.zeros(count + 1)
+    choices[1:] = np.cumsum(np.log((count - ranks[1:] + 1) / ranks[1:]), dtype=np.float64)
+    terms = ranks * math.log1p(-rate) + (count - ranks) * math.log(rate)
+    mass = np.exp(choices + terms)
+    tail = np.cumsum(mass[::-1], dtype=np.float64)[::-1]
+    allowed = np.flatnonzero(tail <= excess).size
+    return ItemCount(count + 1 - allowed) if allowed else None
+
+
 @step
 def calibration_rank(count: ItemCount, point: OperatingPoint) -> ItemCount | None:
     rules = study_config().calibration
     if point is OperatingPoint.MARGINAL:
         rank = count + 1 - math.floor(rules.alert_rate * (count + 1))
         return ItemCount(rank) if rank <= count else None
-    ranks = np.arange(count + 1)
-    choices = np.zeros(count + 1)
-    choices[1:] = np.cumsum(np.log((count - ranks[1:] + 1) / ranks[1:]), dtype=np.float64)
-    terms = ranks * math.log1p(-rules.alert_rate) + (count - ranks) * math.log(rules.alert_rate)
-    mass = np.exp(choices + terms)
-    tail = np.cumsum(mass[::-1], dtype=np.float64)[::-1]
-    allowed = np.flatnonzero(tail <= rules.excess_probability).size
-    return ItemCount(count + 1 - allowed) if allowed else None
+    return binomial_tail_rank(count, rules.alert_rate, rules.excess_probability)
 
 
 @step

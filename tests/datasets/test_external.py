@@ -1,5 +1,3 @@
-import csv
-from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -16,14 +14,7 @@ from fedcueguard.types import (
     TonLinuxHeader,
     TonNetworkHeader,
 )
-
-
-def _write_csv(path: Path, header: Sequence[str], rows: Sequence[Sequence[object]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(header)
-        writer.writerows(rows)
+from tests.support.files import write_csv
 
 
 def _row_from_fields(size: int, fields: dict[int, object]) -> list[object]:
@@ -102,8 +93,8 @@ def test_load_ton_iot_builds_sites_and_caches(
             )
             for j in range(16)
         )
-    _write_csv(linux, linux_hdr, linux_rows)
-    _write_csv(net, net_hdr, net_rows)
+    write_csv(linux, linux_hdr, linux_rows)
+    write_csv(net, net_hdr, net_rows)
 
     monkeypatch.setattr(ton_mod, "ton_iot_csv_files", lambda: ((linux,), (net,)))
     monkeypatch.setattr(loader_mod, "ton_iot_csv_files", lambda: ((linux,), (net,)))
@@ -138,7 +129,7 @@ def test_load_ciciot_and_ciciomt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
                     1.0 if (label != "BENIGN" and col == "syn_flag_number") else 0.1 for col in cols
                 ]
                 rows.append([*vals, label])
-        _write_csv(file, [*cols, "label"], rows)
+        write_csv(file, [*cols, "label"], rows)
         merged_files.append(file)
 
     ciciomt_cols = ["Duration" if col == "Time_To_Live" else col for col in cols]
@@ -146,10 +137,10 @@ def test_load_ciciot_and_ciciomt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     train_atk = tmp_path / "iomt" / "train" / "MQTT-DDoS_train.pcap.csv"
     test_ben = tmp_path / "iomt" / "test" / "Benign_test.pcap.csv"
     test_atk = tmp_path / "iomt" / "test" / "MQTT-DDoS_test.pcap.csv"
-    _write_csv(train_ben, ciciomt_cols, [[0.1] * len(cols) for _ in range(8 * 16)])
-    _write_csv(train_atk, ciciomt_cols, [[1.0] * len(cols) for _ in range(6 * 16)])
-    _write_csv(test_ben, ciciomt_cols, [[0.1] * len(cols) for _ in range(16)])
-    _write_csv(test_atk, ciciomt_cols, [[1.0] * len(cols) for _ in range(16)])
+    write_csv(train_ben, ciciomt_cols, [[0.1] * len(cols) for _ in range(8 * 16)])
+    write_csv(train_atk, ciciomt_cols, [[1.0] * len(cols) for _ in range(6 * 16)])
+    write_csv(test_ben, ciciomt_cols, [[0.1] * len(cols) for _ in range(16)])
+    write_csv(test_atk, ciciomt_cols, [[1.0] * len(cols) for _ in range(16)])
 
     def _iomt_files(split: ExternalSubdir) -> tuple[Path, ...]:
         return (train_ben, train_atk) if split is ExternalSubdir.TRAIN else (test_ben, test_atk)

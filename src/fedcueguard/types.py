@@ -1,5 +1,5 @@
 import math
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum, IntEnum, StrEnum
 from pathlib import Path
@@ -134,6 +134,10 @@ class Measurement(NonNegativeFloat):
     pass
 
 
+class SignedMeasurement(FiniteFloat):
+    pass
+
+
 class IntervalSeconds(PositiveFloat):
     pass
 
@@ -192,6 +196,30 @@ class SupportMinimum(PositiveInt):
 
 
 class ColumnIndex(NonNegativeInt):
+    pass
+
+
+class ThresholdValue(FiniteFloat):
+    pass
+
+
+class StabilityPenalty(NonNegativeFloat):
+    pass
+
+
+class UtilityMargin(NonNegativeFloat):
+    pass
+
+
+class TopkDivisor(PositiveInt):
+    pass
+
+
+class MinTopk(PositiveInt):
+    pass
+
+
+class QuantileCount(PositiveInt):
     pass
 
 
@@ -408,6 +436,8 @@ class ExternalModelName(StrEnum):
     COMPACT_THREE_CYCLE_FLOAT32 = "compact_three_cycle_float32"
     COMPACT_TWO_CYCLE_UINT8 = "compact_two_cycle_uint8"
     COMPACT_THREE_CYCLE_WINDOW = "compact_three_cycle_window"
+    COMPACT_ADAPTIVE = "compact_adaptive"
+    COMPACT_ADAPTIVE_BOOSTED = "compact_adaptive_boosted"
     FOREST_SMALL_PAIR = "forest_small_pair"
     FOREST_FULL_DONOR = "forest_full_donor"
 
@@ -423,6 +453,7 @@ class ProfileKind(StrEnum):
 class EdgeModel(StrEnum):
     COMPACT_3C = "compact_3c"
     COMPACT_2C = "compact_2c"
+    ADAPTIVE_3C = "adaptive_3c"
     FOREST_10 = "forest_10"
     FOREST_16 = "forest_16"
 
@@ -451,12 +482,20 @@ class ExternalDataset(StrEnum):
     TON_IOT = "ton_iot"
     CIC_IOT_2023 = "cic_iot_2023"
     CICIOMT_2024 = "ciciomt_2024"
+    N_BAIOT = "n_baiot"
+    GOTHAM_2025 = "gotham_2025"
+    EDGE_IIOTSET = "edge_iiotset"
+    CIC_IOT_DIAD_2024 = "cic_iot_diad_2024"
 
 
 class ExternalDirectory(StrEnum):
     TON_IOT = "TON-IoT"
     CIC_IOT_2023 = "CIC_IOT_Dataset2023"
     CICIOMT_2024 = "CICIoMT2024"
+    N_BAIOT = "N-BaIoT"
+    GOTHAM_2025 = "Gotham2025"
+    EDGE_IIOTSET = "Edge-IIoTset"
+    CIC_IOT_DIAD_2024 = "CIC_IoT_DIAD_2024"
 
 
 class ExternalSubdir(StrEnum):
@@ -470,13 +509,115 @@ class ExternalSubdir(StrEnum):
     CICIOMT_CSV = "CSV"
     TRAIN = "train"
     TEST = "test"
+    GOTHAM_EXTRACTED = "extracted"
+    GOTHAM_PROCESSED = "processed"
+    EDGE_INNER = "Edge-IIoTset dataset"
+    EDGE_NORMAL = "Normal traffic"
+    EDGE_ATTACK = "Attack traffic"
+    NBAIOT_MIRAI = "mirai_attacks"
+    NBAIOT_GAFGYT = "gafgyt_attacks"
+    NBAIOT_BENIGN_FILE = "benign_traffic.csv"
+    DIAD_FLOW = "Anomaly Detection - Flow Based features"
 
 
 class ExternalGlob(StrEnum):
     TON_LINUX = "Linux_process_*.csv"
     TON_NETWORK = "Network_dataset_*.csv"
     CICIOT_MERGED = "Merged*.csv"
+    GOTHAM_CSV = "iotsim-*.csv"
     CSV = "*.csv"
+
+
+class NbaiotAttack(StrEnum):
+    SYN = "syn"
+    UDP = "udp"
+    UDPPLAIN = "udpplain"
+    ACK = "ack"
+    TCP = "tcp"
+    SCAN = "scan"
+
+
+class GothamLabel(StrEnum):
+    BENIGN = "Benign"
+    UNKNOWN = "Unknown"
+    SCAN = "Scan"
+    UDP_FLOOD = "UDP Flooding"
+    ICMP_FLOOD = "ICMP Flooding"
+    TCP_FLOOD = "TCP Flooding"
+    MIRAI = "Mirai"
+
+
+class GothamFeature(StrEnum):
+    FRAME_LEN = "frame.len"
+    IP_FLAGS = "ip.flags"
+    IP_TTL = "ip.ttl"
+    IP_PROTO = "ip.proto"
+    IP_TOS = "ip.tos"
+    TCP_SRC = "tcp.srcport"
+    TCP_DST = "tcp.dstport"
+    TCP_FLAGS = "tcp.flags"
+    TCP_WINDOW = "tcp.window_size_value"
+    TCP_SCALE = "tcp.window_size_scalefactor"
+    TCP_PDU = "tcp.pdu.size"
+    UDP_SRC = "udp.srcport"
+    UDP_DST = "udp.dstport"
+
+
+class EdgeAttack(StrEnum):
+    NORMAL = "Normal"
+    DDOS_UDP = "DDoS_UDP"
+    DDOS_ICMP = "DDoS_ICMP"
+    DDOS_TCP = "DDoS_TCP"
+    DDOS_HTTP = "DDoS_HTTP"
+    PORT_SCANNING = "Port_Scanning"
+    VULNERABILITY_SCANNER = "Vulnerability_scanner"
+    OS_FINGERPRINTING = "OS_Fingerprinting"
+    MITM = "MITM"
+
+
+class DiadAttack(StrEnum):
+    BENIGN = "BenignTraffic"
+    MIRAI = "Mirai-greeth_flood"
+    SYN = "DoS-SYN_Flood"
+    UDP = "DoS-UDP_Flood"
+    DOS_TCP = "DoS-TCP_Flood"
+    DOS_HTTP = "DoS-HTTP_Flood"
+    DDOS_HTTP = "DDoS-HTTP_Flood"
+    ACK_FRAGMENTATION = "DDoS-ACK_Fragmentation"
+    ICMP_FLOOD = "DDoS-ICMP_Flood"
+    ICMP_FRAGMENTATION = "DDoS-ICMP_Fragmentation"
+    ARP_SPOOFING = "MITM-ArpSpoofing"
+    VULNERABILITY_SCAN = "VulnerabilityScan"
+
+
+class DiadTextColumn(StrEnum):
+    FLOW_ID = "Flow ID"
+    SRC_IP = "Src IP"
+    DST_IP = "Dst IP"
+    TIMESTAMP = "Timestamp"
+    LABEL = "Label"
+
+
+class EdgeTextColumn(StrEnum):
+    FRAME_TIME = "frame.time"
+    SRC_HOST = "ip.src_host"
+    DST_HOST = "ip.dst_host"
+    FILE_DATA = "http.file_data"
+    URI_QUERY = "http.request.uri.query"
+    METHOD = "http.request.method"
+    REFERER = "http.referer"
+    FULL_URI = "http.request.full_uri"
+    VERSION = "http.request.version"
+    TCP_OPTIONS = "tcp.options"
+    TCP_PAYLOAD = "tcp.payload"
+    TCP_CHECKSUM = "tcp.checksum"
+    QUERY_NAME = "dns.qry.name"
+    MQTT_MSG = "mqtt.msg"
+    MQTT_PROTONAME = "mqtt.protoname"
+    MQTT_TOPIC = "mqtt.topic"
+    MQTT_DECODED = "mqtt.msg_decoded_as"
+    ATTACK_LABEL = "Attack_label"
+    ATTACK_TYPE = "Attack_type"
 
 
 class TrafficBucket(StrEnum):
@@ -654,6 +795,7 @@ class PackFormat(StrEnum):
     WINDOW_SHAPE = "<II"
     FLOAT64_LE = "<f8"
     FLOAT32_LE = "<f4"
+    ADAPTIVE_HEADER = "<HHHd"
 
 
 class PrivacyConstant(float, Enum):
@@ -664,6 +806,7 @@ class CueMode(StrEnum):
     SINGLE_COLUMN = "single_column"
     BENIGN_DEVIATION = "benign_deviation"
     MULTICUE_MAXZ = "multicue_maxz"
+    ROBUST_DEVIATION = "robust_deviation"
 
 
 class MeanBytes(NonNegativeFloat):
@@ -1171,6 +1314,7 @@ type LogFields = Mapping[
 ]
 type ResourceReading = dict[LogField, Percent | Gibibytes]
 
+type PositionRule = Callable[[Sequence[ColumnName]], list[ColumnIndex]]
 type RuleTargets = Mapping[ComparisonRule, tuple[TargetValue, ...]]
 type FitMetrics = Mapping[OperatingPoint, Mapping[Metric, Share | None]]
 type FitMemo = dict[tuple[Architecture, tuple[TargetValue, ...]], FitMetrics]

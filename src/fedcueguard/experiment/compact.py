@@ -234,7 +234,7 @@ def _verified(detector: Detector, held: HeldOut | Panels, scores: FloatVector) -
     _verified_cycles(detector, held, scores, cycles)
 
 
-def _support_bytes(panels: Sequence[Panels]) -> ByteCount:
+def support_bytes(panels: Sequence[Panels]) -> ByteCount:
     width = len(panels[0].windows.T)
     packed = -(-width // Unit.BITS_PER_BYTE)
     uplink = len(panels) * 2 * packed
@@ -259,7 +259,7 @@ def fit_proxies(
         detector_bytes=ByteCount(len(encode_detector(detector))),
         upload_bytes=upload,
         donor_bytes=ByteCount(sum(proxy.payload for proxy in proxies)),
-        mask_bytes=_support_bytes(context.sites.panels),
+        mask_bytes=support_bytes(context.sites.panels),
     )
     return Fitted(fit, detector, scores)
 
@@ -474,7 +474,8 @@ def _cross_detector(
         else evidence_weights(pooled)
     )
     encoded = encode_detector(Detector(layout, quantize(weights), None))
-    return decode_detector_cycles(encoded, spec.cycles), ByteCount(
+    width = ItemCount(len(train_panels[0].windows.T))
+    return decode_detector_cycles(encoded, spec.cycles, width), ByteCount(
         sum(len(message) for message in uploads)
     )
 
@@ -497,7 +498,7 @@ def replicated_fit(
         detector_bytes=ByteCount(len(encode_detector(detector))),
         upload_bytes=upload,
         donor_bytes=ByteCount(sum(p.payload for p in proxies)),
-        mask_bytes=_support_bytes(context.sites.panels),
+        mask_bytes=support_bytes(context.sites.panels),
     )
 
 

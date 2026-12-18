@@ -1,6 +1,6 @@
-# Experiment results · 17 December 2026
+# Experiment results · 18 December 2026
 
-The development study supports a smaller detector with similar coverage. External performance depends strongly on the input representation. The evidence for generalization to rare families remains limited.
+The development study supports a smaller detector with similar coverage. External performance depends strongly on the input representation. The adaptive-fern detector improved six open external cohorts but did not transfer to the one holdout cohort evaluated afterwards. The evidence for generalization to rare families remains limited.
 
 [Research methods](FINAL_RESEARCH_DESIGN.md) · [Current reports](../results/current/) · [All baseline variants](../results/variant_means.csv) · [Individual rotation metrics](../results/rotation_metrics.csv) · [Replay instructions](#inputs-and-replay)
 
@@ -15,8 +15,9 @@ All coverage and false-alert values below are percentages. Each execution gets e
 | compact_three_cycle_float32 | 15 | 75 | 90.31 | 86.44 | 1.25 | 2267 | 26470 | 26828 |
 | compact_two_cycle_uint8 | 15 | 75 | 90.25 | 86.00 | 1.25 | 1368 | 5900 | 6257 |
 | compact_three_cycle_window | 15 | 75 | 89.35 | 84.25 | 1.33 | 2254 | 26470 | 26828 |
+| compact_adaptive_boosted | 15 | 75 | 90.22 | 87.99 | 1.01 | 2489 | 9984 | 10342 |
 
-The smaller model saves 76.7% of modeled training bytes and 39.7% of detector bytes. The unrounded strict difference is 0.43 percentage points. Exposure weighting improves strict coverage by 2.19 points over window accounting on the reference layout grid. A paired advantage in these runs does not imply equivalence, population superiority or independent confirmation.
+The adaptive-fern detector (two base cycles plus one boosted cycle in a single model) raises strict coverage by 1.55 points over the three-cycle float32 baseline at a lower mean FPR of 1.01%, while sending 62.3% fewer upload bytes (9,984 B against 26,470 B) and a detector 222 B larger (2,489 B against 2,267 B). Matched coverage is unchanged within 0.1 points (90.22 against 90.31). The adaptive row is a development result on the same rotations used to choose its configuration. It is not an independent confirmation. The smaller model saves 76.7% of modeled training bytes and 39.7% of detector bytes. The unrounded strict difference is 0.43 percentage points. Exposure weighting improves strict coverage by 2.19 points over window accounting on the reference layout grid. A paired advantage in these runs does not imply equivalence, population superiority or independent confirmation.
 
 ## Profile experiments
 
@@ -123,18 +124,18 @@ Available means across 15 ranking and 5 strict rows among 20 candidates give 90.
 
 ## Streaming calibration
 
-**Mixed.** The stream follows the development test order. This is a simulation with immediate, complete verification of benign executions after prediction. It does not measure deployable adaptation to chronological drift. Each execution receives one threshold before its scores enter the update. Static and sliding policies use a quantile fallback if the tail threshold is unavailable. Several adaptive settings exceed the 5% empirical target. The JSON policy rows already use percentage units. Other JSON metrics use fractions.
+**Improved, with two limits.** The stream follows the development test order. This is a simulation with immediate, complete verification of benign executions after prediction. It does not measure deployable adaptation to chronological drift. Each execution receives one threshold before its scores enter the update. Static and sliding policies use a quantile fallback if the tail threshold is unavailable. Exponential decay and adaptive conformal thresholds now use the Kish effective sample size and an exact binomial tail rank instead of the raw window length. Exponential decay fell from 5.32% and 5.79% FPR to 0.49%, at the cost of 5.6 coverage points (84.39% against 89.99% and 89.91%). Adaptive conformal fell from 5.49%, 5.70% and 6.72% to 3.82%, 4.30% and 5.00% and kept 88.63% to 89.20% coverage. The 0.10 setting sits exactly at the 5% target and the empirical value remains descriptive. Exponential decay with these two decay rates now yields identical outcomes. The JSON policy rows already use percentage units. Other JSON metrics use fractions.
 
 | Policy | Parameter | FPR | Coverage | Any-hit |
 | --- | --- | --- | --- | --- |
 | static | 0.0 | 1.24 | 86.03 | 98.37 |
 | sliding_window | 60.0 | 1.56 | 86.09 | 98.42 |
 | sliding_window | 100.0 | 1.78 | 87.28 | 98.54 |
-| exponential_decay | 0.97 | 5.32 | 89.99 | 98.94 |
-| exponential_decay | 0.95 | 5.79 | 89.91 | 98.94 |
-| adaptive_conformal | 0.02 | 5.49 | 90.19 | 99.07 |
-| adaptive_conformal | 0.05 | 5.70 | 90.12 | 99.07 |
-| adaptive_conformal | 0.1 | 6.72 | 89.93 | 98.95 |
+| exponential_decay | 0.97 | 0.49 | 84.39 | 97.84 |
+| exponential_decay | 0.95 | 0.49 | 84.39 | 97.84 |
+| adaptive_conformal | 0.02 | 3.82 | 88.63 | 98.81 |
+| adaptive_conformal | 0.05 | 4.30 | 89.20 | 98.94 |
+| adaptive_conformal | 0.1 | 5.00 | 88.67 | 98.70 |
 
 | Calibration | Mean runs | Strict fits | Strict | Strict FPR | Marginal FPR |
 | --- | --- | --- | --- | --- | --- |
@@ -164,6 +165,37 @@ Available means across 15 ranking and 5 strict rows among 20 candidates give 90.
 
 On CIC-IoT-2023, one recipient reached 8.80% FPR despite a 3.60% mean. On CICIoMT2024, the unrestricted forest reached 87.05% strict coverage at 4.00% FPR, ahead of the three-cycle max-z model at 82.81% and 2.80%. Assess operating points jointly. Strict identifies the calibration policy. Its empirical FPR can exceed the target. No test-based threshold adjustment was applied.
 
+**Adaptive ferns across seven cohorts.** The adaptive-fern detector discovers up to 28 per-column threshold tests, groups them into cyclic six-bit fern cells and sums int8 log evidence. The boosted variant reweights episodes by residual in a second cycle. Each training site already holds a known-benign reference, the first 80 benign episodes that also define the cue. The model now treats cue-1 episodes outside the reference as positives and the reference episodes as the only negatives, so benign episodes that the cue wrongly flags no longer train the model as negatives. Upload size and edge format are unchanged. The development path keeps the cue-derived masses and its replication result is byte-identical.
+
+The table compares the same boosted detector with the traffic supervision before and after this change. The earlier numbers come from the pre-change reruns recorded in the project tracker. A development-set tuning round selected the configuration on the six open cohorts. The seventh cohort, CIC-IoT-DIAD-2024, was evaluated once after every code and hyperparameter was frozen.
+
+| Cohort | Cue | Before M | After M | Three-cycle baseline M | Forest M | After AUC |
+| --- | --- | --- | --- | --- | --- | --- |
+| CIC-IoT-2023 | multicue_maxz | 77.9 | 87.1 | 58.9 | 71.0 | 0.949 |
+| CIC-IoT-2023 | benign_deviation | 86.7 | 87.0 | 68.7 | 87.9 | 0.951 |
+| CICIoMT2024 | multicue_maxz | 85.1 | 85.1 | 82.8 | 91.6 | 0.988 |
+| Edge-IIoTset | multicue_maxz | 59.0 | 97.4 | 61.9 | 77.7 | 0.991 |
+| Edge-IIoTset | benign_deviation | 17.3 | 97.5 | 4.3 | 8.1 | 0.991 |
+| Edge-IIoTset | robust_deviation | 15.2 | 96.4 | 8.6 | 29.5 | 0.989 |
+| Gotham2025 | multicue_maxz | 41.9 | 67.8 | 27.5 | 57.1 | 0.857 |
+| Gotham2025 | benign_deviation | 40.0 | 65.4 | 21.3 | 58.2 | 0.866 |
+| Gotham2025 | robust_deviation | 65.0 | 69.5 | 42.8 | 56.4 | 0.844 |
+| N-BaIoT | multicue_maxz | 99.9 | 97.1 | 65.2 | 94.4 | 0.999 |
+| N-BaIoT | benign_deviation | 93.9 | 96.9 | 49.2 | 90.1 | 0.999 |
+| N-BaIoT | robust_deviation | 84.0 | 94.1 | 48.3 | 48.4 | 0.966 |
+| TON-IoT traffic | multicue_maxz | 59.8 | 63.1 | 62.8 | 45.4 | 0.979 |
+| TON-IoT traffic | benign_deviation | 37.8 | 59.4 | 48.4 | 25.9 | 0.978 |
+| TON-IoT traffic | robust_deviation | 27.7 | 59.5 | 30.1 | 28.1 | 0.975 |
+| TON-IoT guarded host | benign_deviation | 34.2 | 58.7 | 30.4 | 29.2 | 0.980 |
+| TON-IoT guarded host | robust_deviation | 46.7 | 62.1 | 30.4 | 28.7 | 0.977 |
+| TON-IoT guarded host | multicue_maxz | 70.5 | 62.6 | 30.4 | 20.6 | 0.978 |
+
+The mean matched coverage over the six open cohorts under max-z went from 70.6 to 82.9. Layout seeds move any single cohort by about 3 points and the shipped seed sits at the upper end on Gotham2025 and Edge-IIoTset, so the expected mean over layouts is nearer 82.3. Two cells regressed: N-BaIoT max-z (99.9 to 97.1) and TON-IoT guarded-host max-z (70.5 to 62.6). Anchoring alone, with the reference forced benign and the other cue-0 episodes kept as negatives, gives 74.7, so part of the gain comes from using the reference. The baseline compact models and the forests do not use the reference in this way. With true episode labels the same model reaches 98 on Edge-IIoTset, 71 on Gotham2025 and 87 on CIC-IoT-2023, so pseudo-label noise was the main limit. A fully supervised gradient-boosting model on the same windows reaches 100, 97 and 91 on those three.
+
+**Operating points still miss the target.** The adaptive detector exceeds the 5% benign-alert target on TON-IoT (8.86% to 10.55% mean FPR in the traffic rows and 7.54% to 9.50% in the guarded-host rows) and equals 5.20% on CICIoMT2024. On Edge-IIoTset the strict tail coverage stays between 53.6% and 58.7% while matched coverage is 96% to 98%, because a single benign outlier in the calibration maxima sets the population-tail threshold. Matched coverage uses labels retrospectively, so the strict column is the deployable one.
+
+**Holdout cohort: the gains did not hold.** CIC-IoT-DIAD-2024 was evaluated once with every code and hyperparameter frozen. The loader uses only the flow CSVs, takes labels from file names, skips five header-less one-row TCP-flood stubs and cuts each file into four chronological sites, giving 126 benign calibration, 126 benign test and 1,637 attack test episodes per site. The adaptive detector did worse than the baseline under max-z (9.4 against 15.1 matched, 3.6 against 3.9 strict) and under benign deviation (13.6 against 17.7). The unrestricted forest was best (30.6 matched and 22.0 strict under max-z, AUC 0.832). Every model is weak on this cohort, with AUC between 0.67 and 0.83. The six-cohort improvement therefore cannot be called general. The cause is not established, and the result was left as measured without any change to code or configuration.
+
 **CIC-IoT-2023 gives mixed results.** Sorted merged files are divided into four disjoint file groups. Each synthetic episode combines 16 rows from a label-derived category. The file grouping cannot prove independent capture sessions. The configured max-z compact model trails the forest and the full-vector benign-deviation control. The previous 68.69% matched result used all columns for max-z. It is superseded for this configuration.
 
 **CICIoMT2024 gives encouraging compact results.** The native training split supplies three simulated sites and a separate benign calibration subset. The native test split stays separate. The loader uses duration in the column slot occupied by TTL in the development schema. The two fields measure different quantities. A single test split and artificial sites limit generalization.
@@ -185,23 +217,36 @@ The numeric columns are unweighted means across eligible recipients, with counts
 | 2 | 125 | 125 | 1200 |
 | 3 | 125 | 125 | 1200 |
 
-| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| traffic | single_column | compact_three_cycle_float32 | 4 | 4 | 18.25 | 16.81 | 0.60 | 42.23 | 0.5683 |
-| traffic | single_column | compact_two_cycle_uint8 | 4 | 4 | 18.26 | 16.47 | 0.80 | 39.98 | 0.6058 |
-| traffic | single_column | compact_three_cycle_window | 4 | 4 | 18.93 | 17.39 | 2.20 | 45.65 | 0.4947 |
-| traffic | single_column | forest_small_pair | 4 | 4 | 31.11 | 28.10 | 2.80 | 46.06 | 0.4345 |
-| traffic | single_column | forest_full_donor | 4 | 4 | 19.42 | 18.45 | 2.40 | 37.56 | 0.6011 |
-| traffic | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 68.66 | 62.96 | 3.40 | 92.29 | 0.8574 |
-| traffic | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 67.98 | 59.45 | 3.20 | 87.50 | 0.8597 |
-| traffic | benign_deviation | compact_three_cycle_window | 4 | 4 | 66.61 | 60.94 | 3.20 | 92.27 | 0.9307 |
-| traffic | benign_deviation | forest_small_pair | 4 | 4 | 86.51 | 86.19 | 2.80 | 99.29 | 0.9658 |
-| traffic | benign_deviation | forest_full_donor | 4 | 4 | 87.87 | 87.37 | 3.20 | 99.79 | 0.9821 |
-| traffic | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 58.90 | 51.29 | 3.60 | 79.27 | 0.7954 |
-| traffic | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 58.41 | 51.59 | 3.40 | 79.27 | 0.7990 |
-| traffic | multicue_maxz | compact_three_cycle_window | 4 | 4 | 55.25 | 46.11 | 3.20 | 72.85 | 0.8903 |
-| traffic | multicue_maxz | forest_small_pair | 4 | 4 | 70.05 | 67.47 | 2.00 | 77.17 | 0.8898 |
-| traffic | multicue_maxz | forest_full_donor | 4 | 4 | 71.00 | 70.41 | 3.00 | 83.38 | 0.8932 |
+| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC | Stream cov | Stream FPR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| traffic | single_column | compact_three_cycle_float32 | 4 | 4 | 18.25 | 16.81 | 0.60 | 42.23 | 0.5683 | 16.50 | 1.40 |
+| traffic | single_column | compact_two_cycle_uint8 | 4 | 4 | 18.26 | 16.47 | 0.80 | 39.98 | 0.6058 | 16.39 | 1.40 |
+| traffic | single_column | compact_three_cycle_window | 4 | 4 | 18.93 | 17.39 | 2.20 | 45.65 | 0.4947 | 16.96 | 2.00 |
+| traffic | single_column | forest_small_pair | 4 | 4 | 31.11 | 28.10 | 2.80 | 46.06 | 0.4345 | 28.14 | 2.60 |
+| traffic | single_column | forest_full_donor | 4 | 4 | 19.42 | 18.45 | 2.40 | 37.56 | 0.6011 | 17.90 | 1.20 |
+| traffic | single_column | compact_adaptive | 4 | 4 | 86.52 | 83.86 | 2.80 | 99.10 | 0.9576 | 81.16 | 2.00 |
+| traffic | single_column | compact_adaptive_boosted | 4 | 4 | 86.65 | 85.52 | 2.60 | 99.21 | 0.9573 | 83.52 | 2.20 |
+| traffic | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 68.66 | 62.96 | 3.40 | 92.29 | 0.8574 | 53.37 | 2.00 |
+| traffic | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 67.98 | 59.45 | 3.20 | 87.50 | 0.8597 | 49.77 | 2.00 |
+| traffic | benign_deviation | compact_three_cycle_window | 4 | 4 | 66.61 | 60.94 | 3.20 | 92.27 | 0.9307 | 47.92 | 1.80 |
+| traffic | benign_deviation | forest_small_pair | 4 | 4 | 86.51 | 86.19 | 2.80 | 99.29 | 0.9658 | 85.91 | 2.00 |
+| traffic | benign_deviation | forest_full_donor | 4 | 4 | 87.87 | 87.37 | 3.20 | 99.79 | 0.9821 | 87.00 | 1.60 |
+| traffic | benign_deviation | compact_adaptive | 4 | 4 | 86.85 | 85.35 | 1.80 | 98.96 | 0.9522 | 84.76 | 1.40 |
+| traffic | benign_deviation | compact_adaptive_boosted | 4 | 4 | 86.98 | 85.57 | 2.00 | 99.10 | 0.9515 | 85.06 | 1.20 |
+| traffic | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 58.90 | 51.29 | 3.60 | 79.27 | 0.7954 | 41.52 | 1.80 |
+| traffic | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 58.41 | 51.59 | 3.40 | 79.27 | 0.7990 | 41.60 | 1.80 |
+| traffic | multicue_maxz | compact_three_cycle_window | 4 | 4 | 55.25 | 46.11 | 3.20 | 72.85 | 0.8903 | 42.28 | 1.80 |
+| traffic | multicue_maxz | forest_small_pair | 4 | 4 | 70.05 | 67.47 | 2.00 | 77.17 | 0.8898 | 67.37 | 1.20 |
+| traffic | multicue_maxz | forest_full_donor | 4 | 4 | 71.00 | 70.41 | 3.00 | 83.38 | 0.8932 | 70.59 | 3.00 |
+| traffic | multicue_maxz | compact_adaptive | 4 | 4 | 87.00 | 85.69 | 2.60 | 99.06 | 0.9497 | 84.35 | 1.40 |
+| traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 87.09 | 85.91 | 2.60 | 99.17 | 0.9487 | 84.72 | 1.40 |
+| traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 68.47 | 59.71 | 2.60 | 87.06 | 0.8481 | 48.18 | 2.00 |
+| traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 68.43 | 60.42 | 3.00 | 87.02 | 0.8515 | 47.60 | 2.00 |
+| traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 66.62 | 59.65 | 3.20 | 87.65 | 0.9254 | 49.40 | 1.80 |
+| traffic | robust_deviation | forest_small_pair | 4 | 4 | 86.22 | 85.80 | 3.00 | 98.54 | 0.9656 | 85.68 | 1.80 |
+| traffic | robust_deviation | forest_full_donor | 4 | 4 | 86.63 | 86.31 | 3.60 | 99.23 | 0.9796 | 86.09 | 3.00 |
+| traffic | robust_deviation | compact_adaptive | 4 | 4 | 86.87 | 85.47 | 2.00 | 98.96 | 0.9539 | 84.84 | 1.40 |
+| traffic | robust_deviation | compact_adaptive_boosted | 4 | 4 | 86.96 | 85.75 | 2.20 | 99.17 | 0.9527 | 85.25 | 1.40 |
 
 ### [ciciomt_2024](../results/current/ciciomt_2024.json)
 
@@ -209,23 +254,36 @@ The numeric columns are unweighted means across eligible recipients, with counts
 | --- | --- | --- | --- |
 | 0 | 250 | 250 | 1270 |
 
-| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| traffic | single_column | compact_three_cycle_float32 | 1 | 1 | 31.72 | 31.69 | 1.60 | 35.04 | 0.5582 |
-| traffic | single_column | compact_two_cycle_uint8 | 1 | 1 | 31.57 | 31.55 | 1.60 | 35.43 | 0.5604 |
-| traffic | single_column | compact_three_cycle_window | 1 | 1 | 21.27 | 21.25 | 3.60 | 26.46 | 0.5528 |
-| traffic | single_column | forest_small_pair | 1 | 1 | 44.26 | 45.22 | 5.20 | 52.05 | 0.5680 |
-| traffic | single_column | forest_full_donor | 1 | 1 | 26.64 | 27.03 | 6.40 | 31.89 | 0.5132 |
-| traffic | benign_deviation | compact_three_cycle_float32 | 1 | 1 | 82.76 | 82.74 | 2.80 | 88.58 | 0.9352 |
-| traffic | benign_deviation | compact_two_cycle_uint8 | 1 | 1 | 82.68 | 82.66 | 2.80 | 88.58 | 0.9354 |
-| traffic | benign_deviation | compact_three_cycle_window | 1 | 1 | 78.88 | 78.86 | 4.40 | 87.56 | 0.9302 |
-| traffic | benign_deviation | forest_small_pair | 1 | 1 | 77.80 | 76.01 | 4.00 | 89.29 | 0.9846 |
-| traffic | benign_deviation | forest_full_donor | 1 | 1 | 94.13 | 94.02 | 4.00 | 97.48 | 0.9933 |
-| traffic | multicue_maxz | compact_three_cycle_float32 | 1 | 1 | 82.84 | 82.81 | 2.80 | 88.58 | 0.9357 |
-| traffic | multicue_maxz | compact_two_cycle_uint8 | 1 | 1 | 82.74 | 82.72 | 2.80 | 88.58 | 0.9357 |
-| traffic | multicue_maxz | compact_three_cycle_window | 1 | 1 | 79.23 | 79.20 | 4.40 | 87.64 | 0.9303 |
-| traffic | multicue_maxz | forest_small_pair | 1 | 1 | 80.69 | 74.35 | 4.00 | 87.80 | 0.9846 |
-| traffic | multicue_maxz | forest_full_donor | 1 | 1 | 91.55 | 87.05 | 4.00 | 97.17 | 0.9939 |
+| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC | Stream cov | Stream FPR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| traffic | single_column | compact_three_cycle_float32 | 1 | 1 | 31.72 | 31.69 | 1.60 | 35.04 | 0.5582 | 31.69 | 2.00 |
+| traffic | single_column | compact_two_cycle_uint8 | 1 | 1 | 31.57 | 31.55 | 1.60 | 35.43 | 0.5604 | 31.55 | 2.00 |
+| traffic | single_column | compact_three_cycle_window | 1 | 1 | 21.27 | 21.25 | 3.60 | 26.46 | 0.5528 | 21.25 | 2.00 |
+| traffic | single_column | forest_small_pair | 1 | 1 | 44.26 | 45.22 | 5.20 | 52.05 | 0.5680 | 26.71 | 2.40 |
+| traffic | single_column | forest_full_donor | 1 | 1 | 26.64 | 27.03 | 6.40 | 31.89 | 0.5132 | 25.96 | 1.60 |
+| traffic | single_column | compact_adaptive | 1 | 1 | 79.74 | 79.62 | 4.00 | 83.62 | 0.9829 | 79.74 | 2.40 |
+| traffic | single_column | compact_adaptive_boosted | 1 | 1 | 79.61 | 79.74 | 5.60 | 84.02 | 0.9818 | 79.74 | 2.80 |
+| traffic | benign_deviation | compact_three_cycle_float32 | 1 | 1 | 82.76 | 82.74 | 2.80 | 88.58 | 0.9352 | 78.00 | 2.00 |
+| traffic | benign_deviation | compact_two_cycle_uint8 | 1 | 1 | 82.68 | 82.66 | 2.80 | 88.58 | 0.9354 | 77.92 | 2.00 |
+| traffic | benign_deviation | compact_three_cycle_window | 1 | 1 | 78.88 | 78.86 | 4.40 | 87.56 | 0.9302 | 74.13 | 2.00 |
+| traffic | benign_deviation | forest_small_pair | 1 | 1 | 77.80 | 76.01 | 4.00 | 89.29 | 0.9846 | 72.95 | 2.40 |
+| traffic | benign_deviation | forest_full_donor | 1 | 1 | 94.13 | 94.02 | 4.00 | 97.48 | 0.9933 | 93.30 | 1.20 |
+| traffic | benign_deviation | compact_adaptive | 1 | 1 | 84.73 | 84.72 | 4.80 | 89.13 | 0.9871 | 80.42 | 2.40 |
+| traffic | benign_deviation | compact_adaptive_boosted | 1 | 1 | 85.00 | 85.00 | 5.20 | 89.29 | 0.9881 | 83.24 | 2.40 |
+| traffic | multicue_maxz | compact_three_cycle_float32 | 1 | 1 | 82.84 | 82.81 | 2.80 | 88.58 | 0.9357 | 78.08 | 2.00 |
+| traffic | multicue_maxz | compact_two_cycle_uint8 | 1 | 1 | 82.74 | 82.72 | 2.80 | 88.58 | 0.9357 | 77.98 | 2.00 |
+| traffic | multicue_maxz | compact_three_cycle_window | 1 | 1 | 79.23 | 79.20 | 4.40 | 87.64 | 0.9303 | 74.47 | 2.00 |
+| traffic | multicue_maxz | forest_small_pair | 1 | 1 | 80.69 | 74.35 | 4.00 | 87.80 | 0.9846 | 84.76 | 2.80 |
+| traffic | multicue_maxz | forest_full_donor | 1 | 1 | 91.55 | 87.05 | 4.00 | 97.17 | 0.9939 | 87.47 | 0.00 |
+| traffic | multicue_maxz | compact_adaptive | 1 | 1 | 84.85 | 84.81 | 4.80 | 89.13 | 0.9866 | 80.47 | 2.40 |
+| traffic | multicue_maxz | compact_adaptive_boosted | 1 | 1 | 85.07 | 85.14 | 5.20 | 89.76 | 0.9882 | 83.30 | 2.40 |
+| traffic | robust_deviation | compact_three_cycle_float32 | 1 | 1 | 82.81 | 82.79 | 2.80 | 88.58 | 0.9354 | 78.06 | 2.00 |
+| traffic | robust_deviation | compact_two_cycle_uint8 | 1 | 1 | 82.70 | 82.67 | 2.80 | 88.58 | 0.9347 | 77.94 | 2.00 |
+| traffic | robust_deviation | compact_three_cycle_window | 1 | 1 | 79.20 | 79.18 | 4.40 | 87.64 | 0.9302 | 74.45 | 2.00 |
+| traffic | robust_deviation | forest_small_pair | 1 | 1 | 82.77 | 73.87 | 4.00 | 88.82 | 0.9862 | 82.15 | 2.40 |
+| traffic | robust_deviation | forest_full_donor | 1 | 1 | 94.16 | 94.64 | 7.20 | 98.58 | 0.9926 | 87.79 | 1.20 |
+| traffic | robust_deviation | compact_adaptive | 1 | 1 | 84.76 | 84.75 | 4.80 | 89.13 | 0.9870 | 80.44 | 2.40 |
+| traffic | robust_deviation | compact_adaptive_boosted | 1 | 1 | 85.00 | 85.04 | 5.20 | 89.29 | 0.9881 | 83.24 | 2.40 |
 
 ### [ton_iot](../results/current/ton_iot.json)
 
@@ -236,47 +294,233 @@ The numeric columns are unweighted means across eligible recipients, with counts
 | 2 | 329 | 329 | 1202 |
 | 3 | 308 | 308 | 1184 |
 
-Accepted host transfers and donor bytes are listed in single-column, benign-deviation and max-z order. Each split has three sources per cue.
+Accepted host transfers and donor bytes are listed in single-column, benign-deviation, max-z and robust-deviation order. Each split has three sources per cue.
 
 | Recipient | Accepted sources | Donor B |
 | --- | --- | --- |
-| 0 | 3, 3, 3 | 909, 639, 729 |
-| 1 | 3, 3, 3 | 909, 621, 801 |
-| 2 | 2, 3, 3 | 855, 729, 729 |
-| 3 | 2, 3, 3 | 873, 639, 747 |
+| 0 | 3, 3, 3, 3 | 909, 639, 729, 693 |
+| 1 | 3, 3, 3, 3 | 909, 621, 801, 675 |
+| 2 | 2, 3, 3, 3 | 855, 729, 729, 639 |
+| 3 | 2, 3, 3, 3 | 873, 639, 747, 603 |
 
-| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| traffic | single_column | compact_three_cycle_float32 | 4 | 4 | 45.03 | 45.92 | 2.97 | 67.02 | 0.8658 |
-| traffic | single_column | compact_two_cycle_uint8 | 4 | 4 | 45.33 | 46.56 | 2.89 | 68.59 | 0.8662 |
-| traffic | single_column | compact_three_cycle_window | 4 | 4 | 44.27 | 44.90 | 2.90 | 62.88 | 0.8583 |
-| traffic | single_column | forest_small_pair | 4 | 4 | 44.47 | 45.14 | 2.90 | 64.06 | 0.6869 |
-| traffic | single_column | forest_full_donor | 4 | 4 | 45.05 | 45.74 | 7.65 | 64.54 | 0.7215 |
-| guarded_host | single_column | compact_three_cycle_float32 | 4 | 4 | 52.51 | 85.50 | 10.86 | 98.04 | 0.9693 |
-| guarded_host | single_column | compact_two_cycle_uint8 | 4 | 4 | 54.35 | 84.23 | 11.02 | 97.76 | 0.9723 |
-| guarded_host | single_column | compact_three_cycle_window | 4 | 4 | 52.68 | 83.13 | 10.22 | 97.56 | 0.9785 |
-| guarded_host | single_column | forest_small_pair | 4 | 4 | 48.49 | 51.18 | 7.60 | 77.94 | 0.9655 |
-| guarded_host | single_column | forest_full_donor | 4 | 4 | 45.27 | 67.69 | 10.87 | 90.56 | 0.9711 |
-| traffic | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 48.39 | 83.10 | 10.47 | 97.60 | 0.9725 |
-| traffic | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 58.14 | 83.18 | 10.47 | 97.58 | 0.9767 |
-| traffic | benign_deviation | compact_three_cycle_window | 4 | 4 | 30.41 | 75.65 | 9.75 | 95.62 | 0.9642 |
-| traffic | benign_deviation | forest_small_pair | 4 | 4 | 26.98 | 56.52 | 9.68 | 80.59 | 0.9528 |
-| traffic | benign_deviation | forest_full_donor | 4 | 4 | 25.89 | 89.01 | 11.03 | 98.39 | 0.9627 |
-| guarded_host | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 30.44 | 82.64 | 10.47 | 97.56 | 0.9661 |
-| guarded_host | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 30.42 | 82.62 | 10.39 | 97.54 | 0.9654 |
-| guarded_host | benign_deviation | compact_three_cycle_window | 4 | 4 | 19.75 | 24.53 | 9.67 | 54.49 | 0.9519 |
-| guarded_host | benign_deviation | forest_small_pair | 4 | 4 | 19.89 | 27.15 | 9.43 | 54.47 | 0.9471 |
-| guarded_host | benign_deviation | forest_full_donor | 4 | 4 | 29.22 | 69.66 | 10.56 | 81.23 | 0.9626 |
-| traffic | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 62.79 | 80.93 | 9.49 | 96.83 | 0.9696 |
-| traffic | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 63.11 | 80.61 | 9.56 | 96.85 | 0.9697 |
-| traffic | multicue_maxz | compact_three_cycle_window | 4 | 4 | 57.38 | 62.68 | 5.19 | 90.81 | 0.9601 |
-| traffic | multicue_maxz | forest_small_pair | 4 | 4 | 54.09 | 48.94 | 4.35 | 74.56 | 0.9187 |
-| traffic | multicue_maxz | forest_full_donor | 4 | 4 | 45.45 | 47.62 | 11.06 | 69.13 | 0.9377 |
-| guarded_host | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 30.44 | 82.72 | 10.39 | 97.56 | 0.9661 |
-| guarded_host | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 30.42 | 82.66 | 10.39 | 97.54 | 0.9654 |
-| guarded_host | multicue_maxz | compact_three_cycle_window | 4 | 4 | 19.75 | 27.65 | 9.51 | 55.84 | 0.9582 |
-| guarded_host | multicue_maxz | forest_small_pair | 4 | 4 | 18.76 | 30.15 | 9.66 | 57.47 | 0.9476 |
-| guarded_host | multicue_maxz | forest_full_donor | 4 | 4 | 20.56 | 69.10 | 10.88 | 81.59 | 0.9636 |
+| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC | Stream cov | Stream FPR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| traffic | single_column | compact_three_cycle_float32 | 4 | 4 | 45.03 | 45.92 | 2.97 | 67.02 | 0.8658 | 31.62 | 1.12 |
+| traffic | single_column | compact_two_cycle_uint8 | 4 | 4 | 45.33 | 46.56 | 2.89 | 68.59 | 0.8662 | 32.26 | 1.04 |
+| traffic | single_column | compact_three_cycle_window | 4 | 4 | 44.27 | 44.90 | 2.90 | 62.88 | 0.8583 | 30.76 | 1.12 |
+| traffic | single_column | forest_small_pair | 4 | 4 | 44.47 | 45.14 | 2.90 | 64.06 | 0.6869 | 30.97 | 1.13 |
+| traffic | single_column | forest_full_donor | 4 | 4 | 45.05 | 45.74 | 7.65 | 64.54 | 0.7215 | 45.35 | 2.31 |
+| traffic | single_column | compact_adaptive | 4 | 4 | 64.10 | 83.33 | 10.62 | 98.38 | 0.9737 | 54.08 | 2.24 |
+| traffic | single_column | compact_adaptive_boosted | 4 | 4 | 66.50 | 78.65 | 10.55 | 96.67 | 0.9733 | 51.15 | 2.16 |
+| guarded_host | single_column | compact_three_cycle_float32 | 4 | 4 | 52.51 | 85.50 | 10.86 | 98.04 | 0.9693 | 51.82 | 2.32 |
+| guarded_host | single_column | compact_two_cycle_uint8 | 4 | 4 | 54.35 | 84.23 | 11.02 | 97.76 | 0.9723 | 51.44 | 2.08 |
+| guarded_host | single_column | compact_three_cycle_window | 4 | 4 | 52.68 | 83.13 | 10.22 | 97.56 | 0.9785 | 42.39 | 2.00 |
+| guarded_host | single_column | forest_small_pair | 4 | 4 | 48.49 | 51.18 | 7.60 | 77.94 | 0.9655 | 31.74 | 1.51 |
+| guarded_host | single_column | forest_full_donor | 4 | 4 | 45.27 | 67.69 | 10.87 | 90.56 | 0.9711 | 29.96 | 2.64 |
+| guarded_host | single_column | compact_adaptive | 4 | 4 | 64.90 | 71.50 | 8.01 | 91.95 | 0.9752 | 56.76 | 2.15 |
+| guarded_host | single_column | compact_adaptive_boosted | 4 | 4 | 67.61 | 72.79 | 7.54 | 92.05 | 0.9750 | 51.96 | 2.40 |
+| traffic | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 48.39 | 83.10 | 10.47 | 97.60 | 0.9725 | 55.43 | 2.16 |
+| traffic | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 58.14 | 83.18 | 10.47 | 97.58 | 0.9767 | 57.38 | 2.16 |
+| traffic | benign_deviation | compact_three_cycle_window | 4 | 4 | 30.41 | 75.65 | 9.75 | 95.62 | 0.9642 | 38.18 | 1.92 |
+| traffic | benign_deviation | forest_small_pair | 4 | 4 | 26.98 | 56.52 | 9.68 | 80.59 | 0.9528 | 26.24 | 1.44 |
+| traffic | benign_deviation | forest_full_donor | 4 | 4 | 25.89 | 89.01 | 11.03 | 98.39 | 0.9627 | 52.72 | 2.86 |
+| traffic | benign_deviation | compact_adaptive | 4 | 4 | 57.35 | 80.97 | 9.67 | 97.48 | 0.9769 | 51.91 | 1.84 |
+| traffic | benign_deviation | compact_adaptive_boosted | 4 | 4 | 59.42 | 80.97 | 9.75 | 97.48 | 0.9777 | 52.18 | 1.92 |
+| guarded_host | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 30.44 | 82.64 | 10.47 | 97.56 | 0.9661 | 35.50 | 1.76 |
+| guarded_host | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 30.42 | 82.62 | 10.39 | 97.54 | 0.9654 | 43.58 | 1.76 |
+| guarded_host | benign_deviation | compact_three_cycle_window | 4 | 4 | 19.75 | 24.53 | 9.67 | 54.49 | 0.9519 | 18.33 | 1.60 |
+| guarded_host | benign_deviation | forest_small_pair | 4 | 4 | 19.89 | 27.15 | 9.43 | 54.47 | 0.9471 | 21.06 | 1.67 |
+| guarded_host | benign_deviation | forest_full_donor | 4 | 4 | 29.22 | 69.66 | 10.56 | 81.23 | 0.9626 | 36.20 | 2.94 |
+| guarded_host | benign_deviation | compact_adaptive | 4 | 4 | 58.81 | 71.67 | 9.91 | 91.35 | 0.9782 | 58.43 | 2.32 |
+| guarded_host | benign_deviation | compact_adaptive_boosted | 4 | 4 | 58.67 | 71.07 | 9.66 | 91.35 | 0.9799 | 57.76 | 2.08 |
+| traffic | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 62.79 | 80.93 | 9.49 | 96.83 | 0.9696 | 65.11 | 2.64 |
+| traffic | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 63.11 | 80.61 | 9.56 | 96.85 | 0.9697 | 65.52 | 2.56 |
+| traffic | multicue_maxz | compact_three_cycle_window | 4 | 4 | 57.38 | 62.68 | 5.19 | 90.81 | 0.9601 | 47.22 | 2.57 |
+| traffic | multicue_maxz | forest_small_pair | 4 | 4 | 54.09 | 48.94 | 4.35 | 74.56 | 0.9187 | 34.39 | 1.83 |
+| traffic | multicue_maxz | forest_full_donor | 4 | 4 | 45.45 | 47.62 | 11.06 | 69.13 | 0.9377 | 46.15 | 3.20 |
+| traffic | multicue_maxz | compact_adaptive | 4 | 4 | 64.79 | 81.17 | 9.43 | 97.43 | 0.9789 | 57.22 | 1.91 |
+| traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 63.09 | 75.55 | 8.86 | 95.38 | 0.9792 | 57.94 | 2.00 |
+| guarded_host | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 30.44 | 82.72 | 10.39 | 97.56 | 0.9661 | 43.33 | 1.92 |
+| guarded_host | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 30.42 | 82.66 | 10.39 | 97.54 | 0.9654 | 43.59 | 1.84 |
+| guarded_host | multicue_maxz | compact_three_cycle_window | 4 | 4 | 19.75 | 27.65 | 9.51 | 55.84 | 0.9582 | 21.45 | 1.60 |
+| guarded_host | multicue_maxz | forest_small_pair | 4 | 4 | 18.76 | 30.15 | 9.66 | 57.47 | 0.9476 | 20.85 | 1.43 |
+| guarded_host | multicue_maxz | forest_full_donor | 4 | 4 | 20.56 | 69.10 | 10.88 | 81.59 | 0.9636 | 33.95 | 3.02 |
+| guarded_host | multicue_maxz | compact_adaptive | 4 | 4 | 61.42 | 67.04 | 9.28 | 86.41 | 0.9782 | 61.79 | 2.00 |
+| guarded_host | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 62.60 | 67.79 | 9.50 | 88.68 | 0.9780 | 62.34 | 2.00 |
+| traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 30.10 | 47.62 | 9.13 | 73.28 | 0.9629 | 37.76 | 1.44 |
+| traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 30.22 | 51.98 | 9.13 | 77.73 | 0.9628 | 31.03 | 1.52 |
+| traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 30.13 | 37.50 | 9.28 | 63.64 | 0.9612 | 26.28 | 1.52 |
+| traffic | robust_deviation | forest_small_pair | 4 | 4 | 27.92 | 33.41 | 9.35 | 60.30 | 0.9577 | 14.90 | 1.11 |
+| traffic | robust_deviation | forest_full_donor | 4 | 4 | 28.08 | 37.48 | 8.63 | 64.57 | 0.9600 | 25.57 | 2.32 |
+| traffic | robust_deviation | compact_adaptive | 4 | 4 | 57.31 | 80.00 | 9.43 | 97.38 | 0.9745 | 51.22 | 1.59 |
+| traffic | robust_deviation | compact_adaptive_boosted | 4 | 4 | 59.54 | 81.00 | 9.84 | 97.48 | 0.9751 | 51.88 | 1.92 |
+| guarded_host | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 30.44 | 82.58 | 10.47 | 97.54 | 0.9661 | 35.51 | 1.84 |
+| guarded_host | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 30.42 | 82.67 | 10.39 | 97.54 | 0.9655 | 43.59 | 1.84 |
+| guarded_host | robust_deviation | compact_three_cycle_window | 4 | 4 | 19.75 | 24.56 | 9.51 | 54.61 | 0.9524 | 18.34 | 1.60 |
+| guarded_host | robust_deviation | forest_small_pair | 4 | 4 | 19.89 | 29.28 | 9.58 | 57.09 | 0.9475 | 21.00 | 1.67 |
+| guarded_host | robust_deviation | forest_full_donor | 4 | 4 | 28.75 | 69.14 | 10.16 | 81.10 | 0.9581 | 35.80 | 3.02 |
+| guarded_host | robust_deviation | compact_adaptive | 4 | 4 | 60.28 | 59.83 | 8.94 | 73.99 | 0.9771 | 55.72 | 1.43 |
+| guarded_host | robust_deviation | compact_adaptive_boosted | 4 | 4 | 62.14 | 70.75 | 9.18 | 89.79 | 0.9774 | 58.66 | 1.84 |
+
+### [n_baiot](../results/current/n_baiot.json)
+
+| Recipient | Calibration | Benign test | Positive test |
+| --- | --- | --- | --- |
+| 0 | 126 | 126 | 938 |
+| 1 | 125 | 125 | 1000 |
+| 2 | 125 | 125 | 900 |
+| 3 | 125 | 125 | 1000 |
+
+| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC | Stream cov | Stream FPR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| traffic | single_column | compact_three_cycle_float32 | 4 | 4 | 31.37 | 10.48 | 0.40 | 10.81 | 0.9173 | 21.80 | 2.00 |
+| traffic | single_column | compact_two_cycle_uint8 | 4 | 4 | 31.43 | 11.05 | 0.60 | 11.41 | 0.9114 | 21.80 | 2.40 |
+| traffic | single_column | compact_three_cycle_window | 4 | 4 | 13.76 | 10.21 | 1.40 | 10.54 | 0.8909 | 11.19 | 2.00 |
+| traffic | single_column | forest_small_pair | 4 | 4 | 87.92 | 81.15 | 9.20 | 83.92 | 0.9784 | 85.75 | 4.40 |
+| traffic | single_column | forest_full_donor | 4 | 4 | 78.26 | 78.24 | 9.60 | 81.38 | 0.9567 | 77.58 | 3.60 |
+| traffic | single_column | compact_adaptive | 4 | 4 | 96.52 | 87.30 | 9.20 | 88.79 | 0.9973 | 90.13 | 1.60 |
+| traffic | single_column | compact_adaptive_boosted | 4 | 4 | 95.89 | 87.31 | 9.40 | 88.79 | 0.9967 | 89.59 | 1.80 |
+| traffic | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 49.19 | 0.84 | 0.20 | 0.97 | 0.9502 | 34.98 | 1.40 |
+| traffic | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 45.23 | 1.05 | 0.20 | 1.10 | 0.9464 | 34.34 | 1.40 |
+| traffic | benign_deviation | compact_three_cycle_window | 4 | 4 | 49.12 | 5.20 | 0.20 | 5.63 | 0.9202 | 36.01 | 1.20 |
+| traffic | benign_deviation | forest_small_pair | 4 | 4 | 99.49 | 90.22 | 10.00 | 90.77 | 0.9979 | 93.86 | 2.60 |
+| traffic | benign_deviation | forest_full_donor | 4 | 4 | 90.08 | 89.83 | 10.60 | 90.61 | 0.9647 | 89.82 | 3.40 |
+| traffic | benign_deviation | compact_adaptive | 4 | 4 | 96.92 | 90.10 | 2.00 | 90.67 | 0.9988 | 90.13 | 1.20 |
+| traffic | benign_deviation | compact_adaptive_boosted | 4 | 4 | 96.92 | 90.10 | 2.00 | 90.67 | 0.9987 | 90.13 | 1.20 |
+| traffic | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 65.20 | 0.31 | 0.00 | 2.08 | 0.9894 | 50.13 | 1.20 |
+| traffic | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 61.95 | 0.29 | 0.00 | 2.03 | 0.9890 | 50.05 | 1.20 |
+| traffic | multicue_maxz | compact_three_cycle_window | 4 | 4 | 55.41 | 0.04 | 0.00 | 0.53 | 0.9893 | 35.80 | 1.20 |
+| traffic | multicue_maxz | forest_small_pair | 4 | 4 | 99.90 | 86.27 | 0.20 | 87.58 | 0.9998 | 99.24 | 1.20 |
+| traffic | multicue_maxz | forest_full_donor | 4 | 4 | 94.40 | 94.32 | 10.20 | 94.50 | 0.9992 | 94.40 | 2.20 |
+| traffic | multicue_maxz | compact_adaptive | 4 | 4 | 97.07 | 90.22 | 1.40 | 90.72 | 0.9993 | 95.83 | 0.80 |
+| traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 97.10 | 90.21 | 1.20 | 90.72 | 0.9992 | 95.96 | 0.80 |
+| traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 48.32 | 0.80 | 0.00 | 1.03 | 0.9435 | 31.82 | 0.80 |
+| traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 48.28 | 0.80 | 0.00 | 1.03 | 0.9431 | 31.81 | 0.80 |
+| traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 40.08 | 0.79 | 0.00 | 0.97 | 0.8879 | 24.92 | 1.79 |
+| traffic | robust_deviation | forest_small_pair | 4 | 4 | 63.38 | 57.19 | 9.80 | 60.41 | 0.9175 | 53.09 | 2.00 |
+| traffic | robust_deviation | forest_full_donor | 4 | 4 | 48.37 | 17.46 | 1.20 | 21.18 | 0.9164 | 44.37 | 0.80 |
+| traffic | robust_deviation | compact_adaptive | 4 | 4 | 94.12 | 90.13 | 2.20 | 90.72 | 0.9966 | 93.98 | 1.60 |
+| traffic | robust_deviation | compact_adaptive_boosted | 4 | 4 | 94.10 | 90.22 | 1.60 | 90.72 | 0.9661 | 93.98 | 1.20 |
+
+### [gotham_2025](../results/current/gotham_2025.json)
+
+| Recipient | Calibration | Benign test | Positive test |
+| --- | --- | --- | --- |
+| 0 | 128 | 128 | 1600 |
+| 1 | 132 | 132 | 2400 |
+| 2 | 126 | 126 | 2400 |
+| 3 | 135 | 135 | 1600 |
+
+| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC | Stream cov | Stream FPR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| traffic | single_column | compact_three_cycle_float32 | 4 | 4 | 2.13 | 0.00 | 0.00 | 0.00 | 0.3346 | 0.00 | 0.00 |
+| traffic | single_column | compact_two_cycle_uint8 | 4 | 4 | 2.13 | 0.00 | 0.00 | 0.00 | 0.3761 | 0.00 | 0.00 |
+| traffic | single_column | compact_three_cycle_window | 4 | 4 | 8.34 | 6.21 | 0.00 | 7.74 | 0.3382 | 6.21 | 0.00 |
+| traffic | single_column | forest_small_pair | 4 | 4 | 29.75 | 16.18 | 0.20 | 22.84 | 0.4066 | 16.18 | 0.40 |
+| traffic | single_column | forest_full_donor | 4 | 4 | 27.91 | 23.48 | 0.00 | 27.17 | 0.4249 | 24.32 | 0.38 |
+| traffic | single_column | compact_adaptive | 4 | 4 | 26.85 | 26.85 | 0.79 | 30.67 | 0.6506 | 26.85 | 0.20 |
+| traffic | single_column | compact_adaptive_boosted | 4 | 4 | 26.16 | 26.16 | 0.79 | 30.67 | 0.6477 | 26.15 | 0.20 |
+| traffic | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 21.33 | 18.49 | 0.00 | 18.95 | 0.7490 | 18.49 | 0.00 |
+| traffic | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 21.33 | 18.49 | 0.00 | 18.95 | 0.7513 | 18.49 | 0.00 |
+| traffic | benign_deviation | compact_three_cycle_window | 4 | 4 | 21.33 | 18.49 | 0.00 | 18.95 | 0.7459 | 18.49 | 0.00 |
+| traffic | benign_deviation | forest_small_pair | 4 | 4 | 22.63 | 23.77 | 1.89 | 28.81 | 0.7939 | 22.49 | 0.38 |
+| traffic | benign_deviation | forest_full_donor | 4 | 4 | 58.15 | 61.66 | 2.48 | 61.67 | 0.8620 | 50.83 | 0.76 |
+| traffic | benign_deviation | compact_adaptive | 4 | 4 | 55.89 | 55.48 | 0.00 | 71.33 | 0.8492 | 55.48 | 0.00 |
+| traffic | benign_deviation | compact_adaptive_boosted | 4 | 4 | 65.44 | 65.03 | 0.00 | 71.56 | 0.8664 | 65.03 | 0.00 |
+| traffic | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 27.55 | 24.70 | 0.00 | 26.69 | 0.7519 | 24.70 | 0.00 |
+| traffic | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 27.81 | 24.70 | 0.00 | 26.69 | 0.7700 | 24.70 | 0.00 |
+| traffic | multicue_maxz | compact_three_cycle_window | 4 | 4 | 21.33 | 18.49 | 0.00 | 18.95 | 0.7459 | 18.49 | 0.00 |
+| traffic | multicue_maxz | forest_small_pair | 4 | 4 | 27.50 | 27.05 | 0.00 | 31.45 | 0.8369 | 27.05 | 0.00 |
+| traffic | multicue_maxz | forest_full_donor | 4 | 4 | 57.11 | 60.12 | 2.68 | 64.50 | 0.8598 | 52.55 | 0.76 |
+| traffic | multicue_maxz | compact_adaptive | 4 | 4 | 59.70 | 59.96 | 1.89 | 75.39 | 0.8350 | 59.53 | 0.38 |
+| traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 67.83 | 67.92 | 1.89 | 75.11 | 0.8573 | 67.66 | 0.38 |
+| traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 42.78 | 43.06 | 2.48 | 44.29 | 0.7389 | 26.08 | 0.57 |
+| traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 42.77 | 43.06 | 2.48 | 44.29 | 0.7391 | 26.08 | 0.57 |
+| traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 27.15 | 24.30 | 0.00 | 26.69 | 0.7343 | 24.30 | 0.00 |
+| traffic | robust_deviation | forest_small_pair | 4 | 4 | 49.80 | 51.53 | 2.48 | 54.73 | 0.8041 | 33.84 | 1.15 |
+| traffic | robust_deviation | forest_full_donor | 4 | 4 | 56.36 | 53.62 | 2.29 | 54.74 | 0.8098 | 53.55 | 0.59 |
+| traffic | robust_deviation | compact_adaptive | 4 | 4 | 61.76 | 62.62 | 1.89 | 68.88 | 0.8352 | 61.67 | 0.38 |
+| traffic | robust_deviation | compact_adaptive_boosted | 4 | 4 | 69.49 | 70.40 | 1.89 | 76.77 | 0.8444 | 69.39 | 0.38 |
+
+### [edge_iiotset](../results/current/edge_iiotset.json)
+
+| Recipient | Calibration | Benign test | Positive test |
+| --- | --- | --- | --- |
+| 0 | 125 | 125 | 1172 |
+| 1 | 125 | 125 | 1172 |
+| 2 | 125 | 125 | 1172 |
+| 3 | 125 | 125 | 1172 |
+
+| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC | Stream cov | Stream FPR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| traffic | single_column | compact_three_cycle_float32 | 4 | 4 | 0.00 | 0.00 | 0.00 | 0.00 | 0.5723 | 0.00 | 0.00 |
+| traffic | single_column | compact_two_cycle_uint8 | 4 | 4 | 0.00 | 0.00 | 0.00 | 0.00 | 0.5877 | 0.00 | 0.00 |
+| traffic | single_column | compact_three_cycle_window | 4 | 4 | 0.00 | 0.00 | 0.00 | 0.00 | 0.5280 | 0.00 | 0.00 |
+| traffic | single_column | forest_small_pair | 4 | 4 | 0.00 | 0.00 | 1.60 | 0.04 | 0.6266 | 0.00 | 1.80 |
+| traffic | single_column | forest_full_donor | 4 | 4 | 0.00 | 0.00 | 1.20 | 0.04 | 0.5741 | 0.00 | 1.40 |
+| traffic | single_column | compact_adaptive | 4 | 4 | 0.00 | 0.00 | 0.00 | 0.00 | 0.8754 | 0.00 | 0.00 |
+| traffic | single_column | compact_adaptive_boosted | 4 | 4 | 0.00 | 0.00 | 0.00 | 0.00 | 0.8711 | 0.00 | 0.00 |
+| traffic | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 4.32 | 4.32 | 0.00 | 4.56 | 0.8113 | 4.32 | 0.00 |
+| traffic | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 8.63 | 8.63 | 0.00 | 9.17 | 0.8109 | 8.63 | 0.00 |
+| traffic | benign_deviation | compact_three_cycle_window | 4 | 4 | 17.38 | 17.38 | 0.00 | 18.32 | 0.8560 | 17.38 | 0.00 |
+| traffic | benign_deviation | forest_small_pair | 4 | 4 | 12.84 | 12.85 | 1.40 | 14.04 | 0.8983 | 12.85 | 0.40 |
+| traffic | benign_deviation | forest_full_donor | 4 | 4 | 8.15 | 0.00 | 0.00 | 0.00 | 0.9235 | 0.00 | 0.00 |
+| traffic | benign_deviation | compact_adaptive | 4 | 4 | 97.98 | 56.03 | 0.00 | 79.33 | 0.9924 | 69.20 | 0.60 |
+| traffic | benign_deviation | compact_adaptive_boosted | 4 | 4 | 97.51 | 53.55 | 0.00 | 78.80 | 0.9911 | 66.09 | 0.60 |
+| traffic | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 61.85 | 41.27 | 0.80 | 55.31 | 0.8684 | 48.83 | 1.40 |
+| traffic | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 65.12 | 42.08 | 0.80 | 55.70 | 0.8693 | 49.79 | 1.40 |
+| traffic | multicue_maxz | compact_three_cycle_window | 4 | 4 | 54.35 | 34.36 | 0.80 | 41.64 | 0.9068 | 43.25 | 1.40 |
+| traffic | multicue_maxz | forest_small_pair | 4 | 4 | 42.39 | 33.17 | 0.20 | 40.74 | 0.9395 | 33.22 | 0.40 |
+| traffic | multicue_maxz | forest_full_donor | 4 | 4 | 77.66 | 34.36 | 2.60 | 57.55 | 0.9878 | 32.84 | 1.00 |
+| traffic | multicue_maxz | compact_adaptive | 4 | 4 | 97.59 | 54.21 | 0.00 | 76.77 | 0.9927 | 71.42 | 0.60 |
+| traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 97.43 | 56.32 | 0.00 | 79.59 | 0.9911 | 68.19 | 0.60 |
+| traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 8.64 | 8.64 | 0.00 | 9.15 | 0.8165 | 8.64 | 0.00 |
+| traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 12.95 | 12.95 | 0.00 | 13.74 | 0.8063 | 12.95 | 0.00 |
+| traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 17.49 | 17.49 | 0.00 | 18.32 | 0.8385 | 17.49 | 0.00 |
+| traffic | robust_deviation | forest_small_pair | 4 | 4 | 13.66 | 13.66 | 0.00 | 16.04 | 0.8718 | 13.66 | 0.00 |
+| traffic | robust_deviation | forest_full_donor | 4 | 4 | 29.46 | 0.00 | 0.00 | 0.00 | 0.9403 | 0.00 | 0.00 |
+| traffic | robust_deviation | compact_adaptive | 4 | 4 | 91.88 | 58.77 | 0.00 | 81.72 | 0.9866 | 60.85 | 0.60 |
+| traffic | robust_deviation | compact_adaptive_boosted | 4 | 4 | 96.44 | 58.75 | 0.00 | 81.72 | 0.9890 | 63.59 | 0.60 |
+
+### [cic_iot_diad_2024](../results/current/cic_iot_diad_2024.json)
+
+| Recipient | Calibration | Benign test | Positive test |
+| --- | --- | --- | --- |
+| 0 | 126 | 126 | 1637 |
+| 1 | 126 | 126 | 1637 |
+| 2 | 126 | 126 | 1637 |
+| 3 | 126 | 126 | 1637 |
+
+| Supervision | Cue | Detector | Ranking n | Strict n | Matched | Strict | FPR | Any-hit | AUC | Stream cov | Stream FPR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| traffic | single_column | compact_three_cycle_float32 | 4 | 4 | 13.77 | 3.77 | 0.00 | 4.83 | 0.5778 | 6.57 | 0.40 |
+| traffic | single_column | compact_two_cycle_uint8 | 4 | 4 | 13.77 | 3.77 | 0.00 | 4.83 | 0.5765 | 6.57 | 0.40 |
+| traffic | single_column | compact_three_cycle_window | 4 | 4 | 2.42 | 0.00 | 0.00 | 0.00 | 0.5527 | 0.52 | 0.00 |
+| traffic | single_column | forest_small_pair | 4 | 4 | 6.52 | 6.21 | 1.39 | 11.07 | 0.5322 | 6.08 | 0.99 |
+| traffic | single_column | forest_full_donor | 4 | 4 | 7.27 | 1.13 | 5.95 | 3.83 | 0.4220 | 5.34 | 1.39 |
+| traffic | single_column | compact_adaptive | 4 | 4 | 15.20 | 3.85 | 0.40 | 15.13 | 0.7368 | 4.37 | 0.40 |
+| traffic | single_column | compact_adaptive_boosted | 4 | 4 | 15.30 | 3.96 | 0.79 | 16.80 | 0.7279 | 3.96 | 0.79 |
+| traffic | benign_deviation | compact_three_cycle_float32 | 4 | 4 | 17.73 | 11.18 | 0.60 | 20.46 | 0.7241 | 12.98 | 0.60 |
+| traffic | benign_deviation | compact_two_cycle_uint8 | 4 | 4 | 21.07 | 11.62 | 0.60 | 21.21 | 0.7234 | 13.46 | 0.99 |
+| traffic | benign_deviation | compact_three_cycle_window | 4 | 4 | 8.25 | 7.18 | 0.60 | 21.17 | 0.6756 | 7.16 | 0.79 |
+| traffic | benign_deviation | forest_small_pair | 4 | 4 | 9.87 | 6.92 | 1.79 | 13.06 | 0.6781 | 6.79 | 1.39 |
+| traffic | benign_deviation | forest_full_donor | 4 | 4 | 17.89 | 15.16 | 1.59 | 32.57 | 0.6952 | 13.85 | 1.98 |
+| traffic | benign_deviation | compact_adaptive | 4 | 4 | 13.83 | 6.04 | 0.40 | 14.91 | 0.6879 | 6.04 | 0.40 |
+| traffic | benign_deviation | compact_adaptive_boosted | 4 | 4 | 13.58 | 6.02 | 0.40 | 14.72 | 0.6761 | 6.02 | 0.40 |
+| traffic | multicue_maxz | compact_three_cycle_float32 | 4 | 4 | 15.08 | 3.85 | 0.00 | 5.24 | 0.7566 | 6.65 | 0.40 |
+| traffic | multicue_maxz | compact_two_cycle_uint8 | 4 | 4 | 15.17 | 3.85 | 0.00 | 5.24 | 0.7569 | 6.65 | 0.40 |
+| traffic | multicue_maxz | compact_three_cycle_window | 4 | 4 | 16.76 | 8.52 | 0.00 | 14.45 | 0.7558 | 10.35 | 0.40 |
+| traffic | multicue_maxz | forest_small_pair | 4 | 4 | 11.67 | 9.39 | 1.39 | 18.01 | 0.7736 | 8.85 | 0.60 |
+| traffic | multicue_maxz | forest_full_donor | 4 | 4 | 30.63 | 21.96 | 2.18 | 51.24 | 0.8324 | 21.59 | 1.98 |
+| traffic | multicue_maxz | compact_adaptive | 4 | 4 | 8.13 | 2.04 | 0.99 | 5.93 | 0.7651 | 2.03 | 0.40 |
+| traffic | multicue_maxz | compact_adaptive_boosted | 4 | 4 | 9.43 | 3.60 | 1.19 | 9.50 | 0.7656 | 3.60 | 0.60 |
+| traffic | robust_deviation | compact_three_cycle_float32 | 4 | 4 | 13.66 | 3.78 | 0.00 | 4.95 | 0.7397 | 6.58 | 0.40 |
+| traffic | robust_deviation | compact_two_cycle_uint8 | 4 | 4 | 13.72 | 3.85 | 0.00 | 5.25 | 0.7371 | 6.65 | 0.40 |
+| traffic | robust_deviation | compact_three_cycle_window | 4 | 4 | 13.72 | 3.85 | 0.00 | 5.18 | 0.7467 | 6.64 | 0.40 |
+| traffic | robust_deviation | forest_small_pair | 4 | 4 | 22.99 | 17.10 | 1.19 | 25.43 | 0.7607 | 16.68 | 0.60 |
+| traffic | robust_deviation | forest_full_donor | 4 | 4 | 31.79 | 30.12 | 2.78 | 45.39 | 0.8014 | 29.40 | 2.18 |
+| traffic | robust_deviation | compact_adaptive | 4 | 4 | 8.28 | 0.06 | 0.00 | 0.11 | 0.7356 | 0.06 | 0.00 |
+| traffic | robust_deviation | compact_adaptive_boosted | 4 | 4 | 9.52 | 1.30 | 0.00 | 2.37 | 0.7352 | 1.30 | 0.00 |
 
 ## Development comparison grid
 
@@ -561,30 +805,37 @@ Teaching accepted 60 proposals, with 0 fallbacks. The following source-wide pair
 
 ## Desktop scorer agreement
 
-**Strong implementation check.** The C scorers and Python reference agree on the decisions below. RAM refers to decoded scorer storage. Runtime depends on system load. These measurements are from the desktop verification harness. See [resource measurements](../results/costs.csv) for the development pipeline.
+**Strong implementation check.** The C scorers and Python reference agree on the decisions below, including the new adaptive-fern scorer. The adaptive detector needs 6,737 B of decoded RAM against 8,192 B for the edge budget, which leaves 1,455 B. The compact three-cycle and two-cycle scorers now need 5,952 B to 6,162 B and 3,992 B to 4,132 B, about 16 B above the earlier figures because the scorer structure gained fields. RAM refers to decoded scorer storage. Runtime depends on system load. These measurements are from the desktop verification harness. See [resource measurements](../results/costs.csv) for the development pipeline.
 
 | Fixture | Detector | Wire B | RAM B | Max error | Alerts / reference | Median ns | p95 ns | p99 ns |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| s41_mips | compact_3c | 2284 | 6146 | 0.000e+00 | 697/697 | 241.2 | 362.7 | 415.2 |
-| s41_mips | compact_2c | 1545 | 4116 | 0.000e+00 | 673/673 | 193.5 | 251.2 | 297.2 |
-| s41_mips | forest_10 | 1594 | 3768 | 0.000e+00 | 709/709 | 54.1 | 73.9 | 90.5 |
-| s41_mips | forest_16 | 101894 | 244488 | 0.000e+00 | 732/732 | 147.9 | 253.7 | 293.6 |
-| s42_mipsel | compact_3c | 2193 | 6146 | 0.000e+00 | 648/648 | 210.5 | 360.0 | 388.5 |
-| s42_mipsel | compact_2c | 1529 | 4116 | 0.000e+00 | 639/639 | 140.4 | 238.3 | 282.5 |
-| s42_mipsel | forest_10 | 1594 | 3768 | 0.000e+00 | 667/667 | 38.2 | 43.5 | 69.3 |
-| s42_mipsel | forest_16 | 105854 | 253992 | 0.000e+00 | 686/686 | 150.5 | 277.4 | 336.1 |
-| s43_x86 | compact_3c | 2099 | 5936 | 0.000e+00 | 672/672 | 201.7 | 235.7 | 279.3 |
-| s43_x86 | compact_2c | 1408 | 3976 | 0.000e+00 | 673/673 | 135.1 | 172.9 | 289.8 |
-| s43_x86 | forest_10 | 1594 | 3768 | 0.000e+00 | 600/600 | 34.7 | 45.7 | 62.8 |
-| s43_x86 | forest_16 | 90494 | 217128 | 0.000e+00 | 719/719 | 161.3 | 291.0 | 333.8 |
+| s41_mips | compact_3c | 2284 | 6162 | 0.000e+00 | 697/697 | 192.6 | 240.5 | 288.6 |
+| s41_mips | compact_2c | 1545 | 4132 | 0.000e+00 | 673/673 | 129.0 | 161.0 | 186.0 |
+| s41_mips | adaptive_3c | 2381 | 6737 | 0.000e+00 | 701/701 | 131.4 | 149.6 | 234.6 |
+| s41_mips | forest_10 | 1594 | 3768 | 0.000e+00 | 709/709 | 35.4 | 40.7 | 58.6 |
+| s41_mips | forest_16 | 101894 | 244488 | 0.000e+00 | 732/732 | 127.1 | 155.8 | 180.6 |
+| s42_mipsel | compact_3c | 2193 | 6162 | 0.000e+00 | 648/648 | 193.5 | 224.6 | 262.1 |
+| s42_mipsel | compact_2c | 1529 | 4132 | 0.000e+00 | 639/639 | 129.1 | 146.1 | 177.4 |
+| s42_mipsel | adaptive_3c | 2390 | 6737 | 0.000e+00 | 623/623 | 129.9 | 157.9 | 190.0 |
+| s42_mipsel | forest_10 | 1594 | 3768 | 0.000e+00 | 667/667 | 35.8 | 40.8 | 54.8 |
+| s42_mipsel | forest_16 | 105854 | 253992 | 0.000e+00 | 686/686 | 133.5 | 189.1 | 215.3 |
+| s43_x86 | compact_3c | 2099 | 5952 | 0.000e+00 | 672/672 | 186.8 | 226.0 | 253.3 |
+| s43_x86 | compact_2c | 1408 | 3992 | 0.000e+00 | 673/673 | 124.6 | 155.7 | 188.2 |
+| s43_x86 | adaptive_3c | 2492 | 6737 | 0.000e+00 | 683/683 | 129.9 | 152.2 | 219.1 |
+| s43_x86 | forest_10 | 1594 | 3768 | 0.000e+00 | 600/600 | 32.2 | 40.5 | 57.5 |
+| s43_x86 | forest_16 | 90494 | 217128 | 0.000e+00 | 719/719 | 131.7 | 191.6 | 218.7 |
 
 ## Inputs and replay
 
-Run from the project root with the published configuration and verified development tables. The [quick start](../README.md#quick-start) describes preparation. The three external input roots relative to `data/shared/` are listed below. Keep telemetry and generated caches local.
+Run from the project root with the published configuration and verified development tables. The [quick start](../README.md#quick-start) describes preparation. The seven external input roots relative to `data/shared/` are listed below. Keep telemetry and generated caches local.
 
 - `TON-IoT/Processed_datasets/` with `Processed_Linux_dataset/Linux_process_*.csv` and `Processed_Network_dataset/Network_dataset_*.csv`
 - `CIC_IOT_Dataset2023/CSV/MERGED_CSV/Merged*.csv`
 - `CICIoMT2024/WiFI_and_MQTT/attacks/CSV/` with `train/*.csv` and `test/*.csv`
+- `N-BaIoT/` with one folder per device holding benign and attack CSVs
+- `Gotham2025/extracted/processed/` with the processed CSV files
+- `Edge-IIoTset/Edge-IIoTset dataset/` with the normal-traffic and attack CSV folders
+- `CIC_IoT_DIAD_2024/` flow CSVs (the holdout cohort, evaluated once)
 
 ```bash
 set -e
@@ -593,7 +844,7 @@ for stage in results exchange sensitivity replicate profiles generalization pert
 do
     uv run --locked fedcueguard "$stage"
 done
-for dataset in ton_iot cic_iot_2023 ciciomt_2024
+for dataset in ton_iot cic_iot_2023 ciciomt_2024 n_baiot gotham_2025 edge_iiotset cic_iot_diad_2024
 do
     uv run --locked fedcueguard external "$dataset"
 done
