@@ -1,0 +1,11 @@
+# Independent device study plan
+
+Recorded before fitting the Feng data, after inspecting file availability, headers, timestamps and duplicate hashes. This is an internal analysis plan. There is no external preregistration.
+
+Use the V2 network and resource logs from [Feng et al.](https://doi.org/10.57760/sciencedb.25380). Hold out each physical device in turn. Never use recipient host features in prediction, calibration or selection. Exclude source or destination addresses, absolute timestamps, filenames and device identifiers from predictors. Derive six consecutive five-second packet summaries per non-overlapping 30-second episode. Use only recorded time overlap to pair source host observations. Keep recording labels for evaluation and a separately marked supervised comparator. Treat recording conditions as weak labels for whole intervals. Never infer true attack onset from them.
+
+Use the first 60 normal episodes on each device as a trusted local reference for two-sided feature deviations. On recipients, calibrate on the next 60 normal episodes using the existing population-tail rule and test on the remainder and each malware recording. Report missing support. Source grouping can use the reference to transform measurements. Exclude it from training. Compare a peer host projection oriented by traffic deviation with a two-means traffic grouping, a local host deviation grouping and actual source labels. Fit plain and residual count-pooled compact models with the same seed 41 and layout 5. Use the largest other source for the peer projection and traffic fallback on a constant or negatively aligned grouping. Also test direct traffic deviation as a simple baseline.
+
+The primary contrast is peer residual minus traffic residual, with devices weighted equally. Report average, minimum, family variation, benign alerts and the worst device. A positive result requires improvement in the device mean with at least 80% coverage and at most 5% benign episodes alerted on every device. Treat later variants as exploratory.
+
+The raw features, time segments, reference and simplified peer rule differ from CIC-YNU-IoTMal. This tests transfer of the method to a distinct sensing environment. It cannot validate an unchanged binary or replace an independent per-program corpus.

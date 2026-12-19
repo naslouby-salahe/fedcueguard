@@ -1,0 +1,1094 @@
+[
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/1_normal_4h/network_data/net.csv",
+    "id": "7e4e9c10bda61867d367ab8a0bd74d1b",
+    "md5": "f7b1df45862a43a42e2e3c8326b46a95",
+    "size": 13065955
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/1_normal_4h/network_data/net___Collection2_3G.csv",
+    "id": "c041bf669eb14136bde30ebd98de6514",
+    "md5": "6b26847db7cd8c5bc881d41ddcc787f0",
+    "size": 13297455
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/1_normal_4h/RES_data/res_1699191179.csv",
+    "id": "9f67d6e2ece6e21a475d9e230be1973a",
+    "md5": "15909fd5a4bb8924b67186103a1b3518",
+    "size": 347493
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/1_normal_4h/RES_data/res_1699191179___Collection2_3G.csv",
+    "id": "81535dc0143f0c0a213b94745ee80ad7",
+    "md5": "93e2cdf4865050837f6722b2058ca6a6",
+    "size": 346628
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/2_ransomware_4h/network_data/net.csv",
+    "id": "85528385a0d0716ab287f5d1d75f9c4e",
+    "md5": "a2dbd2da32222d81d1136c7c8e83eed0",
+    "size": 12813120
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/2_ransomware_4h/network_data/net___Collection2_4G.csv",
+    "id": "f724f1ac083689abf309cc5811c62926",
+    "md5": "720048277c4f5ffa92ccbf0e071863b7",
+    "size": 12786442
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/2_ransomware_4h/RES_data/res_1699259526.csv",
+    "id": "6af003f4482d1af03426fff2070e2610",
+    "md5": "c783e792cd99de81de544a1efe4a3bbd",
+    "size": 447567
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/2_ransomware_4h/RES_data/res_1699292514.csv",
+    "id": "02e196b8436575ab39b2c51eff162f77",
+    "md5": "f7d572fa95b40ce884370c636ad92de6",
+    "size": 441128
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/3_thetick_4h/network_data/net.csv",
+    "id": "7021dfc96e3b62e72015fcd4a96e2d47",
+    "md5": "a44e5352ab0cbf6bcdef717f78413917",
+    "size": 6211186
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/3_thetick_4h/network_data/net___Collection2_3G.csv",
+    "id": "c17b9b4d3c2ec19f99da86b694dcb2f9",
+    "md5": "093ec9910c7265b8e92dcb1b3510332c",
+    "size": 12309166
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/3_thetick_4h/RES_data/res_1699259526.csv",
+    "id": "1542ff53c2af6261066090d60aa14775",
+    "md5": "fe90045817cd98dfa97fde1c63ab5800",
+    "size": 181586
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/3_thetick_4h/RES_data/res_1699259526___Collection2_3G.csv",
+    "id": "48fd09114c79def5614229314c5b6324",
+    "md5": "e8f3ae25c467b89aedf330a18ef00c5b",
+    "size": 361628
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/4_bashlite/network_data/net.csv",
+    "id": "c0be22440de81031c2d2bc6a67d4768c",
+    "md5": "9b2636acecdef48a463c9eb99c23a3e8",
+    "size": 11534616
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/4_bashlite/network_data/net___Collection2_46G.csv",
+    "id": "e5afc15994c4383f96b3d5374ce6ae8c",
+    "md5": "73fc89c85a9432e6a04c22f948ec247d",
+    "size": 12186218
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/4_bashlite/RES_data/res_1699441594.csv",
+    "id": "5e5fe04cebbab81863b9b748c973ab3c",
+    "md5": "d2e5ce37ade7398a5fc6403452c570b2",
+    "size": 359721
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/4_bashlite/RES_data/res_1699441594___Collection2_46G.csv",
+    "id": "eb13be240f1e70c3b0948bbd31297134",
+    "md5": "9714c35c7e31865e8f9c82a8921780d2",
+    "size": 363726
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/5_httpbackdoor/network_data/net.csv",
+    "id": "c38a7bc1c51868bf5bc684ea305d1f05",
+    "md5": "d2c45074123b5169017eb88c0dcdfd60",
+    "size": 12371199
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/5_httpbackdoor/network_data/net___Collection2_49G.csv",
+    "id": "9ea454a66a022fd0a467eadeb146c0d0",
+    "md5": "4025dd7d24b69173c60588abeb634733",
+    "size": 12627581
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/5_httpbackdoor/RES_data/res_1699458276.csv",
+    "id": "5be70d22b04f6dc4063e549cfcf3bda9",
+    "md5": "cea34ccde7d68d643c05bb4f8a904cca",
+    "size": 367098
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/5_httpbackdoor/RES_data/res_1699458276___Collection2_49G.csv",
+    "id": "e85222907db8cc9372f660e627c0b0c3",
+    "md5": "cfac026a68055b44b1ae25f4d2afe3a2",
+    "size": 363933
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/6_beurk/network_data/net.csv",
+    "id": "b98e3cb40b20ba4157bc1b67b725b913",
+    "md5": "d06a79622566c7b467e009f7b99f48d5",
+    "size": 12474492
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/6_beurk/network_data/net___Collection2_44.2G.csv",
+    "id": "dad843bb5ab9a6a51c47859a1d7b9550",
+    "md5": "a1bb98dd730fca27a2e5f036666fb923",
+    "size": 12771619
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/6_beurk/RES_data/res_1699543760.csv",
+    "id": "bc4c7928a6d42bfd2ed3f3c7125915b9",
+    "md5": "1613849495dd89f81224ccbd962ee75b",
+    "size": 398529
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/6_beurk/RES_data/res_1699543760___Collection2_44.2G.csv",
+    "id": "603c5b7f82c17de291252dd2ddf37531",
+    "md5": "dd64f718a52307a2bf01e7edcafb5818",
+    "size": 392761
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/7_backdoor/network_data/net.csv",
+    "id": "43c71084f57916bee5c8663c7767b17e",
+    "md5": "5dd2f30b37194f9a5daa08f386f383f8",
+    "size": 12732389
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/7_backdoor/network_data/net___Collection2_49.7G.csv",
+    "id": "1d11cd911df5b6ab6ac14be5a41f0b8b",
+    "md5": "5bb6606d215bc2f8a9cb376457124050",
+    "size": 12776752
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/7_backdoor/RES_data/res_1699619062.csv",
+    "id": "45b8933e8b77738a1929a39613722006",
+    "md5": "a71c868dc108dd201462c7040b116313",
+    "size": 363980
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/7_backdoor/RES_data/res_1699619062___Collection2_49.7G.csv",
+    "id": "122a19b1d1efd2632d6654b3feffbce8",
+    "md5": "2f77d1ce63519615b6d9de3107e83f29",
+    "size": 364041
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/8_bdvl/network_data/net.csv",
+    "id": "5a23661bc0088caa09dc50691a0a5489",
+    "md5": "49bcc15ecf43159a2a60de84ce22efcf",
+    "size": 5523996
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/8_bdvl/network_data/net___Collection2_26.4G.csv",
+    "id": "8b89d72dec0cccc141f1806e6ade6ce8",
+    "md5": "577627546d02d97c1afea1dfb1758cb5",
+    "size": 5594427
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/8_bdvl/network_data/net___Collection2_52.1G.csv",
+    "id": "5824eb8d2ea455787353a89f6d165e7f",
+    "md5": "448f54ed6fbb2891cd56e9bf9a24dad2",
+    "size": 10927626
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/8_bdvl/RES_data/res_1699619062.csv",
+    "id": "d0e065a26fae90e22f2580710b4c1c87",
+    "md5": "15eb985b4ab5f4fc4e021cd4746bf72c",
+    "size": 207630
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/8_bdvl/RES_data/res_1699619062___Collection2_52.1G.csv",
+    "id": "49b5a4a847491b720857b9f74b367e3b",
+    "md5": "3eaa1f98bb17519704602c429d3e5ca1",
+    "size": 406568
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/8_bdvl/RES_data/res_1699701760.csv",
+    "id": "ca3aa69c9c8ae96327d73bfd2a159b32",
+    "md5": "5b1d2c048e69562a34d7a8530d2ab27d",
+    "size": 204458
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/9_xmrig/network_data/net.csv",
+    "id": "4724d269a21c58ce6a22ebfe51e4d3fe",
+    "md5": "e10e1c512b86fb6cfb1bc75eb2ec9914",
+    "size": 26814599
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device1/9_xmrig/RES_data/res_1699871045.csv",
+    "id": "1ceb358d103030c6f7284d62dd569ad7",
+    "md5": "fd9b034234f19bdc67afa866977b1bb3",
+    "size": 778292
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/1_normal/network_data/net.csv",
+    "id": "9bcc4505d79b08d81b472feccd794434",
+    "md5": "199973c1d45d4f63f2295a0f970f0fb9",
+    "size": 8971074
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/1_normal/network_data/net___Collection2_157min_60G.csv",
+    "id": "afe706d4a0c0c29bb9d2975ec30816f3",
+    "md5": "0a9e181fe95fc468b16db08e2de170ff",
+    "size": 18793220
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/1_normal/RES_data/res_1699542432.csv",
+    "id": "2bc0ed38979ce559ebfd4cbccf5bb91b",
+    "md5": "7a6efc84ef2e53cbeb8ec0bdf55d8981",
+    "size": 236849
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/1_normal/RES_data/res_1699542432___Collection2_157min_60G.csv",
+    "id": "e7644162ec3612a404882bf24cd5e6a3",
+    "md5": "42a348db79112bde47aedbc180878cab",
+    "size": 478223
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/2_ransomware/network_data/net.csv",
+    "id": "dda88513a68875938455d4f5021c90c6",
+    "md5": "45f0bc067800f33d97fed8db3e1a5967",
+    "size": 10784395
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/2_ransomware/network_data/net___Collection2_62min_12.7G.csv",
+    "id": "7dd0c778451a4c28048c20896f28fda6",
+    "md5": "0631c203bcacac910e32db2ba60f2687",
+    "size": 7685412
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/2_ransomware/network_data/net___Collection2_90min_18.4G.csv",
+    "id": "89823b44f69c9b64e63263369eb1665f",
+    "md5": "a3b7a515693341ac40b7bd622ba2c90d",
+    "size": 11241324
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/2_ransomware/RES_data/res_1699542432.csv",
+    "id": "2612d6ee896b928e404415dafe49fd1f",
+    "md5": "c7b59d1ac858d605b8f0748c326d2d19",
+    "size": 326016
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/2_ransomware/RES_data/res_1699542432___Collection2_62min_12.7G.csv",
+    "id": "de6ae342e3dc36a9d9ddcc4280455c91",
+    "md5": "28bad0ce6cb0e1128c4d5c5aaf71fad0",
+    "size": 236712
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/2_ransomware/RES_data/res_1699542432___Collection2_90min_18.4G.csv",
+    "id": "aa8854c05a36a44b9b8b558932c3e0b8",
+    "md5": "bb67ab3301b2d74181309657afc0e92c",
+    "size": 333117
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/3_thetick/network_data/net.csv",
+    "id": "2105595579011d7fd3ad715a02d065ec",
+    "md5": "080a75c832237fbbce19a364094b05cb",
+    "size": 13890450
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/3_thetick/network_data/net___Collection2_2h_44.2G.csv",
+    "id": "2e26cbb2958dba660362109a198db96e",
+    "md5": "080a75c832237fbbce19a364094b05cb",
+    "size": 13890450
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/3_thetick/RES_data/res_1699611468.csv",
+    "id": "5e0a4f0dabedc51ae065595a174daa11",
+    "md5": "a06425a95a74181de46c08698e568b7d",
+    "size": 368607
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/3_thetick/RES_data/res_1699611468___Collection2_2h_44.2G.csv",
+    "id": "02291a670e1120e6214e5429e9f0bb45",
+    "md5": "0b6b8677ab1008ef3cc23ae51076ef6a",
+    "size": 368480
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/4_bashlite/network_data/net.csv",
+    "id": "acc966a06fc608e9a60c55f2dce4f1fb",
+    "md5": "ba552037a5baa40840bc893b523f41be",
+    "size": 13802762
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/4_bashlite/network_data/net___Collection2_2h_48.6G.csv",
+    "id": "3bf4c72bc4fcfcd2baf8f0542c1c21f5",
+    "md5": "9bb7aeb017dfd95654020c198420dcef",
+    "size": 14843462
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/4_bashlite/RES_data/res_1699611468.csv",
+    "id": "8af810fdde5acb062d8e0e561b690156",
+    "md5": "f6d083d7c57a27db54ebda0b4c4a82e7",
+    "size": 366563
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/4_bashlite/RES_data/res_1699611468___Collection2_2h_48.6G.csv",
+    "id": "4c68551267337add6e8364cae1ba6e22",
+    "md5": "860c9610068f453d5248654774f3f502",
+    "size": 365766
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/5_httpbackcoor/network_data/net.csv",
+    "id": "b3faf1921a05d01f1aefc2706127960c",
+    "md5": "2a3cb90ec97efceb85aca1d9b14b7249",
+    "size": 13854969
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/5_httpbackcoor/network_data/net___Collection2_2h_47.8G.csv",
+    "id": "cf1df7187481575d54fbbfd6cc96c822",
+    "md5": "5277ef820717383d316d70d05d272106",
+    "size": 14377335
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/5_httpbackcoor/RES_data/res_1699611468.csv",
+    "id": "278c2d7cb3fa7dca0ece0b3343e36f2b",
+    "md5": "0ee096173f0c2eafeb6160e6ffd3ee0d",
+    "size": 367525
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/5_httpbackcoor/RES_data/res_1699611468___Collection2_2h_47.8G.csv",
+    "id": "5316c8ed0a31743b81ab6a8f479bba5c",
+    "md5": "1f07ccc5aac5c35d6f5ddcc37b919f26",
+    "size": 371204
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/6_beurk/network_data/net.csv",
+    "id": "5f669780961596c9d6d550c89aeffb46",
+    "md5": "0630871d39e2f474e15ba35cb5943c21",
+    "size": 13947619
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/6_beurk/network_data/net___Collection2_2h_45.3G.csv",
+    "id": "71476365e18f71d23333c9959a7aad24",
+    "md5": "23bba70c0c90c4c8051e7f762984b22b",
+    "size": 14207269
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/6_beurk/RES_data/res_1699698855.csv",
+    "id": "9e420ff61b55de3ff4213e61bcba5b90",
+    "md5": "401227e6d65f7fb2687d9561d1648757",
+    "size": 386963
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/6_beurk/RES_data/res_1699698855___Collection2_2h_45.3G.csv",
+    "id": "db3919e43fa55085df432ad58ce4d5b8",
+    "md5": "26765bc9e85f8e0dd1bc8a729a772f00",
+    "size": 385825
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/7_backdoor/network_data/net.csv",
+    "id": "5da763705d4d1b6f493b1e495076c4ac",
+    "md5": "cef604fe8db7f307742d20b5f202112c",
+    "size": 13883095
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/7_backdoor/network_data/net___Collection2_2h_45.5G.csv",
+    "id": "cc351f80d179c27e715e6b2022fa59b7",
+    "md5": "208479715160b51d3d670a60f1d693d3",
+    "size": 13589052
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/7_backdoor/RES_data/res_1699698855.csv",
+    "id": "f5ce668546f1b4ef78fc0bea5764d980",
+    "md5": "de7a13663c1a01b853ec54ae86de8dea",
+    "size": 363794
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/7_backdoor/RES_data/res_1699698855___Collection2_2h_45.5G.csv",
+    "id": "0e98be07b78cc032c596b989377108ba",
+    "md5": "dd2bffc37f094e94cadd160f1b9c3052",
+    "size": 368692
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/8_bdvl/network_data/net.csv",
+    "id": "99de22a6aab14aec75ae87e0564cfc8a",
+    "md5": "a15bc2d5e73620d42744db6dc07d423f",
+    "size": 10799804
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/8_bdvl/network_data/net___Collection2_2h_45.9G.csv",
+    "id": "a55a49131382f96b1c71c7dbc3e73d22",
+    "md5": "68bda9d60947f482418058164abd883a",
+    "size": 10843139
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/8_bdvl/RES_data/res_1699785338.csv",
+    "id": "48343a8a96e455522435be8739ba1019",
+    "md5": "b91eb7c557e8f6afb6b43b4955d3ae9d",
+    "size": 406643
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/8_bdvl/RES_data/res_1699785338___Collection2_2h_45.9G.csv",
+    "id": "b440e1887df282970bfc4e1b57d06163",
+    "md5": "17d8042e73f187c4c166dd0593d63619",
+    "size": 407244
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/9_xmrig/network_data/net.csv",
+    "id": "98b1ee01e37739a708210e131ff4b200",
+    "md5": "5987a57eb5c4dbca2c4188f3a706c9dc",
+    "size": 12019411
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/9_xmrig/network_data/net___Collection2_2h_20.4G.csv",
+    "id": "7c6f39ba86a6e38b96260ba4cd08c354",
+    "md5": "a21ead1dbb95e65fd28820adc78d4d47",
+    "size": 12102699
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/9_xmrig/RES_data/res_1699821471.csv",
+    "id": "a3759235f8e491a34da22171820c3ad1",
+    "md5": "ba9390d96e9c2e51bcbbecda9af30fd5",
+    "size": 410575
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device2/9_xmrig/RES_data/res_1699821471___Collection2_2h_20.4G.csv",
+    "id": "8018ea311f49920a18725631303f7fc7",
+    "md5": "d6308bd09624c199bcb83068d5c14363",
+    "size": 408204
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/1_normal/network_data/net.csv",
+    "id": "297f3a05dad9c6277c3a203c4f1fc36c",
+    "md5": "f7d247d4c220c750511b099b04422c81",
+    "size": 9132979
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/1_normal/RES_data/res_1698397854.csv",
+    "id": "32ededbd721807178bbdb5fe1315d4c2",
+    "md5": "03e8bc78a590a032de48d494b10e7377",
+    "size": 805246
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/2_ransomware/network_data/net.csv",
+    "id": "004c1d4902795ecf1c48d51903f64bb9",
+    "md5": "0e7f66062a1679fcc96334a7aa7aed10",
+    "size": 8120023
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/2_ransomware/RES_data/res_1698423931.csv",
+    "id": "e689e831b68648d673f74d0c10b0ec17",
+    "md5": "15faccf708de48f1691967f2c24175f4",
+    "size": 828018
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/3_thetick/network_data/net.csv",
+    "id": "c2f78e9cecd568af44f7557a21219215",
+    "md5": "d885d61e5a1ec5b18456a8f72cd4562f",
+    "size": 9614678
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/3_thetick/RES_data/res_1698226203.csv",
+    "id": "fcdd3af39dd72ba5f6f656602a3987db",
+    "md5": "86685df05c9144a2eab4fd12699f6883",
+    "size": 814089
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/4_bashlite/network_data/net.csv",
+    "id": "6cdc1b91b62878fa615eb5b197154b2c",
+    "md5": "a668cbf5d3e4cfa4e6b34f672f2ec6ad",
+    "size": 10787866
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/4_bashlite/RES_data/res_1697904498.csv",
+    "id": "e5d5deecb221008d8c6a670ba3551fed",
+    "md5": "6d6cc81a6475b4a3aafa84a6d3035fa6",
+    "size": 823595
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/5_httpbackdoor/network_data/net.csv",
+    "id": "0f8affb0904281fc0742eaa4e5b8000d",
+    "md5": "8be221430534db0e3ab994825e0cc725",
+    "size": 10250023
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/5_httpbackdoor/RES_data/res_1697879535.csv",
+    "id": "d58d0833dcf109bcee0c868478ed6006",
+    "md5": "5f70b19e3664dd5d1b27b6647ef5ec05",
+    "size": 781616
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/6_beurk/network_data/net.csv",
+    "id": "31592376b9f93fcd10bfd47ab8ef3afb",
+    "md5": "71ea45f25547c085ba746f0924c236a3",
+    "size": 8906074
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/6_beurk/RES_data/res_1698569050.csv",
+    "id": "fd73f000e3d4cb594491cd464ef22999",
+    "md5": "74d2181c3413e68b673474e2ca2133f4",
+    "size": 815969
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/7_backdoor/network_data/net.csv",
+    "id": "3e60a0f583d86fa86da088a308e21543",
+    "md5": "97c1f923583f4084ca4f8981d0dc0493",
+    "size": 9203835
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/7_backdoor/RES_data/res_1698165110.csv",
+    "id": "d950aebdd5641d775a571fff4be7f39d",
+    "md5": "824216c935cf0e39e08486302d6244f4",
+    "size": 809956
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/8_bdvl/network_data/net.csv",
+    "id": "6143113588815beb7ca55b0f9081de56",
+    "md5": "f474d539e2b5c0d0b0386d6474c972a3",
+    "size": 7592985
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/8_bdvl/RES_data/res_1698745366.csv",
+    "id": "7e22e4f38d815dcb5b3e43266d9dca32",
+    "md5": "7cce50d12a33c22ecbdfdc7373ce1206",
+    "size": 807499
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/9_xmrig/network_data/net.csv",
+    "id": "e41d213259feec15a8a43073e8767a3c",
+    "md5": "8cc7c151fc4cc7f4f2c73b1a36506843",
+    "size": 8753430
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device3/9_xmrig/RES_data/res_1698493209.csv",
+    "id": "21633803a89647c653837561feda1a8d",
+    "md5": "334c882c00cea2647d483bcf2f5ce90b",
+    "size": 809045
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/1_normal/network_data/net.csv",
+    "id": "732aba5cbb46497ddd87875283ea496b",
+    "md5": "28d282e9cfd24a39dd6cdbe1a32e1f63",
+    "size": 9969033
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/1_normal/RES_data/res_1698606960.csv",
+    "id": "3c536695c4db3b572386e35bdcf8a931",
+    "md5": "fc751281b6f241f48b425fa2feb65dbe",
+    "size": 815909
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/2_ransomware/network_data/net.csv",
+    "id": "cb0f6914e899cd697fb16aa891eaa6cd",
+    "md5": "f8896db1ee39de92f412e59b97db0930",
+    "size": 9354503
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/2_ransomware/RES_data/res_1698665192.csv",
+    "id": "ab28a2604626cc5a5247c4bd590a90c4",
+    "md5": "0b9eec3fe4549b392afadd56557712c4",
+    "size": 818624
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/3_thetick/network_data/net.csv",
+    "id": "1ec94742d98b64eacf079737754963c3",
+    "md5": "d90cfb697ebf5ec3352b9cad2f78af30",
+    "size": 10887930
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/3_thetick/RES_data/res_1698247613.csv",
+    "id": "f1d855331e7f7a80522c2043b1853c38",
+    "md5": "285cc500bddb3cceb77f299128ed4fba",
+    "size": 829129
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/4_bashlite/network_data/net.csv",
+    "id": "11f5ef72ea62ad8b1a6824a49fdc8bc9",
+    "md5": "ceee6a0d2bcccf5750a133d8e06c31a1",
+    "size": 10358469
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/4_bashlite/RES_data/res_1697970893.csv",
+    "id": "4599bd28a343b6c802a4ea1c64963aa9",
+    "md5": "5882095676d6be43f862dd69b446c715",
+    "size": 813306
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/5_httpbackdoor/network_data/net.csv",
+    "id": "78f307e2d86a6fc3adc8e9be22f31ebd",
+    "md5": "6d1c8e68760c71dcba346d274ae53a30",
+    "size": 10538621
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/5_httpbackdoor/RES_data/res_1697991364.csv",
+    "id": "dfaeb58b49096a9b2b1ef9724a687818",
+    "md5": "c23b316e29ca17a6b442d2054839b1de",
+    "size": 823213
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/6_beurk/network_data/net.csv",
+    "id": "b3e7077d614d6aed48ce4154062cb336",
+    "md5": "c170dd33c5d46a6d32208088826b93a0",
+    "size": 10065754
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/6_beurk/RES_data/res_1698511833.csv",
+    "id": "481e6851e63ec3e90274581b4c2a557b",
+    "md5": "b102e50f5cd321a4281f88412727412a",
+    "size": 825871
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/7_backdoor/network_data/net.csv",
+    "id": "61cc1baa0f75c869180183df811112ef",
+    "md5": "3431e3b43fecbe49ef4c2f3cfacfb37c",
+    "size": 10738349
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/7_backdoor/RES_data/res_1698141273.csv",
+    "id": "fd9cefe47ac918e9826b6157eaf25454",
+    "md5": "40ceeef5ebd29fdb5d3242de10e986be",
+    "size": 820908
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/8_bdvl/network_data/net.csv",
+    "id": "bf5c381195beef7e9f5953d5fa2fb1c7",
+    "md5": "4ed7622c76294f3dbacb42080088ff29",
+    "size": 6846487
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/8_bdvl/RES_data/res_1698763465.csv",
+    "id": "c0a8b06012bab9c3c38e50ce4b949acc",
+    "md5": "1dc25a13e4d3049cf28fade14eb25ff8",
+    "size": 717143
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/9_xmrig/network_data/net.csv",
+    "id": "85fd795cf0f271f994a7404b6df14540",
+    "md5": "7f51acc2e6dbfb205b335897dbda0bf8",
+    "size": 8683631
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device4/9_xmrig/RES_data/res_1698685578.csv",
+    "id": "e25c2942b7c07cafd8630a3c5973c7e1",
+    "md5": "2dea8c1d6c8ad3b3e553502456ad60e4",
+    "size": 808538
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/1_normal/NET/net.csv",
+    "id": "c44925e11fc5f0aab6942fadbe6dc39f",
+    "md5": "c21d32723907f9e416fdac0f9002a7ad",
+    "size": 25288685
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/1_normal/RES/res_1699002820.csv",
+    "id": "ee992fd46851c214cf7319c87a954b07",
+    "md5": "e98352bd98f63a5d6985a8a05a41abe5",
+    "size": 821370
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/2_ransomware/NET/net.csv",
+    "id": "01b8279f5b98eb7f953ac426f076f5f9",
+    "md5": "3fda4cb033eef9a0dd8090bfa6c6959f",
+    "size": 23768914
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/2_ransomware/RES/res_1699097842.csv",
+    "id": "33b5fd50af443a093701c3c6e46d597f",
+    "md5": "81a7f96b12354b9583733e30b65a7207",
+    "size": 882767
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/3_thetick/NET/net.csv",
+    "id": "6ee5aef2651656ac21288def27b4837f",
+    "md5": "734606832e4ea0cf9e6dd7ca2e9c3507",
+    "size": 27181252
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/3_thetick/RES/res_1699308590.csv",
+    "id": "02db3c482a54f601f6fe7f1b12704c94",
+    "md5": "9ff61eb9b157776e8849b2a9d29d09ef",
+    "size": 849051
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/4_bashlite/NET/net.csv",
+    "id": "bb394504570c1da23542c74f8330677c",
+    "md5": "b4be1c859fb3654e947a4cd43931d86f",
+    "size": 18604936
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/4_bashlite/RES/res_1699629196.csv",
+    "id": "e3d757fdca6a121728fc3ed3fb3bfb9e",
+    "md5": "142fa8e0ad284d9d555bdc050d9ed812",
+    "size": 844698
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/5_httpbackdoor/NET/net.csv",
+    "id": "26b3b8488801fe0a1452168b5fe96986",
+    "md5": "8c949aa92fbce2cf4300e4581f7f6f1b",
+    "size": 25998682
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/5_httpbackdoor/RES/res_1699081447.csv",
+    "id": "7c45a80df550a26059bd5711c4c8601c",
+    "md5": "f870523ef49fe003da3f3100ba58d32b",
+    "size": 822084
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/6_beurk/NET/net.csv",
+    "id": "0582dd2bed2b5cf951d9945b8d151dde",
+    "md5": "74077ea7544bc52721ce446cf78d0e13",
+    "size": 24941409
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/6_beurk/RES/res_1699115974.csv",
+    "id": "5c4286bdf97c1540a54ec422b7d4b05b",
+    "md5": "a9fa7c26100b576c2db8e9347b703ede",
+    "size": 845364
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/7_backdoor/NET/net.csv",
+    "id": "2679c0fffe616198e64bb2203d1eb750",
+    "md5": "96258aabe822f5041019b1118851992d",
+    "size": 22021738
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/7_backdoor/RES/res_1699438961.csv",
+    "id": "3ececc924c07f96c5f590d9630412d04",
+    "md5": "097049eafafa9b85cb2e824384b6717f",
+    "size": 796943
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/8_bdvl/NET/net.csv",
+    "id": "1b3d5656e2473c2503239144a28cefab",
+    "md5": "d93c7b51189a8606781db2a78e4952cc",
+    "size": 23210099
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/8_bdvl/RES/res_1699325825.csv",
+    "id": "38ddc9a9b6e789bc10252551082f7e0d",
+    "md5": "2dbb8c5d0bbfe58d17385ca718e60be2",
+    "size": 817460
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/9_xmrig/NET/net.csv",
+    "id": "66232e48c1d74773332e5bf5d5374539",
+    "md5": "0fa399e139142a17f368d20587828027",
+    "size": 13139639
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device5/9_xmrig/RES/res_1699017964.csv",
+    "id": "c4b32a0b6bf0c27a0bb3b4680548110e",
+    "md5": "0712c298c950e7040a86bb30663c11f9",
+    "size": 821770
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/1_normal/NET/net.csv",
+    "id": "0c1096a052bf18b9abb43f9a025f5fe2",
+    "md5": "e61be28bb7400c8a4e8972f86dd31d90",
+    "size": 25552854
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/1_normal/RES/res_1699083360.csv",
+    "id": "eb196edbe7c2a787cb5e06d32d1437a4",
+    "md5": "513cae4d03257ab2d26b2d25c7805747",
+    "size": 826346
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/2_ransomware/NET/net.csv",
+    "id": "96953cd2aad3f27e64a3672b5dd9af62",
+    "md5": "863e6c69e19388a7c4a96ef9e205aa17",
+    "size": 13111444
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/2_ransomware/RES/res_1699614388.csv",
+    "id": "bb8897cc6f1c9e3ce9b8bd13f6420cc1",
+    "md5": "835afd23cf8910bb310f1de5486aa0ab",
+    "size": 727138
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/3_thetick/NET/net.csv",
+    "id": "347371e3381e22fa0ed4983dca94d64c",
+    "md5": "0e9ae4397192410ad7fed7c3992665db",
+    "size": 24544489
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/3_thetick/RES/res_1699265252.csv",
+    "id": "09fed3add2e8b6e29e1eef6f5326b608",
+    "md5": "bdd9d44b1748ec422474df67e0cc6fd6",
+    "size": 851935
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/4_bashlite/NET/final_net.csv",
+    "id": "37490b23a74eaf81e4e1b533d3cce57f",
+    "md5": "76bdd224e54e3477a8d99a92b889a8f9",
+    "size": 6691838
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/4_bashlite/RES/final_res.csv",
+    "id": "4d17ef8c4340b6328ee3f86b856be50d",
+    "md5": "45f190a401ea24d7dfcbf3539c3ac32a",
+    "size": 815392
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/5_httpbackdoor/NET/net.csv",
+    "id": "4d3aae47d989bc8ffd51aac135f75d11",
+    "md5": "c127b6b8f71a39cc92672d1dd61078fd",
+    "size": 25239088
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/5_httpbackdoor/RES/res_1699280506.csv",
+    "id": "227f992719f869e522dcaf4900db6c18",
+    "md5": "c7d540abc5ec71e509f341cec213bd6c",
+    "size": 833845
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/6_beurk/NET/net.csv",
+    "id": "733a8ad59dbd9a386c6e90ba0a89ddc1",
+    "md5": "7b608cf4817a0039166dcb9e6a3f9959",
+    "size": 25895048
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/6_beurk/RES/res_1699443840.csv",
+    "id": "782c23f61435994aec7f2a22e46b66fd",
+    "md5": "72a48059d6adfcad4d6a2367ab9ceb39",
+    "size": 850693
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/7_backdoor/NET/net.csv",
+    "id": "d9afd230a5e8aa98ab2838c2ce6acd7c",
+    "md5": "74f7a3999c74099a90342236dac8f27c",
+    "size": 18193297
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/7_backdoor/RES/res_1699538066.csv",
+    "id": "773991cabf64fee1af8425f83e8fe72c",
+    "md5": "e456e5154d932021cf91090d7ab5e75e",
+    "size": 766570
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/8_bdvl/NET/net.csv",
+    "id": "d9b59f72ce4e0711b9f431b9d8cf624c",
+    "md5": "62f5b84a0216dff1b6f95d0441efabf4",
+    "size": 15127286
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/8_bdvl/RES/res_1699875080.csv",
+    "id": "d78a4473d60dd588788a3a8a230f88fa",
+    "md5": "4caab7f258e7920096aaf8c0634d3820",
+    "size": 724799
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/9_xmrig/NET/net.csv",
+    "id": "d0bcad29ec712f1bbbba3d2a80d2a093",
+    "md5": "c3bd3329ca67783db65b8af2dacb56b8",
+    "size": 12283564
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device6/9_xmrig/RES/res_1699109017.csv",
+    "id": "101f48f9640422432aa07159ee1866cf",
+    "md5": "9e7fe24b0519f5032f30552c5079e087",
+    "size": 840996
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/1_normal/Network/net.csv",
+    "id": "6d02eaa2bb8ca527d63e7f54f38f2bf8",
+    "md5": "e497cf9ed4bc04d61d60d690a875a8b4",
+    "size": 10434771
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/1_normal/RES/res_1699894253.csv",
+    "id": "3c53164747868119eb01c58482d4a266",
+    "md5": "9261f448a02ab29cbe8407908ad1bf4b",
+    "size": 811627
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/2_ransomware/Network/net.csv",
+    "id": "713b227ef1a4e5312ac1af765719aec6",
+    "md5": "b255ed98fe8aef12ccadfdab4c1a8509",
+    "size": 19105601
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/2_ransomware/RES/res_1698512164.csv",
+    "id": "7fecf5fe35e69238945f0bb336795863",
+    "md5": "dda6e8508e2d85c9f6649b49c0d38dd0",
+    "size": 876906
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/3_thetick/Network/net.csv",
+    "id": "1e2ad41a581f0ff9282b6d8768c6ad55",
+    "md5": "a5cffc88b112549c8ce71f6271fe6db5",
+    "size": 18822369
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/3_thetick/RES/res_1699286335.csv",
+    "id": "955ee1e25eabb0891168ba38cafe7c31",
+    "md5": "f0edd6ab62f14530630e2ae28eacdaaa",
+    "size": 846388
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/4_bashlite/Network/net.csv",
+    "id": "b5bfcfdd7ca3f0963af7e540df22a475",
+    "md5": "5066726fcb607e4bcdaeb40f155a9823",
+    "size": 19019379
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/4_bashlite/RES/res_1698959023.csv",
+    "id": "1b2f0f66e330e13d2dddf9b8b2c105b3",
+    "md5": "d7453e434f44062baac101b5c231e933",
+    "size": 832840
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/5_httpbackdoor/Network/net.csv",
+    "id": "ea414e1bb8004d009a80f6c751494c7c",
+    "md5": "144ab386b2a4bd8d54913b0d7be1181d",
+    "size": 19537505
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/5_httpbackdoor/RES/res_1698829963.csv",
+    "id": "5f60f02d38b8196c4e17eaad2b193d7f",
+    "md5": "b8f2bf1eadaa932ae917e49f2a4e96e9",
+    "size": 836536
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/6_beurk/Network/net.csv",
+    "id": "fd85eb8de1f13b1377daeef3a8462165",
+    "md5": "48ca547e69a97683b0311d751c7b5815",
+    "size": 19536017
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/6_beurk/RES/res_1699451423.csv",
+    "id": "f3fb928b211e13ad7ad533ea5308d563",
+    "md5": "1f56cfbdf673f2f4cdcfca80d947b343",
+    "size": 825453
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/7_backdoor/Network/net.csv",
+    "id": "e6c6992917f1675e97b029efb141a1a8",
+    "md5": "c5824cb01deb27463b573b2687ccf9c5",
+    "size": 20327986
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/7_backdoor/RES/res_1699542482.csv",
+    "id": "a14f1ad6947f84a9b280bea2fc9ac85f",
+    "md5": "0a1f9059a669e85ab83490fd933cbef0",
+    "size": 836960
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/8_bdvl/Network/net.csv",
+    "id": "ca26339944d7ab4dd350477452514e8d",
+    "md5": "19b5d862f6ed55868e2ed7c193adfd84",
+    "size": 18766485
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/8_bdvl/RES/res_1700162258.csv",
+    "id": "225eeb315424b387c0707f29e2643d3a",
+    "md5": "e902f028d88f7fd91f62af21fc31761d",
+    "size": 819274
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/9_xmrig/Network/net.csv",
+    "id": "98d3a957ab69acb5f6f027457d147c1f",
+    "md5": "fd5aafa31269736b6f81795a3ea8debb",
+    "size": 13931046
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device7/9_xmrig/RES/res_1698624568.csv",
+    "id": "c79fb1856e9e38fa0a1e574258dff9c4",
+    "md5": "4b698d88382db8dba0f2d669f5f3938e",
+    "size": 798738
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/1_normal/Network/net.csv",
+    "id": "495cea746168b7061cf8378bcced3971",
+    "md5": "98440ad5364966bc1938194de2154db0",
+    "size": 15741364
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/1_normal/RES/res_1700044748.csv",
+    "id": "7200b08d4f63b11b2e2ba60a2d23c3bc",
+    "md5": "4444bbb9740f7a7d5dd61e539cda1b3b",
+    "size": 817567
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/2_ransomware/Network/net.csv",
+    "id": "b385805134de2970e013dce0ae4d72c9",
+    "md5": "040741b2b53a376155f47e9239b6028d",
+    "size": 19911334
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/2_ransomware/RES/res_1700162258.csv",
+    "id": "c712519c8affa624ec0030099c0206f5",
+    "md5": "19b2c0472ad30fb4e2db2849387e199a",
+    "size": 840477
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/3_thetick/Network/net.csv",
+    "id": "09fa64815391fc5ecd0fa7fc5d70148e",
+    "md5": "040741b2b53a376155f47e9239b6028d",
+    "size": 19911334
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/3_thetick/RES/res_1700162258.csv",
+    "id": "b2a0090f3943bd1b7bcce5a03b92ca59",
+    "md5": "19b2c0472ad30fb4e2db2849387e199a",
+    "size": 840477
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/4_bashlite/Network/net.csv",
+    "id": "208cd81dad1212d8e487d1dc6b14fc6b",
+    "md5": "3351883d4a5fdab9d7cb96d330020a19",
+    "size": 17185558
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/4_bashlite/RES/res_1700044748.csv",
+    "id": "5a5ed2fbf10d075d3ab199bd1be40fa4",
+    "md5": "748ef564a4a3315b75c65e375ac673b1",
+    "size": 835306
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/5_httpbackdoor/Network/net.csv",
+    "id": "156a29fb803100feeb2befe9c44f511c",
+    "md5": "609ce987b32778e9488771de2cd61b69",
+    "size": 17168955
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/5_httpbackdoor/RES/res_1700162258.csv",
+    "id": "f03fbf43cd87e958f4ba0b18f40bacfe",
+    "md5": "faac8ad04d535ef631e320bf8775e970",
+    "size": 812337
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/6_beurk/Network/net.csv",
+    "id": "d2bb52b5a5354e885c03040622481ce9",
+    "md5": "eb99ab28cc97adc5f5736185b54121e3",
+    "size": 17091462
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/6_beurk/RES/res_1700162258.csv",
+    "id": "d41859806afca8f86f6bd795139edf5c",
+    "md5": "3af28f7a41c2be4e306e1b0a1f1d17c6",
+    "size": 840207
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/7_backdoor/Network/net.csv",
+    "id": "e5b2c44d2cfa17da65998b4599cc9e56",
+    "md5": "2f781e55c11bef618bcd40442014a7a4",
+    "size": 16402369
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/7_backdoor/RES/res_1700162258.csv",
+    "id": "ab1ccc7cde0c36530c0e51d615380cac",
+    "md5": "e977d5d28b91a55af336837ed0cdf8cf",
+    "size": 817460
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/8_bdvl/Network/net.csv",
+    "id": "b2abdfe37bfd29fedaf1e31c0bc71f14",
+    "md5": "d59380a38386864f34764a29783c7189",
+    "size": 16839184
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/8_bdvl/RES/res_1700162258.csv",
+    "id": "380253c10cd3c2f832276eb7242fbd2c",
+    "md5": "993f3cbe0e0bf3ee25806501d92e6121",
+    "size": 824135
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/9_xmrig/Network/net.csv",
+    "id": "4fd4e3b0baeaadaa7892e449b6fb9b4b",
+    "md5": "7f86e5551b5c3f3531c65dfbd62d0ede",
+    "size": 13447005
+  },
+  {
+    "path": "/V2/IoT intrusion detection dataset/0_raw_collected_data/device8/9_xmrig/RES/res_1700044748.csv",
+    "id": "dd7dafaffc5150f8ff89cab0e9595e14",
+    "md5": "4428589ed129348b3265757fccad0d62",
+    "size": 791527
+  }
+]
