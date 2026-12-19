@@ -2,7 +2,7 @@
 
 **Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry**
 
-[Current results](docs/EXPERIMENTS.md) · [Research guide](docs/FINAL_RESEARCH_DESIGN.md) · [Confirmation](docs/FINAL_RESEARCH_DESIGN.md#confirmation) · [Evidence archive](results/studies.zip) · [Citation](CITATION.cff) · [License](LICENSE)
+[Literature and novelty](docs/NOVELTY.md) · [Submission evidence](docs/SUBMISSION.md) · [Current results](docs/EXPERIMENTS.md) · [Research guide](docs/FINAL_RESEARCH_DESIGN.md) · [Confirmation](docs/FINAL_RESEARCH_DESIGN.md#confirmation) · [Evidence archive](results/studies.zip) · [Citation](CITATION.cff) · [License](LICENSE)
 
 FedCueGuard trains a network-only malware detector from paired host and traffic records distributed across labs. Each source checks the relationship between its host activity and a traffic cue, then shares compact summaries. A second check determines whether a peer's proposed grouping is useful locally. Each source sends cell statistics for a shared collection of binary feature tests. Exposure weighting counts how many presumed benign runs reach a cell. A recipient calibrates the resulting score on its own trusted benign traffic.
 
@@ -10,12 +10,14 @@ FedCueGuard trains a network-only malware detector from paired host and traffic 
 
 **The single residual detector reached 95.12% strict coverage at 0.93% benign-run alerts** on CIC-YNU-IoTMal development data. Its average serialized size was 2,244 bytes. It gained 3.52 percentage points over a single traffic baseline and 1.15 over the original donor with the same running score. Relative to the five-detector residual ensemble it gave up 0.05 points and saved 80% of deployment bytes.
 
+**External limit.** The [independent eight-device study](docs/SUBMISSION.md#independent-device-study) failed. On raw crowdsensing logs, a separately fitted version of the host-proxy method covered 0.09% of malware-condition windows versus 0.61% for residual traffic grouping. The development result applies to the paired program protocol. It does not establish general IoT performance.
+
 | Prefix profile | Coverage | Minimum | Mean FPR | Worst FPR | Mean training bytes | Mean detector bytes |
 |---|---:|---:|---:|---:|---:|---:|
 | `residual` | 95.12% | 88.21% | 0.93% | 3.13% | 26,684 | 2,244 |
 | `traffic-soft` | 94.02% | 84.79% | 0.88% | 3.13% | 213,086 | 2,237 |
 
-Both profiles average the first layout in each of two blocks on the same 15 supported rotations. Training bytes include source masks, actual encoded uploads, donor exchange and teacher distribution. The traffic-only control uses no host grouping and trains five teachers. It uses the same paired development loader. Deployment uses network windows alone. [Per-fit records](results/followup/residual_host.json) and [paired comparisons](docs/CONSISTENCY.md#prefix-detectors) describe the trade-offs. ARM lacks development support. Fresh paired confirmation remains open.
+Both profiles average the first layout in each of two blocks on the same 15 supported rotations. Training bytes include source masks, actual encoded uploads, donor exchange and teacher distribution. The traffic-only control uses no host grouping and trains five teachers. It uses the same paired development loader. Deployment uses network windows alone. [Per-fit records](results/followup/residual_host.json) and [paired comparisons](docs/CONSISTENCY.md#prefix-detectors) describe the trade-offs. ARM lacks development support. Independent confirmation on another per-program corpus remains open.
 
 ### Earlier per-window profiles
 
@@ -81,7 +83,13 @@ Prediction expects a CSV header matching the ordered network schema and one row 
 
 **Release behavior.** A strict population-tail threshold requires 59 independent benign calibration runs at the default settings. Missing support yields abstention. The matched endpoint uses test labels for retrospective comparisons. Optional [verified feedback](docs/FINAL_RESEARCH_DESIGN.md#verified-feedback) requires an explicit history. The noise experiments carry no formal privacy guarantee.
 
-## Latest robustness experiments
+## New comparisons
+
+- [Mechanism controls](docs/SUBMISSION.md#what-drives-the-gain) separate supervised labels, host proxy quality and program weighting. The labeled residual detector reached 95.13%. The central supervised forest reached 95.34% at 1.18% benign alerts. The ordinary traffic comparison favored the residual detector by 3.52 points with a conditional component interval of 2.46–4.83.
+- [ARM emulation](docs/SUBMISSION.md#embedded-and-host-checks) matched all 4,128 alerts and clears per build on Cortex-M0 and Cortex-M4 targets at three optimization levels. No physical-device timings are implied.
+- [Alert recovery](docs/SUBMISSION.md#alert-recovery) reset the accumulator after three nonpositive scores. It preserved 295/320 first-burst detections and reduced lingering alert volume by 68.9%. The optional fast path reached 317/320 at 0.90 starts/hour, but only 152/224 on later slices. This is a separate ARP experiment.
+
+## Earlier robustness experiments
 
 On [synthetic DIAD streams](docs/CONSISTENCY.md#synthetic-onset-and-recovery), accounting for restarts during calibration lowered mean benign alert starts from 7.70 to 0.63 per hour. New detections fell from 315 to 295 of 320 short attacks. All 320 attacks triggered at each longer duration. Alerts often persisted after attacks ended.
 

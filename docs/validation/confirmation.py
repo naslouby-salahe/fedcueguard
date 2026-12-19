@@ -290,6 +290,14 @@ def run_ciciomt_confirmation() -> dict[str, object]:
     cut = len(x_neg_te_all) // 4
     x_cal, x_neg_te = x_neg_te_all[:cut], x_neg_te_all[cut:]
     fitted = _fit_ciciomt_modes(x_src, y_src, (x_pos_te, x_neg_te, x_cal), rng)
+    np.savez(
+        Path("outputs/iomt_scores.npz"),
+        **{
+            f"{mode}_{key}": v
+            for mode, scores in fitted.items()
+            for key, v in zip("pnc", scores, strict=True)
+        },
+    )
     horizon_rows: list[dict[str, object]] = []
     mixed_rows: list[dict[str, object]] = []
     stream_rows = []

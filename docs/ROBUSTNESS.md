@@ -1,5 +1,7 @@
 # Delayed feedback, host supervision and DIAD
 
+[Submission evidence](SUBMISSION.md) · [Literature and novelty](NOVELTY.md) · [Independent device study](SUBMISSION.md#independent-device-study)
+
 18 December 2026 · Exploratory experiments
 
 See the [next study](FRONTIER.md) for early-only TON under episode resets, DIAD specialists and additional controls. The findings below describe the earlier models.

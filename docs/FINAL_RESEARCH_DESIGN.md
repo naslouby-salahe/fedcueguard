@@ -1,5 +1,9 @@
 # FedCueGuard research guide
 
+[Submission evidence](SUBMISSION.md) · [Literature and novelty](NOVELTY.md) · [Independent device study](SUBMISSION.md#independent-device-study)
+
+The paired development result applies to the supported program executions. The separate Feng replication failed on independent device logs. Keep the earlier sealed analysis, the exploratory prefix profiles and the external device experiment separate.
+
 [Run the framework](../README.md) · [Evidence archive](../results/studies.zip) · [Configuration](../configs/study.yaml) · [Replay tests](../tests/evaluation/test_confirmation.py)
 
 ## Decision and scope

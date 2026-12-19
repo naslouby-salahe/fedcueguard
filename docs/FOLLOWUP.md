@@ -1,5 +1,7 @@
 # Host supervision, calibration and transfer
 
+[Submission evidence](SUBMISSION.md) · [Literature and novelty](NOVELTY.md) · [Independent device study](SUBMISSION.md#independent-device-study)
+
 18 December 2026 · Exploratory follow-up
 
 **The strongest repeatable improvement in these runs came from using the current episode’s score history.** On Edge-IIoTset this worked with a fixed local threshold. TON-IoT depended on verified benign feedback. Host information helped against some controls, with no consistent advantage across source sampling schedules. DIAD was highly sensitive to which benign examples the sources supplied.

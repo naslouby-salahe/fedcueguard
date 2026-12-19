@@ -1,5 +1,9 @@
 # Experiment results · 19 December 2026
 
+[Submission evidence](SUBMISSION.md) · [Literature and novelty](NOVELTY.md) · [Independent device study](SUBMISSION.md#independent-device-study)
+
+The paired development result applies to the supported program executions. The separate Feng replication failed on independent device logs. Keep the earlier sealed analysis, the exploratory prefix profiles and the external device experiment separate.
+
 The single residual prefix detector reached 95.12% development coverage at 0.93% benign-run alerts. In the earlier per-window comparison, the lean adaptive detector improves development strict coverage while reducing modeled traffic. The full boosted detector has the lowest development false-alert rate among the replication profiles. On the six open external cohorts a forest with the same trusted benign supervision outperforms adaptive ferns in average coverage, with more false alerts. The original DIAD holdout failed. Later [ARP experiments](CONSISTENCY.md#diad-streams) use a different split and endpoint. The new [HITL-IoT check](HITL_PROTOCOL.md) gives a different result on single flows. Neither cohort enters the six-cohort average.
 
 [Research methods](FINAL_RESEARCH_DESIGN.md) · [Current reports](../results/current/) · [All baseline variants](../results/variant_means.csv) · [Individual rotation metrics](../results/rotation_metrics.csv) · [Replay instructions](#inputs-and-replay)

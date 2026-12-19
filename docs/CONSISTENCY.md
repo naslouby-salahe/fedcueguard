@@ -4,7 +4,9 @@
 
 **The compact detector gained coverage from host supervision on all three supported development architectures. DIAD performance depended heavily on how the flow files were split.** These findings apply to the protocols below. New profiles are opt-in. The earlier studies below keep their original settings and sealed artifacts.
 
-Use the [searchable table](../results/scorecard.html) offline or the [CSV](../results/scorecard.csv). The 9,779 comparisons include 2,334 Strong, 7,197 Weak, 30 Mean only and 218 Unrated rows. See [the rating criteria](ROBUSTNESS.md#how-to-read-the-ratings). Rows include related settings and repeated controls. They are dependent observations.
+Use the [searchable table](../results/scorecard.html) offline or the [CSV](../results/scorecard.csv). The 10,869 comparisons include 2,366 Strong, 7,241 Weak, 30 Mean only and 1,232 Unrated rows. See [the rating criteria](ROBUSTNESS.md#how-to-read-the-ratings). Rows include related settings and repeated controls. They are dependent observations.
+
+The [latest submission evidence](SUBMISSION.md) covers the failed independent device replication, new supervised controls, component-level uncertainty, improved recovery, and ARM emulation. The comparisons below describe earlier protocols.
 
 ## Paired compact detectors
 
@@ -82,10 +84,10 @@ The 128-flow score updates after each flow. Longer episodes retain more evidence
 | Original single donor | 93.97 | 1.23 / 5.47 | 23 / 6 / 1 |
 | Traffic grouping | 91.60 | 1.04 / 5.47 | 30 / 0 / 0 |
 | Traffic grouping with residual weights | 91.65 | 1.12 / 5.47 | 29 / 1 / 0 |
-| Size-matched label control | 94.65 | 0.77 / 2.54 | 21 / 8 / 1 |
+| Traffic ranking matched to donor count | 94.65 | 0.77 / 2.54 | 21 / 8 / 1 |
 | Traffic-only soft distillation | 94.02 | 0.88 / 3.13 | 26 / 3 / 1 |
 
-The single residual model averaged 95.95% on MIPS, 97.29% on MIPSel and 92.12% on x86. Traffic grouping reached 93.60%, 94.90% and 86.31%. The label control had fewer false alerts. Its coverage difference does not establish superiority to supervised training in general. The single residual model averaged 2,244 bytes versus 11,334 for five models. Its 26,684 training bytes include uploads, masks and donor delivery. The soft student needs 213,086 training bytes including teacher delivery, despite a similar 2,237-byte release.
+The single residual model averaged 95.95% on MIPS, 97.29% on MIPSel and 92.12% on x86. Traffic grouping reached 93.60%, 94.90% and 86.31%. The count-matched traffic control had fewer false alerts. Despite the `oracle` name it only uses donor group size. The [actual supervised controls](SUBMISSION.md#what-drives-the-gain) use source malware labels. The single residual model averaged 2,244 bytes versus 11,334 for five models. Its 26,684 training bytes include uploads, masks and donor delivery. The soft student needs 213,086 training bytes including teacher delivery, despite a similar 2,237-byte release.
 
 ### Noise and modality controls
 

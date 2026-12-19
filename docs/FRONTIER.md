@@ -1,5 +1,7 @@
 # Early calibration, ARP and noisy supervision
 
+[Submission evidence](SUBMISSION.md) · [Literature and novelty](NOVELTY.md) · [Independent device study](SUBMISSION.md#independent-device-study)
+
 18 December 2026 · Exploratory follow-up to [the delayed feedback study](ROBUSTNESS.md)
 
 See [the later host and DIAD tests](CONSISTENCY.md) for the expanded scorecard and the failed transfer to the ends of the flow files.

@@ -2,6 +2,12 @@
 
 19 December 2026
 
+## Submission status
+
+Read the [novelty review](docs/NOVELTY.md) and [submission evidence](docs/SUBMISSION.md) first. Focus the manuscript on disagreement weighting and compact inference for paired program executions. The independent Feng study failed on eight devices. The true source-label residual control reached 95.13% versus 95.12% for proxy supervision. The older `oracle_size` arm uses counts, not malware labels.
+
+The [recovery filter](docs/SUBMISSION.md#alert-recovery) offers a lower-alert mode and an explicit fast path. The fast setting detected 317/320 initial short bursts and 152/224 on later slices. Report both. Cortex-M0 and Cortex-M4 predictions matched under emulation. The next hardware study must measure actual device timing, memory and power.
+
 ## What to use
 
 Start with the [README](README.md#quick-start) for release and prediction commands. The default is unchanged. Keep each detector with its matching manifest and configuration.
@@ -19,7 +25,7 @@ The [scorecard](results/scorecard.html) and [CSV](results/scorecard.csv) include
 
 ## Next evaluation
 
-1. Freeze the selected models and thresholds before testing a new paired malware corpus with unseen programs, devices and variable run lengths.
+1. Freeze the selected models and thresholds before testing a new paired per-program malware corpus with unseen programs, devices and variable run lengths.
 2. Measure alert duration, recovery and new onsets on independently timestamped mixed traffic. Count background starts separately from episodes with any alert.
 3. Measure peak memory, latency and energy on the target device with real boundary loss. Verify calibration on the intended deployment population.
 

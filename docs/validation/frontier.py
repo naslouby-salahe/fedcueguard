@@ -44,6 +44,7 @@ def comparisons() -> Iterator[tuple[str, str, dict]]:
     yield from paired_prefix()
     yield from diad_and_confirmation()
     yield from stream_diagnostics()
+    yield from submission_checks()
 
 
 def transfers() -> Iterator[tuple[str, str, dict]]:
@@ -323,3 +324,98 @@ def paired_prefix() -> Iterator[tuple[str, str, dict]]:
             f"{sum(x < 0 for x in delta)}. Two blocks reuse 15 rotations."
         )
         yield "Paired prefix", method, stats
+
+
+def submission_checks() -> Iterator[tuple[str, str, dict]]:
+    intervals = {
+        r["comparator"]: r
+        for r in json.loads((ROOT / "uncertainty.json").read_text())
+        if r["metric"] == "coverage"
+    }
+    for name, expected in (
+        ("mechanism", 30),
+        ("layout_check", 150),
+        ("central", 15),
+        ("crowdsensing", 8),
+        ("crowdsensing_filtered", 8),
+        ("external_controls", 8),
+        ("external_controls_filtered", 8),
+    ):
+        source = json.loads((ROOT / f"{name}.json").read_text())
+        groups = defaultdict(list)
+        for r in source["rows"] if isinstance(source, dict) else source:
+            groups[r["method"]].append(r)
+        for method, group in groups.items():
+            complete = name.startswith("external_controls")
+            stats = aggregate(
+                [
+                    {"coverage": r["hit"] if complete else r["coverage"], "fpr": r["fpr"]}
+                    for r in group
+                ],
+                expected,
+            )
+            if complete:
+                stats["detail"] = (
+                    "End-of-episode detection only. Host arms require recipient host data."
+                )
+            if name == "mechanism":
+                r = intervals[method]
+                low, high = r["interval"]
+                stats["detail"] = (
+                    f"Residual minus row {r['delta_pp']:+.3f} pp. "
+                    f"Conditional component interval [{low:.3f}, {high:.3f}]."
+                )
+            yield name, method, stats
+    yield from recovery_checks()
+
+
+def recovery_checks() -> Iterator[tuple[str, str, dict]]:
+    for name in ("recovery", "rearm", "accelerate"):
+        groups = defaultdict(list)
+        for r in json.loads((ROOT / f"{name}.json").read_text()):
+            mode = r["site"].rsplit("_", 2)[0] if r["site"].startswith("comp_") else r["site"]
+            policy = r["policy"] if "policy" in r else f"reset_{r['span']}"
+            segment = r.get("segment", r.get("offset", 0))
+            groups[mode, policy, r["width"], r.get("gap", 0), segment].append(r)
+        for (mode, policy, width, gap, segment), group in groups.items():
+            trials = sum(v.get("trials", v.get("n")) for v in group)
+            hits = sum(v.get("hits", v.get("first")) for v in group)
+            lost = sum(v["lost"] for v in group)
+            suffix = sum(v.get("suffix_flows", v.get("suffix_alert_flows")) for v in group)
+            detail = (
+                f"First hits {hits}/{trials}. Lost {lost} vs restart. "
+                f"Benign alert flows {suffix} after first burst."
+            )
+            if gap:
+                detail += (
+                    f" Second hits {sum(v['second'] for v in group)}/{trials}. "
+                    f"Lost {sum(v['lost_second'] for v in group)}."
+                )
+            bg = [v.get("background", v.get("background_starts")) for v in group]
+            if group[0]["hours"] is not None:
+                rate = fmean(b / v["hours"] for b, v in zip(bg, group, strict=True))
+                detail += f" Mean {rate:.3f} starts/h."
+            else:
+                detail += f" Background starts {sum(bg)}."
+            coverage = (
+                100
+                * sum(v.get("attack_flows", v.get("attack_alert_flows")) for v in group)
+                / (width * trials)
+            )
+            yield (
+                name,
+                f"{mode} {policy} w{width} gap{gap} slice {segment}",
+                {"coverage": coverage, "n": trials, "detail": detail},
+            )
+    for r in json.loads((ROOT / "arm_replay.json").read_text())["arm"]:
+        if r["mismatches"]:
+            raise ValueError("ARM parity")
+        yield (
+            "ARM emulation",
+            r["cpu"] + " " + r["flag"],
+            {
+                "n": r["windows"],
+                "detail": f"All flags match. Image {r['image_bytes']} B. "
+                f"Observed stack writes {r['stack_touched']} B.",
+            },
+        )

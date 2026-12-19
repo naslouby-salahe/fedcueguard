@@ -414,6 +414,7 @@ def test_source_release_is_limited_to_public_project_inputs() -> None:
         "docs",
         "results",
         "README.md",
+        "RESUME.md",
         "LICENSE",
         "CITATION.cff",
         "Makefile",
