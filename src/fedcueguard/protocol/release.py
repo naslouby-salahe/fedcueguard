@@ -102,7 +102,13 @@ def _binding(context: ReleaseContext, detector: FileDigest, profile: ReleaseForm
 
 
 def _decode_profile(data: DetectorBytes, profile: ReleaseFormat) -> Detector | AdaptiveDetector:
-    if profile is ReleaseFormat.CYCLIC:
+    if profile in (
+        ReleaseFormat.CYCLIC,
+        ReleaseFormat.RESIDUAL,
+        ReleaseFormat.TRAFFIC_SOFT,
+        ReleaseFormat.RESIDUAL_WINDOW,
+        ReleaseFormat.TRAFFIC_SOFT_WINDOW,
+    ):
         return decode_detector(data)
     detector = decode_adaptive_detector(data)
     rules = study_config().adaptive

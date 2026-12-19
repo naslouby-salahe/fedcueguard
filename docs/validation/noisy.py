@@ -7,7 +7,12 @@ import numpy as np
 from docs.validation.context import prefix
 
 from fedcueguard.config import study_config
-from fedcueguard.core.moments import PerturbationSpec, gaussian_sigma, perturbed_moment
+from fedcueguard.core.moments import (
+    PerturbationSpec,
+    gaussian_sigma,
+    moment_with_noise,
+    perturbed_moment,
+)
 from fedcueguard.datasets.programs import Programs, load_programs, verify_development_data
 from fedcueguard.datasets.splits import SplitManifest, reproduce_splits
 from fedcueguard.experiment.compact import (
@@ -40,7 +45,9 @@ from fedcueguard.types import (
 )
 
 
-def moments(context: CompactContext, spec: PerturbationSpec) -> list:
+def moments(
+    context: CompactContext, spec: PerturbationSpec, rng: np.random.Generator | None = None
+) -> list:
     views = tuple(
         SiteView(
             v.lab,
@@ -48,7 +55,9 @@ def moments(context: CompactContext, spec: PerturbationSpec) -> list:
             v.hosts,
             perturbed_moment(
                 v.cue, v.hosts, RotationLab(rotation=context.rotation, lab=v.lab), spec
-            ),
+            )
+            if rng is None
+            else moment_with_noise(v.cue, v.hosts, rng, spec),
         )
         for v in context.sites.views
     )

@@ -29,7 +29,7 @@ from fedcueguard.experiment.studies.reports import (
     sensitivity_study,
 )
 from fedcueguard.reporting.release import ReleasePlan, export_edge, predict_windows, release_model
-from fedcueguard.reporting.results import extension_study, write_results
+from fedcueguard.reporting.results import extension_study, residual_study, write_results
 from fedcueguard.runtime.accelerator import verify_cuda
 from fedcueguard.runtime.logs import configure_logging, prune_run_logs, stage, timed_run
 from fedcueguard.runtime.provenance import record_run
@@ -289,6 +289,13 @@ def replicate(cohort: Path | None = None) -> None:
     extension_study(programs, reproduce_splits(programs), target)
 
 
+@stage
+def residual() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    residual_study(programs, reproduce_splits(programs))
+
+
 for _command in (
     doctor,
     prepare,
@@ -320,6 +327,7 @@ for _command in (
     calibration,
     external,
     replicate,
+    residual,
 ):
     app.command()(_command)
 

@@ -14,6 +14,7 @@ RESULTS = ROOT.parent
 CURRENT = RESULTS / "current"
 COVERAGE = 80
 LIMIT = 5
+ROTATION_TOLERANCE = 0.00001
 
 
 def read(name: str) -> dict:
@@ -30,7 +31,7 @@ def rate(coverage: float | None, fpr: float | None, worst: float | None) -> str:
         return "Unrated"
     if coverage < COVERAGE or fpr > LIMIT or (worst is not None and worst > LIMIT):
         return "Weak"
-    return "Strong"
+    return "Strong" if worst is not None else "Mean only"
 
 
 def pct(value: float | None) -> float | None:
@@ -42,6 +43,9 @@ def number(value: str) -> float | None:
 
 
 def row(study: str, variant: str, **values: float | str | None) -> dict:
+    minimum = values.get("min_coverage")
+    if minimum is not None and minimum < COVERAGE:
+        values["detail"] = ("Minimum below 80%. " + str(values.get("detail", ""))).strip()
     return {
         "study": study,
         "variant": variant,
@@ -93,13 +97,31 @@ def subgroups() -> None:
 
 
 def development() -> Iterator[dict]:
+    rotations = defaultdict(list)
+    for sample in table(RESULTS / "rotation_metrics.csv"):
+        if sample["supported"] == "1" and sample["population_tail_coverage"] != "n/a":
+            rotations[sample["study"], sample["variant"]].append(sample)
     for r in table(RESULTS / "variant_means.csv"):
+        samples = rotations[r["study"], r["variant"]]
+        coverage = [float(x["population_tail_coverage"]) for x in samples]
+        rates = [float(x["population_tail_false_alerts"]) for x in samples]
+        for data, key in (
+            (coverage, "population_tail_coverage"),
+            (rates, "population_tail_false_alerts"),
+        ):
+            if not data or abs(fmean(data) - float(r[key])) > ROTATION_TOLERANCE:
+                raise ValueError(f"Rotation means disagree for {r['variant']}")
         yield row(
             r["study"],
             r["variant"],
             coverage=number(r["population_tail_coverage"]),
             fpr=number(r["population_tail_false_alerts"]),
             matched=number(r["ranking_matched_coverage"]),
+            n=len(samples),
+            min_coverage=min(coverage),
+            worst_fpr=max(rates),
+            over_5=sum(rate > LIMIT for rate in rates),
+            detail="Extrema across supported rotation averages.",
         )
 
     for study in ("profiles", "replicate", "perturbations", "calibration_curve"):
@@ -262,7 +284,10 @@ def diagnostics() -> Iterator[dict]:
     yield row("teaching", "source checks", detail=json.dumps(read("controls")["teaching"]))
     for name in ("contrasts", "uncertainty_intervals", "costs", "compact_intervals"):
         for r in table(RESULTS / f"{name}.csv"):
-            yield row(name, next(iter(r.values())), detail=json.dumps(r))
+            label = next(iter(r.values()))
+            if name in ("uncertainty_intervals", "compact_intervals"):
+                label += " " + (r.get("contrast") or r["comparator"])
+            yield row(name, label, detail=json.dumps(r))
     for r in read("paired_contrasts")["contrasts"]:
         yield row("paired contrasts", r["variant"] + " " + r["metric"], detail=json.dumps(r))
     for r in read("profiles")["contrasts"]:
@@ -276,6 +301,8 @@ def main() -> None:
     subgroups()
     rows = [*development(), *controls(), *benchmarks(), *followups(), *diagnostics()]
     rows.extend(row(name, variant, **values) for name, variant, values in comparisons())
+    if len({(r["study"], r["variant"]) for r in rows}) != len(rows):
+        raise ValueError("Duplicate scorecard key")
     with (RESULTS / "scorecard.csv").open("w", newline="") as f:
         writer = csv.DictWriter(
             f,

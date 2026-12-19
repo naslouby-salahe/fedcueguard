@@ -30,6 +30,7 @@ from fedcueguard.types import (
     DirectoryName,
     DropoutRate,
     EpisodeSeconds,
+    EvidenceHorizon,
     FamilyLabel,
     FeatureCut,
     FeatureSampling,
@@ -38,6 +39,7 @@ from fedcueguard.types import (
     FoldCount,
     FractionBits,
     FrozenRecord,
+    HorizonLimit,
     IntervalSeconds,
     ItemCount,
     LayoutCount,
@@ -59,6 +61,7 @@ from fedcueguard.types import (
     PrivacyDelta,
     PrivacyEpsilon,
     QuantileCount,
+    RegularizationScale,
     RepeatCount,
     Repetition,
     RestartCount,
@@ -67,6 +70,7 @@ from fedcueguard.types import (
     SampleCap,
     ScaleFactor,
     ScaleFloor,
+    ScoreValue,
     Seed,
     SeedStride,
     Share,
@@ -299,7 +303,7 @@ class ProtocolRules(FrozenRecord):
 
 class CompactRules(FrozenRecord):
     cell_bits: CellBits
-    teacher_folds: FoldCount
+    teacher_folds: Annotated[FoldCount, Ge(2)]
     cycles: CycleCount
     first_layout: Repetition
     layouts: LayoutCount
@@ -404,6 +408,20 @@ class AdaptiveRules(FrozenRecord):
     oof_cycles: CycleCount
 
 
+class ResidualRules(FrozenRecord):
+    floor: Share
+    logistic_c: RegularizationScale
+    logistic_iterations: ItemCount
+    reset_k_slow: EvidenceHorizon
+    reset_alpha_fast: Annotated[Share, Gt(0)]
+    reset_up: ScoreValue
+    reset_down: ScoreValue
+    reset_floor: ScoreValue
+    reset_horizon_cap: HorizonLimit
+    reset_seed_steps: HorizonLimit
+    reset_fast_penalty: EvidenceHorizon
+
+
 class StudyConfig(FrozenRecord):
     dataset: DatasetName
     tables: DevelopmentTables
@@ -435,6 +453,7 @@ class StudyConfig(FrozenRecord):
     calibration_curve: CalibrationCurveRules
     external: ExternalRules
     adaptive: AdaptiveRules
+    residual: ResidualRules
     expected_manifests: Annotated[ManifestDigests, MinLen(1)]
 
     @model_validator(mode="after")

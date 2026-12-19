@@ -71,6 +71,14 @@ def fixed_point_moment(cue: FloatVector, hosts: FloatMatrix) -> IntVector:
 def perturbed_moment(
     cue: FloatVector, hosts: FloatMatrix, provider: RotationLab, spec: PerturbationSpec
 ) -> IntVector:
+    if not spec.epsilon:
+        return fixed_point_moment(cue, hosts)
+    return moment_with_noise(cue, hosts, _stream(provider, ItemCount(0)), spec)
+
+
+def moment_with_noise(
+    cue: FloatVector, hosts: FloatMatrix, stream: np.random.Generator, spec: PerturbationSpec
+) -> IntVector:
     rules = study_config().privacy
     if not spec.epsilon:
         return fixed_point_moment(cue, hosts)
@@ -82,7 +90,7 @@ def perturbed_moment(
     moment = scaled.T @ unit / count
     sensitivity = L2Sensitivity(2 * rules.cue_clip * rules.host_l2_clip / count)
     sigma = gaussian_sigma(sensitivity, spec.epsilon, spec.delta)
-    noisy = moment + _stream(provider, ItemCount(0)).normal(0, sigma, size=moment.shape)
+    noisy = moment + stream.normal(0, sigma, size=moment.shape)
     bits = study_config().teacher.fraction_bits
     limit = 1 << (bits - 1)
     return np.clip(np.rint(noisy * (1 << bits)), -limit, limit - 1).astype(np.int64)

@@ -41,6 +41,10 @@ def exchange_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.EXCHANGE_REPORT
 
 
+def residual_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.RESIDUAL_REPORT
+
+
 def compact_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.COMPACT_REPORT
 

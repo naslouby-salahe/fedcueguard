@@ -25,6 +25,10 @@ Search **horizon** for the full grid. The first 80 verified benign episodes at e
 
 At delay 25 the reset detector caught 92.19% of attack episodes. Minimum window coverage was 78.21. Matched traffic, ordinary traffic, shuffled selection and transport rules alone achieved 82.32, 82.33, 82.38 and 82.11 mean coverage respectively. Deterministic transport in fixed order counts once per site. Carrying the previous two episode means into the score looked stronger at 88.35 coverage and 1.42 FPR, but permutation raised FPR to 51.87. Reject that approach. Where spread references are available, the previous 90.92 coverage at 1.01 FPR remains preferable.
 
+The traffic-only response rule with fixed carryover reached 90.60% coverage at 1.97% mean FPR in panel order. Permuting episodes raised mean FPR to 69.15%. This apparent improvement is order-dependent and unsuitable as a general operating rule.
+
+The later [balanced noise comparison](CONSISTENCY.md#prefix-detectors) reports both the host and traffic arms. The [completion-order study](CONSISTENCY.md#diad-streams) separates homogeneous episodes from mixed attack onsets.
+
 ## DIAD and GOTHAM transfer
 
 In **transfer_stress**, the weak target marks all episodes outside the first 80 known benign source examples as positive. Sparse training uses up to 16 labeled attacks per family per source, and full training uses every source label. Add the first half of the recipient benign calibration panel to training and reserve the rest for thresholds. Compare randomized trees, boosting and their blend. The margin models accumulate negative log benign probability with one zero observation and add the indicated margin to the population-tail cutoff.

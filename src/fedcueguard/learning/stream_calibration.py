@@ -8,13 +8,17 @@ from fedcueguard.learning.calibration import (
     calibration_rank,
     calibration_threshold,
     finite_aci_threshold,
+    run_maxima,
 )
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
     BoolVector,
     CalibrationPolicy,
+    DataIntegrityError,
     DecayFactor,
+    EvidenceHorizon,
     FloatVector,
+    HorizonLimit,
     IntVector,
     ItemCount,
     OperatingPoint,
@@ -142,3 +146,111 @@ def evaluate_stream_policy(
         Unit.PERCENT * fractions[~stream_benign].sum().item() / max(1, len(positive_alerts))
     )
     return StreamOutcome(tuple(thresholds), fpr, cov, any_hit)
+
+
+@dataclass(frozen=True, slots=True)
+class AccumulatorSpec:
+    k_slow: EvidenceHorizon
+    alpha_fast: Share
+    reset_up: ScoreValue
+    reset_down: ScoreValue
+    floor_fast: ScoreValue
+    horizon_cap: HorizonLimit
+    reset_seed_steps: HorizonLimit
+    fast_penalty: EvidenceHorizon
+
+
+@dataclass(frozen=True, slots=True)
+class ResettableState:
+    fast_ema: ScoreValue
+    slow_sum: ScoreValue
+    slow_count: EvidenceHorizon
+
+
+def default_accumulator_spec() -> AccumulatorSpec:
+    rules = study_config().residual
+    return AccumulatorSpec(
+        k_slow=rules.reset_k_slow,
+        alpha_fast=rules.reset_alpha_fast,
+        reset_up=rules.reset_up,
+        reset_down=rules.reset_down,
+        floor_fast=rules.reset_floor,
+        horizon_cap=rules.reset_horizon_cap,
+        reset_seed_steps=rules.reset_seed_steps,
+        fast_penalty=rules.reset_fast_penalty,
+    )
+
+
+def zero_accumulator_state() -> ResettableState:
+    return ResettableState(ScoreValue(0), ScoreValue(0), EvidenceHorizon(0))
+
+
+def step_accumulator(
+    state: ResettableState, value: ScoreValue, spec: AccumulatorSpec
+) -> tuple[ResettableState, ScoreValue]:
+    fast = max(spec.floor_fast, (1 - spec.alpha_fast) * state.fast_ema + spec.alpha_fast * value)
+    denom_prev = state.slow_count + spec.k_slow
+    slow_prev = state.slow_sum / denom_prev if denom_prev > 0 else 0
+    if (fast > spec.reset_up and slow_prev < 0) or (fast < spec.reset_down and slow_prev > 0):
+        slow_count = spec.reset_seed_steps
+        slow_sum = fast * spec.reset_seed_steps
+    elif state.slow_count >= spec.horizon_cap:
+        decay = (spec.horizon_cap - 1) / spec.horizon_cap
+        slow_sum = state.slow_sum * decay + value
+        slow_count = spec.horizon_cap
+    else:
+        slow_sum = state.slow_sum + value
+        slow_count = state.slow_count + 1
+    denom = slow_count + spec.k_slow
+    slow_val = slow_sum / denom if denom > 0 else 0
+    next_state = ResettableState(
+        ScoreValue(fast), ScoreValue(slow_sum), EvidenceHorizon(slow_count)
+    )
+    return next_state, ScoreValue(max(fast - spec.fast_penalty, slow_val))
+
+
+@step
+def resettable_stream_scores(
+    scores: FloatVector,
+    spec: AccumulatorSpec,
+    lengths: IntVector | None,
+) -> FloatVector:
+    if spec.alpha_fast <= 0:
+        raise DataIntegrityError("Accumulator alpha_fast must be positive")
+    if lengths is not None and (
+        np.any(lengths <= 0) or np.sum(lengths, dtype=np.int64).item() != scores.size
+    ):
+        raise DataIntegrityError("Invalid episode lengths for resettable accumulator")
+    out = np.empty(scores.size, dtype=np.float64)
+    state = zero_accumulator_state()
+    if lengths is None:
+        for index in range(scores.size):
+            state, value = step_accumulator(state, ScoreValue(scores.item(index)), spec)
+            out[index] = value
+        return out
+    start = 0
+    for raw_length in lengths.flat:
+        length = raw_length.item()
+        state = zero_accumulator_state()
+        for offset in range(length):
+            idx = start + offset
+            state, value = step_accumulator(state, ScoreValue(scores.item(idx)), spec)
+            out[idx] = value
+        start += length
+    return out
+
+
+@step
+def restart_aware_threshold(calibration: ScoredRuns, spec: AccumulatorSpec) -> ScoreValue | None:
+    if not calibration.lengths.size:
+        if calibration.scores.size:
+            raise DataIntegrityError("Calibration scores require run boundaries")
+        return None
+    restarted = resettable_stream_scores(calibration.scores, spec, calibration.lengths)
+    continuous = resettable_stream_scores(calibration.scores, spec, None)
+    point = OperatingPoint.POPULATION_TAIL
+    cold = calibration_threshold(run_maxima(restarted, calibration.lengths), point)
+    warm = calibration_threshold(run_maxima(continuous, calibration.lengths), point)
+    if cold is None or warm is None:
+        return None
+    return max(cold, warm)

@@ -5,9 +5,11 @@ import pytest
 
 from fedcueguard.config import study_config
 from fedcueguard.core.moments import (
+    PerturbationSpec,
     UploadCounts,
     fixed_point_moment,
     gaussian_sigma,
+    moment_with_noise,
     private_moment,
     privatize_upload,
 )
@@ -20,6 +22,7 @@ from fedcueguard.types import (
     Rotation,
     RotationLab,
     Seed,
+    Switch,
 )
 from tests.support.tables import population, settings, unknown_manifests, with_rules, write_tables
 
@@ -54,6 +57,11 @@ def test_private_moment_matches_exact_at_zero_epsilon_and_uses_fresh_draws() -> 
     assert np.all((noisy >= -limit) & (noisy <= limit - 1))
     assert not np.array_equal(noisy, exact)
     assert not np.array_equal(noisy, noisy_again)
+    spec = PerturbationSpec(PrivacyEpsilon(4), PrivacyDelta(1e-5), Switch(0))
+    replay = moment_with_noise(cue, hosts, np.random.default_rng(2412), spec)
+    np.testing.assert_array_equal(
+        replay, moment_with_noise(cue, hosts, np.random.default_rng(2412), spec)
+    )
 
 
 def test_privatize_upload_clips_to_unit_interval_and_denoises_background() -> None:

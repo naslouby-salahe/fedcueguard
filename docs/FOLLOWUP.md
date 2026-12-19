@@ -68,6 +68,7 @@ The [replay](validation/transfer.py) checked the two sealed file digests, progra
 
 | Model and threshold | All coverage / FPR % | Distant coverage / FPR % | Fits above 5%, all / distant |
 |---|---:|---:|---:|
+| Fixed, midpoint | 90.39 / 2.27 | 85.73 / 3.95 | 0 / 23 |
 | Fixed, frozen | 87.26 / 0.54 | 81.19 / 1.51 | 0 / 0 |
 | Small, frozen | 86.88 / 0.54 | 80.74 / 1.57 | 0 / 2 |
 | Lean boosted, frozen | 88.57 / 0.63 | 83.11 / 1.26 | 0 / 0 |
@@ -76,6 +77,8 @@ The [replay](validation/transfer.py) checked the two sealed file digests, progra
 | Lean boosted, anchored | 89.54 / 1.13 | 84.45 / 2.38 | 0 / 1 |
 | Lean, frozen | 88.27 / 0.60 | 82.68 / 1.12 | 0 / 0 |
 | Lean, anchored | 89.30 / 1.11 | 84.11 / 2.14 | 0 / 0 |
+
+Fixed midpoint produced the highest all-program mean coverage among the passing settings, but distant FPR exceeded 5% in 23 fits. Lean anchored passed on both panels. These post-hoc results do not test the [new prefix profiles](CONSISTENCY.md#prefix-detectors).
 
 The frozen cutoff comes from development. Local uses sealed calibration benign program maxima. Midpoint averages the two cutoffs and anchored gives development three quarters of the weight. Both rules enforce the local cutoff as a minimum. We added the anchored comparison after seeing midpoint failures. It gave lean a worst distant FPR of 4.49% and a minimum distant coverage of 74.85% over 75 fits. Without local labels, frozen lean boosted is a strong alternative. The [full sealed table](../results/followup/sealed.csv) includes all five models and four policies. Fits share programs across rotations and layouts. Mirai accounts for 1,808 of 1,882 positives in the full corpus.
 

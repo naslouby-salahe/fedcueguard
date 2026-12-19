@@ -10,6 +10,8 @@ Use the [filterable results](../results/scorecard.html) offline or open the [CSV
 
 ## How to read the ratings
 
+The current [scorecard](../results/scorecard.html) reserves Strong for settings with a reported worst FPR. Mean only marks passing averages without that statistic. A minimum coverage below 80% is flagged separately. Mixed-stream onset diagnostics lack a comparable benign episode FPR and remain unrated. The counts below refer to the earlier grading procedure.
+
 I used a descriptive threshold of 80% mean coverage and the existing 5% benign alert target. A strong row must meet both and must have no reported worst FPR above 5%. A weak row misses at least one condition. A blank worst FPR means only the aggregate was assessed. Inspect minimum coverage for consistency across fits. Unrated rows include missing calibration support, timing, communication, matched-only endpoints and statistical contrasts. The rating is a screening rule chosen for this report.
 
 Each external setting has four simulated recipient sites and five repeats. Coverage averages the fraction of flagged windows within each attack episode. FPR counts benign episodes with at least one alert. Complete-episode models use episode sensitivity instead. Rates are percentages. Layouts, policies and paired ablations reuse observations. Counting table rows as independent studies would overstate the evidence.

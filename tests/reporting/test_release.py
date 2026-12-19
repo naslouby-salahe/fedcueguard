@@ -9,9 +9,16 @@ from fedcueguard.config import load_config, study_config
 from fedcueguard.datasets.programs import load_programs
 from fedcueguard.datasets.splits import reproduce_splits
 from fedcueguard.evaluation.compact import CompactReport
+from fedcueguard.experiment.adaptive.residual_fit import PrefixReport
 from fedcueguard.experiment.support import held_out
 from fedcueguard.learning.calibration import calibration_thresholds
-from fedcueguard.paths import compact_report_path, detector_path, manifest_path, release_directory
+from fedcueguard.paths import (
+    compact_report_path,
+    detector_path,
+    manifest_path,
+    release_directory,
+    residual_report_path,
+)
 from fedcueguard.protocol.detector import (
     adaptive_detector_scores,
     decode_adaptive_detector,
@@ -190,3 +197,54 @@ def test_adaptive_release_round_trip(
         float(line.split(",")[0]) for line in output.read_text().splitlines()[1:]
     ] == scores.tolist()
     _refuses_damage(directory, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [
+        ReleaseFormat.RESIDUAL,
+        ReleaseFormat.TRAFFIC_SOFT,
+        ReleaseFormat.RESIDUAL_WINDOW,
+        ReleaseFormat.TRAFFIC_SOFT_WINDOW,
+    ],
+)
+def test_prefix_release_replays_measured_profile(
+    profile: ReleaseFormat, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+
+    write_signed_tables(monkeypatch, {"alert_rate": 0.5, "excess_probability": 0.5})
+    runner = CliRunner()
+    result = runner.invoke(app, ["residual"])
+    assert result.exit_code == 0, result.output
+    report = load_config(residual_report_path(), PrefixReport)
+    assert report.folds == study_config().compact.teacher_folds
+    instant = profile in (ReleaseFormat.RESIDUAL_WINDOW, ReleaseFormat.TRAFFIC_SOFT_WINDOW)
+    base = ReleaseFormat(profile.removesuffix("-window"))
+    measured = next(x for x in report.fits if x.rotation == ROTATION and x.profile == base)
+    result = runner.invoke(app, ["release", "41", "arm", "--profile", profile])
+    assert result.exit_code == 0, result.output
+    directory = release_directory(ROTATION, profile)
+    manifest = load_config(manifest_path(directory), ReleaseManifest)
+    data = DetectorBytes(detector_path(directory).read_bytes())
+    detector = decode_detector(data)
+    assert (
+        (measured.window_threshold if instant else measured.threshold)
+        == manifest.threshold
+        == detector.threshold
+    )
+    assert measured.fit.detector_bytes == len(data)
+    assert manifest.format == profile
+    assert manifest.feedback_sha256 is None
+    assert (measured.teacher_delivery_bytes > 0) == (base == ReleaseFormat.TRAFFIC_SOFT)
+    windows = np.array([[0], [1], [1], [0]], dtype=np.float32)
+    request = _request(tmp_path / "episode.csv", "cue", windows)
+    output = tmp_path / "predictions.csv"
+    assert _predict(directory, request, output) == (0, None)
+    raw = detector_scores(detector, windows.astype(np.float64))
+    expected = raw if instant else (np.cumsum(raw.reshape(2, 2), axis=1) / [1, 2]).ravel()
+    lines = output.read_text().splitlines()[1:]
+    np.testing.assert_array_equal([float(line.split(",")[0]) for line in lines], expected)
+    assert detector.threshold is not None
+    assert [line.endswith(Verdict.ALERT) for line in lines] == (
+        expected > detector.threshold
+    ).tolist()

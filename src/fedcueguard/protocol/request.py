@@ -4,6 +4,7 @@ import numpy as np
 
 from fedcueguard.config import study_config
 from fedcueguard.learning.calibration import adaptive_verdicts
+from fedcueguard.learning.residual import prefix_running_mean
 from fedcueguard.protocol.detector import (
     AdaptiveDetector,
     Detector,
@@ -19,6 +20,7 @@ from fedcueguard.types import (
     FrozenRecord,
     ItemCount,
     ProtocolError,
+    ReleaseFormat,
     ScoreValue,
     TableFormat,
     TableText,
@@ -82,10 +84,7 @@ def _verdict(score: ScoreValue, detector: Detector | AdaptiveDetector) -> Verdic
     return Verdict.ALERT if score > detector.threshold else Verdict.CLEAR
 
 
-@step
-def predict(
-    detector: Detector | AdaptiveDetector, request: Request, history: BenignHistory | None = None
-) -> Predictions:
+def _request_scores(detector: Detector | AdaptiveDetector, request: Request) -> FloatVector:
     width = len(request.windows.T)
     windows = np.asarray(request.windows, dtype=np.float64)
     if isinstance(detector, AdaptiveDetector):
@@ -98,6 +97,25 @@ def predict(
         if np.max(detector.layout) >= width:
             raise ProtocolError("The detector reads columns that the request does not have")
         scores = detector_scores(detector, windows)
+    return scores
+
+
+@step
+def predict(
+    detector: Detector | AdaptiveDetector,
+    request: Request,
+    history: BenignHistory | None = None,
+    profile: ReleaseFormat = ReleaseFormat.CYCLIC,
+) -> Predictions:
+    scores = _request_scores(detector, request)
+    if profile in (ReleaseFormat.RESIDUAL, ReleaseFormat.TRAFFIC_SOFT):
+        if history is not None:
+            raise ProtocolError(
+                "Prefix detectors use one complete episode per request without feedback"
+            )
+        limit = study_config().contract.windows_per_program
+        lengths = np.diff(np.append(np.arange(0, scores.size, limit, dtype=np.int64), scores.size))
+        scores = prefix_running_mean(scores, lengths, ItemCount(0))
     if history is not None:
         if (
             not history.calibration

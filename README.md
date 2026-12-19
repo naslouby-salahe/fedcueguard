@@ -8,6 +8,17 @@ FedCueGuard trains a network-only malware detector from paired host and traffic 
 
 ## Results at a glance
 
+**The single residual detector reached 95.12% strict coverage at 0.93% benign-run alerts** on CIC-YNU-IoTMal development data. Its average serialized size was 2,244 bytes. It gained 3.52 percentage points over a single traffic baseline and 1.15 over the original donor with the same running score. Relative to the five-detector residual ensemble it gave up 0.05 points and saved 80% of deployment bytes.
+
+| Prefix profile | Coverage | Minimum | Mean FPR | Worst FPR | Mean training bytes | Mean detector bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| `residual` | 95.12% | 88.21% | 0.93% | 3.13% | 26,684 | 2,244 |
+| `traffic-soft` | 94.02% | 84.79% | 0.88% | 3.13% | 213,086 | 2,237 |
+
+Both profiles average the first layout in each of two blocks on the same 15 supported rotations. Training bytes include source masks, actual encoded uploads, donor exchange and teacher distribution. The traffic-only control uses no host grouping and trains five teachers. It uses the same paired development loader. Deployment uses network windows alone. [Per-fit records](results/followup/residual_host.json) and [paired comparisons](docs/CONSISTENCY.md#prefix-detectors) describe the trade-offs. ARM lacks development support. Fresh paired confirmation remains open.
+
+### Earlier per-window profiles
+
 | Development profile | Matched | Strict | Benign alerts | Training bytes | Detector bytes |
 |---|---:|---:|---:|---:|---:|
 | Three cycles, float32 | 90.31% | 86.44% | 1.25% | 26,828 | 2,267 |
@@ -38,6 +49,27 @@ uv run --locked fedcueguard release 41 mips
 uv run --locked fedcueguard predict outputs/releases/seed41_mips request.csv predictions.csv
 ```
 
+To reproduce the first layout and release either prefix profile, run the following commands after preparation.
+
+```bash
+uv run --locked fedcueguard residual
+uv run --locked fedcueguard release 41 mips --profile residual
+uv run --locked fedcueguard predict outputs/releases/seed41_mips_residual request.csv predictions.csv
+uv run --locked fedcueguard release 41 mips --profile traffic-soft
+uv run --locked fedcueguard predict outputs/releases/seed41_mips_traffic-soft request.csv predictions.csv
+```
+
+The [prefix report](results/followup/prefix_report.json) corresponds to `outputs/reports/residual.json`. It uses layout 5 only. Pass one complete program per CSV in observation order. Each request starts fresh. The running mean also restarts after the configured 16-window program limit. Keep the manifest with the detector so prediction applies the correct score. These two profiles use static calibration and reject feedback. The default release still scores individual windows.
+
+When program boundaries are unreliable, use a stateless profile with its own raw-score threshold. On layout 5, `residual-window` reached 86.21% coverage and `traffic-soft-window` reached 80.29%. Both stayed below 3.21% worst benign-program alerts. These rates use the original program boundaries for evaluation.
+
+```bash
+uv run --locked fedcueguard release 41 mips --profile residual-window
+uv run --locked fedcueguard predict outputs/releases/seed41_mips_residual-window request.csv predictions.csv
+uv run --locked fedcueguard release 41 mips --profile traffic-soft-window
+uv run --locked fedcueguard predict outputs/releases/seed41_mips_traffic-soft-window request.csv predictions.csv
+```
+
 For adaptive releases, add `--profile lean`, `--profile lean-boosted` or `--profile adaptive`. Each has its own detector directory and feedback history.
 
 ```bash
@@ -51,7 +83,9 @@ Prediction expects a CSV header matching the ordered network schema and one row 
 
 ## Latest robustness experiments
 
-The [host and DIAD consistency study](docs/CONSISTENCY.md) compares paired traffic controls and tests whole recordings. The original DIAD model failed on file endings. Timestamp-ordered ARP transfer improved with longer episodes. See the [research handoff](RESUME.md) for open questions.
+On [synthetic DIAD streams](docs/CONSISTENCY.md#synthetic-onset-and-recovery), accounting for restarts during calibration lowered mean benign alert starts from 7.70 to 0.63 per hour. New detections fell from 315 to 295 of 320 short attacks. All 320 attacks triggered at each longer duration. Alerts often persisted after attacks ended.
+
+The [host and DIAD consistency study](docs/CONSISTENCY.md) compares paired traffic controls and tests whole recordings. The original DIAD model failed on file endings. Timestamp-ordered ARP transfer improved with longer episodes. The 16-flow completion-order experiment averaged 80.05% coverage but fell to 74.60% on one pairing. The CICIoMT ARP refit reused earlier test files. See the [research handoff](RESUME.md) for open questions.
 
 The [early calibration and ARP study](docs/FRONTIER.md) evaluates episode resets on TON, supervised DIAD specialists, UNSW counters, GOTHAM transfer and noisy host controls. These experiments use additional assumptions and leave the release defaults unchanged.
 
@@ -69,7 +103,7 @@ The last command replays summary arithmetic using saved fit rows without raw tel
 
 ## External studies
 
-Place collections under `data/shared/` following the [input layout](docs/EXPERIMENTS.md#inputs-and-replay). The six open cohorts use simulated sites and trusted benign references. Only TON-IoT includes paired host and traffic observations. Its [paired comparison](docs/EXPERIMENTS.md#paired-host-study) favored traffic alone under the same adaptation budget.
+Place collections under `data/shared/` following the [input layout](docs/EXPERIMENTS.md#inputs-and-replay). The six open cohorts use simulated sites and trusted benign references. Only TON-IoT aligns host and traffic observations by minute. It lacks program-level pairing. Its [paired comparison](docs/EXPERIMENTS.md#paired-host-study) favored traffic alone under the same adaptation budget.
 
 On the six open cohorts, the adaptive max-z traffic model averaged **76.84% strict coverage at 3.29% benign alerts**. Excluding repeated attack features raised coverage to 78.10%. A forest given the same reference supervision reached 87.03% at 5.60%. These are unweighted cohort means from development experiments.
 
@@ -84,6 +118,7 @@ The [exploratory follow-up](docs/FOLLOWUP.md) revisits TON-IoT, Edge-IIoTset, DI
 | `splits`, `screen` | Group-disjoint rotations and the sender check | §2.2, §3.1 |
 | `teach`, `evaluate` | Training targets and the reference forests with five comparison methods | §3, §7 |
 | `exchange` | Progressive and fixed-precision message sizes and the certificate | §4, §5 |
+| `residual` | Per-rotation thresholds, metrics and training costs for both prefix profiles | [Prefix detectors](docs/CONSISTENCY.md#prefix-detectors) |
 | `compact` | The compact detector and its grouping and accounting variants | §13.3, §13.5 |
 | `release`, `predict` | A bound, serialized detector and standalone inference with abstention | §9, §13.4 |
 | `forests`, `budget` | Compact and unrestricted forest comparisons and encoded sizes | §13.5 |

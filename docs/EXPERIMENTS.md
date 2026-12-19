@@ -1,12 +1,20 @@
-# Experiment results · 18 December 2026
+# Experiment results · 19 December 2026
 
-The lean adaptive detector improves development strict coverage while reducing modeled traffic. The full boosted detector has the lowest development false-alert rate among the replication profiles. On the six open external cohorts a forest with the same trusted benign supervision outperforms adaptive ferns in average coverage, with more false alerts. DIAD remains a negative holdout. The new [HITL-IoT check](HITL_PROTOCOL.md) gives a different result on single flows. Neither cohort enters the six-cohort average.
+The single residual prefix detector reached 95.12% development coverage at 0.93% benign-run alerts. In the earlier per-window comparison, the lean adaptive detector improves development strict coverage while reducing modeled traffic. The full boosted detector has the lowest development false-alert rate among the replication profiles. On the six open external cohorts a forest with the same trusted benign supervision outperforms adaptive ferns in average coverage, with more false alerts. The original DIAD holdout failed. Later [ARP experiments](CONSISTENCY.md#diad-streams) use a different split and endpoint. The new [HITL-IoT check](HITL_PROTOCOL.md) gives a different result on single flows. Neither cohort enters the six-cohort average.
 
 [Research methods](FINAL_RESEARCH_DESIGN.md) · [Current reports](../results/current/) · [All baseline variants](../results/variant_means.csv) · [Individual rotation metrics](../results/rotation_metrics.csv) · [Replay instructions](#inputs-and-replay)
 
 All coverage and false-alert values below are percentages. Each execution gets equal weight within its class. Coverage measures the fraction of malicious windows flagged per positive execution. Any-hit measures whether an execution produced at least one alert. FPR is the fraction of benign executions with any alert. Matched coverage uses labels retrospectively. Strict coverage uses a threshold from benign calibration for a nominal 5% tail target. A dash means unavailable. The empirical 5% criterion is informative only for the indicated population. Dependence, repeated subjects and distribution shifts limit any interpretation as a future risk guarantee.
 
 The [follow-up study](FOLLOWUP.md) reports separate post-hoc comparisons of host selection, running scores, delayed feedback and sealed threshold transfer. All original holdout results below refer to the earlier protocol.
+
+## Prefix profiles
+
+The [residual study](CONSISTENCY.md#prefix-detectors) adds two release profiles. In the [CLI replay](../results/followup/prefix_report.json), layout 5 reached 95.10% strict coverage with 0.93% benign alerts for `residual` and 93.94% with 0.80% for `traffic-soft`. Layout 10 reached 95.14% with 0.93% and 94.10% with 0.96%, respectively. The two layouts reuse the same 15 development splits. Pooling them gives 95.12% and 94.02%. The original per-window tables below retain their original endpoints.
+
+The stateless `residual-window` and `traffic-soft-window` releases reached 86.21% and 80.29% on layout 5. On a separate [DIAD synthetic stream evaluation](CONSISTENCY.md#synthetic-onset-and-recovery), restart-aware calibration cut mean background starts by 91.8% at a cost of 20 fewer short attacks detected in 320 trials.
+
+The [reproduction instructions](CONSISTENCY.md#reproduction) cover the CLI, wire replay, reference controls and C99 benchmark. The [scorecard](../results/scorecard.html) distinguishes passing averages without a reported worst FPR from Strong results. Search for “synthetic onset”, “Missed resets”, “Window loss” and “DIAD elapsed” to inspect the stress results. Per-hour false alerts and episode FPR have different denominators.
 
 ## Latest robustness experiments
 

@@ -5,7 +5,10 @@ from fedcueguard.config import study_config
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitManifest, SplitReport
 from fedcueguard.experiment.adaptive.fit import dev_adaptive_spec, release_adaptive_detector
-from fedcueguard.experiment.compact import release_detector
+from fedcueguard.experiment.adaptive.residual_fit import (
+    release_compact_profile,
+    release_variant,
+)
 from fedcueguard.experiment.screen import screen_senders
 from fedcueguard.paths import (
     detector_path,
@@ -41,6 +44,7 @@ from fedcueguard.types import (
     LogEvent,
     LogField,
     LogLevel,
+    PrefixPlan,
     ReleaseFormat,
     Repetition,
     Rotation,
@@ -75,8 +79,16 @@ def release_model(
 ) -> ReleaseManifest:
     manifest = _manifest_of(splits, rotation)
     screen = screen_senders(programs, splits)
-    if plan.profile is ReleaseFormat.CYCLIC:
-        released = release_detector(programs, manifest, screen, plan.layout)
+    static = plan.profile in (
+        ReleaseFormat.RESIDUAL,
+        ReleaseFormat.TRAFFIC_SOFT,
+        ReleaseFormat.RESIDUAL_WINDOW,
+        ReleaseFormat.TRAFFIC_SOFT_WINDOW,
+    )
+    if static or plan.profile is ReleaseFormat.CYCLIC:
+        released = release_compact_profile(
+            programs, manifest, screen, PrefixPlan(rotation, plan.layout, plan.profile)
+        )
         data = encode_detector(released.detector)
     else:
         spec = dev_adaptive_spec(rotation.seed, plan.layout, plan.profile)
@@ -85,12 +97,16 @@ def release_model(
         data = encode_adaptive_detector(
             detector, CycleCount(len(detector.layout.T) // len(detector.tests))
         )
-    feedback = study_config().calibration.aci_step and released.detector.threshold is not None
+    feedback = (
+        not static
+        and study_config().calibration.aci_step
+        and released.detector.threshold is not None
+    )
     context = ReleaseContext(
         feedback_sha256=maxima_digest(released.maxima) if feedback else None,
         rotation=rotation,
         layout=plan.layout,
-        variant=study_config().compact.released,
+        variant=release_variant(plan.profile),
         calibration_sha256=study_config().expected_manifests[rotation.seed][rotation.recipient],
         calibration_runs=released.calibration_runs,
     )
@@ -129,7 +145,7 @@ def predict_windows(
         raise DataIntegrityError(
             "Feedback disagrees with the release detector or calibration maxima"
         )
-    predictions = predict(detector, found, history)
+    predictions = predict(detector, found, history, manifest.format)
     write_text(output, render_predictions(predictions))
     emit(
         LogLevel.INFO,

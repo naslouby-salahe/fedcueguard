@@ -130,6 +130,18 @@ class Microseconds(NonNegativeFloat):
     pass
 
 
+class RegularizationScale(PositiveFloat):
+    pass
+
+
+class EvidenceHorizon(NonNegativeFloat):
+    pass
+
+
+class HorizonLimit(PositiveFloat):
+    pass
+
+
 class Measurement(NonNegativeFloat):
     pass
 
@@ -817,6 +829,7 @@ class TonToken(StrEnum):
 
 
 class PackFormat(StrEnum):
+    MASSES = "<dd"
     FOREST_HEADER = "<Hd"
     FOREST_NODE_LEN = "<I"
     WINDOW_SHAPE = "<II"
@@ -1044,6 +1057,10 @@ class ExchangePolicy(StrEnum):
 
 
 class ReleaseFormat(StrEnum):
+    RESIDUAL_WINDOW = "residual-window"
+    TRAFFIC_SOFT_WINDOW = "traffic-soft-window"
+    RESIDUAL = "residual"
+    TRAFFIC_SOFT = "traffic-soft"
     CYCLIC = "cyclic-int8-v1"
     ADAPTIVE = "adaptive"
     LEAN = "lean"
@@ -1281,6 +1298,7 @@ class ArtifactName(StrEnum):
     TEACHING_REPORT = "teaching.json"
     EVALUATION_REPORT = "evaluation.json"
     EXCHANGE_REPORT = "exchange.json"
+    RESIDUAL_REPORT = "residual.json"
     COMPACT_REPORT = "compact.json"
     FOREST_REPORT = "forests.json"
     BUDGET_REPORT = "budget.json"
@@ -1371,6 +1389,13 @@ type ManifestDigests = Mapping[
 class Rotation(FrozenRecord):
     seed: Seed
     recipient: Architecture
+
+
+@dataclass(frozen=True, slots=True)
+class PrefixPlan:
+    rotation: Rotation
+    layout: Repetition
+    profile: ReleaseFormat
 
 
 class RotationLab(FrozenRecord):

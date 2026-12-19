@@ -1,5 +1,6 @@
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitReport
+from fedcueguard.experiment.adaptive.residual_fit import evaluate_residual
 from fedcueguard.experiment.pipeline import (
     compact_study,
     cost_study,
@@ -16,7 +17,7 @@ from fedcueguard.experiment.studies.reports import (
     forest_study,
     guard_study,
 )
-from fedcueguard.paths import result_path
+from fedcueguard.paths import residual_report_path, result_path
 from fedcueguard.reporting.reports import load_reports
 from fedcueguard.reporting.summary import render_summaries
 from fedcueguard.reporting.tables import all_cells, render_rotation_metrics
@@ -62,3 +63,10 @@ def extension_study(programs: Programs, splits: SplitReport, target: ExtensionTa
     output = build_extension_report(programs, splits, target)
     write_record(output.path, output.record)
     emit(LogLevel.INFO, output.event, {LogField.TOTAL: output.total})
+
+
+@stage
+def residual_study(programs: Programs, splits: SplitReport) -> None:
+    report = evaluate_residual(programs, splits)
+    write_record(residual_report_path(), report)
+    emit(LogLevel.INFO, LogEvent.RESULTS_WRITTEN, {LogField.TOTAL: ItemCount(len(report.fits))})
