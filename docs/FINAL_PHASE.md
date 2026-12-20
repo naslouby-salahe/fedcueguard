@@ -1,5 +1,7 @@
 # Final phase at 6ce18a5
 
+> The [final transfer study](FINAL_TRANSFER.md) updates the guarded fallback, Mirai comparisons, external evidence and reviewer assessment. The results below describe the earlier implementation.
+
 **Historical decision at 4648e32.** The [expanded study](DEFAULT.md) promotes guarded scoring to the CLI default. Use the earlier commit to verify its original implementation checksums. The result files remain unchanged.
 
 ## Design recorded before fitting

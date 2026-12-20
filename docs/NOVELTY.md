@@ -1,5 +1,7 @@
 # Where FedCueGuard contributes
 
+> The [final transfer study](FINAL_TRANSFER.md) updates the guarded fallback, Mirai comparisons, external evidence and reviewer assessment. The results below describe the earlier implementation.
+
 [Current release evidence](DEFAULT.md) covers guarded program and window scoring, new source faults, family holdouts and two training schedules for four neural controls. Earlier experiments below retain their own protocols.
 
 The [final study](FINAL_PHASE.md) adds a source vote on residual-weighted separation. Its incremental claim is clean parity and automatic fallback under simulated errors. Uniform weighting already explains the corrupted fits. The vote is exploratory and no claim of priority for disagreement weighting itself is warranted.

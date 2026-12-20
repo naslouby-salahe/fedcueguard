@@ -2,6 +2,7 @@
 
 import csv
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -9,7 +10,9 @@ import numpy as np
 from docs.validation.final_table import summarize
 
 OUT = Path("outputs")
-NESTED = Path("results/final/nested.json")
+TRANSFER = "--transfer" in sys.argv
+NESTED = OUT / "nested.json" if TRANSFER else Path("results/final/nested.json")
+NEURAL = Path("results/expanded") if TRANSFER else OUT
 COUNT = 400
 
 
@@ -57,7 +60,7 @@ def compare() -> None:
             (domain, [v["coverage"], v["fpr"], 0, 0, wire, v["release"]])
         )
     for schedule in ("expanded", "minibatch"):
-        records = json.loads((OUT / f"{schedule}.json").read_text())
+        records = json.loads((NEURAL / f"{schedule}.json").read_text())
         keys = {(v["case"], v["recipient"], v["seed"], v["method"], v["round"]) for v in records}
         if keys != expected or len(records) != COUNT or len(keys) != COUNT:
             raise ValueError("Unmatched runs")

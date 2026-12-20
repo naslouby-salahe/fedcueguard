@@ -1,5 +1,7 @@
 # Guarded scoring as the release default
 
+> The [final transfer study](FINAL_TRANSFER.md) updates the guarded fallback, Mirai comparisons, external evidence and reviewer assessment. The results below describe the earlier implementation.
+
 ## Decision and migration
 
 New CLI releases use **guarded-residual**. The earlier safeguard was opt-in because the old CLI operated on individual windows and could consume verified feedback. A release default is a choice of operating mode. Evidence for how well it will travel to unseen networks is a separate question.

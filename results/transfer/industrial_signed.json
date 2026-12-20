@@ -1,0 +1,1635 @@
+{
+  "source_dates": [
+    "7/01/2020",
+    "8/01/2020",
+    "9/01/2020"
+  ],
+  "invalid": {
+    "network": 223589,
+    "retained_without_host": 896,
+    "metadata": 332
+  },
+  "days": 43,
+  "rows": [
+    {
+      "rule": "label",
+      "recipient": "15/01/2020",
+      "method": "plain",
+      "cut": -0.10020190042754014,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 5044,
+      "fpr": 0.005154639175257732,
+      "positive": 25979,
+      "hit": 0.0003464336579545017,
+      "by_capture": {
+        "attack": [
+          9,
+          25979
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "15/01/2020",
+      "method": "guarded",
+      "cut": -0.04244827003114753,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 5044,
+      "fpr": 0.004163362410785091,
+      "positive": 25979,
+      "hit": 0.0002309557719696678,
+      "by_capture": {
+        "attack": [
+          6,
+          25979
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "20/01/2020",
+      "method": "plain",
+      "cut": 0.1972724916620387,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 7577,
+      "fpr": 0.006334961066385113,
+      "positive": 1100,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1100
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "20/01/2020",
+      "method": "guarded",
+      "cut": -0.04244827003114753,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 7577,
+      "fpr": 0.008710571466279531,
+      "positive": 1100,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1100
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "21/01/2020",
+      "method": "plain",
+      "cut": 1.4257895405093828,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 11293,
+      "fpr": 0.0,
+      "positive": 9038,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          9038
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "21/01/2020",
+      "method": "guarded",
+      "cut": 0.9876626328047778,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 11293,
+      "fpr": 0.0,
+      "positive": 9038,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          9038
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "22/01/2020",
+      "method": "plain",
+      "cut": 0.1972724916620387,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 9533,
+      "fpr": 0.0007342914087905172,
+      "positive": 2826,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2826
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "22/01/2020",
+      "method": "guarded",
+      "cut": -0.04244827003114753,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 9533,
+      "fpr": 0.0007342914087905172,
+      "positive": 2826,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2826
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "31/01/2020",
+      "method": "plain",
+      "cut": 0.1972724916620387,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 4882,
+      "fpr": 0.0020483408439164277,
+      "positive": 1451,
+      "hit": 0.004824259131633356,
+      "by_capture": {
+        "attack": [
+          7,
+          1451
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "31/01/2020",
+      "method": "guarded",
+      "cut": -0.04244827003114753,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 4882,
+      "fpr": 0.0038918476034412127,
+      "positive": 1451,
+      "hit": 0.004824259131633356,
+      "by_capture": {
+        "attack": [
+          7,
+          1451
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "3/02/2020",
+      "method": "plain",
+      "cut": -0.10020190042754014,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 4567,
+      "fpr": 0.007444712064812787,
+      "positive": 1609,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1609
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "3/02/2020",
+      "method": "guarded",
+      "cut": -0.04244827003114753,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 4567,
+      "fpr": 0.007444712064812787,
+      "positive": 1609,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1609
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "5/02/2020",
+      "method": "plain",
+      "cut": -0.10020190042754014,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 4081,
+      "fpr": 0.010536633178142612,
+      "positive": 5220,
+      "hit": 0.7452107279693486,
+      "by_capture": {
+        "attack": [
+          3890,
+          5220
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "5/02/2020",
+      "method": "guarded",
+      "cut": -0.04244827003114753,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 4081,
+      "fpr": 0.010536633178142612,
+      "positive": 5220,
+      "hit": 0.7452107279693486,
+      "by_capture": {
+        "attack": [
+          3890,
+          5220
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "6/02/2020",
+      "method": "plain",
+      "cut": -0.10020190042754014,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 4012,
+      "fpr": 0.035643070787637086,
+      "positive": 3889,
+      "hit": 0.499614296734379,
+      "by_capture": {
+        "attack": [
+          1943,
+          3889
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "6/02/2020",
+      "method": "guarded",
+      "cut": -0.04244827003114753,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 4012,
+      "fpr": 0.004735792622133599,
+      "positive": 3889,
+      "hit": 0.499614296734379,
+      "by_capture": {
+        "attack": [
+          1943,
+          3889
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "10/02/2020",
+      "method": "plain",
+      "cut": -0.10020190042754014,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 12931,
+      "fpr": 0.034336091562910835,
+      "positive": 4872,
+      "hit": 0.41461412151067323,
+      "by_capture": {
+        "attack": [
+          2020,
+          4872
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "10/02/2020",
+      "method": "guarded",
+      "cut": -0.04244827003114753,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 12931,
+      "fpr": 0.00030933415822442193,
+      "positive": 4872,
+      "hit": 0.41461412151067323,
+      "by_capture": {
+        "attack": [
+          2020,
+          4872
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "11/02/2020",
+      "method": "plain",
+      "cut": 3.7867968526565368,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 4088,
+      "fpr": 0.0,
+      "positive": 5204,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          5204
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "11/02/2020",
+      "method": "guarded",
+      "cut": 3.3741438893394338,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 4088,
+      "fpr": 0.0,
+      "positive": 5204,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          5204
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "12/02/2020",
+      "method": "plain",
+      "cut": 0.1972724916620387,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 4854,
+      "fpr": 0.0006180469715698393,
+      "positive": 1036,
+      "hit": 0.01833976833976834,
+      "by_capture": {
+        "attack": [
+          19,
+          1036
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "12/02/2020",
+      "method": "guarded",
+      "cut": -0.04244827003114753,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 4854,
+      "fpr": 0.0026782035434693035,
+      "positive": 1036,
+      "hit": 0.01833976833976834,
+      "by_capture": {
+        "attack": [
+          19,
+          1036
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "24/02/2020",
+      "method": "plain",
+      "cut": 1.1444935789124833,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 4756,
+      "fpr": 0.0,
+      "positive": 70844,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          70844
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "24/02/2020",
+      "method": "guarded",
+      "cut": 0.8746317767020729,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 4756,
+      "fpr": 0.0,
+      "positive": 70844,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          70844
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "25/02/2020",
+      "method": "plain",
+      "cut": 1.1444935789124833,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 5556,
+      "fpr": 0.0,
+      "positive": 2713,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2713
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "25/02/2020",
+      "method": "guarded",
+      "cut": 0.8746317767020729,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 5556,
+      "fpr": 0.0,
+      "positive": 2713,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2713
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "26/02/2020",
+      "method": "plain",
+      "cut": 1.1444935789124833,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 3173,
+      "fpr": 0.0,
+      "positive": 4339,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          4339
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "26/02/2020",
+      "method": "guarded",
+      "cut": 0.8746317767020729,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 3173,
+      "fpr": 0.0,
+      "positive": 4339,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          4339
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "27/02/2020",
+      "method": "plain",
+      "cut": 1.1444935789124833,
+      "release": 2582,
+      "wire": 18713,
+      "benign": 3453,
+      "fpr": 0.0,
+      "positive": 8303,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          8303
+        ]
+      }
+    },
+    {
+      "rule": "label",
+      "recipient": "27/02/2020",
+      "method": "guarded",
+      "cut": 0.8746317767020729,
+      "release": 2568,
+      "wire": 18719,
+      "benign": 3453,
+      "fpr": 0.0,
+      "positive": 8303,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          8303
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "15/01/2020",
+      "method": "plain",
+      "cut": 1.3959271140810516,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 5044,
+      "fpr": 0.0,
+      "positive": 25979,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          25979
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "15/01/2020",
+      "method": "guarded",
+      "cut": 1.245070050491227,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 5044,
+      "fpr": 0.0,
+      "positive": 25979,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          25979
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "20/01/2020",
+      "method": "plain",
+      "cut": 0.642084296585785,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 7577,
+      "fpr": 0.05120760195327966,
+      "positive": 1100,
+      "hit": 0.08545454545454545,
+      "by_capture": {
+        "attack": [
+          94,
+          1100
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "20/01/2020",
+      "method": "guarded",
+      "cut": 0.36329833161499764,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 7577,
+      "fpr": 0.06678104790814307,
+      "positive": 1100,
+      "hit": 0.0890909090909091,
+      "by_capture": {
+        "attack": [
+          98,
+          1100
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "21/01/2020",
+      "method": "plain",
+      "cut": 3.7418016102578906,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 11293,
+      "fpr": 0.0,
+      "positive": 9038,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          9038
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "21/01/2020",
+      "method": "guarded",
+      "cut": 3.6717770907613967,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 11293,
+      "fpr": 0.0,
+      "positive": 9038,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          9038
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "22/01/2020",
+      "method": "plain",
+      "cut": 3.7418016102578906,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 9533,
+      "fpr": 0.0,
+      "positive": 2826,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2826
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "22/01/2020",
+      "method": "guarded",
+      "cut": 3.6717770907613967,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 9533,
+      "fpr": 0.0,
+      "positive": 2826,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2826
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "31/01/2020",
+      "method": "plain",
+      "cut": 2.9478944155904983,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4882,
+      "fpr": 0.0,
+      "positive": 1451,
+      "hit": 0.004824259131633356,
+      "by_capture": {
+        "attack": [
+          7,
+          1451
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "31/01/2020",
+      "method": "guarded",
+      "cut": 2.872835300366084,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4882,
+      "fpr": 0.0,
+      "positive": 1451,
+      "hit": 0.004824259131633356,
+      "by_capture": {
+        "attack": [
+          7,
+          1451
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "3/02/2020",
+      "method": "plain",
+      "cut": 2.098635132900543,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4567,
+      "fpr": 0.001532734836873221,
+      "positive": 1609,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1609
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "3/02/2020",
+      "method": "guarded",
+      "cut": 2.0020726429091558,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4567,
+      "fpr": 0.001532734836873221,
+      "positive": 1609,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1609
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "5/02/2020",
+      "method": "plain",
+      "cut": 0.5498308007501893,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4081,
+      "fpr": 0.027934329821122275,
+      "positive": 5220,
+      "hit": 0.0005747126436781609,
+      "by_capture": {
+        "attack": [
+          3,
+          5220
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "5/02/2020",
+      "method": "guarded",
+      "cut": 0.29147745557129384,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4081,
+      "fpr": 0.010291595197255575,
+      "positive": 5220,
+      "hit": 0.00019157088122605365,
+      "by_capture": {
+        "attack": [
+          1,
+          5220
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "6/02/2020",
+      "method": "plain",
+      "cut": 2.4096611844168767,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4012,
+      "fpr": 0.005732801595214357,
+      "positive": 3889,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          3889
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "6/02/2020",
+      "method": "guarded",
+      "cut": 2.3601285729143355,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4012,
+      "fpr": 0.005732801595214357,
+      "positive": 3889,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          3889
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "10/02/2020",
+      "method": "plain",
+      "cut": 3.7418016102578906,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 12931,
+      "fpr": 0.0,
+      "positive": 4872,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          4872
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "10/02/2020",
+      "method": "guarded",
+      "cut": 3.6717770907613967,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 12931,
+      "fpr": 0.0,
+      "positive": 4872,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          4872
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "11/02/2020",
+      "method": "plain",
+      "cut": 3.8509243011474608,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4088,
+      "fpr": 0.0,
+      "positive": 5204,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          5204
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "11/02/2020",
+      "method": "guarded",
+      "cut": 3.707425445980496,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4088,
+      "fpr": 0.0,
+      "positive": 5204,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          5204
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "12/02/2020",
+      "method": "plain",
+      "cut": 2.9478944155904983,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4854,
+      "fpr": 0.0,
+      "positive": 1036,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1036
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "12/02/2020",
+      "method": "guarded",
+      "cut": 2.872835300366084,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4854,
+      "fpr": 0.0,
+      "positive": 1036,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1036
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "24/02/2020",
+      "method": "plain",
+      "cut": 1.194550913779272,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4756,
+      "fpr": 0.00042052144659377626,
+      "positive": 70844,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          70844
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "24/02/2020",
+      "method": "guarded",
+      "cut": 1.0516254885743062,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4756,
+      "fpr": 0.00042052144659377626,
+      "positive": 70844,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          70844
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "25/02/2020",
+      "method": "plain",
+      "cut": 1.6231342813620964,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 5556,
+      "fpr": 0.0005399568034557236,
+      "positive": 2713,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2713
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "25/02/2020",
+      "method": "guarded",
+      "cut": 1.5134809407922956,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 5556,
+      "fpr": 0.0008999280057595393,
+      "positive": 2713,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2713
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "26/02/2020",
+      "method": "plain",
+      "cut": 0.5498308007501893,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 3173,
+      "fpr": 0.0018909549322407816,
+      "positive": 4339,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          4339
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "26/02/2020",
+      "method": "guarded",
+      "cut": 0.25373217451075714,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 3173,
+      "fpr": 0.0034667507091080997,
+      "positive": 4339,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          4339
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "27/02/2020",
+      "method": "plain",
+      "cut": 0.5498308007501893,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 3453,
+      "fpr": 0.0002896032435563278,
+      "positive": 8303,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          8303
+        ]
+      }
+    },
+    {
+      "rule": "traffic",
+      "recipient": "27/02/2020",
+      "method": "guarded",
+      "cut": 0.25373217451075714,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 3453,
+      "fpr": 0.0,
+      "positive": 8303,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          8303
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "15/01/2020",
+      "method": "plain",
+      "cut": 1.3959271140810516,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 5044,
+      "fpr": 0.0,
+      "positive": 25979,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          25979
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "15/01/2020",
+      "method": "guarded",
+      "cut": 1.245070050491227,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 5044,
+      "fpr": 0.0,
+      "positive": 25979,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          25979
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "20/01/2020",
+      "method": "plain",
+      "cut": 0.642084296585785,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 7577,
+      "fpr": 0.05120760195327966,
+      "positive": 1100,
+      "hit": 0.08545454545454545,
+      "by_capture": {
+        "attack": [
+          94,
+          1100
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "20/01/2020",
+      "method": "guarded",
+      "cut": 0.36329833161499764,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 7577,
+      "fpr": 0.06678104790814307,
+      "positive": 1100,
+      "hit": 0.0890909090909091,
+      "by_capture": {
+        "attack": [
+          98,
+          1100
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "21/01/2020",
+      "method": "plain",
+      "cut": 3.7418016102578906,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 11293,
+      "fpr": 0.0,
+      "positive": 9038,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          9038
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "21/01/2020",
+      "method": "guarded",
+      "cut": 3.6717770907613967,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 11293,
+      "fpr": 0.0,
+      "positive": 9038,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          9038
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "22/01/2020",
+      "method": "plain",
+      "cut": 3.7418016102578906,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 9533,
+      "fpr": 0.0,
+      "positive": 2826,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2826
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "22/01/2020",
+      "method": "guarded",
+      "cut": 3.6717770907613967,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 9533,
+      "fpr": 0.0,
+      "positive": 2826,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2826
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "31/01/2020",
+      "method": "plain",
+      "cut": 2.9478944155904983,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4882,
+      "fpr": 0.0,
+      "positive": 1451,
+      "hit": 0.004824259131633356,
+      "by_capture": {
+        "attack": [
+          7,
+          1451
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "31/01/2020",
+      "method": "guarded",
+      "cut": 2.872835300366084,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4882,
+      "fpr": 0.0,
+      "positive": 1451,
+      "hit": 0.004824259131633356,
+      "by_capture": {
+        "attack": [
+          7,
+          1451
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "3/02/2020",
+      "method": "plain",
+      "cut": 2.098635132900543,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4567,
+      "fpr": 0.001532734836873221,
+      "positive": 1609,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1609
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "3/02/2020",
+      "method": "guarded",
+      "cut": 2.0020726429091558,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4567,
+      "fpr": 0.001532734836873221,
+      "positive": 1609,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1609
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "5/02/2020",
+      "method": "plain",
+      "cut": 0.5498308007501893,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4081,
+      "fpr": 0.027934329821122275,
+      "positive": 5220,
+      "hit": 0.0005747126436781609,
+      "by_capture": {
+        "attack": [
+          3,
+          5220
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "5/02/2020",
+      "method": "guarded",
+      "cut": 0.29147745557129384,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4081,
+      "fpr": 0.010291595197255575,
+      "positive": 5220,
+      "hit": 0.00019157088122605365,
+      "by_capture": {
+        "attack": [
+          1,
+          5220
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "6/02/2020",
+      "method": "plain",
+      "cut": 2.4096611844168767,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4012,
+      "fpr": 0.005732801595214357,
+      "positive": 3889,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          3889
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "6/02/2020",
+      "method": "guarded",
+      "cut": 2.3601285729143355,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4012,
+      "fpr": 0.005732801595214357,
+      "positive": 3889,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          3889
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "10/02/2020",
+      "method": "plain",
+      "cut": 3.7418016102578906,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 12931,
+      "fpr": 0.0,
+      "positive": 4872,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          4872
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "10/02/2020",
+      "method": "guarded",
+      "cut": 3.6717770907613967,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 12931,
+      "fpr": 0.0,
+      "positive": 4872,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          4872
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "11/02/2020",
+      "method": "plain",
+      "cut": 3.8509243011474608,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4088,
+      "fpr": 0.0,
+      "positive": 5204,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          5204
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "11/02/2020",
+      "method": "guarded",
+      "cut": 3.707425445980496,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4088,
+      "fpr": 0.0,
+      "positive": 5204,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          5204
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "12/02/2020",
+      "method": "plain",
+      "cut": 2.9478944155904983,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4854,
+      "fpr": 0.0,
+      "positive": 1036,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1036
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "12/02/2020",
+      "method": "guarded",
+      "cut": 2.872835300366084,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4854,
+      "fpr": 0.0,
+      "positive": 1036,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          1036
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "24/02/2020",
+      "method": "plain",
+      "cut": 1.194550913779272,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 4756,
+      "fpr": 0.00042052144659377626,
+      "positive": 70844,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          70844
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "24/02/2020",
+      "method": "guarded",
+      "cut": 1.0516254885743062,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 4756,
+      "fpr": 0.00042052144659377626,
+      "positive": 70844,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          70844
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "25/02/2020",
+      "method": "plain",
+      "cut": 1.6231342813620964,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 5556,
+      "fpr": 0.0005399568034557236,
+      "positive": 2713,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2713
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "25/02/2020",
+      "method": "guarded",
+      "cut": 1.5134809407922956,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 5556,
+      "fpr": 0.0008999280057595393,
+      "positive": 2713,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          2713
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "26/02/2020",
+      "method": "plain",
+      "cut": 0.5498308007501893,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 3173,
+      "fpr": 0.0018909549322407816,
+      "positive": 4339,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          4339
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "26/02/2020",
+      "method": "guarded",
+      "cut": 0.25373217451075714,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 3173,
+      "fpr": 0.0034667507091080997,
+      "positive": 4339,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          4339
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "27/02/2020",
+      "method": "plain",
+      "cut": 0.5498308007501893,
+      "release": 2576,
+      "wire": 17697,
+      "benign": 3453,
+      "fpr": 0.0002896032435563278,
+      "positive": 8303,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          8303
+        ]
+      }
+    },
+    {
+      "rule": "peer",
+      "recipient": "27/02/2020",
+      "method": "guarded",
+      "cut": 0.25373217451075714,
+      "release": 2581,
+      "wire": 17703,
+      "benign": 3453,
+      "fpr": 0.0,
+      "positive": 8303,
+      "hit": 0.0,
+      "by_capture": {
+        "attack": [
+          0,
+          8303
+        ]
+      }
+    }
+  ]
+}

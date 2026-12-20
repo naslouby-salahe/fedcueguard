@@ -1,0 +1,179 @@
+{
+  "skipped": {
+    "unidentified": 7,
+    "repeat": 63
+  },
+  "features": "3415e423380686e35fe74c43f86a842bc8f965173e25b84c8e50a5192f7b0c78",
+  "rows": [
+    {
+      "recipient": "adware",
+      "method": "plain",
+      "cut": 0.44365679238523753,
+      "release": 2503,
+      "wire": 29792,
+      "benign": 143,
+      "fpr": 0.006993006993006993,
+      "positive": 47,
+      "hit": 0.0425531914893617,
+      "by_capture": {
+        "adware": [
+          2,
+          47
+        ]
+      }
+    },
+    {
+      "recipient": "adware",
+      "method": "guarded",
+      "cut": 0.44365679238523753,
+      "release": 2503,
+      "wire": 29800,
+      "benign": 143,
+      "fpr": 0.006993006993006993,
+      "positive": 47,
+      "hit": 0.0425531914893617,
+      "by_capture": {
+        "adware": [
+          2,
+          47
+        ]
+      }
+    },
+    {
+      "recipient": "premiumsms",
+      "method": "plain",
+      "cut": 0.46697269011111486,
+      "release": 2400,
+      "wire": 29088,
+      "benign": 143,
+      "fpr": 0.013986013986013986,
+      "positive": 19,
+      "hit": 0.15789473684210525,
+      "by_capture": {
+        "premiumsms": [
+          3,
+          19
+        ]
+      }
+    },
+    {
+      "recipient": "premiumsms",
+      "method": "guarded",
+      "cut": 0.46697269011111486,
+      "release": 2400,
+      "wire": 29096,
+      "benign": 143,
+      "fpr": 0.013986013986013986,
+      "positive": 19,
+      "hit": 0.15789473684210525,
+      "by_capture": {
+        "premiumsms": [
+          3,
+          19
+        ]
+      }
+    },
+    {
+      "recipient": "ransomeware",
+      "method": "plain",
+      "cut": 0.4576315352959292,
+      "release": 2442,
+      "wire": 29820,
+      "benign": 143,
+      "fpr": 0.04895104895104895,
+      "positive": 35,
+      "hit": 0.02857142857142857,
+      "by_capture": {
+        "ransomeware": [
+          1,
+          35
+        ]
+      }
+    },
+    {
+      "recipient": "ransomeware",
+      "method": "guarded",
+      "cut": 0.4576315352959292,
+      "release": 2442,
+      "wire": 29828,
+      "benign": 143,
+      "fpr": 0.04895104895104895,
+      "positive": 35,
+      "hit": 0.02857142857142857,
+      "by_capture": {
+        "ransomeware": [
+          1,
+          35
+        ]
+      }
+    },
+    {
+      "recipient": "scareware",
+      "method": "plain",
+      "cut": 0.41245597480308444,
+      "release": 2529,
+      "wire": 30300,
+      "benign": 143,
+      "fpr": 0.006993006993006993,
+      "positive": 41,
+      "hit": 0.04878048780487805,
+      "by_capture": {
+        "scareware": [
+          2,
+          41
+        ]
+      }
+    },
+    {
+      "recipient": "scareware",
+      "method": "guarded",
+      "cut": 0.41245597480308444,
+      "release": 2529,
+      "wire": 30308,
+      "benign": 143,
+      "fpr": 0.006993006993006993,
+      "positive": 41,
+      "hit": 0.04878048780487805,
+      "by_capture": {
+        "scareware": [
+          2,
+          41
+        ]
+      }
+    },
+    {
+      "recipient": "sms",
+      "method": "plain",
+      "cut": 0.30422302541278656,
+      "release": 2398,
+      "wire": 29588,
+      "benign": 142,
+      "fpr": 0.02112676056338028,
+      "positive": 15,
+      "hit": 0.06666666666666667,
+      "by_capture": {
+        "sms": [
+          1,
+          15
+        ]
+      }
+    },
+    {
+      "recipient": "sms",
+      "method": "guarded",
+      "cut": 0.30422302541278656,
+      "release": 2398,
+      "wire": 29596,
+      "benign": 142,
+      "fpr": 0.02112676056338028,
+      "positive": 15,
+      "hit": 0.06666666666666667,
+      "by_capture": {
+        "sms": [
+          1,
+          15
+        ]
+      }
+    }
+  ]
+}

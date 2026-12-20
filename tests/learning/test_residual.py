@@ -145,3 +145,27 @@ def test_guard_vetoes_constant_prior_even_when_rounding_creates_a_positive_gap()
     result = guarded_masses([(g, g), (scarce, prior), (g, g)])
     np.testing.assert_array_equal(result[0].positive, g)
     np.testing.assert_array_equal(result[1].negative, 1 - scarce)
+
+
+def test_sparse_fallback_caps_only_positive_source_mass() -> None:
+    small = (np.arange(12) < 3).astype(np.float64)
+    large = (np.arange(12) < 9).astype(np.float64)
+    empty = np.zeros_like(small)
+    result = guarded_masses([(small, small * 0), (large, large), (empty, empty)])
+    np.testing.assert_array_equal(result[0].positive, small)
+    np.testing.assert_allclose(result[1].positive, large * 4 / 9)
+    np.testing.assert_array_equal(result[1].negative, 1 - large)
+    np.testing.assert_array_equal(result[2].positive, empty)
+    ordinary = guarded_masses([(large, 1 - large), (large, large)])
+    np.testing.assert_array_equal(ordinary[0].positive, large)
+
+
+def test_minority_only_sources_keep_count_pooling_when_support_is_sparse() -> None:
+    small = (np.arange(16) < 4).astype(np.float64)
+    medium = (np.arange(16) < 8).astype(np.float64)
+    prior = np.full(16, 0.25, dtype=np.float64)
+    masses = guarded_masses([(small, prior), (medium, medium)])
+    np.testing.assert_array_equal(masses[1].positive, medium)
+    major = 1 - small
+    capped = guarded_masses([(small, prior), (major, major)])
+    np.testing.assert_allclose(capped[1].positive.sum(), 4)

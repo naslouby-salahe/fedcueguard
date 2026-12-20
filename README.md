@@ -1,6 +1,6 @@
 # FedCueGuard
 
-**Default release** · [Guarded scoring, family transfer and four federated comparisons](docs/DEFAULT.md) · [Earlier nested selection and Feng study](docs/FINAL_PHASE.md)
+**[Current release and transfer results](docs/FINAL_TRANSFER.md)** · [Guarded scoring, family transfer and four federated comparisons](docs/DEFAULT.md) · [Earlier nested selection and Feng study](docs/FINAL_PHASE.md)
 
 **Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry**
 
@@ -14,7 +14,9 @@ On layout 5, `guarded-residual` preserved all 15 clean residual detectors at 95.
 
 **The single residual detector reached 95.12% strict coverage at 0.93% benign-run alerts** on CIC-YNU-IoTMal development data. Its average serialized size was 2,244 bytes. It gained 3.52 percentage points over a single traffic baseline and 1.15 over the original donor with the same running score. Relative to the five-detector residual ensemble it gave up 0.05 points and saved 80% of deployment bytes.
 
-**Where it holds up.** The [matched source comparisons](docs/TRANSFER_AUDIT.md) found a forest with higher coverage (95.94%) at 1.70% benign alerts and about 1.8 MB of model arrays. Residual coverage was 65.32% with Mirai excluded and 65.72% with Mirai restored at the same low training counts. The experimental [source guard](docs/WEIGHTING.md#proxy-corruption) and uniform donor weighting both reached 88.03% there. The [new default](docs/DEFAULT.md) also reached 88.03% without Mirai on that layout.
+**Where it holds up.** The [matched source comparisons](docs/TRANSFER_AUDIT.md) found a forest with higher coverage (95.94%) at 1.70% benign alerts and about 1.8 MB of model arrays. Residual coverage was 65.32% with Mirai excluded and 65.72% with Mirai restored at the same low training counts. The experimental [source guard](docs/WEIGHTING.md#proxy-corruption) and uniform donor weighting both reached 88.03% there. The [current default](docs/FINAL_TRANSFER.md) reached 90.00% without Mirai on that layout, with 69.16% minimum coverage and 1.50% mean false alerts.
+
+**External evidence.** The [device transfer experiments](docs/FINAL_TRANSFER.md#external-evidence) cover N-BaIoT, Feng, Android and industrial traffic. N-BaIoT reached 99.92% block detection with labeled source traffic. Plain pooling matched that result.
 
 **External limit.** The [independent eight-device study](docs/SUBMISSION.md#independent-device-study) failed. On raw crowdsensing logs, a separately fitted version of the host-proxy method covered 0.09% of malware-condition windows versus 0.61% for residual traffic grouping. The development result applies to the paired program protocol. It does not establish general IoT performance.
 

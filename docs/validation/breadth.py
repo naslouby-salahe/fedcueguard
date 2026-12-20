@@ -7,6 +7,7 @@ import numpy as np
 from docs.validation.family_transfer import FAMILIES, select
 from docs.validation.reliable import balance, separation
 
+from fedcueguard.config import study_config
 from fedcueguard.datasets.programs import load_programs, verify_development_data
 from fedcueguard.datasets.splits import SplitReport, build_components, reproduce_splits
 from fedcueguard.experiment.adaptive.prefix_training import histogram_model, source_probability
@@ -18,7 +19,7 @@ from fedcueguard.experiment.support import (
     rotation_support,
     training_sites,
 )
-from fedcueguard.learning.adaptive_ferns import masses_from_groups
+from fedcueguard.learning.adaptive_ferns import EpisodeMasses, masses_from_groups
 from fedcueguard.learning.calibration import calibration_threshold, run_maxima
 from fedcueguard.learning.residual import guarded_masses, prefix_running_mean, residual_masses
 from fedcueguard.protocol.detector import detector_scores, encode_detector
@@ -61,6 +62,10 @@ def candidates(ctx: CompactContext, groups: list) -> tuple:
     gaps = [separation(m, p) if np.ptp(p) else 0.0 for m, (_, p) in zip(raw, pairs, strict=True)]
     accepted = min(gaps) > 0 and sum(v > MID for v in gaps) > len(gaps) / 2
     expected = raw if accepted else plain
+    folds = study_config().compact.teacher_folds
+    tiny = any(0 < g.sum() <= folds and g.mean() < MID for g in groups)
+    if not accepted and tiny and any(g.mean() > MID for g in groups):
+        expected = [EpisodeMasses(g * min(1, folds / max(1, g.sum())), 1 - g) for g in groups]
     if any(
         not np.array_equal(m.positive, e.positive) or not np.array_equal(m.negative, e.negative)
         for m, e in zip(guarded, expected, strict=True)

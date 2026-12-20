@@ -1,6 +1,6 @@
 # FedCueGuard research handoff
 
-Start with the [default release study](docs/DEFAULT.md) and [matched neural results](results/expanded/matched.csv). New program releases use `guarded-residual`. The [earlier review](docs/FINAL_PHASE.md) records the prior opt-in decision and remains the nested study reference.
+Start with the [final transfer study](docs/FINAL_TRANSFER.md), [replay audit](results/transfer/transfer_audit.json) and [matched neural results](results/transfer/matched.csv). The historical release study describes the default before the sparse-source correction. New program releases use `guarded-residual`. The [earlier review](docs/FINAL_PHASE.md) records the prior opt-in decision and remains the nested study reference.
 
 20 December 2026
 

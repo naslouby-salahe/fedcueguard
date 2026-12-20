@@ -1,5 +1,7 @@
 # Experiment results · 20 December 2026
 
+> The [final transfer study](FINAL_TRANSFER.md) updates the guarded fallback, Mirai comparisons, external evidence and reviewer assessment. The results below describe the earlier implementation.
+
 [Transfer audit](TRANSFER_AUDIT.md) · [Weighting analysis](WEIGHTING.md)
 
 The forest reached 95.94% proxy coverage at 1.70% alerts. The released model uses far fewer bytes. The source screen abstained on all Feng targets.

@@ -1,5 +1,7 @@
 # Delayed feedback, host supervision and DIAD
 
+> The [final transfer study](FINAL_TRANSFER.md) updates the guarded fallback, Mirai comparisons, external evidence and reviewer assessment. The results below describe the earlier implementation.
+
 [Current release evidence](DEFAULT.md) covers guarded program and window scoring, new source faults, family holdouts and two training schedules for four neural controls. Earlier experiments below retain their own protocols.
 
 The [final stress matrix](FINAL_PHASE.md#before-and-after) adds the guarded release, component exclusions and paired architecture resampling. [The vote derivation](WEIGHTING.md#guarded-residual-voting) specifies its failure modes.

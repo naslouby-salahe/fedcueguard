@@ -128,6 +128,14 @@ def _separation_vote(mass: EpisodeMasses, probability: FloatVector) -> ItemCount
     return ItemCount(1 if gap > 0 else 0)
 
 
+def _fallback_masses(pairs: Sequence[tuple[FloatVector, FloatVector]]) -> list[EpisodeMasses]:
+    folds = study_config().compact.teacher_folds
+    scarce = any(0 < g.sum() <= folds and g.mean() < Membership.UNDECIDED for g, _ in pairs)
+    if scarce and any(g.mean() > Membership.UNDECIDED for g, _ in pairs):
+        return [EpisodeMasses(g * (folds / max(folds, g.sum().item())), 1 - g) for g, _ in pairs]
+    return [masses_from_groups(g) for g, _ in pairs]
+
+
 @step
 def guarded_masses(pairs: Sequence[tuple[FloatVector, FloatVector]]) -> list[EpisodeMasses]:
     if not pairs:
@@ -136,4 +144,4 @@ def guarded_masses(pairs: Sequence[tuple[FloatVector, FloatVector]]) -> list[Epi
     votes = tuple(_separation_vote(mass, p) for mass, (_, p) in zip(masses, pairs, strict=True))
     if min(votes) and 2 * votes.count(2) > len(votes):
         return masses
-    return [masses_from_groups(g) for g, _ in pairs]
+    return _fallback_masses(pairs)
