@@ -1,5 +1,5 @@
 import hashlib
-from dataclasses import dataclass
+import io
 from pathlib import Path
 
 import numpy as np
@@ -7,6 +7,7 @@ from numpy.lib.npyio import NpzFile
 from numpy.typing import NDArray
 
 from fedcueguard.config import study_config
+from fedcueguard.datasets.parquet import ProgramSource, WindowSource, parquet_sources
 from fedcueguard.datasets.programs import Programs, assemble
 from fedcueguard.paths import development_file, prepared_file
 from fedcueguard.runtime.logs import stage, step
@@ -23,27 +24,11 @@ from fedcueguard.types import (
 )
 
 
-@dataclass(frozen=True, slots=True)
-class _ProgramSource:
-    names: NDArray[np.str_]
-    architectures: NDArray[np.str_]
-    families: NDArray[np.str_]
-    traffic: NDArray[np.float64]
-    syscalls: NDArray[np.float64]
-
-
-@dataclass(frozen=True, slots=True)
-class _WindowSource:
-    windows: NDArray[np.float32]
-    owners: NDArray[np.int64]
-    rows: NDArray[np.int64]
-
-
 @step
-def read_programs(path: Path) -> _ProgramSource:
+def read_programs(path: Path) -> ProgramSource:
     try:
         with path.open("rb") as handle, NpzFile(handle, allow_pickle=False) as table:
-            source = _ProgramSource(
+            source = ProgramSource(
                 names=np.asarray(table[ArrayKey.HASH], dtype=np.str_),
                 architectures=np.asarray(table[ArrayKey.ARCHITECTURE], dtype=np.str_),
                 families=np.asarray(table[ArrayKey.FAMILY], dtype=np.str_),
@@ -59,10 +44,10 @@ def read_programs(path: Path) -> _ProgramSource:
 
 
 @step
-def read_windows(path: Path, programs: ItemCount) -> _WindowSource:
+def read_windows(path: Path, programs: ItemCount) -> WindowSource:
     try:
         with path.open("rb") as handle, NpzFile(handle, allow_pickle=False) as table:
-            source = _WindowSource(
+            source = WindowSource(
                 windows=np.asarray(table[ArrayKey.WINDOWS], dtype=np.float32),
                 owners=np.asarray(table[ArrayKey.OWNER], dtype=np.int64),
                 rows=np.asarray(table[ArrayKey.ROWS], dtype=np.int64),
@@ -81,7 +66,7 @@ def read_windows(path: Path, programs: ItemCount) -> _WindowSource:
     return source
 
 
-def sorted_tables(programs: _ProgramSource, windows: _WindowSource) -> TableArrays:
+def sorted_tables(programs: ProgramSource, windows: WindowSource) -> TableArrays:
     order = np.argsort(programs.names, kind="stable")
     lengths = np.minimum(windows.rows, study_config().contract.windows_per_program)[order]
     if not np.array_equal(np.bincount(windows.owners)[order], lengths):
@@ -148,3 +133,16 @@ def prepare_tables() -> None:
     _check_contract(assemble(tables), tables)
     for table, array in tables.items():
         write_array(prepared_file(table), array)
+
+
+@stage
+def prepare_parquet() -> None:
+    tables = sorted_tables(*parquet_sources())
+    _check_contract(assemble(tables), tables)
+    for key, array in tables.items():
+        buf = io.BytesIO()
+        np.save(buf, array, allow_pickle=False)
+        if hashlib.sha256(buf.getbuffer()).hexdigest() != study_config().tables.prepared[key]:
+            raise DataIntegrityError(f"Development data mismatch for {key}")
+    for key, array in tables.items():
+        write_array(prepared_file(key), array)

@@ -94,3 +94,12 @@ def test_a_broken_configuration_file_stops_a_run_before_any_work() -> None:
 def test_commands_start_without_loading_torch() -> None:
     probe = "import sys, fedcueguard.cli; sys.exit('torch' in sys.modules)"
     assert subprocess.run([sys.executable, "-c", probe], check=False).returncode == 0
+
+
+def test_help_focuses_on_program_release_and_keeps_archived_commands_callable() -> None:
+    runner = CliRunner()
+    help_text = runner.invoke(app, ["--help"])
+    assert help_text.exit_code == 0
+    assert all(name in help_text.output for name in ("prepare", "release", "predict", "residual"))
+    assert "perturbations" not in help_text.output
+    assert runner.invoke(app, ["perturbations", "--help"]).exit_code == 0

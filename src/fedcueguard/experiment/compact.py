@@ -126,9 +126,13 @@ class CompactContext:
 
 
 @dataclass(frozen=True, slots=True)
-class LayoutData:
+class TrainingLayout:
     layout: IntMatrix
     coverage: tuple[Coverage, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class LayoutData(TrainingLayout):
     scored: IntMatrix
     adaptation: Coverage | None
 
@@ -151,13 +155,20 @@ def _adaptation(layout: IntMatrix, panel: Panels | None) -> Coverage | None:
     return run_cells(cell_ids(project(panel.windows, layout)), panel.lengths)
 
 
-def panel_layout(
-    panels: Sequence[Panels], held: HeldOut | Panels, seed: Seed, repetition: Repetition
-) -> LayoutData:
+def training_layout(panels: Sequence[Panels], seed: Seed, repetition: Repetition) -> TrainingLayout:
     layout = cyclic_layout(active_columns([panel.windows for panel in panels]), seed, repetition)
     coverage = tuple(
         run_cells(cell_ids(project(panel.windows, layout)), panel.lengths) for panel in panels
     )
+    return TrainingLayout(layout, coverage)
+
+
+def panel_layout(
+    panels: Sequence[Panels], held: HeldOut | Panels, seed: Seed, repetition: Repetition
+) -> LayoutData:
+    data = training_layout(panels, seed, repetition)
+    layout = data.layout
+    coverage = data.coverage
     scored = cell_ids(project(held.windows, layout))
     return LayoutData(
         layout,

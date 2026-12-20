@@ -120,6 +120,9 @@ class DevelopmentTables(FrozenRecord):
 
 
 class DataContract(FrozenRecord):
+    traffic_batch: BlockRows
+    host_batch: BlockRows
+    sampling_seed: Seed
     programs: ItemCount
     benign_programs: ItemCount
     windows_per_program: WindowCount
@@ -336,6 +339,13 @@ class ProfileStudyRules(FrozenRecord):
 
 
 class GeneralizationRules(FrozenRecord):
+    calibration_size: Annotated[ItemCount, Gt(0)]
+    arm_calibration: Annotated[ItemCount, Gt(0)]
+    benign_stream: Seed
+    attack_stream: Seed
+    support_stream: Seed
+    corruption_stream: Seed
+    flip_rates: Annotated[tuple[Share, ...], MinLen(1)]
     cluster_folds: ClusterFolds
     partial_rates: Annotated[tuple[DropoutRate, ...], MinLen(1)]
     dropout_rates: Annotated[tuple[DropoutRate, ...], MinLen(1)]

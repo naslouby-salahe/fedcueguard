@@ -126,6 +126,8 @@ class VerifiedData(FrozenRecord):
 def verify_development_data() -> VerifiedData:
     config = study_config()
     expected = {prepared_file(table): config.tables.prepared[table] for table in PreparedTable}
-    require_digests(expected, FailureDetail("run `fedcueguard prepare`"))
+    require_digests(
+        expected, FailureDetail("run `make prepare` for Parquet or `fedcueguard prepare` for NPZ")
+    )
     files = tuple(FileName(table) for table in PreparedTable)
     return VerifiedData(dataset=config.dataset, files=files)

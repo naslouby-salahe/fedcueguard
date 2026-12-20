@@ -3,7 +3,7 @@ from pathlib import Path
 import typer
 
 from fedcueguard.config import runtime_settings, study_config
-from fedcueguard.datasets.prepare import prepare_tables
+from fedcueguard.datasets.prepare import prepare_parquet, prepare_tables
 from fedcueguard.datasets.programs import load_programs, verify_development_data
 from fedcueguard.datasets.splits import reproduce_splits
 from fedcueguard.experiment.pipeline import (
@@ -29,7 +29,12 @@ from fedcueguard.experiment.studies.reports import (
     sensitivity_study,
 )
 from fedcueguard.reporting.release import ReleasePlan, export_edge, predict_windows, release_model
-from fedcueguard.reporting.results import extension_study, residual_study, write_results
+from fedcueguard.reporting.results import (
+    extension_study,
+    program_study,
+    residual_study,
+    write_results,
+)
 from fedcueguard.runtime.accelerator import verify_cuda
 from fedcueguard.runtime.logs import configure_logging, prune_run_logs, stage, timed_run
 from fedcueguard.runtime.provenance import record_run
@@ -71,6 +76,12 @@ app = typer.Typer(add_completion=False, no_args_is_help=True, callback=prepare_r
 def doctor() -> None:
     verify_cuda()
     doctor_study()
+
+
+@stage
+def parquet() -> None:
+    prepare_parquet()
+    _ = verify_development_data()
 
 
 @stage
@@ -290,6 +301,13 @@ def replicate(cohort: Path | None = None) -> None:
 
 
 @stage
+def experiment() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    program_study(programs, reproduce_splits(programs))
+
+
+@stage
 def residual() -> None:
     _ = verify_development_data()
     programs = load_programs()
@@ -299,6 +317,7 @@ def residual() -> None:
 for _command in (
     doctor,
     prepare,
+    parquet,
     splits,
     sensitivity,
     screen,
@@ -328,8 +347,11 @@ for _command in (
     external,
     replicate,
     residual,
+    experiment,
 ):
-    app.command()(_command)
+    app.command(
+        hidden=_command not in (prepare, parquet, splits, release, predict, residual, experiment)
+    )(_command)
 
 
 def main() -> None:

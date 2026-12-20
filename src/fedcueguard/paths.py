@@ -4,6 +4,7 @@ from pathlib import Path
 
 from fedcueguard.config import study_config
 from fedcueguard.types import (
+    Architecture,
     ArtifactName,
     CachedStage,
     DataIntegrityError,
@@ -16,6 +17,7 @@ from fedcueguard.types import (
     FileDigest,
     FileName,
     LogFileFormat,
+    ParquetInput,
     PreparedTable,
     ReleaseFormat,
     ReservedPrefix,
@@ -346,3 +348,18 @@ def every_source_file() -> dict[FileName, Path]:
         FileName(module.relative_to(root).as_posix()): module
         for module in sorted(root.rglob(SourcePattern.PYTHON))
     }
+
+
+def parquet_file(lab: Architecture, name: ParquetInput) -> Path:
+    root = development_file(FileName(lab))
+    matches = list(root.rglob(name))
+    if len(matches) != 1:
+        raise DataIntegrityError(f"Expected one {name} under {root}, found {len(matches)}")
+    path = matches[0]
+    if not path.resolve().is_relative_to(root.resolve()):
+        raise DataIntegrityError(f"Parquet file outside architecture directory: {path}")
+    return path
+
+
+def program_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.PROGRAM_REPORT

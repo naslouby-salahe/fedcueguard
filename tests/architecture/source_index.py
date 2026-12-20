@@ -11,6 +11,9 @@ TYPE_MODULE = SOURCE_ROOT / "types.py"
 COMMANDS = (
     "doctor",
     "prepare",
+    "parquet",
+    "experiment",
+    "residual",
     "splits",
     "sensitivity",
     "screen",

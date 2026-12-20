@@ -1301,6 +1301,7 @@ class ArtifactName(StrEnum):
     EVALUATION_REPORT = "evaluation.json"
     EXCHANGE_REPORT = "exchange.json"
     RESIDUAL_REPORT = "residual.json"
+    PROGRAM_REPORT = "programs.json"
     COMPACT_REPORT = "compact.json"
     FOREST_REPORT = "forests.json"
     BUDGET_REPORT = "budget.json"
@@ -1592,3 +1593,41 @@ class ExtensionTarget:
     study: ExtensionStudy
     dataset: ExternalDataset | None
     cohort: Path | None
+
+
+class ParquetInput(StrEnum):
+    TRAFFIC = "pcap.parquet"
+    RESOURCE = "sar.parquet"
+    CALLS = "strace.parquet"
+
+
+class ParquetField(StrEnum):
+    HASH = "Hash"
+    FAMILY = "MalwareFamily"
+    UNKNOWN = "Unknown"
+    PREFIX = "Call_"
+    SELECT = "newselect"
+    SEEK = "llseek"
+    SEND = "send2"
+
+
+type HostCounts = dict[ProgramHash, FloatVector]
+
+
+class ProgramCase(StrEnum):
+    STANDARD = "standard"
+    EXCLUDED = "excluded"
+    SCARCE = "scarce"
+
+
+class ProxyFault(StrEnum):
+    CLEAN = "clean"
+    INDEPENDENT = "iid"
+    CLUSTERED = "cluster"
+
+
+class ProgramMethod(StrEnum):
+    PLAIN = "plain"
+    RESIDUAL = "residual"
+    GUARDED = "guarded-residual"
+    TRAFFIC = "traffic"

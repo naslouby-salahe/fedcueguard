@@ -31,3 +31,37 @@ test:
 
 build:
 	uv build
+
+export OPENBLAS_NUM_THREADS = 1
+export OMP_NUM_THREADS = 1
+RUN = uv run --locked fedcueguard
+SEED ?= 41
+RECIPIENT ?= mips
+REQUEST ?= request.csv
+PREDICTIONS ?= predictions.csv
+
+.PHONY: prepare experiment baselines generalization external release predict
+
+prepare:
+	$(RUN) parquet
+
+experiment:
+	$(RUN) experiment
+
+baselines:
+	$(RUN) residual
+	$(RUN) forests
+	$(RUN) federated
+
+generalization:
+	$(RUN) generalization
+
+external:
+	@test -n "$$DATASET" || { echo "Usage: make external DATASET=hitl_iot"; exit 2; }
+	$(RUN) external "$$DATASET"
+
+release:
+	$(RUN) release $(SEED) $(RECIPIENT)
+
+predict:
+	$(RUN) predict outputs/releases/seed$(SEED)_$(RECIPIENT)_guarded-residual $(REQUEST) $(PREDICTIONS)

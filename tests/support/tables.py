@@ -97,6 +97,9 @@ def contract(programs: list[Program]) -> dict[str, object]:
     ordered = windows["W"][np.argsort(rank[windows["who"]], kind="stable")]
     return {
         "programs": len(programs),
+        "traffic_batch": 500000,
+        "host_batch": 1000000,
+        "sampling_seed": 0,
         "benign_programs": sum(item.family == "Benign" for item in programs),
         "windows_per_program": PER_PROGRAM,
         "panel_lengths_sha256": _digest(np.full(len(programs), PER_PROGRAM, dtype="<i8")),
@@ -328,6 +331,13 @@ def settings(
             "small_leaves": 10,
         },
         "generalization": {
+            "calibration_size": 100,
+            "arm_calibration": 59,
+            "benign_stream": 7023,
+            "attack_stream": 7024,
+            "support_stream": 3277,
+            "corruption_stream": 8001,
+            "flip_rates": [0.1, 0.2],
             "cluster_folds": 5,
             "partial_rates": [0.1, 0.25, 0.5],
             "dropout_rates": [0.2, 0.4, 0.6],

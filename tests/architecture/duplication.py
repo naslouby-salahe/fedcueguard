@@ -14,7 +14,7 @@ MINIMUM_RECORD_FIELDS = 2
 type Function = ast.FunctionDef | ast.AsyncFunctionDef
 
 
-class _Canonical(ast.NodeTransformer):
+class _CloneNormalizer(ast.NodeTransformer):
     def __init__(self, local: frozenset[str]) -> None:
         super().__init__()
         self.local: frozenset[str] = local
@@ -65,9 +65,9 @@ def _size(nodes: list[ast.stmt]) -> int:
 
 
 def _fingerprint(nodes: list[ast.AST], local: frozenset[str]) -> str:
-    canonical = _Canonical(local)
+    normalizer = _CloneNormalizer(local)
     return "".join(
-        ast.dump(cast("ast.AST", canonical.visit(node))) for node in copy.deepcopy(nodes)
+        ast.dump(cast("ast.AST", normalizer.visit(node))) for node in copy.deepcopy(nodes)
     )
 
 

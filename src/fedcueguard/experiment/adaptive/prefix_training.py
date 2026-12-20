@@ -5,9 +5,9 @@ import numpy as np
 
 from fedcueguard.config import study_config
 from fedcueguard.experiment.compact import (
-    LayoutData,
+    TrainingLayout,
     donor_variant,
-    panel_layout,
+    training_layout,
 )
 from fedcueguard.experiment.screen import SenderReport
 from fedcueguard.experiment.support import (
@@ -80,7 +80,7 @@ def soft_masses(panel: Panels, teachers: Sequence[Detector]) -> EpisodeMasses:
 
 @step
 def histogram_model(
-    data: LayoutData, targets: Sequence[EpisodeMasses], weighted: Switch
+    data: TrainingLayout, targets: Sequence[EpisodeMasses], weighted: Switch
 ) -> PrefixModel:
     pooled = exchange_histograms(data.coverage, targets, weighted)
     levels = quantize(evidence_weights(pooled.summary))
@@ -89,14 +89,12 @@ def histogram_model(
 
 
 def _distill(
-    sites: Sites, plan: PrefixPlan, data: LayoutData, targets: Sequence[EpisodeMasses]
+    sites: Sites, plan: PrefixPlan, data: TrainingLayout, targets: Sequence[EpisodeMasses]
 ) -> PrefixModel:
     teachers: list[Detector] = []
     upload = 0
     for index in range(study_config().compact.layouts):
-        layout = panel_layout(
-            sites.panels, sites.panels[0], plan.rotation.seed, Repetition(plan.layout + index)
-        )
+        layout = training_layout(sites.panels, plan.rotation.seed, Repetition(plan.layout + index))
         teacher = histogram_model(layout, targets, Switch(0))
         teachers.append(teacher.detector)
         upload += teacher.upload
@@ -113,7 +111,7 @@ def train_prefix(sites: Sites, plan: PrefixPlan, screen: SenderReport) -> Prefix
     passed = frozenset(passed_senders(screen, plan.rotation))
     field = DonorField(sites.views, passed, plan.rotation)
     proxies = proxy_groups(field, prefix_variant(plan.profile), sites.panels)
-    data = panel_layout(sites.panels, sites.panels[0], plan.rotation.seed, plan.layout)
+    data = training_layout(sites.panels, plan.rotation.seed, plan.layout)
     if plan.profile in (ReleaseFormat.TRAFFIC_SOFT, ReleaseFormat.TRAFFIC_SOFT_WINDOW):
         targets = [EpisodeMasses(proxy.groups, 1 - proxy.groups) for proxy in proxies]
         return _distill(sites, plan, data, targets)

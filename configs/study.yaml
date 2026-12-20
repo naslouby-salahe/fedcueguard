@@ -17,6 +17,9 @@ tables:
     panel_lengths.npy: 580673a19a80756dfab1593de77de252c4e57c3dc8d945c13eea1674e66bc41f
     source_order.npy: d721bc8555a79eb40d3eefb893d0fdd027efc636daf5f60d4bc00856a00227b1
 contract:
+  traffic_batch: 500000
+  host_batch: 1000000
+  sampling_seed: 0
   programs: 12816
   benign_programs: 6998
   windows_per_program: 16
@@ -228,6 +231,13 @@ profiles:
   quartile_quantiles: [0.5, 0.75]
   small_leaves: 10
 generalization:
+  calibration_size: 100
+  arm_calibration: 59
+  benign_stream: 7023
+  attack_stream: 7024
+  support_stream: 3277
+  corruption_stream: 8001
+  flip_rates: [0.1, 0.2]
   cluster_folds: 5
   partial_rates: [0.1, 0.25, 0.5]
   dropout_rates: [0.2, 0.4, 0.6]
