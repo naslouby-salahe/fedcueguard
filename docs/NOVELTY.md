@@ -1,6 +1,6 @@
 # Where FedCueGuard contributes
 
-19 December 2026 · [Experimental evidence](SUBMISSION.md) · [Methods](FINAL_RESEARCH_DESIGN.md#prefix-release-profiles)
+20 December 2026 · [Experimental evidence](SUBMISSION.md) · [Methods](FINAL_RESEARCH_DESIGN.md#prefix-release-profiles)
 
 **Research question.** Does training a small network-only IoT malware detector from disagreement between peer-derived host groups and traffic predictions contribute something beyond prior privileged learning, federated distillation and compact classifiers?
 
@@ -37,6 +37,8 @@ Avoid claims of label-free operation throughout, formal differential privacy, gu
 
 ## Evidence quality and remaining comparisons
 
+The [matched comparison](TRANSFER_AUDIT.md#matched-competitors) now includes FedAvg, FedProx, two small neural models, a source forest, a boosted host teacher and adaptations of FedMD and Sentinel. The proxy forest led residual coverage by 0.82 points using about 808 times the logical release bytes. Tighten the contribution to the measured operating trade-off. The [weight analysis](WEIGHTING.md) also shows that uniform donor weighting can match the source guard on withheld Mirai.
+
 The central supervised forest slightly led mean coverage. Linear disagreement reproduced a small coverage edge over squared disagreement on more layouts. Neither result supports claiming the squared formula is uniquely optimal. A contribution based on the mechanism and operating trade-off survives both comparisons.
 
 A proper head-to-head with a published federated IDS requires the authors' implementation or an independently verified reproduction, identical splits, labels, privacy assumptions, features, threshold calibration and byte accounting. The local privileged logistic and soft-label learners test mechanisms. They are not reproductions of LightDFK, HDF, FedCEP or Sentinel. No ranking based on their published headline figures is justified.
@@ -51,7 +53,7 @@ This targeted review used three SciSpace searches with 20 records each, followed
 - Ruijie Zhao et al. (2022). [A Semi-Supervised Federated Learning Scheme via Knowledge Distillation for Intrusion Detection](https://scispace.com/papers/a-semi-supervised-federated-learning-scheme-via-knowledge-1wm1palv)
 - Ogobuchi Daniel Okey et al. (2026). [Lightweight IDS Method for IoT Devices Traffic Monitoring Through Distilled Federated Knowledge on Decentralized Data](https://scispace.com/papers/lightweight-ids-method-for-iot-devices-traffic-monitoring-0lxrtme1w8kz)
 - Ogobuchi Daniel Okey et al. (2025). [CAFiKS: Communication-Aware Federated IDS with Knowledge Sharing for Secure IoT Connectivity](https://scispace.com/papers/cafiks-communication-aware-federated-ids-with-knowledge-z10x71k485cd)
-- Gurpreet Singh et al. (2025). [Sentinel: Dynamic Knowledge Distillation for Personalized Federated Intrusion Detection in Heterogeneous IoT Networks](https://scispace.com/papers/sentinel-dynamic-knowledge-distillation-for-personalized-5trf8tnncdu7)
+- Gurpreet Singh et al. ([2026 journal record](https://doi.org/10.1109/JIOT.2026.3650848)). [Sentinel: Dynamic Knowledge Distillation for Personalized Federated Intrusion Detection in Heterogeneous IoT Networks](https://scispace.com/papers/sentinel-dynamic-knowledge-distillation-for-personalized-5trf8tnncdu7)
 - Jordan Wylie et al. (2025). [An Evaluation of a Tree-based Federated Learning Approach for Internet of Things Anomaly Detection](https://scispace.com/papers/an-evaluation-of-a-tree-based-federated-learning-approach-e2i69fjrxv02)
 - Quang-Vinh Dang et al. (2024). [Detecting IoT Malware Using Federated Learning](https://scispace.com/papers/detecting-iot-malware-using-federated-learning-1gtllhhv77)
 - Sajjad Dadkhah et al. (2026). [CIC-YNU-IoTMal: A comprehensive multilayer dataset for static and dynamic analysis of IoT malware behavior](https://scispace.com/papers/cic-ynu-iotmal-a-comprehensive-multilayer-dataset-for-static-zsq9493nbnts)

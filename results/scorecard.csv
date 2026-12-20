@@ -10862,9 +10862,1229 @@ accelerate,crossfit_adapted 16+0.375 w16 gap64 slice first,Unrated,30,80.0,,,,,,
 accelerate,crossfit_adapted 16+0.5 w16 gap64 slice first,Unrated,30,79.375,,,,,,First hits 30/30. Lost 0 vs restart. Benign alert flows 310 after first burst. Second hits 30/30. Lost 0. Background starts 0.
 accelerate,crossfit_adapted 16+0.75 w16 gap64 slice first,Unrated,30,79.16667,,,,,,First hits 30/30. Lost 0 vs restart. Benign alert flows 294 after first burst. Second hits 30/30. Lost 0. Background starts 0.
 accelerate,crossfit_adapted 16+1.0 w16 gap64 slice first,Unrated,30,79.16667,,,,,,First hits 30/30. Lost 0 vs restart. Benign alert flows 266 after first burst. Second hits 30/30. Lost 0. Background starts 0.
+paired_check,comp_crossfit_hgb paired1 w16 gap0 slice first,Unrated,320,43.82812,,,,,,First hits 317/320. Lost 0 vs fast. Benign alert flows 43 after first burst. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap0 slice first,Unrated,320,51.79688,,,,,,First hits 317/320. Lost 0 vs fast. Benign alert flows 289 after first burst. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap0 slice first,Unrated,320,54.66797,,,,,,First hits 317/320. Lost 0 vs fast. Benign alert flows 633 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap0 slice first,Unrated,320,53.86719,,,,,,First hits 317/320. Lost 0 vs fast. Benign alert flows 461 after first burst. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap0 slice first,Unrated,320,54.43359,,,,,,First hits 317/320. Lost 0 vs fast. Benign alert flows 528 after first burst. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap0 slice first,Unrated,320,54.47266,,,,,,First hits 317/320. Lost 0 vs fast. Benign alert flows 576 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap0 slice first,Unrated,320,53.71094,,,,,,First hits 317/320. Lost 0 vs fast. Benign alert flows 633 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w64 gap0 slice first,Unrated,320,48.54004,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 37 after first burst. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w64 gap0 slice first,Unrated,320,67.46582,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 311 after first burst. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w64 gap0 slice first,Unrated,320,77.30957,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 668 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w64 gap0 slice first,Unrated,320,74.27734,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 445 after first burst. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w64 gap0 slice first,Unrated,320,75.83496,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 526 after first burst. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w64 gap0 slice first,Unrated,320,76.29883,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 584 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w64 gap0 slice first,Unrated,320,77.03613,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 668 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w128 gap0 slice first,Unrated,320,46.93848,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 46 after first burst. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w128 gap0 slice first,Unrated,320,66.47949,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 302 after first burst. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w128 gap0 slice first,Unrated,320,77.93945,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 635 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w128 gap0 slice first,Unrated,320,73.49365,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 455 after first burst. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w128 gap0 slice first,Unrated,320,76.09863,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 530 after first burst. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w128 gap0 slice first,Unrated,320,76.95801,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 571 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w128 gap0 slice first,Unrated,320,77.73682,,,,,,First hits 320/320. Lost 0 vs fast. Benign alert flows 635 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap4 slice first,Unrated,320,41.15234,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 32 after first burst. Second hits 319/320. Lost 0. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap4 slice first,Unrated,320,48.86719,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 259 after first burst. Second hits 313/320. Lost 0. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap4 slice first,Unrated,320,52.16797,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 498 after first burst. Second hits 302/320. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap4 slice first,Unrated,320,51.13281,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 351 after first burst. Second hits 309/320. Lost 0. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap4 slice first,Unrated,320,51.83594,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 398 after first burst. Second hits 307/320. Lost 0. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap4 slice first,Unrated,320,51.99219,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 446 after first burst. Second hits 306/320. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap4 slice first,Unrated,320,50.95703,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 498 after first burst. Second hits 302/320. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap16 slice first,Unrated,320,41.15234,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 36 after first burst. Second hits 319/320. Lost 0. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap16 slice first,Unrated,320,48.86719,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 295 after first burst. Second hits 319/320. Lost 0. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap16 slice first,Unrated,320,52.16797,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 589 after first burst. Second hits 318/320. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap16 slice first,Unrated,320,51.13281,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 423 after first burst. Second hits 318/320. Lost 0. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap16 slice first,Unrated,320,51.83594,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 479 after first burst. Second hits 318/320. Lost 0. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap16 slice first,Unrated,320,51.99219,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 529 after first burst. Second hits 318/320. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap16 slice first,Unrated,320,50.95703,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 589 after first burst. Second hits 318/320. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap64 slice first,Unrated,320,41.15234,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 41 after first burst. Second hits 319/320. Lost 0. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap64 slice first,Unrated,320,48.86719,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 303 after first burst. Second hits 319/320. Lost 0. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap64 slice first,Unrated,320,52.16797,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 603 after first burst. Second hits 319/320. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap64 slice first,Unrated,320,51.13281,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 435 after first burst. Second hits 319/320. Lost 0. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap64 slice first,Unrated,320,51.83594,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 490 after first burst. Second hits 319/320. Lost 0. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap64 slice first,Unrated,320,51.99219,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 543 after first burst. Second hits 319/320. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap64 slice first,Unrated,320,50.95703,,,,,,First hits 314/320. Lost 0 vs fast. Benign alert flows 603 after first burst. Second hits 319/320. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap0 slice last,Unrated,128,29.00391,,,,,,First hits 89/128. Lost 0 vs fast. Benign alert flows 14 after first burst. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap0 slice last,Unrated,128,34.91211,,,,,,First hits 89/128. Lost 0 vs fast. Benign alert flows 89 after first burst. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap0 slice last,Unrated,128,35.64453,,,,,,First hits 89/128. Lost 0 vs fast. Benign alert flows 181 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap0 slice last,Unrated,128,35.44922,,,,,,First hits 89/128. Lost 0 vs fast. Benign alert flows 117 after first burst. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap0 slice last,Unrated,128,35.5957,,,,,,First hits 89/128. Lost 0 vs fast. Benign alert flows 141 after first burst. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap0 slice last,Unrated,128,35.64453,,,,,,First hits 89/128. Lost 0 vs fast. Benign alert flows 167 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap0 slice last,Unrated,128,34.81445,,,,,,First hits 87/128. Lost 0 vs fast. Benign alert flows 181 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w64 gap0 slice last,Unrated,128,39.78271,,,,,,First hits 127/128. Lost 0 vs fast. Benign alert flows 17 after first burst. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w64 gap0 slice last,Unrated,128,55.0293,,,,,,First hits 127/128. Lost 0 vs fast. Benign alert flows 113 after first burst. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w64 gap0 slice last,Unrated,128,60.79102,,,,,,First hits 127/128. Lost 0 vs fast. Benign alert flows 234 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w64 gap0 slice last,Unrated,128,58.45947,,,,,,First hits 127/128. Lost 0 vs fast. Benign alert flows 146 after first burst. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w64 gap0 slice last,Unrated,128,59.21631,,,,,,First hits 127/128. Lost 0 vs fast. Benign alert flows 171 after first burst. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w64 gap0 slice last,Unrated,128,60.19287,,,,,,First hits 127/128. Lost 0 vs fast. Benign alert flows 203 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w64 gap0 slice last,Unrated,128,60.4126,,,,,,First hits 127/128. Lost 0 vs fast. Benign alert flows 234 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w128 gap0 slice last,Unrated,128,39.77051,,,,,,First hits 128/128. Lost 0 vs fast. Benign alert flows 16 after first burst. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w128 gap0 slice last,Unrated,128,57.75757,,,,,,First hits 128/128. Lost 0 vs fast. Benign alert flows 136 after first burst. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w128 gap0 slice last,Unrated,128,66.94336,,,,,,First hits 128/128. Lost 0 vs fast. Benign alert flows 263 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w128 gap0 slice last,Unrated,128,62.79907,,,,,,First hits 128/128. Lost 0 vs fast. Benign alert flows 174 after first burst. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w128 gap0 slice last,Unrated,128,64.16016,,,,,,First hits 128/128. Lost 0 vs fast. Benign alert flows 203 after first burst. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w128 gap0 slice last,Unrated,128,65.35645,,,,,,First hits 128/128. Lost 0 vs fast. Benign alert flows 235 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w128 gap0 slice last,Unrated,128,66.75415,,,,,,First hits 128/128. Lost 0 vs fast. Benign alert flows 263 after first burst. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap4 slice last,Unrated,128,30.0293,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 3 after first burst. Second hits 97/128. Lost 0. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap4 slice last,Unrated,128,35.00977,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 45 after first burst. Second hits 97/128. Lost 0. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap4 slice last,Unrated,128,35.54688,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 113 after first burst. Second hits 90/128. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap4 slice last,Unrated,128,35.30273,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 73 after first burst. Second hits 95/128. Lost 0. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap4 slice last,Unrated,128,35.44922,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 90 after first burst. Second hits 92/128. Lost 0. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap4 slice last,Unrated,128,35.54688,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 103 after first burst. Second hits 90/128. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap4 slice last,Unrated,128,34.22852,,,,,,First hits 86/128. Lost 0 vs fast. Benign alert flows 113 after first burst. Second hits 90/128. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap16 slice last,Unrated,128,30.0293,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 3 after first burst. Second hits 96/128. Lost 0. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap16 slice last,Unrated,128,35.00977,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 45 after first burst. Second hits 96/128. Lost 0. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap16 slice last,Unrated,128,35.54688,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 120 after first burst. Second hits 96/128. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap16 slice last,Unrated,128,35.30273,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 74 after first burst. Second hits 96/128. Lost 0. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap16 slice last,Unrated,128,35.44922,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 95 after first burst. Second hits 96/128. Lost 0. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap16 slice last,Unrated,128,35.54688,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 110 after first burst. Second hits 96/128. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap16 slice last,Unrated,128,34.22852,,,,,,First hits 86/128. Lost 0 vs fast. Benign alert flows 120 after first burst. Second hits 96/128. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap64 slice last,Unrated,128,30.0293,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 3 after first burst. Second hits 96/128. Lost 0. Mean 0.953 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap64 slice last,Unrated,128,35.00977,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 45 after first burst. Second hits 96/128. Lost 0. Mean 0.870 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap64 slice last,Unrated,128,35.54688,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 120 after first burst. Second hits 96/128. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap64 slice last,Unrated,128,35.30273,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 74 after first burst. Second hits 96/128. Lost 0. Mean 0.908 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap64 slice last,Unrated,128,35.44922,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 95 after first burst. Second hits 96/128. Lost 0. Mean 0.891 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap64 slice last,Unrated,128,35.54688,,,,,,First hits 92/128. Lost 0 vs fast. Benign alert flows 110 after first burst. Second hits 96/128. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap64 slice last,Unrated,128,34.22852,,,,,,First hits 86/128. Lost 0 vs fast. Benign alert flows 120 after first burst. Second hits 96/128. Lost 0. Mean 0.896 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap0 slice middle,Unrated,96,17.1875,,,,,,First hits 65/96. Lost 0 vs fast. Benign alert flows 2 after first burst. Mean 0.888 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap0 slice middle,Unrated,96,21.8099,,,,,,First hits 65/96. Lost 0 vs fast. Benign alert flows 21 after first burst. Mean 0.842 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap0 slice middle,Unrated,96,22.98177,,,,,,First hits 65/96. Lost 0 vs fast. Benign alert flows 53 after first burst. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap0 slice middle,Unrated,96,22.72135,,,,,,First hits 65/96. Lost 0 vs fast. Benign alert flows 36 after first burst. Mean 0.893 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap0 slice middle,Unrated,96,22.98177,,,,,,First hits 65/96. Lost 0 vs fast. Benign alert flows 43 after first burst. Mean 0.869 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap0 slice middle,Unrated,96,22.98177,,,,,,First hits 65/96. Lost 0 vs fast. Benign alert flows 49 after first burst. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap0 slice middle,Unrated,96,22.78646,,,,,,First hits 65/96. Lost 0 vs fast. Benign alert flows 53 after first burst. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb paired1 w64 gap0 slice middle,Unrated,96,26.6276,,,,,,First hits 89/96. Lost 0 vs fast. Benign alert flows 4 after first burst. Mean 0.888 starts/h.
+paired_check,comp_crossfit_hgb paired2 w64 gap0 slice middle,Unrated,96,38.96484,,,,,,First hits 89/96. Lost 0 vs fast. Benign alert flows 47 after first burst. Mean 0.842 starts/h.
+paired_check,comp_crossfit_hgb paired3 w64 gap0 slice middle,Unrated,96,46.22396,,,,,,First hits 89/96. Lost 0 vs fast. Benign alert flows 120 after first burst. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w64 gap0 slice middle,Unrated,96,42.39909,,,,,,First hits 89/96. Lost 0 vs fast. Benign alert flows 82 after first burst. Mean 0.893 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w64 gap0 slice middle,Unrated,96,44.82422,,,,,,First hits 89/96. Lost 0 vs fast. Benign alert flows 96 after first burst. Mean 0.869 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w64 gap0 slice middle,Unrated,96,45.41016,,,,,,First hits 89/96. Lost 0 vs fast. Benign alert flows 111 after first burst. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w64 gap0 slice middle,Unrated,96,45.84961,,,,,,First hits 89/96. Lost 0 vs fast. Benign alert flows 120 after first burst. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb paired1 w128 gap0 slice middle,Unrated,96,30.01302,,,,,,First hits 96/96. Lost 0 vs fast. Benign alert flows 8 after first burst. Mean 0.888 starts/h.
+paired_check,comp_crossfit_hgb paired2 w128 gap0 slice middle,Unrated,96,43.01758,,,,,,First hits 96/96. Lost 0 vs fast. Benign alert flows 55 after first burst. Mean 0.842 starts/h.
+paired_check,comp_crossfit_hgb paired3 w128 gap0 slice middle,Unrated,96,52.13216,,,,,,First hits 96/96. Lost 0 vs fast. Benign alert flows 127 after first burst. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w128 gap0 slice middle,Unrated,96,47.20866,,,,,,First hits 96/96. Lost 0 vs fast. Benign alert flows 94 after first burst. Mean 0.893 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w128 gap0 slice middle,Unrated,96,49.63379,,,,,,First hits 96/96. Lost 0 vs fast. Benign alert flows 103 after first burst. Mean 0.869 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w128 gap0 slice middle,Unrated,96,50.65918,,,,,,First hits 96/96. Lost 0 vs fast. Benign alert flows 119 after first burst. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w128 gap0 slice middle,Unrated,96,51.91243,,,,,,First hits 96/96. Lost 0 vs fast. Benign alert flows 127 after first burst. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap4 slice middle,Unrated,96,18.03385,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 4 after first burst. Second hits 63/96. Lost 0. Mean 0.888 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap4 slice middle,Unrated,96,21.8099,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 29 after first burst. Second hits 63/96. Lost 0. Mean 0.842 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap4 slice middle,Unrated,96,23.17708,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 51 after first burst. Second hits 59/96. Lost 0. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap4 slice middle,Unrated,96,22.65625,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 34 after first burst. Second hits 63/96. Lost 0. Mean 0.893 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap4 slice middle,Unrated,96,22.98177,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 41 after first burst. Second hits 61/96. Lost 0. Mean 0.869 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap4 slice middle,Unrated,96,23.17708,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 45 after first burst. Second hits 60/96. Lost 0. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap4 slice middle,Unrated,96,22.52604,,,,,,First hits 58/96. Lost 0 vs fast. Benign alert flows 51 after first burst. Second hits 59/96. Lost 0. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap16 slice middle,Unrated,96,18.03385,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 4 after first burst. Second hits 62/96. Lost 0. Mean 0.888 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap16 slice middle,Unrated,96,21.8099,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 34 after first burst. Second hits 62/96. Lost 0. Mean 0.842 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap16 slice middle,Unrated,96,23.17708,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 63 after first burst. Second hits 62/96. Lost 0. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap16 slice middle,Unrated,96,22.65625,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 44 after first burst. Second hits 62/96. Lost 0. Mean 0.893 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap16 slice middle,Unrated,96,22.98177,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 51 after first burst. Second hits 62/96. Lost 0. Mean 0.869 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap16 slice middle,Unrated,96,23.17708,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 57 after first burst. Second hits 62/96. Lost 0. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap16 slice middle,Unrated,96,22.52604,,,,,,First hits 58/96. Lost 0 vs fast. Benign alert flows 63 after first burst. Second hits 62/96. Lost 0. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb paired1 w16 gap64 slice middle,Unrated,96,18.03385,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 5 after first burst. Second hits 61/96. Lost 0. Mean 0.888 starts/h.
+paired_check,comp_crossfit_hgb paired2 w16 gap64 slice middle,Unrated,96,21.8099,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 35 after first burst. Second hits 61/96. Lost 0. Mean 0.842 starts/h.
+paired_check,comp_crossfit_hgb paired3 w16 gap64 slice middle,Unrated,96,23.17708,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 64 after first burst. Second hits 61/96. Lost 0. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb strong-1 w16 gap64 slice middle,Unrated,96,22.65625,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 45 after first burst. Second hits 61/96. Lost 0. Mean 0.893 starts/h.
+paired_check,comp_crossfit_hgb strong-2 w16 gap64 slice middle,Unrated,96,22.98177,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 52 after first burst. Second hits 61/96. Lost 0. Mean 0.869 starts/h.
+paired_check,comp_crossfit_hgb strong-3 w16 gap64 slice middle,Unrated,96,23.17708,,,,,,First hits 60/96. Lost 0 vs fast. Benign alert flows 58 after first burst. Second hits 61/96. Lost 0. Mean 0.877 starts/h.
+paired_check,comp_crossfit_hgb fast_4.5 w16 gap64 slice middle,Unrated,96,22.52604,,,,,,First hits 58/96. Lost 0 vs fast. Benign alert flows 64 after first burst. Second hits 61/96. Lost 0. Mean 0.877 starts/h.
+paired_check,crossfit_adapted paired1 w16 gap0 slice first,Unrated,30,90.625,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 2 after first burst. Background starts 1.
+paired_check,crossfit_adapted paired2 w16 gap0 slice first,Unrated,30,91.875,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 35 after first burst. Background starts 1.
+paired_check,crossfit_adapted paired3 w16 gap0 slice first,Unrated,30,91.875,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 72 after first burst. Background starts 1.
+paired_check,crossfit_adapted strong-1 w16 gap0 slice first,Unrated,30,91.875,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 42 after first burst. Background starts 1.
+paired_check,crossfit_adapted strong-2 w16 gap0 slice first,Unrated,30,91.875,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 44 after first burst. Background starts 1.
+paired_check,crossfit_adapted strong-3 w16 gap0 slice first,Unrated,30,91.875,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 50 after first burst. Background starts 1.
+paired_check,crossfit_adapted fast_4.5 w16 gap0 slice first,Unrated,30,90.20833,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 72 after first burst. Background starts 1.
+paired_check,crossfit_adapted paired1 w64 gap0 slice first,Unrated,27,84.08565,,,,,,First hits 27/27. Lost 0 vs fast. Benign alert flows 2 after first burst. Background starts 1.
+paired_check,crossfit_adapted paired2 w64 gap0 slice first,Unrated,27,89.29398,,,,,,First hits 27/27. Lost 0 vs fast. Benign alert flows 27 after first burst. Background starts 1.
+paired_check,crossfit_adapted paired3 w64 gap0 slice first,Unrated,27,92.12963,,,,,,First hits 27/27. Lost 0 vs fast. Benign alert flows 56 after first burst. Background starts 1.
+paired_check,crossfit_adapted strong-1 w64 gap0 slice first,Unrated,27,91.89815,,,,,,First hits 27/27. Lost 0 vs fast. Benign alert flows 34 after first burst. Background starts 1.
+paired_check,crossfit_adapted strong-2 w64 gap0 slice first,Unrated,27,91.95602,,,,,,First hits 27/27. Lost 0 vs fast. Benign alert flows 36 after first burst. Background starts 1.
+paired_check,crossfit_adapted strong-3 w64 gap0 slice first,Unrated,27,92.12963,,,,,,First hits 27/27. Lost 0 vs fast. Benign alert flows 42 after first burst. Background starts 1.
+paired_check,crossfit_adapted fast_4.5 w64 gap0 slice first,Unrated,27,92.07176,,,,,,First hits 27/27. Lost 0 vs fast. Benign alert flows 56 after first burst. Background starts 1.
+paired_check,crossfit_adapted paired1 w128 gap0 slice first,Unrated,13,87.13942,,,,,,First hits 13/13. Lost 0 vs fast. Benign alert flows 2 after first burst. Background starts 1.
+paired_check,crossfit_adapted paired2 w128 gap0 slice first,Unrated,13,92.2476,,,,,,First hits 13/13. Lost 0 vs fast. Benign alert flows 14 after first burst. Background starts 1.
+paired_check,crossfit_adapted paired3 w128 gap0 slice first,Unrated,13,95.3125,,,,,,First hits 13/13. Lost 0 vs fast. Benign alert flows 29 after first burst. Background starts 1.
+paired_check,crossfit_adapted strong-1 w128 gap0 slice first,Unrated,13,94.89183,,,,,,First hits 13/13. Lost 0 vs fast. Benign alert flows 16 after first burst. Background starts 1.
+paired_check,crossfit_adapted strong-2 w128 gap0 slice first,Unrated,13,94.95192,,,,,,First hits 13/13. Lost 0 vs fast. Benign alert flows 17 after first burst. Background starts 1.
+paired_check,crossfit_adapted strong-3 w128 gap0 slice first,Unrated,13,95.3125,,,,,,First hits 13/13. Lost 0 vs fast. Benign alert flows 22 after first burst. Background starts 1.
+paired_check,crossfit_adapted fast_4.5 w128 gap0 slice first,Unrated,13,95.2524,,,,,,First hits 13/13. Lost 0 vs fast. Benign alert flows 29 after first burst. Background starts 1.
+paired_check,crossfit_adapted paired1 w16 gap4 slice first,Unrated,30,92.70833,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 2 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted paired2 w16 gap4 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 34 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted paired3 w16 gap4 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 68 after first burst. Second hits 27/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted strong-1 w16 gap4 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 40 after first burst. Second hits 28/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted strong-2 w16 gap4 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 42 after first burst. Second hits 28/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted strong-3 w16 gap4 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 46 after first burst. Second hits 27/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted fast_4.5 w16 gap4 slice first,Unrated,30,93.125,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 68 after first burst. Second hits 27/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted paired1 w16 gap16 slice first,Unrated,30,92.70833,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 2 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted paired2 w16 gap16 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 35 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted paired3 w16 gap16 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 72 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted strong-1 w16 gap16 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 42 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted strong-2 w16 gap16 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 44 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted strong-3 w16 gap16 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 50 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted fast_4.5 w16 gap16 slice first,Unrated,30,93.125,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 72 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted paired1 w16 gap64 slice first,Unrated,30,92.70833,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 2 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted paired2 w16 gap64 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 35 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted paired3 w16 gap64 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 72 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted strong-1 w16 gap64 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 42 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted strong-2 w16 gap64 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 44 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted strong-3 w16 gap64 slice first,Unrated,30,93.75,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 50 after first burst. Second hits 30/30. Lost 0. Background starts 1.
+paired_check,crossfit_adapted fast_4.5 w16 gap64 slice first,Unrated,30,93.125,,,,,,First hits 30/30. Lost 0 vs fast. Benign alert flows 72 after first burst. Second hits 30/30. Lost 0. Background starts 1.
 ARM emulation,cortex-m0 -Os,Unrated,4128,,,,,,,All flags match. Image 12452 B. Observed stack writes 120 B.
 ARM emulation,cortex-m4 -Os,Unrated,4128,,,,,,,All flags match. Image 9866 B. Observed stack writes 104 B.
 ARM emulation,cortex-m0 -O2,Unrated,4128,,,,,,,All flags match. Image 12524 B. Observed stack writes 136 B.
 ARM emulation,cortex-m4 -O2,Unrated,4128,,,,,,,All flags match. Image 9900 B. Observed stack writes 104 B.
 ARM emulation,cortex-m0 -O3,Unrated,4128,,,,,,,All flags match. Image 12524 B. Observed stack writes 136 B.
 ARM emulation,cortex-m4 -O3,Unrated,4128,,,,,,,All flags match. Image 9900 B. Observed stack writes 104 B.
+applicability,method=scaled,Unrated,8,,,,,,,Accepted 0/8 targets. Highest inner mean hit 28.89%.
+applicability,method=context4,Unrated,8,,,,,,,Accepted 0/8 targets. Highest inner mean hit 42.75%.
+applicability,method=context16,Unrated,8,,,,,,,Accepted 0/8 targets. Highest inner mean hit 53.19%.
+challengers,supervision=true method=forest4 round=1,Weak,15,90.157,1.582,80.312,6.25,2,95.43325,Mean training 195797.3 B. Release 195805.3 B. See limits.
+challengers,supervision=true method=forest12 round=1,Strong,15,95.976,1.64,91.146,3.39,0,97.93426,Mean training 1801834.7 B. Release 1801842.7 B. See limits.
+challengers,supervision=true method=fedmd_port round=1,Weak,15,49.014,1.019,6.771,3.39,0,80.07609,Minimum below 80%. Mean training 305816.0 B. Release 206752.0 B. See limits.
+challengers,supervision=true method=fedmd_port round=5,Weak,15,77.678,1.359,40.843,3.906,0,93.00164,Minimum below 80%. Mean training 342680.0 B. Release 206752.0 B. See limits.
+challengers,supervision=true method=fedmd_port round=10,Strong,15,83.84,1.448,60.875,3.906,0,94.32518,Minimum below 80%. Mean training 388760.0 B. Release 206752.0 B. See limits.
+challengers,supervision=true method=fedmd_port round=25,Weak,15,89.04,1.776,61.773,5.932,1,95.16198,Minimum below 80%. Mean training 527000.0 B. Release 206752.0 B. See limits.
+challengers,supervision=true method=fedmd_port round=50,Weak,15,91.757,1.995,64.826,5.932,2,95.45091,Minimum below 80%. Mean training 757400.0 B. Release 206752.0 B. See limits.
+challengers,supervision=true method=avg round=1,Weak,15,44.491,1.464,0.0,6.299,2,66.98281,Minimum below 80%. Mean training 124848.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=avg round=5,Weak,15,49.427,0.917,1.017,3.361,0,83.66809,Minimum below 80%. Mean training 624240.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=avg round=10,Weak,15,75.701,1.167,56.395,3.906,0,93.88383,Minimum below 80%. Mean training 1248480.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=avg round=25,Weak,15,88.205,1.355,62.355,5.085,1,95.3014,Minimum below 80%. Mean training 3121200.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=avg round=50,Strong,15,91.693,0.871,76.163,2.542,0,96.78549,Minimum below 80%. Mean training 6242400.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=prox round=1,Weak,15,42.039,1.245,0.0,5.512,1,65.54716,Minimum below 80%. Mean training 124848.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=prox round=5,Weak,15,37.686,0.999,0.0,3.361,0,84.2904,Minimum below 80%. Mean training 624240.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=prox round=10,Weak,15,68.592,1.13,39.387,4.202,0,93.32368,Minimum below 80%. Mean training 1248480.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=prox round=25,Strong,15,82.109,1.071,60.029,3.125,0,94.44686,Minimum below 80%. Mean training 3121200.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=prox round=50,Strong,15,89.32,1.249,69.186,4.237,0,95.63499,Minimum below 80%. Mean training 6242400.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=prox1 round=1,Weak,15,28.831,0.753,0.0,3.15,0,53.40951,Minimum below 80%. Mean training 124848.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=prox1 round=5,Weak,15,33.873,1.194,0.0,3.39,0,79.09414,Minimum below 80%. Mean training 624240.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=prox1 round=10,Weak,15,50.432,1.094,0.0,4.202,0,87.62723,Minimum below 80%. Mean training 1248480.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=prox1 round=25,Weak,15,68.773,1.076,51.389,3.906,0,93.06226,Minimum below 80%. Mean training 3121200.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=prox1 round=50,Weak,15,77.252,1.119,58.14,3.125,0,93.8627,Minimum below 80%. Mean training 6242400.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=sentinel_port round=1,Weak,15,32.817,1.185,0.0,3.39,0,69.41469,Minimum below 80%. Mean training 124848.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=sentinel_port round=5,Weak,15,42.246,1.195,0.0,4.0,0,80.09496,Minimum below 80%. Mean training 624240.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=sentinel_port round=10,Weak,15,71.474,1.179,53.052,4.724,0,91.49054,Minimum below 80%. Mean training 1248480.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=sentinel_port round=25,Strong,15,82.211,1.386,62.791,3.906,0,94.38365,Minimum below 80%. Mean training 3121200.0 B. Release 20816.0 B. See limits.
+challengers,supervision=true method=sentinel_port round=50,Strong,15,88.986,1.3,70.417,4.237,0,95.98089,Minimum below 80%. Mean training 6242400.0 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=forest4 round=1,Weak,15,90.121,1.474,80.312,5.469,1,95.36486,Mean training 196323.3 B. Release 196018.7 B. See limits.
+challengers,supervision=proxy method=forest12 round=1,Strong,15,95.936,1.697,91.146,3.39,0,97.89247,Mean training 1812664.6 B. Release 1812360.0 B. See limits.
+challengers,supervision=proxy method=fedmd_port round=1,Weak,15,48.671,1.019,6.771,3.39,0,80.05807,Minimum below 80%. Mean training 306128.6 B. Release 206752.0 B. See limits.
+challengers,supervision=proxy method=fedmd_port round=5,Weak,15,76.969,1.253,40.843,3.906,0,93.01079,Minimum below 80%. Mean training 342992.6 B. Release 206752.0 B. See limits.
+challengers,supervision=proxy method=fedmd_port round=10,Strong,15,83.945,1.448,60.901,3.906,0,94.20411,Minimum below 80%. Mean training 389072.6 B. Release 206752.0 B. See limits.
+challengers,supervision=proxy method=fedmd_port round=25,Weak,15,90.496,1.776,65.988,5.932,1,95.14715,Minimum below 80%. Mean training 527312.6 B. Release 206752.0 B. See limits.
+challengers,supervision=proxy method=fedmd_port round=50,Weak,15,91.395,1.841,58.866,5.932,2,95.50599,Minimum below 80%. Mean training 757712.6 B. Release 206752.0 B. See limits.
+challengers,supervision=proxy method=avg round=1,Weak,15,44.579,1.464,0.0,6.299,2,66.96782,Minimum below 80%. Mean training 125160.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=avg round=5,Weak,15,48.017,0.866,0.727,3.361,0,83.5269,Minimum below 80%. Mean training 624552.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=avg round=10,Weak,15,75.612,1.274,56.395,3.906,0,93.7157,Minimum below 80%. Mean training 1248792.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=avg round=25,Weak,15,87.683,1.355,65.988,5.085,1,95.30245,Minimum below 80%. Mean training 3121512.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=avg round=50,Strong,15,92.108,0.978,77.604,3.39,0,96.8514,Minimum below 80%. Mean training 6242712.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=prox round=1,Weak,15,41.991,1.245,0.0,5.512,1,65.57955,Minimum below 80%. Mean training 125160.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=prox round=5,Weak,15,38.418,1.049,0.0,3.361,0,84.14544,Minimum below 80%. Mean training 624552.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=prox round=10,Weak,15,68.949,1.184,39.387,4.202,0,93.3078,Minimum below 80%. Mean training 1248792.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=prox round=25,Strong,15,81.764,1.071,61.773,3.125,0,94.33338,Minimum below 80%. Mean training 3121512.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=prox round=50,Weak,15,89.381,1.359,70.058,5.085,1,95.58424,Minimum below 80%. Mean training 6242712.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=prox1 round=1,Weak,15,28.863,0.753,0.0,3.15,0,53.73057,Minimum below 80%. Mean training 125160.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=prox1 round=5,Weak,15,34.381,1.194,0.0,3.39,0,79.26796,Minimum below 80%. Mean training 624552.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=prox1 round=10,Weak,15,49.597,1.094,0.0,4.202,0,87.50954,Minimum below 80%. Mean training 1248792.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=prox1 round=25,Weak,15,68.69,1.13,51.389,3.906,0,93.06842,Minimum below 80%. Mean training 3121512.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=prox1 round=50,Weak,15,77.392,1.171,58.14,3.906,0,93.88192,Minimum below 80%. Mean training 6242712.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=sentinel_port round=1,Weak,15,32.716,1.185,0.0,3.39,0,69.53424,Minimum below 80%. Mean training 125160.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=sentinel_port round=5,Weak,15,41.935,1.195,0.0,4.0,0,80.2365,Minimum below 80%. Mean training 624552.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=sentinel_port round=10,Weak,15,71.645,1.179,53.052,4.724,0,91.62709,Minimum below 80%. Mean training 1248792.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=sentinel_port round=25,Strong,15,82.329,1.438,65.116,4.688,0,94.38049,Minimum below 80%. Mean training 3121512.6 B. Release 20816.0 B. See limits.
+challengers,supervision=proxy method=sentinel_port round=50,Weak,15,89.494,1.352,70.417,5.085,1,95.96453,Minimum below 80%. Mean training 6242712.6 B. Release 20816.0 B. See limits.
+budget_controls,supervision=true method=privileged0.5 round=1,Strong,30,94.206,1.208,87.382,4.688,0,95.68669,Mean training 33967.1 B. Release 2242.1 B. See limits.
+budget_controls,supervision=true method=privileged1.0 round=1,Strong,30,94.086,1.181,87.028,4.688,0,95.6286,Mean training 33967.1 B. Release 2242.2 B. See limits.
+budget_controls,supervision=true method=tiny4 round=1,Weak,15,13.196,0.93,0.0,3.15,0,44.91913,Minimum below 80%. Mean training 4080.0 B. Release 688.0 B. See limits.
+budget_controls,supervision=true method=tiny4 round=5,Weak,15,32.485,0.976,0.0,3.39,0,75.35694,Minimum below 80%. Mean training 20400.0 B. Release 688.0 B. See limits.
+budget_controls,supervision=true method=tiny4 round=10,Weak,15,39.392,1.151,0.0,3.906,0,79.00744,Minimum below 80%. Mean training 40800.0 B. Release 688.0 B. See limits.
+budget_controls,supervision=true method=tiny4 round=25,Weak,15,66.917,0.955,0.0,5.469,1,87.41471,Minimum below 80%. Mean training 102000.0 B. Release 688.0 B. See limits.
+budget_controls,supervision=true method=tiny4 round=50,Weak,15,72.951,1.176,0.0,5.469,1,88.50105,Minimum below 80%. Mean training 204000.0 B. Release 688.0 B. See limits.
+budget_controls,supervision=true method=tiny12 round=1,Weak,15,28.841,1.393,0.0,4.918,0,64.16245,Minimum below 80%. Mean training 12144.0 B. Release 2032.0 B. See limits.
+budget_controls,supervision=true method=tiny12 round=5,Weak,15,36.283,1.033,0.0,4.918,0,80.38664,Minimum below 80%. Mean training 60720.0 B. Release 2032.0 B. See limits.
+budget_controls,supervision=true method=tiny12 round=10,Weak,15,48.894,0.759,0.104,2.521,0,87.97962,Minimum below 80%. Mean training 121440.0 B. Release 2032.0 B. See limits.
+budget_controls,supervision=true method=tiny12 round=25,Weak,15,77.4,1.32,55.669,4.688,0,94.0159,Minimum below 80%. Mean training 303600.0 B. Release 2032.0 B. See limits.
+budget_controls,supervision=true method=tiny12 round=50,Weak,15,85.055,1.933,61.047,5.932,1,94.8507,Minimum below 80%. Mean training 607200.0 B. Release 2032.0 B. See limits.
+budget_controls,supervision=proxy method=privileged0.5 round=1,Strong,30,94.206,1.208,87.382,4.688,0,95.70132,Mean training 34279.7 B. Release 2241.5 B. See limits.
+budget_controls,supervision=proxy method=privileged1.0 round=1,Strong,30,94.095,1.181,87.028,4.688,0,95.66019,Mean training 34279.7 B. Release 2242.3 B. See limits.
+budget_controls,supervision=proxy method=tiny4 round=1,Weak,15,12.645,0.93,0.0,3.15,0,45.00105,Minimum below 80%. Mean training 4392.6 B. Release 688.0 B. See limits.
+budget_controls,supervision=proxy method=tiny4 round=5,Weak,15,32.474,0.976,0.0,3.39,0,75.36464,Minimum below 80%. Mean training 20712.6 B. Release 688.0 B. See limits.
+budget_controls,supervision=proxy method=tiny4 round=10,Weak,15,39.382,1.151,0.0,3.906,0,78.98051,Minimum below 80%. Mean training 41112.6 B. Release 688.0 B. See limits.
+budget_controls,supervision=proxy method=tiny4 round=25,Weak,15,66.808,0.903,0.0,4.688,0,87.39887,Minimum below 80%. Mean training 102312.6 B. Release 688.0 B. See limits.
+budget_controls,supervision=proxy method=tiny4 round=50,Weak,15,72.9,1.233,0.0,5.469,1,88.49407,Minimum below 80%. Mean training 204312.6 B. Release 688.0 B. See limits.
+budget_controls,supervision=proxy method=tiny12 round=1,Weak,15,28.842,1.393,0.0,4.918,0,64.12345,Minimum below 80%. Mean training 12456.6 B. Release 2032.0 B. See limits.
+budget_controls,supervision=proxy method=tiny12 round=5,Weak,15,35.93,1.033,0.0,4.918,0,80.46731,Minimum below 80%. Mean training 61032.6 B. Release 2032.0 B. See limits.
+budget_controls,supervision=proxy method=tiny12 round=10,Weak,15,48.79,0.759,0.104,2.521,0,87.93674,Minimum below 80%. Mean training 121752.6 B. Release 2032.0 B. See limits.
+budget_controls,supervision=proxy method=tiny12 round=25,Weak,15,77.516,1.32,55.669,4.688,0,94.01726,Minimum below 80%. Mean training 303912.6 B. Release 2032.0 B. See limits.
+budget_controls,supervision=proxy method=tiny12 round=50,Weak,15,84.945,1.989,60.901,6.78,1,94.85153,Minimum below 80%. Mean training 607512.6 B. Release 2032.0 B. See limits.
+weight_study,method=noise0_capped,Strong,60,94.801,1.034,87.972,3.906,0,,Mean source effective sample fraction 0.933.
+weight_study,method=noise0_guard,Strong,60,94.523,1.276,87.146,3.937,0,,Mean source effective sample fraction 0.863.
+weight_study,method=noise0_local_guard,Strong,60,93.817,0.96,84.67,3.906,0,,Mean source effective sample fraction 0.863.
+weight_study,method=noise0_floor0_p1,Weak,60,74.109,0.124,0.0,1.695,0,,Minimum below 80%. Mean source effective sample fraction 0.116.
+weight_study,method=noise0_floor0_p2,Weak,60,42.423,0.092,0.0,0.82,0,,Minimum below 80%. Mean source effective sample fraction 0.053.
+weight_study,method=noise0_floor0.001_p1,Weak,60,76.435,0.166,0.25,2.459,0,,Minimum below 80%. Mean source effective sample fraction 0.122.
+weight_study,method=noise0_floor0.001_p2,Weak,60,52.202,0.027,0.0,0.82,0,,Minimum below 80%. Mean source effective sample fraction 0.059.
+weight_study,method=noise0_floor0.01_p1,Strong,60,91.715,0.217,79.07,1.695,0,,Minimum below 80%. Mean source effective sample fraction 0.179.
+weight_study,method=noise0_floor0.01_p2,Weak,60,79.601,0.111,3.75,1.695,0,,Minimum below 80%. Mean source effective sample fraction 0.136.
+weight_study,method=noise0_floor0.03_p1,Strong,60,94.677,0.325,88.325,1.695,0,,Mean source effective sample fraction 0.318.
+weight_study,method=noise0_floor0.03_p2,Strong,60,94.531,0.296,88.208,1.695,0,,Mean source effective sample fraction 0.316.
+weight_study,method=noise0_floor0.05_p1,Strong,60,95.076,0.482,88.679,2.459,0,,Mean source effective sample fraction 0.438.
+weight_study,method=noise0_floor0.05_p2,Strong,60,95.032,0.519,88.443,1.724,0,,Mean source effective sample fraction 0.460.
+weight_study,method=noise0_floor0.1_p1,Strong,60,95.184,0.901,88.325,2.564,0,,Mean source effective sample fraction 0.634.
+weight_study,method=noise0_floor0.1_p2,Strong,60,95.095,0.915,88.09,3.125,0,,Mean source effective sample fraction 0.670.
+weight_study,method=noise0_floor0.2_p1,Strong,60,95.008,0.924,88.09,3.279,0,,Mean source effective sample fraction 0.805.
+weight_study,method=noise0_floor0.2_p2,Strong,60,94.939,0.919,87.972,3.906,0,,Mean source effective sample fraction 0.832.
+weight_study,method=noise0_floor0.3_p1,Strong,60,94.929,0.891,87.972,3.906,0,,Mean source effective sample fraction 0.877.
+weight_study,method=noise0_floor0.3_p2,Strong,60,94.842,0.985,87.972,3.906,0,,Mean source effective sample fraction 0.898.
+weight_study,method=noise0_floor1.0_p1,Strong,60,94.667,1.114,87.5,3.937,0,,Mean source effective sample fraction 0.980.
+weight_study,method=noise0_floor1.0_p2,Strong,60,94.62,1.102,87.382,3.937,0,,Mean source effective sample fraction 0.985.
+weight_study,method=noise0_floor1.0_p0,Strong,60,94.478,1.154,87.028,3.937,0,,Mean source effective sample fraction 1.000.
+weight_study,method=noise0.01_capped,Strong,60,94.563,0.971,87.146,3.906,0,,Mean source effective sample fraction 0.916.
+weight_study,method=noise0.01_guard,Strong,60,94.081,1.232,86.439,3.937,0,,Mean source effective sample fraction 0.714.
+weight_study,method=noise0.01_local_guard,Strong,60,93.747,0.995,84.906,3.906,0,,Mean source effective sample fraction 0.714.
+weight_study,method=noise0.01_floor0.1_p2,Strong,60,94.69,0.792,87.972,2.542,0,,Mean source effective sample fraction 0.525.
+weight_study,method=noise0.01_floor1.0_p0,Strong,60,94.273,1.206,86.439,4.688,0,,Mean source effective sample fraction 1.000.
+weight_study,method=noise0.05_capped,Strong,60,94.342,0.866,86.321,3.125,0,,Mean source effective sample fraction 0.888.
+weight_study,method=noise0.05_guard,Strong,60,94.045,1.058,86.085,3.937,0,,Mean source effective sample fraction 0.987.
+weight_study,method=noise0.05_local_guard,Strong,60,94.001,1.179,85.259,4.688,0,,Mean source effective sample fraction 0.987.
+weight_study,method=noise0.05_floor0.1_p2,Strong,60,81.316,0.304,39.167,2.4,0,,Minimum below 80%. Mean source effective sample fraction 0.460.
+weight_study,method=noise0.05_floor1.0_p0,Strong,60,94.053,1.058,86.085,3.937,0,,Mean source effective sample fraction 1.000.
+weight_study,method=noise0.1_capped,Strong,60,94.249,0.903,86.321,2.542,0,,Mean source effective sample fraction 0.889.
+weight_study,method=noise0.1_guard,Strong,60,94.058,0.884,85.967,3.125,0,,Mean source effective sample fraction 1.000.
+weight_study,method=noise0.1_local_guard,Strong,60,94.007,1.165,85.259,4.688,0,,Mean source effective sample fraction 1.000.
+weight_study,method=noise0.1_floor0.1_p2,Weak,60,32.35,0.07,2.035,0.847,0,,Minimum below 80%. Mean source effective sample fraction 0.508.
+weight_study,method=noise0.1_floor1.0_p0,Strong,60,94.058,0.884,85.967,3.125,0,,Mean source effective sample fraction 1.000.
+weight_study,method=noise0.2_capped,Strong,60,92.531,0.381,82.708,2.542,0,,Mean source effective sample fraction 0.925.
+weight_study,method=noise0.2_guard,Strong,60,94.056,0.861,86.203,2.542,0,,Mean source effective sample fraction 1.000.
+weight_study,method=noise0.2_local_guard,Strong,60,94.007,1.165,85.259,4.688,0,,Mean source effective sample fraction 1.000.
+weight_study,method=noise0.2_floor0.1_p2,Weak,60,0.288,0.069,0.0,1.681,0,,Minimum below 80%. Mean source effective sample fraction 0.633.
+weight_study,method=noise0.2_floor1.0_p0,Strong,60,94.056,0.861,86.203,2.542,0,,Mean source effective sample fraction 1.000.
+weight_study,method=noise0.4_capped,Weak,60,17.644,0.174,1.89,1.709,0,,Minimum below 80%. Mean source effective sample fraction 0.975.
+weight_study,method=noise0.4_guard,Weak,60,35.739,0.234,13.542,2.4,0,,Minimum below 80%. Mean source effective sample fraction 1.000.
+weight_study,method=noise0.4_local_guard,Strong,60,94.007,1.165,85.259,4.688,0,,Mean source effective sample fraction 1.000.
+weight_study,method=noise0.4_floor0.1_p2,Weak,60,0.0,0.123,0.0,1.575,0,,Minimum below 80%. Mean source effective sample fraction 0.811.
+weight_study,method=noise0.4_floor1.0_p0,Weak,60,35.739,0.234,13.542,2.4,0,,Minimum below 80%. Mean source effective sample fraction 1.000.
+proxy_guard,mode=iid noise=0 method=guard,Strong,15,94.356,1.242,87.382,3.906,0,,
+proxy_guard,mode=iid noise=0 method=plain,Strong,15,94.38,1.185,87.382,3.937,0,,
+proxy_guard,mode=iid noise=0 method=residual,Strong,15,95.101,0.928,88.208,3.125,0,,
+proxy_guard,mode=iid noise=0 method=cap,Strong,15,94.713,1.077,87.972,3.906,0,,
+proxy_guard,mode=iid noise=0.05 method=guard,Strong,45,93.952,1.063,86.557,3.15,0,,
+proxy_guard,mode=iid noise=0.05 method=plain,Strong,45,94.041,1.077,86.557,3.15,0,,
+proxy_guard,mode=iid noise=0.05 method=residual,Strong,45,83.179,0.308,52.644,1.695,0,,Minimum below 80%.
+proxy_guard,mode=iid noise=0.05 method=cap,Strong,45,94.443,0.973,87.146,3.125,0,,
+proxy_guard,mode=cluster noise=0.05 method=guard,Strong,45,93.982,0.957,86.203,3.39,0,,
+proxy_guard,mode=cluster noise=0.05 method=plain,Strong,45,93.997,1.026,85.731,3.937,0,,
+proxy_guard,mode=cluster noise=0.05 method=residual,Strong,45,82.732,0.509,48.113,2.273,0,,Minimum below 80%.
+proxy_guard,mode=cluster noise=0.05 method=cap,Strong,45,94.313,1.109,86.91,3.279,0,,
+proxy_guard,mode=iid noise=0.1 method=guard,Strong,45,94.038,1.023,86.321,3.125,0,,
+proxy_guard,mode=iid noise=0.1 method=plain,Strong,45,94.038,1.023,86.321,3.125,0,,
+proxy_guard,mode=iid noise=0.1 method=residual,Weak,45,27.96,0.091,4.337,0.847,0,,Minimum below 80%.
+proxy_guard,mode=iid noise=0.1 method=cap,Strong,45,94.305,1.057,86.25,3.788,0,,
+proxy_guard,mode=cluster noise=0.1 method=guard,Strong,45,94.108,1.092,86.321,3.279,0,,
+proxy_guard,mode=cluster noise=0.1 method=plain,Strong,45,93.975,1.094,84.67,3.279,0,,
+proxy_guard,mode=cluster noise=0.1 method=residual,Weak,45,64.014,0.348,0.0,3.419,0,,Minimum below 80%.
+proxy_guard,mode=cluster noise=0.1 method=cap,Strong,45,94.159,1.042,86.042,3.39,0,,
+proxy_guard,mode=iid noise=0.2 method=guard,Strong,45,93.94,1.003,85.833,3.39,0,,
+proxy_guard,mode=iid noise=0.2 method=plain,Strong,45,93.94,1.003,85.833,3.39,0,,
+proxy_guard,mode=iid noise=0.2 method=residual,Weak,45,0.031,0.164,0.0,1.709,0,,Minimum below 80%.
+proxy_guard,mode=iid noise=0.2 method=cap,Strong,45,92.393,0.431,83.491,2.542,0,,
+proxy_guard,mode=cluster noise=0.2 method=guard,Strong,45,92.625,0.901,78.774,3.937,0,,Minimum below 80%.
+proxy_guard,mode=cluster noise=0.2 method=plain,Strong,45,92.625,0.901,78.774,3.937,0,,Minimum below 80%.
+proxy_guard,mode=cluster noise=0.2 method=residual,Weak,45,39.864,0.238,0.0,2.564,0,,Minimum below 80%.
+proxy_guard,mode=cluster noise=0.2 method=cap,Strong,45,89.178,0.554,57.095,2.542,0,,Minimum below 80%.
+feng_shift,reference=60 method=boost_raw,Weak,8,24.155,1.278,16.145,3.073,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=trees_raw,Weak,8,21.032,2.113,12.911,4.469,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=boost_scaled,Weak,8,25.531,1.354,0.522,4.469,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=trees_scaled,Weak,8,20.985,0.941,5.946,1.955,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=boost_rank,Weak,8,31.305,3.421,15.63,12.849,1,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=trees_rank,Weak,8,25.571,2.313,10.172,8.184,1,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=distance,Weak,8,21.307,2.336,5.922,6.138,2,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=tail,Weak,8,12.914,1.149,0.026,2.786,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=boost_context4,Weak,8,39.274,3.36,13.306,6.685,3,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=trees_context4,Weak,8,38.132,3.988,9.994,14.066,1,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=boost_context16,Weak,8,56.431,8.416,23.227,15.922,6,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=60 method=trees_context16,Weak,8,55.459,8.689,14.908,14.322,7,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=boost_raw,Weak,8,24.43,1.637,17.064,2.929,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=trees_raw,Weak,8,21.08,1.653,14.602,4.428,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=boost_scaled,Weak,8,18.724,0.511,1.356,1.261,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=trees_scaled,Weak,8,21.303,1.173,1.174,3.347,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=boost_rank,Weak,8,29.404,1.476,16.387,4.202,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=trees_rank,Weak,8,23.596,1.023,9.47,2.941,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=distance,Weak,8,19.635,1.609,3.599,3.347,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=tail,Weak,8,12.367,0.93,0.026,2.521,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=boost_context4,Weak,8,40.466,0.78,4.121,3.361,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=trees_context4,Weak,8,34.682,2.094,4.383,7.113,1,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=boost_context16,Weak,8,45.374,1.255,14.657,7.95,1,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_shift,reference=120 method=trees_context16,Weak,8,47.38,1.778,4.216,10.879,1,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=scaled method=peer,Weak,8,4.122,0.84,0.0,2.952,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=scaled method=peer_residual,Weak,8,5.612,1.044,0.0,3.321,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=scaled method=traffic,Weak,8,4.451,0.628,0.0,4.184,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=scaled method=traffic_residual,Weak,8,4.61,0.628,0.0,4.184,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=scaled method=label,Weak,8,11.094,1.66,1.252,4.059,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=scaled method=label_residual,Weak,8,10.864,1.985,0.216,5.021,1,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context4 method=peer,Weak,8,11.429,1.33,0.0,3.347,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context4 method=peer_residual,Weak,8,8.598,1.096,0.359,3.321,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context4 method=traffic,Weak,8,11.748,1.046,0.251,4.603,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context4 method=traffic_residual,Weak,8,11.143,1.046,0.307,4.603,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context4 method=label,Weak,8,27.14,1.759,4.327,5.439,1,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context4 method=label_residual,Weak,8,26.889,2.072,6.025,5.021,1,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context16 method=peer,Weak,8,15.099,1.133,4.722,3.347,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context16 method=peer_residual,Weak,8,13.759,1.391,5.679,4.428,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context16 method=traffic,Weak,8,12.862,1.099,1.563,3.766,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context16 method=traffic_residual,Weak,8,11.537,1.099,0.419,3.766,0,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context16 method=label,Weak,8,40.207,3.133,3.908,12.5,2,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+feng_compact,view=context16 method=label_residual,Weak,8,40.384,3.29,2.178,12.5,2,,Minimum below 80%. Complete 30-second episode hit. Exploratory.
+family_transfer,family=all recipient=arm method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=residual cal=59,Weak,5,81.51,2.0,80.422,10.0,1,,10 benign and 370 attack groups. Reused splits.
+family_transfer,family=all recipient=arm method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=traffic-soft cal=59,Weak,5,78.639,0.0,76.909,0.0,0,,Minimum below 80%. 10 benign and 370 attack groups. Reused splits.
+family_transfer,family=all recipient=arm method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=donor cal=59,Weak,5,80.014,2.0,78.834,10.0,1,,Minimum below 80%. 10 benign and 370 attack groups. Reused splits.
+family_transfer,family=all recipient=arm method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=traffic cal=59,Weak,5,77.392,2.0,76.25,10.0,1,,Minimum below 80%. 10 benign and 370 attack groups. Reused splits.
+family_transfer,family=all recipient=arm method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=local_host cal=59,Weak,5,79.973,2.0,78.716,10.0,1,,Minimum below 80%. 10 benign and 370 attack groups. Reused splits.
+family_transfer,family=all recipient=arm method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=arm method=guard cal=59,Weak,5,81.358,2.0,80.355,10.0,1,,10 benign and 370 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=arm method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=residual cal=59,Weak,5,44.975,0.0,4.22,0.0,0,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=arm method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=traffic-soft cal=59,Weak,5,65.597,0.0,59.463,0.0,0,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=arm method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=donor cal=59,Weak,5,68.111,0.0,46.522,0.0,0,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=arm method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=traffic cal=59,Weak,5,73.898,2.0,57.839,10.0,1,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=arm method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=local_host cal=59,Weak,5,72.677,0.0,63.965,0.0,0,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=arm method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=arm method=guard cal=59,Weak,5,68.111,0.0,46.522,0.0,0,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=arm method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=residual cal=59,Weak,5,81.562,2.0,78.646,10.0,1,,Minimum below 80%. 10 benign and 12 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=arm method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=traffic-soft cal=59,Weak,5,76.979,0.0,71.875,0.0,0,,Minimum below 80%. 10 benign and 12 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=arm method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=donor cal=59,Weak,5,77.604,2.0,72.917,10.0,1,,Minimum below 80%. 10 benign and 12 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=arm method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=traffic cal=59,Weak,5,73.333,2.0,69.271,10.0,1,,Minimum below 80%. 10 benign and 12 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=arm method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=local_host cal=59,Weak,5,77.5,2.0,72.917,10.0,1,,Minimum below 80%. 10 benign and 12 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=arm method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=arm method=guard cal=59,Weak,5,80.833,2.0,76.562,10.0,1,,Minimum below 80%. 10 benign and 12 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=arm method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=residual cal=59,Weak,5,100.0,2.0,100.0,10.0,1,,10 benign and 3 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=arm method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=traffic-soft cal=59,Strong,5,100.0,0.0,100.0,0.0,0,,10 benign and 3 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=arm method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=donor cal=59,Weak,5,100.0,2.0,100.0,10.0,1,,10 benign and 3 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=arm method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=traffic cal=59,Weak,5,100.0,2.0,100.0,10.0,1,,10 benign and 3 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=arm method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=local_host cal=59,Weak,5,100.0,2.0,100.0,10.0,1,,10 benign and 3 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=arm method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=arm method=guard cal=59,Weak,5,100.0,2.0,100.0,10.0,1,,10 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=arm method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=residual cal=59,Weak,5,84.688,2.0,84.375,10.0,1,,10 benign and 8 attack groups. Reused splits.
+family_transfer,family=Generic recipient=arm method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=traffic-soft cal=59,Weak,5,79.219,0.0,74.219,0.0,0,,Minimum below 80%. 10 benign and 8 attack groups. Reused splits.
+family_transfer,family=Generic recipient=arm method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=donor cal=59,Weak,5,83.75,2.0,82.031,10.0,1,,10 benign and 8 attack groups. Reused splits.
+family_transfer,family=Generic recipient=arm method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=traffic cal=59,Weak,5,77.344,2.0,71.094,10.0,1,,Minimum below 80%. 10 benign and 8 attack groups. Reused splits.
+family_transfer,family=Generic recipient=arm method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=local_host cal=59,Weak,5,83.594,2.0,82.031,10.0,1,,10 benign and 8 attack groups. Reused splits.
+family_transfer,family=Generic recipient=arm method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=arm method=guard cal=59,Weak,5,84.688,2.0,84.375,10.0,1,,10 benign and 8 attack groups. Reused splits.
+family_transfer,family=Tsunami recipient=arm method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=residual cal=59,Weak,5,100.0,2.0,100.0,10.0,1,,10 benign and 2 attack groups. Reused splits.
+family_transfer,family=Tsunami recipient=arm method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=traffic-soft cal=59,Strong,5,100.0,0.0,100.0,0.0,0,,10 benign and 2 attack groups. Reused splits.
+family_transfer,family=Tsunami recipient=arm method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=donor cal=59,Weak,5,100.0,2.0,100.0,10.0,1,,10 benign and 2 attack groups. Reused splits.
+family_transfer,family=Tsunami recipient=arm method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=traffic cal=59,Weak,5,100.0,2.0,100.0,10.0,1,,10 benign and 2 attack groups. Reused splits.
+family_transfer,family=Tsunami recipient=arm method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=local_host cal=59,Weak,5,100.0,2.0,100.0,10.0,1,,10 benign and 2 attack groups. Reused splits.
+family_transfer,family=Tsunami recipient=arm method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Tsunami recipient=arm method=guard cal=59,Weak,5,100.0,2.0,100.0,10.0,1,,10 benign and 2 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=residual cal=59,Strong,5,94.64,1.6,85.509,4.0,0,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=residual cal=100,Strong,5,96.975,2.2,96.156,4.0,0,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=traffic-soft cal=59,Weak,5,93.108,2.4,82.356,8.0,1,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=traffic-soft cal=100,Strong,5,96.134,2.4,95.852,5.0,0,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=donor cal=59,Strong,5,95.199,1.4,89.989,3.0,0,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=donor cal=100,Strong,5,96.632,1.8,95.962,5.0,0,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=traffic cal=59,Strong,5,91.626,1.4,88.108,4.0,0,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=traffic cal=100,Strong,5,93.695,2.4,91.925,4.0,0,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=local_host cal=59,Strong,5,94.414,1.6,87.389,4.0,0,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=local_host cal=100,Weak,5,96.416,2.6,95.382,7.0,1,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mips method=guard cal=59,Strong,5,95.088,1.6,88.606,4.0,0,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=all recipient=mips method=guard cal=100,Weak,5,96.881,3.2,96.211,6.0,1,,100 benign and 226 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=residual cal=59,Weak,5,59.934,1.8,0.0,8.0,1,,Minimum below 80%. 100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=residual cal=100,Weak,5,63.337,1.8,0.0,8.0,1,,Minimum below 80%. 100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=traffic-soft cal=59,Strong,5,93.941,1.4,86.154,5.0,0,,100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=traffic-soft cal=100,Strong,5,95.927,1.4,95.455,5.0,0,,100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=donor cal=59,Strong,5,92.135,1.0,77.392,3.0,0,,Minimum below 80%. 100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=donor cal=100,Strong,5,96.136,1.8,95.365,3.0,0,,100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=traffic cal=59,Weak,5,91.13,2.6,79.157,6.0,1,,Minimum below 80%. 100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=traffic cal=100,Weak,5,95.329,3.8,93.63,7.0,2,,100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=local_host cal=59,Strong,5,89.342,1.4,76.884,4.0,0,,Minimum below 80%. 100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=local_host cal=100,Weak,5,93.792,3.2,86.184,7.0,1,,100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mips method=guard cal=59,Strong,5,92.135,1.0,77.392,3.0,0,,Minimum below 80%. 100 benign and 209 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mips method=guard cal=100,Strong,5,96.136,1.8,95.365,3.0,0,,100 benign and 209 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=residual cal=59,Strong,5,92.885,2.0,74.038,4.0,0,,Minimum below 80%. 100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=residual cal=100,Strong,5,95.769,2.2,87.019,4.0,0,,100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=traffic-soft cal=59,Weak,5,90.096,2.4,72.115,8.0,1,,Minimum below 80%. 100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=traffic-soft cal=100,Strong,5,94.808,2.6,87.019,5.0,0,,100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=donor cal=59,Strong,5,92.596,1.6,81.731,4.0,0,,100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=donor cal=100,Strong,5,94.038,1.8,85.096,5.0,0,,100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=traffic cal=59,Strong,5,89.135,1.4,79.808,4.0,0,,Minimum below 80%. 100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=traffic cal=100,Strong,5,91.25,2.4,84.615,4.0,0,,100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=local_host cal=59,Strong,5,92.308,1.8,81.25,5.0,0,,100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=local_host cal=100,Weak,5,94.327,2.4,85.577,6.0,1,,100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mips method=guard cal=59,Strong,5,92.308,1.0,79.327,3.0,0,,Minimum below 80%. 100 benign and 13 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mips method=guard cal=100,Weak,5,95.0,2.6,85.577,6.0,2,,100 benign and 13 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=residual cal=59,Strong,5,99.844,2.0,99.219,4.0,0,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=residual cal=100,Strong,5,100.0,2.4,100.0,4.0,0,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=traffic-soft cal=59,Weak,5,99.844,2.4,99.219,8.0,1,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=traffic-soft cal=100,Strong,5,100.0,2.6,100.0,5.0,0,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=donor cal=59,Strong,5,100.0,1.6,100.0,4.0,0,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=donor cal=100,Strong,5,100.0,1.8,100.0,5.0,0,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=traffic cal=59,Strong,5,99.844,1.4,99.219,4.0,0,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=traffic cal=100,Strong,5,100.0,2.4,100.0,4.0,0,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=local_host cal=59,Strong,5,100.0,1.8,100.0,5.0,0,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=local_host cal=100,Weak,5,100.0,2.4,100.0,6.0,1,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mips method=guard cal=59,Strong,5,99.844,1.0,99.219,3.0,0,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mips method=guard cal=100,Weak,5,100.0,2.8,100.0,7.0,2,,100 benign and 8 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=residual cal=59,Strong,5,100.0,2.0,100.0,5.0,0,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=residual cal=100,Strong,5,100.0,2.4,100.0,5.0,0,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=traffic-soft cal=59,Weak,5,100.0,2.4,100.0,8.0,1,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=traffic-soft cal=100,Strong,5,100.0,2.6,100.0,5.0,0,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=donor cal=59,Strong,5,100.0,1.6,100.0,4.0,0,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=donor cal=100,Strong,5,100.0,1.8,100.0,5.0,0,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=traffic cal=59,Strong,5,100.0,1.4,100.0,4.0,0,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=traffic cal=100,Strong,5,100.0,2.4,100.0,4.0,0,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=local_host cal=59,Strong,5,100.0,1.8,100.0,5.0,0,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=local_host cal=100,Weak,5,100.0,2.6,100.0,7.0,1,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mips method=guard cal=59,Strong,5,100.0,1.0,100.0,3.0,0,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mips method=guard cal=100,Weak,5,100.0,2.8,100.0,7.0,2,,100 benign and 1 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=residual cal=59,Strong,5,97.098,0.4,95.05,2.0,0,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=residual cal=100,Strong,5,97.853,0.8,97.339,2.0,0,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=traffic-soft cal=59,Weak,5,96.436,1.2,94.183,6.0,1,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=traffic-soft cal=100,Weak,5,96.875,1.2,96.287,6.0,1,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=donor cal=59,Weak,5,96.374,2.6,93.812,12.0,1,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=donor cal=100,Strong,5,97.246,1.4,96.72,5.0,0,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=traffic cal=59,Weak,5,94.171,2.6,92.543,13.0,1,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=traffic cal=100,Strong,5,94.406,1.0,93.038,5.0,0,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=local_host cal=59,Weak,5,96.095,2.6,93.193,12.0,1,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=local_host cal=100,Weak,5,97.036,1.6,96.194,6.0,1,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=mipsel method=guard cal=59,Weak,5,96.646,2.4,94.585,10.0,1,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=all recipient=mipsel method=guard cal=100,Weak,5,97.624,2.8,97.061,10.0,1,,100 benign and 202 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=residual cal=59,Weak,5,76.396,0.0,0.694,0.0,0,,Minimum below 80%. 100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=residual cal=100,Weak,5,76.396,0.2,0.694,1.0,0,,Minimum below 80%. 100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=traffic-soft cal=59,Strong,5,96.204,0.4,95.304,2.0,0,,100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=traffic-soft cal=100,Strong,5,96.303,0.8,95.304,4.0,0,,100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=donor cal=59,Strong,5,96.944,1.4,95.437,5.0,0,,100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=donor cal=100,Strong,5,97.103,2.0,95.437,4.0,0,,100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=traffic cal=59,Weak,5,95.86,2.4,94.048,11.0,1,,100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=traffic cal=100,Strong,5,95.847,0.6,94.478,2.0,0,,100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=local_host cal=59,Strong,5,94.411,0.6,89.815,1.0,0,,100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=local_host cal=100,Strong,5,94.563,0.6,89.815,1.0,0,,100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=mipsel method=guard cal=59,Strong,5,96.944,1.4,95.437,5.0,0,,100 benign and 189 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=mipsel method=guard cal=100,Strong,5,97.103,2.0,95.437,4.0,0,,100 benign and 189 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=residual cal=59,Strong,5,96.964,1.2,88.393,4.0,0,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=residual cal=100,Strong,5,99.107,1.6,99.107,4.0,0,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=traffic-soft cal=59,Weak,5,96.429,1.2,85.714,6.0,1,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=traffic-soft cal=100,Weak,5,98.929,1.2,98.214,6.0,1,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=donor cal=59,Weak,5,96.786,2.6,87.5,12.0,1,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=donor cal=100,Strong,5,99.107,1.2,99.107,5.0,0,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=traffic cal=59,Weak,5,96.786,2.4,87.5,12.0,1,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=traffic cal=100,Strong,5,96.964,1.0,88.393,5.0,0,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=local_host cal=59,Weak,5,96.786,2.8,87.5,13.0,1,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=local_host cal=100,Strong,5,99.107,1.2,99.107,5.0,0,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=mipsel method=guard cal=59,Weak,5,96.786,2.6,87.5,10.0,1,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=mipsel method=guard cal=100,Weak,5,99.107,2.8,99.107,10.0,1,,100 benign and 7 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=residual cal=59,Strong,5,100.0,0.4,100.0,2.0,0,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=residual cal=100,Strong,5,100.0,0.8,100.0,2.0,0,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=traffic-soft cal=59,Weak,5,100.0,1.2,100.0,6.0,1,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=traffic-soft cal=100,Weak,5,100.0,1.2,100.0,6.0,1,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=donor cal=59,Weak,5,100.0,2.6,100.0,12.0,1,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=donor cal=100,Strong,5,100.0,1.2,100.0,5.0,0,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=traffic cal=59,Weak,5,100.0,2.4,100.0,12.0,1,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=traffic cal=100,Strong,5,100.0,1.0,100.0,5.0,0,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=local_host cal=59,Weak,5,100.0,2.6,100.0,12.0,1,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=local_host cal=100,Weak,5,100.0,1.4,100.0,6.0,1,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=mipsel method=guard cal=59,Weak,5,100.0,2.6,100.0,10.0,1,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=mipsel method=guard cal=100,Weak,5,100.0,3.2,100.0,10.0,1,,100 benign and 10 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=residual cal=59,Strong,5,100.0,1.2,100.0,4.0,0,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=residual cal=100,Strong,5,100.0,1.6,100.0,4.0,0,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=traffic-soft cal=59,Weak,5,100.0,1.2,100.0,6.0,1,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=traffic-soft cal=100,Weak,5,100.0,1.2,100.0,6.0,1,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=donor cal=59,Weak,5,100.0,2.6,100.0,12.0,1,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=donor cal=100,Strong,5,100.0,1.2,100.0,5.0,0,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=traffic cal=59,Weak,5,100.0,2.6,100.0,13.0,1,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=traffic cal=100,Strong,5,100.0,1.0,100.0,5.0,0,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=local_host cal=59,Weak,5,100.0,2.6,100.0,12.0,1,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=local_host cal=100,Weak,5,100.0,1.6,100.0,6.0,1,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=mipsel method=guard cal=59,Weak,5,100.0,2.4,100.0,10.0,1,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=Generic recipient=mipsel method=guard cal=100,Weak,5,100.0,2.8,100.0,10.0,1,,100 benign and 2 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=residual cal=59,Strong,5,92.446,1.2,90.21,2.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=residual cal=100,Strong,5,93.706,1.8,93.262,2.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=traffic-soft cal=59,Strong,5,90.962,1.0,90.283,2.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=traffic-soft cal=100,Strong,5,91.089,1.2,90.649,3.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=donor cal=59,Strong,5,91.475,1.4,89.526,3.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=donor cal=100,Strong,5,92.007,1.8,90.723,3.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=traffic cal=59,Strong,5,85.112,0.6,83.252,2.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=traffic cal=100,Strong,5,85.747,0.8,83.252,2.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=local_host cal=59,Strong,5,90.879,1.0,88.94,2.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=local_host cal=100,Strong,5,91.348,1.4,89.038,3.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=all recipient=x86 method=guard cal=59,Strong,5,91.606,1.6,89.453,3.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=all recipient=x86 method=guard cal=100,Strong,5,92.202,1.8,90.942,3.0,0,,100 benign and 256 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=residual cal=59,Weak,5,76.59,0.2,46.528,1.0,0,,Minimum below 80%. 100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=residual cal=100,Weak,5,76.59,0.2,46.528,1.0,0,,Minimum below 80%. 100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=traffic-soft cal=59,Strong,5,86.142,0.2,82.639,1.0,0,,100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=traffic-soft cal=100,Strong,5,86.142,0.2,82.639,1.0,0,,100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=donor cal=59,Strong,5,90.607,1.8,87.629,5.0,0,,100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=donor cal=100,Strong,5,90.766,2.2,87.629,5.0,0,,100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=traffic cal=59,Strong,5,89.805,1.4,88.22,4.0,0,,100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=traffic cal=100,Strong,5,90.0,1.6,88.272,4.0,0,,100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=local_host cal=59,Strong,5,89.347,0.8,86.574,4.0,0,,100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=local_host cal=100,Strong,5,89.578,1.0,86.574,4.0,0,,100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Mirai recipient=x86 method=guard cal=59,Strong,5,90.607,1.8,87.629,5.0,0,,100 benign and 243 attack groups. Reused splits.
+family_transfer,family=Mirai recipient=x86 method=guard cal=100,Strong,5,90.766,2.2,87.629,5.0,0,,100 benign and 243 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=residual cal=59,Strong,5,99.583,1.0,98.611,2.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=residual cal=100,Strong,5,99.583,2.0,98.611,3.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=traffic-soft cal=59,Strong,5,99.583,1.0,98.611,2.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=traffic-soft cal=100,Strong,5,99.583,1.0,98.611,2.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=donor cal=59,Strong,5,99.583,1.2,98.611,3.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=donor cal=100,Strong,5,99.722,1.6,98.611,3.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=traffic cal=59,Strong,5,96.111,0.6,93.056,2.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=traffic cal=100,Strong,5,97.083,0.8,93.056,2.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=local_host cal=59,Strong,5,99.583,1.0,98.611,2.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=local_host cal=100,Strong,5,99.722,1.4,98.611,3.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=DarkNexus recipient=x86 method=guard cal=59,Strong,5,99.444,1.2,98.611,2.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=DarkNexus recipient=x86 method=guard cal=100,Strong,5,99.722,1.8,98.611,3.0,0,,100 benign and 9 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=residual cal=59,Strong,5,98.958,1.0,98.958,2.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=residual cal=100,Strong,5,98.958,1.8,98.958,3.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=traffic-soft cal=59,Strong,5,98.958,1.0,98.958,2.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=traffic-soft cal=100,Strong,5,98.958,1.0,98.958,2.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=donor cal=59,Strong,5,98.75,1.4,97.917,3.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=donor cal=100,Strong,5,98.958,1.8,98.958,3.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=traffic cal=59,Strong,5,95.0,0.6,93.75,2.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=traffic cal=100,Strong,5,95.625,0.8,93.75,2.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=local_host cal=59,Strong,5,98.958,1.0,98.958,2.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=local_host cal=100,Strong,5,98.958,1.4,98.958,3.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Gafgyt recipient=x86 method=guard cal=59,Strong,5,98.75,1.2,97.917,2.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Gafgyt recipient=x86 method=guard cal=100,Strong,5,98.958,1.8,98.958,3.0,0,,100 benign and 6 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=residual cal=59,Strong,5,99.583,1.0,97.917,2.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=residual cal=100,Strong,5,100.0,2.0,100.0,3.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=traffic-soft cal=59,Strong,5,100.0,1.0,100.0,2.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=traffic-soft cal=100,Strong,5,100.0,1.0,100.0,2.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=donor cal=59,Strong,5,100.0,1.4,100.0,3.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=donor cal=100,Strong,5,100.0,1.8,100.0,3.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=traffic cal=59,Strong,5,97.083,0.6,95.833,2.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=traffic cal=100,Strong,5,97.5,0.8,95.833,2.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=local_host cal=59,Strong,5,100.0,1.0,100.0,2.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=local_host cal=100,Strong,5,100.0,1.4,100.0,3.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+family_transfer,family=Generic recipient=x86 method=guard cal=59,Strong,5,99.583,1.4,97.917,3.0,0,,100 benign and 3 attack groups. Reused splits.
+family_transfer,family=Generic recipient=x86 method=guard cal=100,Strong,5,100.0,1.8,100.0,3.0,0,,100 benign and 3 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=arm method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=residual cal=59,Weak,5,51.388,0.0,32.15,0.0,0,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=arm method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=traffic-soft cal=59,Weak,5,64.905,0.0,55.879,0.0,0,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=arm method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=donor cal=59,Weak,5,70.448,0.0,66.084,0.0,0,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=arm method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=traffic cal=59,Weak,5,72.27,2.0,54.361,10.0,1,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=arm method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=local_host cal=59,Weak,5,69.848,0.0,58.898,0.0,0,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=arm method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=arm method=guard cal=59,Weak,5,70.448,0.0,66.084,0.0,0,,Minimum below 80%. 10 benign and 354 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=residual cal=59,Weak,5,61.1,0.0,0.06,0.0,0,,Minimum below 80%. 100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=residual cal=100,Weak,5,64.288,0.0,0.06,0.0,0,,Minimum below 80%. 100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=traffic-soft cal=59,Strong,5,94.127,1.2,86.573,5.0,0,,100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=traffic-soft cal=100,Strong,5,96.065,1.4,95.963,5.0,0,,100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=donor cal=59,Strong,5,93.947,1.8,87.769,5.0,0,,100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=donor cal=100,Weak,5,95.873,2.6,93.78,7.0,1,,100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=traffic cal=59,Weak,5,93.923,2.2,87.291,6.0,1,,100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=traffic cal=100,Strong,5,96.148,2.6,95.843,5.0,0,,100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=local_host cal=59,Weak,5,94.24,3.2,86.962,7.0,1,,100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=local_host cal=100,Weak,5,96.537,2.6,96.112,6.0,1,,100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mips method=guard cal=59,Strong,5,94.097,1.8,88.517,5.0,0,,100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mips method=guard cal=100,Weak,5,95.879,2.6,93.78,7.0,1,,100 benign and 209 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=residual cal=59,Weak,5,74.107,0.0,0.0,0.0,0,,Minimum below 80%. 100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=residual cal=100,Weak,5,74.107,0.2,0.0,1.0,0,,Minimum below 80%. 100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=traffic-soft cal=59,Strong,5,96.012,0.2,93.485,1.0,0,,100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=traffic-soft cal=100,Strong,5,96.647,1.0,96.462,5.0,0,,100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=donor cal=59,Strong,5,96.171,0.8,93.75,2.0,0,,100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=donor cal=100,Strong,5,96.356,0.6,94.94,2.0,0,,100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=traffic cal=59,Weak,5,94.861,2.0,93.056,10.0,1,,100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=traffic cal=100,Weak,5,95.377,1.2,93.386,6.0,1,,100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=local_host cal=59,Weak,5,96.019,2.0,92.196,6.0,1,,100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=local_host cal=100,Strong,5,96.878,2.2,94.709,5.0,0,,100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=mipsel method=guard cal=59,Strong,5,95.933,0.8,93.75,2.0,0,,100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=mipsel method=guard cal=100,Strong,5,96.118,0.6,94.94,2.0,0,,100 benign and 189 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=residual cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=residual cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=residual cal=59,Weak,5,73.111,0.0,47.479,0.0,0,,Minimum below 80%. 100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=residual cal=100,Weak,5,73.111,0.0,47.479,0.0,0,,Minimum below 80%. 100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=traffic-soft cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=traffic-soft cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=traffic-soft cal=59,Strong,5,87.888,0.6,80.874,2.0,0,,100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=traffic-soft cal=100,Strong,5,87.95,0.6,80.874,2.0,0,,100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=donor cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=donor cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=donor cal=59,Weak,5,91.744,2.0,90.226,6.0,1,,100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=donor cal=100,Weak,5,91.857,2.2,90.303,6.0,1,,100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=traffic cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=traffic cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=traffic cal=59,Weak,5,89.475,1.2,85.828,6.0,1,,100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=traffic cal=100,Weak,5,89.805,1.8,86.137,6.0,1,,100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=local_host cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=local_host cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=local_host cal=59,Strong,5,90.885,1.2,86.677,4.0,0,,100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=local_host cal=100,Strong,5,91.754,1.6,90.972,4.0,0,,100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=guard cal=15,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=guard cal=30,Unrated,5,,,,,,,Abstained. Insufficient benign calibration.
+support_control,family=Mirai-eligible recipient=x86 method=guard cal=59,Weak,5,91.929,2.2,90.226,6.0,1,,100 benign and 243 attack groups. Reused splits.
+support_control,family=Mirai-eligible recipient=x86 method=guard cal=100,Weak,5,92.042,2.4,90.303,6.0,1,,100 benign and 243 attack groups. Reused splits.
+long_replay,DIAD policy=restart width=8,Unrated,1160,10.24784,,,,,,New onsets 394/1160. Lost 429. Tail 1331. BG 0.628 starts/h.
+long_replay,IoMT policy=restart width=8,Unrated,55,45.22727,,,,,,New onsets 43/55. Lost 5. Tail 331. BG 0.000 starts.
+long_replay,DIAD policy=fast width=8,Unrated,1160,23.40517,,,,,,New onsets 823/1160. Lost 0. Tail 840. BG 0.896 starts/h.
+long_replay,IoMT policy=fast width=8,Unrated,55,70.0,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=paired1 width=8,Unrated,1160,24.12716,,,,,,New onsets 843/1160. Lost 0. Tail 113. BG 0.953 starts/h.
+long_replay,IoMT policy=paired1 width=8,Unrated,55,70.90909,,,,,,New onsets 48/55. Lost 0. Tail 2. BG 1.000 starts.
+long_replay,DIAD policy=paired2 width=8,Unrated,1160,25.10776,,,,,,New onsets 843/1160. Lost 0. Tail 528. BG 0.870 starts/h.
+long_replay,IoMT policy=paired2 width=8,Unrated,55,71.13636,,,,,,New onsets 48/55. Lost 0. Tail 46. BG 1.000 starts.
+long_replay,DIAD policy=paired3 width=8,Unrated,1160,25.20474,,,,,,New onsets 843/1160. Lost 0. Tail 840. BG 0.896 starts/h.
+long_replay,IoMT policy=paired3 width=8,Unrated,55,71.13636,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=strong-1 width=8,Unrated,1160,25.15086,,,,,,New onsets 843/1160. Lost 0. Tail 674. BG 0.908 starts/h.
+long_replay,IoMT policy=strong-1 width=8,Unrated,55,71.13636,,,,,,New onsets 48/55. Lost 0. Tail 53. BG 1.000 starts.
+long_replay,DIAD policy=strong-2 width=8,Unrated,1160,25.19397,,,,,,New onsets 843/1160. Lost 0. Tail 756. BG 0.891 starts/h.
+long_replay,IoMT policy=strong-2 width=8,Unrated,55,71.13636,,,,,,New onsets 48/55. Lost 0. Tail 57. BG 1.000 starts.
+long_replay,DIAD policy=strong-3 width=8,Unrated,1160,25.20474,,,,,,New onsets 843/1160. Lost 0. Tail 798. BG 0.896 starts/h.
+long_replay,IoMT policy=strong-3 width=8,Unrated,55,71.13636,,,,,,New onsets 48/55. Lost 0. Tail 63. BG 1.000 starts.
+long_replay,DIAD policy=reset width=8,Unrated,1160,10.24784,,,,,,New onsets 394/1160. Lost 429. Tail 834. BG 0.580 starts/h.
+long_replay,IoMT policy=reset width=8,Unrated,55,45.22727,,,,,,New onsets 43/55. Lost 5. Tail 94. BG 0.000 starts.
+long_replay,DIAD policy=peak0 width=8,Unrated,1160,19.6444,,,,,,New onsets 699/1160. Lost 247. Tail 841. BG 1.156 starts/h.
+long_replay,IoMT policy=peak0 width=8,Unrated,55,72.95455,,,,,,New onsets 51/55. Lost 0. Tail 99. BG 12.000 starts.
+long_replay,DIAD policy=scan0 width=8,Unrated,1160,38.10345,,,,,,New onsets 961/1160. Lost 0. Tail 2045. BG 3.652 starts/h.
+long_replay,IoMT policy=scan0 width=8,Unrated,55,90.90909,,,,,,New onsets 55/55. Lost 0. Tail 520. BG 11.000 starts.
+long_replay,DIAD policy=peak0.25 width=8,Unrated,1160,18.68534,,,,,,New onsets 666/1160. Lost 273. Tail 840. BG 1.016 starts/h.
+long_replay,IoMT policy=peak0.25 width=8,Unrated,55,72.5,,,,,,New onsets 49/55. Lost 0. Tail 96. BG 8.000 starts.
+long_replay,DIAD policy=scan0.25 width=8,Unrated,1160,33.4806,,,,,,New onsets 923/1160. Lost 0. Tail 1404. BG 1.825 starts/h.
+long_replay,IoMT policy=scan0.25 width=8,Unrated,55,89.09091,,,,,,New onsets 55/55. Lost 0. Tail 460. BG 5.000 starts.
+long_replay,DIAD policy=peak0.5 width=8,Unrated,1160,17.44612,,,,,,New onsets 626/1160. Lost 285. Tail 839. BG 0.865 starts/h.
+long_replay,IoMT policy=peak0.5 width=8,Unrated,55,72.27273,,,,,,New onsets 49/55. Lost 0. Tail 95. BG 5.000 starts.
+long_replay,DIAD policy=scan0.5 width=8,Unrated,1160,30.08621,,,,,,New onsets 903/1160. Lost 0. Tail 1079. BG 1.296 starts/h.
+long_replay,IoMT policy=scan0.5 width=8,Unrated,55,85.68182,,,,,,New onsets 55/55. Lost 0. Tail 428. BG 1.000 starts.
+long_replay,DIAD policy=peak1.0 width=8,Unrated,1160,15.24784,,,,,,New onsets 566/1160. Lost 299. Tail 838. BG 0.790 starts/h.
+long_replay,IoMT policy=peak1.0 width=8,Unrated,55,71.13636,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=scan1.0 width=8,Unrated,1160,25.59267,,,,,,New onsets 855/1160. Lost 0. Tail 864. BG 0.919 starts/h.
+long_replay,IoMT policy=scan1.0 width=8,Unrated,55,82.5,,,,,,New onsets 53/55. Lost 0. Tail 329. BG 1.000 starts.
+long_replay,DIAD policy=votes2.0_2 width=8,Unrated,1160,31.49784,,,,,,New onsets 947/1160. Lost 0. Tail 928. BG 6.194 starts/h.
+long_replay,IoMT policy=votes2.0_2 width=8,Unrated,55,73.18182,,,,,,New onsets 49/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=votes2.0_4 width=8,Unrated,1160,45.94828,,,,,,New onsets 987/1160. Lost 0. Tail 1430. BG 6.922 starts/h.
+long_replay,IoMT policy=votes2.0_4 width=8,Unrated,55,76.81818,,,,,,New onsets 50/55. Lost 0. Tail 98. BG 6.000 starts.
+long_replay,DIAD policy=votes2.0_8 width=8,Unrated,1160,39.78448,,,,,,New onsets 935/1160. Lost 0. Tail 2287. BG 1.949 starts/h.
+long_replay,IoMT policy=votes2.0_8 width=8,Unrated,55,72.5,,,,,,New onsets 48/55. Lost 0. Tail 200. BG 1.000 starts.
+long_replay,DIAD policy=votes2.5_2 width=8,Unrated,1160,28.83621,,,,,,New onsets 907/1160. Lost 0. Tail 843. BG 1.386 starts/h.
+long_replay,IoMT policy=votes2.5_2 width=8,Unrated,55,72.5,,,,,,New onsets 49/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=votes2.5_4 width=8,Unrated,1160,40.65733,,,,,,New onsets 950/1160. Lost 0. Tail 1100. BG 1.585 starts/h.
+long_replay,IoMT policy=votes2.5_4 width=8,Unrated,55,76.13636,,,,,,New onsets 50/55. Lost 0. Tail 94. BG 3.000 starts.
+long_replay,DIAD policy=votes2.5_8 width=8,Unrated,1160,34.54741,,,,,,New onsets 896/1160. Lost 0. Tail 1873. BG 1.011 starts/h.
+long_replay,IoMT policy=votes2.5_8 width=8,Unrated,55,71.36364,,,,,,New onsets 48/55. Lost 0. Tail 195. BG 1.000 starts.
+long_replay,DIAD policy=votes3.0_2 width=8,Unrated,1160,27.06897,,,,,,New onsets 875/1160. Lost 0. Tail 840. BG 1.049 starts/h.
+long_replay,IoMT policy=votes3.0_2 width=8,Unrated,55,71.13636,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=votes3.0_4 width=8,Unrated,1160,36.30388,,,,,,New onsets 904/1160. Lost 0. Tail 1015. BG 1.110 starts/h.
+long_replay,IoMT policy=votes3.0_4 width=8,Unrated,55,73.86364,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 2.000 starts.
+long_replay,DIAD policy=votes3.0_8 width=8,Unrated,1160,30.6681,,,,,,New onsets 861/1160. Lost 0. Tail 1602. BG 0.965 starts/h.
+long_replay,IoMT policy=votes3.0_8 width=8,Unrated,55,70.45455,,,,,,New onsets 48/55. Lost 0. Tail 191. BG 1.000 starts.
+long_replay,DIAD policy=votes3.5_2 width=8,Unrated,1160,25.20474,,,,,,New onsets 843/1160. Lost 0. Tail 840. BG 0.896 starts/h.
+long_replay,IoMT policy=votes3.5_2 width=8,Unrated,55,71.13636,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=votes3.5_4 width=8,Unrated,1160,31.41164,,,,,,New onsets 851/1160. Lost 0. Tail 952. BG 0.914 starts/h.
+long_replay,IoMT policy=votes3.5_4 width=8,Unrated,55,73.40909,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 2.000 starts.
+long_replay,DIAD policy=votes3.5_8 width=8,Unrated,1160,27.58621,,,,,,New onsets 830/1160. Lost 0. Tail 1323. BG 0.896 starts/h.
+long_replay,IoMT policy=votes3.5_8 width=8,Unrated,55,70.45455,,,,,,New onsets 48/55. Lost 0. Tail 187. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_2 width=8,Unrated,1160,24.12716,,,,,,New onsets 829/1160. Lost 0. Tail 840. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_2 width=8,Unrated,55,70.45455,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_4 width=8,Unrated,1160,28.75,,,,,,New onsets 832/1160. Lost 0. Tail 915. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_4 width=8,Unrated,55,72.27273,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_8 width=8,Unrated,1160,25.82974,,,,,,New onsets 825/1160. Lost 0. Tail 1166. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_8 width=8,Unrated,55,70.45455,,,,,,New onsets 48/55. Lost 0. Tail 185. BG 1.000 starts.
+long_replay,DIAD policy=fixed3.75 width=8,Unrated,1160,28.01724,,,,,,New onsets 906/1160. Lost 0. Tail 848. BG 1.402 starts/h.
+long_replay,IoMT policy=fixed3.75 width=8,Unrated,55,71.36364,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 3.000 starts.
+long_replay,DIAD policy=fixed4.0 width=8,Unrated,1160,26.41164,,,,,,New onsets 883/1160. Lost 0. Tail 844. BG 1.124 starts/h.
+long_replay,IoMT policy=fixed4.0 width=8,Unrated,55,71.13636,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 2.000 starts.
+long_replay,DIAD policy=fixed4.25 width=8,Unrated,1160,24.78448,,,,,,New onsets 854/1160. Lost 0. Tail 840. BG 0.914 starts/h.
+long_replay,IoMT policy=fixed4.25 width=8,Unrated,55,70.90909,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=fixed4.75 width=8,Unrated,1160,22.52155,,,,,,New onsets 796/1160. Lost 27. Tail 836. BG 0.769 starts/h.
+long_replay,IoMT policy=fixed4.75 width=8,Unrated,55,69.31818,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=fixed5.0 width=8,Unrated,1160,20.77586,,,,,,New onsets 753/1160. Lost 70. Tail 836. BG 0.726 starts/h.
+long_replay,IoMT policy=fixed5.0 width=8,Unrated,55,68.40909,,,,,,New onsets 48/55. Lost 0. Tail 94. BG 1.000 starts.
+long_replay,DIAD policy=restart width=16,Unrated,1160,36.47091,,,,,,New onsets 934/1160. Lost 121. Tail 6292. BG 0.628 starts/h.
+long_replay,IoMT policy=restart width=16,Unrated,55,66.13636,,,,,,New onsets 50/55. Lost 2. Tail 540. BG 0.000 starts.
+long_replay,DIAD policy=fast width=16,Unrated,1160,43.8847,,,,,,New onsets 1055/1160. Lost 0. Tail 1999. BG 0.896 starts/h.
+long_replay,IoMT policy=fast width=16,Unrated,55,77.61364,,,,,,New onsets 52/55. Lost 0. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=paired1 width=16,Unrated,1160,35.06466,,,,,,New onsets 1064/1160. Lost 0. Tail 139. BG 0.953 starts/h.
+long_replay,IoMT policy=paired1 width=16,Unrated,55,76.02273,,,,,,New onsets 52/55. Lost 0. Tail 2. BG 1.000 starts.
+long_replay,DIAD policy=paired2 width=16,Unrated,1160,42.70474,,,,,,New onsets 1064/1160. Lost 0. Tail 991. BG 0.870 starts/h.
+long_replay,IoMT policy=paired2 width=16,Unrated,55,78.18182,,,,,,New onsets 52/55. Lost 0. Tail 52. BG 1.000 starts.
+long_replay,DIAD policy=paired3 width=16,Unrated,1160,44.71983,,,,,,New onsets 1064/1160. Lost 0. Tail 1999. BG 0.896 starts/h.
+long_replay,IoMT policy=paired3 width=16,Unrated,55,78.18182,,,,,,New onsets 52/55. Lost 0. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=strong-1 width=16,Unrated,1160,43.95474,,,,,,New onsets 1064/1160. Lost 0. Tail 1390. BG 0.908 starts/h.
+long_replay,IoMT policy=strong-1 width=16,Unrated,55,78.18182,,,,,,New onsets 52/55. Lost 0. Tail 59. BG 1.000 starts.
+long_replay,DIAD policy=strong-2 width=16,Unrated,1160,44.48276,,,,,,New onsets 1064/1160. Lost 0. Tail 1642. BG 0.891 starts/h.
+long_replay,IoMT policy=strong-2 width=16,Unrated,55,78.18182,,,,,,New onsets 52/55. Lost 0. Tail 63. BG 1.000 starts.
+long_replay,DIAD policy=strong-3 width=16,Unrated,1160,44.66056,,,,,,New onsets 1064/1160. Lost 0. Tail 1816. BG 0.896 starts/h.
+long_replay,IoMT policy=strong-3 width=16,Unrated,55,78.18182,,,,,,New onsets 52/55. Lost 0. Tail 69. BG 1.000 starts.
+long_replay,DIAD policy=reset width=16,Unrated,1160,35.74353,,,,,,New onsets 934/1160. Lost 121. Tail 1995. BG 0.580 starts/h.
+long_replay,IoMT policy=reset width=16,Unrated,55,66.13636,,,,,,New onsets 50/55. Lost 2. Tail 106. BG 0.000 starts.
+long_replay,DIAD policy=peak0 width=16,Unrated,1160,41.90733,,,,,,New onsets 1028/1160. Lost 67. Tail 2000. BG 1.156 starts/h.
+long_replay,IoMT policy=peak0 width=16,Unrated,55,79.88636,,,,,,New onsets 54/55. Lost 0. Tail 111. BG 12.000 starts.
+long_replay,DIAD policy=scan0 width=16,Unrated,1160,55.17241,,,,,,New onsets 1095/1160. Lost 0. Tail 4603. BG 3.652 starts/h.
+long_replay,IoMT policy=scan0 width=16,Unrated,55,92.27273,,,,,,New onsets 55/55. Lost 0. Tail 568. BG 11.000 starts.
+long_replay,DIAD policy=peak0.25 width=16,Unrated,1160,41.22306,,,,,,New onsets 1022/1160. Lost 71. Tail 1999. BG 1.016 starts/h.
+long_replay,IoMT policy=peak0.25 width=16,Unrated,55,79.65909,,,,,,New onsets 54/55. Lost 0. Tail 108. BG 8.000 starts.
+long_replay,DIAD policy=scan0.25 width=16,Unrated,1160,51.50862,,,,,,New onsets 1084/1160. Lost 0. Tail 3625. BG 1.825 starts/h.
+long_replay,IoMT policy=scan0.25 width=16,Unrated,55,91.02273,,,,,,New onsets 55/55. Lost 0. Tail 499. BG 5.000 starts.
+long_replay,DIAD policy=peak0.5 width=16,Unrated,1160,40.42026,,,,,,New onsets 1011/1160. Lost 74. Tail 1998. BG 0.865 starts/h.
+long_replay,IoMT policy=peak0.5 width=16,Unrated,55,79.31818,,,,,,New onsets 54/55. Lost 0. Tail 107. BG 5.000 starts.
+long_replay,DIAD policy=scan0.5 width=16,Unrated,1160,48.64763,,,,,,New onsets 1074/1160. Lost 0. Tail 2993. BG 1.296 starts/h.
+long_replay,IoMT policy=scan0.5 width=16,Unrated,55,88.86364,,,,,,New onsets 55/55. Lost 0. Tail 455. BG 1.000 starts.
+long_replay,DIAD policy=peak1.0 width=16,Unrated,1160,38.83621,,,,,,New onsets 992/1160. Lost 81. Tail 1997. BG 0.790 starts/h.
+long_replay,IoMT policy=peak1.0 width=16,Unrated,55,78.40909,,,,,,New onsets 53/55. Lost 0. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=scan1.0 width=16,Unrated,1160,45.39332,,,,,,New onsets 1066/1160. Lost 0. Tail 2273. BG 0.919 starts/h.
+long_replay,IoMT policy=scan1.0 width=16,Unrated,55,85.22727,,,,,,New onsets 55/55. Lost 0. Tail 358. BG 1.000 starts.
+long_replay,DIAD policy=votes2.0_2 width=16,Unrated,1160,48.75,,,,,,New onsets 1091/1160. Lost 0. Tail 2086. BG 6.194 starts/h.
+long_replay,IoMT policy=votes2.0_2 width=16,Unrated,55,79.54545,,,,,,New onsets 53/55. Lost 0. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=votes2.0_4 width=16,Unrated,1160,58.59914,,,,,,New onsets 1104/1160. Lost 0. Tail 2334. BG 6.922 starts/h.
+long_replay,IoMT policy=votes2.0_4 width=16,Unrated,55,81.70455,,,,,,New onsets 54/55. Lost 0. Tail 110. BG 6.000 starts.
+long_replay,DIAD policy=votes2.0_8 width=16,Unrated,1160,56.85345,,,,,,New onsets 1091/1160. Lost 0. Tail 3003. BG 1.949 starts/h.
+long_replay,IoMT policy=votes2.0_8 width=16,Unrated,55,80.0,,,,,,New onsets 53/55. Lost 0. Tail 206. BG 1.000 starts.
+long_replay,DIAD policy=votes2.5_2 width=16,Unrated,1160,47.15517,,,,,,New onsets 1082/1160. Lost 0. Tail 2002. BG 1.386 starts/h.
+long_replay,IoMT policy=votes2.5_2 width=16,Unrated,55,78.97727,,,,,,New onsets 52/55. Lost 0. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=votes2.5_4 width=16,Unrated,1160,55.09159,,,,,,New onsets 1094/1160. Lost 0. Tail 2066. BG 1.585 starts/h.
+long_replay,IoMT policy=votes2.5_4 width=16,Unrated,55,80.56818,,,,,,New onsets 53/55. Lost 0. Tail 106. BG 3.000 starts.
+long_replay,DIAD policy=votes2.5_8 width=16,Unrated,1160,52.82328,,,,,,New onsets 1081/1160. Lost 0. Tail 2696. BG 1.011 starts/h.
+long_replay,IoMT policy=votes2.5_8 width=16,Unrated,55,78.75,,,,,,New onsets 52/55. Lost 0. Tail 206. BG 1.000 starts.
+long_replay,DIAD policy=votes3.0_2 width=16,Unrated,1160,45.96444,,,,,,New onsets 1078/1160. Lost 0. Tail 1999. BG 1.049 starts/h.
+long_replay,IoMT policy=votes3.0_2 width=16,Unrated,55,78.29545,,,,,,New onsets 52/55. Lost 0. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=votes3.0_4 width=16,Unrated,1160,52.07435,,,,,,New onsets 1087/1160. Lost 0. Tail 2034. BG 1.110 starts/h.
+long_replay,IoMT policy=votes3.0_4 width=16,Unrated,55,78.97727,,,,,,New onsets 52/55. Lost 0. Tail 106. BG 2.000 starts.
+long_replay,DIAD policy=votes3.0_8 width=16,Unrated,1160,49.74677,,,,,,New onsets 1073/1160. Lost 0. Tail 2490. BG 0.965 starts/h.
+long_replay,IoMT policy=votes3.0_8 width=16,Unrated,55,78.06818,,,,,,New onsets 52/55. Lost 0. Tail 203. BG 1.000 starts.
+long_replay,DIAD policy=votes3.5_2 width=16,Unrated,1160,44.71983,,,,,,New onsets 1064/1160. Lost 0. Tail 1999. BG 0.896 starts/h.
+long_replay,IoMT policy=votes3.5_2 width=16,Unrated,55,78.18182,,,,,,New onsets 52/55. Lost 0. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=votes3.5_4 width=16,Unrated,1160,48.54526,,,,,,New onsets 1066/1160. Lost 0. Tail 2016. BG 0.914 starts/h.
+long_replay,IoMT policy=votes3.5_4 width=16,Unrated,55,78.75,,,,,,New onsets 52/55. Lost 0. Tail 106. BG 2.000 starts.
+long_replay,DIAD policy=votes3.5_8 width=16,Unrated,1160,47.07435,,,,,,New onsets 1059/1160. Lost 0. Tail 2313. BG 0.896 starts/h.
+long_replay,IoMT policy=votes3.5_8 width=16,Unrated,55,77.95455,,,,,,New onsets 52/55. Lost 0. Tail 199. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_2 width=16,Unrated,1160,44.20797,,,,,,New onsets 1055/1160. Lost 0. Tail 1999. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_2 width=16,Unrated,55,77.72727,,,,,,New onsets 52/55. Lost 0. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_4 width=16,Unrated,1160,46.86961,,,,,,New onsets 1057/1160. Lost 0. Tail 2005. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_4 width=16,Unrated,55,78.40909,,,,,,New onsets 52/55. Lost 0. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_8 width=16,Unrated,1160,45.88362,,,,,,New onsets 1055/1160. Lost 0. Tail 2207. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_8 width=16,Unrated,55,77.61364,,,,,,New onsets 52/55. Lost 0. Tail 199. BG 1.000 starts.
+long_replay,DIAD policy=fixed3.75 width=16,Unrated,1160,46.61638,,,,,,New onsets 1088/1160. Lost 0. Tail 2007. BG 1.402 starts/h.
+long_replay,IoMT policy=fixed3.75 width=16,Unrated,55,78.63636,,,,,,New onsets 53/55. Lost 0. Tail 106. BG 3.000 starts.
+long_replay,DIAD policy=fixed4.0 width=16,Unrated,1160,45.60345,,,,,,New onsets 1077/1160. Lost 0. Tail 2003. BG 1.124 starts/h.
+long_replay,IoMT policy=fixed4.0 width=16,Unrated,55,78.63636,,,,,,New onsets 53/55. Lost 0. Tail 106. BG 2.000 starts.
+long_replay,DIAD policy=fixed4.25 width=16,Unrated,1160,44.63901,,,,,,New onsets 1069/1160. Lost 0. Tail 1999. BG 0.914 starts/h.
+long_replay,IoMT policy=fixed4.25 width=16,Unrated,55,78.29545,,,,,,New onsets 53/55. Lost 0. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=fixed4.75 width=16,Unrated,1160,43.29741,,,,,,New onsets 1040/1160. Lost 15. Tail 1997. BG 0.769 starts/h.
+long_replay,IoMT policy=fixed4.75 width=16,Unrated,55,77.04545,,,,,,New onsets 51/55. Lost 1. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=fixed5.0 width=16,Unrated,1160,42.21983,,,,,,New onsets 1025/1160. Lost 30. Tail 1997. BG 0.726 starts/h.
+long_replay,IoMT policy=fixed5.0 width=16,Unrated,55,76.25,,,,,,New onsets 51/55. Lost 1. Tail 106. BG 1.000 starts.
+long_replay,DIAD policy=restart width=32,Unrated,1160,61.74569,,,,,,New onsets 1112/1160. Lost 25. Tail 10685. BG 0.628 starts/h.
+long_replay,IoMT policy=restart width=32,Unrated,54,82.00231,,,,,,New onsets 54/54. Lost 0. Tail 645. BG 0.000 starts.
+long_replay,DIAD policy=fast width=32,Unrated,1160,62.21983,,,,,,New onsets 1137/1160. Lost 0. Tail 2285. BG 0.896 starts/h.
+long_replay,IoMT policy=fast width=32,Unrated,54,87.32639,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=paired1 width=32,Unrated,1160,42.22522,,,,,,New onsets 1138/1160. Lost 0. Tail 124. BG 0.953 starts/h.
+long_replay,IoMT policy=paired1 width=32,Unrated,54,81.71296,,,,,,New onsets 54/54. Lost 0. Tail 2. BG 1.000 starts.
+long_replay,DIAD policy=paired2 width=32,Unrated,1160,56.19881,,,,,,New onsets 1138/1160. Lost 0. Tail 994. BG 0.870 starts/h.
+long_replay,IoMT policy=paired2 width=32,Unrated,54,85.47454,,,,,,New onsets 54/54. Lost 0. Tail 53. BG 1.000 starts.
+long_replay,DIAD policy=paired3 width=32,Unrated,1160,62.67511,,,,,,New onsets 1138/1160. Lost 0. Tail 2285. BG 0.896 starts/h.
+long_replay,IoMT policy=paired3 width=32,Unrated,54,87.5,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=strong-1 width=32,Unrated,1160,60.08082,,,,,,New onsets 1138/1160. Lost 0. Tail 1491. BG 0.908 starts/h.
+long_replay,IoMT policy=strong-1 width=32,Unrated,54,87.5,,,,,,New onsets 54/54. Lost 0. Tail 63. BG 1.000 starts.
+long_replay,DIAD policy=strong-2 width=32,Unrated,1160,61.72414,,,,,,New onsets 1138/1160. Lost 0. Tail 1848. BG 0.891 starts/h.
+long_replay,IoMT policy=strong-2 width=32,Unrated,54,87.5,,,,,,New onsets 54/54. Lost 0. Tail 66. BG 1.000 starts.
+long_replay,DIAD policy=strong-3 width=32,Unrated,1160,62.16325,,,,,,New onsets 1138/1160. Lost 0. Tail 2059. BG 0.896 starts/h.
+long_replay,IoMT policy=strong-3 width=32,Unrated,54,87.5,,,,,,New onsets 54/54. Lost 0. Tail 72. BG 1.000 starts.
+long_replay,DIAD policy=reset width=32,Unrated,1160,57.37608,,,,,,New onsets 1112/1160. Lost 25. Tail 2279. BG 0.580 starts/h.
+long_replay,IoMT policy=reset width=32,Unrated,54,80.78704,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 0.000 starts.
+long_replay,DIAD policy=peak0 width=32,Unrated,1160,61.00216,,,,,,New onsets 1129/1160. Lost 16. Tail 2286. BG 1.156 starts/h.
+long_replay,IoMT policy=peak0 width=32,Unrated,54,88.13657,,,,,,New onsets 54/54. Lost 0. Tail 117. BG 12.000 starts.
+long_replay,DIAD policy=scan0 width=32,Unrated,1160,71.06681,,,,,,New onsets 1147/1160. Lost 0. Tail 4769. BG 3.652 starts/h.
+long_replay,IoMT policy=scan0 width=32,Unrated,54,97.51157,,,,,,New onsets 54/54. Lost 0. Tail 553. BG 11.000 starts.
+long_replay,DIAD policy=peak0.25 width=32,Unrated,1160,60.58728,,,,,,New onsets 1126/1160. Lost 19. Tail 2285. BG 1.016 starts/h.
+long_replay,IoMT policy=peak0.25 width=32,Unrated,54,87.96296,,,,,,New onsets 54/54. Lost 0. Tail 114. BG 8.000 starts.
+long_replay,DIAD policy=scan0.25 width=32,Unrated,1160,68.00108,,,,,,New onsets 1143/1160. Lost 0. Tail 3831. BG 1.825 starts/h.
+long_replay,IoMT policy=scan0.25 width=32,Unrated,54,96.81713,,,,,,New onsets 54/54. Lost 0. Tail 484. BG 5.000 starts.
+long_replay,DIAD policy=peak0.5 width=32,Unrated,1160,60.09429,,,,,,New onsets 1125/1160. Lost 20. Tail 2284. BG 0.865 starts/h.
+long_replay,IoMT policy=peak0.5 width=32,Unrated,54,87.96296,,,,,,New onsets 54/54. Lost 0. Tail 113. BG 5.000 starts.
+long_replay,DIAD policy=scan0.5 width=32,Unrated,1160,65.5819,,,,,,New onsets 1139/1160. Lost 0. Tail 3197. BG 1.296 starts/h.
+long_replay,IoMT policy=scan0.5 width=32,Unrated,54,95.3125,,,,,,New onsets 54/54. Lost 0. Tail 447. BG 1.000 starts.
+long_replay,DIAD policy=peak1.0 width=32,Unrated,1160,59.21336,,,,,,New onsets 1123/1160. Lost 20. Tail 2283. BG 0.790 starts/h.
+long_replay,IoMT policy=peak1.0 width=32,Unrated,54,87.67361,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=scan1.0 width=32,Unrated,1160,63.20851,,,,,,New onsets 1137/1160. Lost 0. Tail 2530. BG 0.919 starts/h.
+long_replay,IoMT policy=scan1.0 width=32,Unrated,54,91.26157,,,,,,New onsets 54/54. Lost 0. Tail 358. BG 1.000 starts.
+long_replay,DIAD policy=votes2.0_2 width=32,Unrated,1160,64.76562,,,,,,New onsets 1150/1160. Lost 0. Tail 2372. BG 6.194 starts/h.
+long_replay,IoMT policy=votes2.0_2 width=32,Unrated,54,88.13657,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=votes2.0_4 width=32,Unrated,1160,70.35291,,,,,,New onsets 1153/1160. Lost 0. Tail 2581. BG 6.922 starts/h.
+long_replay,IoMT policy=votes2.0_4 width=32,Unrated,54,89.75694,,,,,,New onsets 54/54. Lost 0. Tail 116. BG 6.000 starts.
+long_replay,DIAD policy=votes2.0_8 width=32,Unrated,1160,70.21013,,,,,,New onsets 1150/1160. Lost 0. Tail 3171. BG 1.949 starts/h.
+long_replay,IoMT policy=votes2.0_8 width=32,Unrated,54,88.4838,,,,,,New onsets 54/54. Lost 0. Tail 210. BG 1.000 starts.
+long_replay,DIAD policy=votes2.5_2 width=32,Unrated,1160,63.95205,,,,,,New onsets 1144/1160. Lost 0. Tail 2288. BG 1.386 starts/h.
+long_replay,IoMT policy=votes2.5_2 width=32,Unrated,54,87.90509,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=votes2.5_4 width=32,Unrated,1160,68.26239,,,,,,New onsets 1146/1160. Lost 0. Tail 2328. BG 1.585 starts/h.
+long_replay,IoMT policy=votes2.5_4 width=32,Unrated,54,88.59954,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 3.000 starts.
+long_replay,DIAD policy=votes2.5_8 width=32,Unrated,1160,67.79364,,,,,,New onsets 1143/1160. Lost 0. Tail 2888. BG 1.011 starts/h.
+long_replay,IoMT policy=votes2.5_8 width=32,Unrated,54,87.55787,,,,,,New onsets 54/54. Lost 0. Tail 205. BG 1.000 starts.
+long_replay,DIAD policy=votes3.0_2 width=32,Unrated,1160,63.3055,,,,,,New onsets 1140/1160. Lost 0. Tail 2285. BG 1.049 starts/h.
+long_replay,IoMT policy=votes3.0_2 width=32,Unrated,54,87.67361,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=votes3.0_4 width=32,Unrated,1160,66.58136,,,,,,New onsets 1143/1160. Lost 0. Tail 2299. BG 1.110 starts/h.
+long_replay,IoMT policy=votes3.0_4 width=32,Unrated,54,88.36806,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 2.000 starts.
+long_replay,DIAD policy=votes3.0_8 width=32,Unrated,1160,65.82705,,,,,,New onsets 1139/1160. Lost 0. Tail 2736. BG 0.965 starts/h.
+long_replay,IoMT policy=votes3.0_8 width=32,Unrated,54,87.38426,,,,,,New onsets 54/54. Lost 0. Tail 201. BG 1.000 starts.
+long_replay,DIAD policy=votes3.5_2 width=32,Unrated,1160,62.67511,,,,,,New onsets 1138/1160. Lost 0. Tail 2285. BG 0.896 starts/h.
+long_replay,IoMT policy=votes3.5_2 width=32,Unrated,54,87.5,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=votes3.5_4 width=32,Unrated,1160,64.79795,,,,,,New onsets 1139/1160. Lost 0. Tail 2290. BG 0.914 starts/h.
+long_replay,IoMT policy=votes3.5_4 width=32,Unrated,54,87.84722,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 2.000 starts.
+long_replay,DIAD policy=votes3.5_8 width=32,Unrated,1160,64.17834,,,,,,New onsets 1139/1160. Lost 0. Tail 2602. BG 0.896 starts/h.
+long_replay,IoMT policy=votes3.5_8 width=32,Unrated,54,87.38426,,,,,,New onsets 54/54. Lost 0. Tail 201. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_2 width=32,Unrated,1160,62.35991,,,,,,New onsets 1137/1160. Lost 0. Tail 2285. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_2 width=32,Unrated,54,87.44213,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_4 width=32,Unrated,1160,63.73922,,,,,,New onsets 1137/1160. Lost 0. Tail 2289. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_4 width=32,Unrated,54,87.67361,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_8 width=32,Unrated,1160,63.32435,,,,,,New onsets 1137/1160. Lost 0. Tail 2503. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_8 width=32,Unrated,54,87.38426,,,,,,New onsets 54/54. Lost 0. Tail 195. BG 1.000 starts.
+long_replay,DIAD policy=fixed3.75 width=32,Unrated,1160,63.82543,,,,,,New onsets 1147/1160. Lost 0. Tail 2292. BG 1.402 starts/h.
+long_replay,IoMT policy=fixed3.75 width=32,Unrated,54,87.84722,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 3.000 starts.
+long_replay,DIAD policy=fixed4.0 width=32,Unrated,1160,63.14925,,,,,,New onsets 1143/1160. Lost 0. Tail 2289. BG 1.124 starts/h.
+long_replay,IoMT policy=fixed4.0 width=32,Unrated,54,87.67361,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 2.000 starts.
+long_replay,DIAD policy=fixed4.25 width=32,Unrated,1160,62.65086,,,,,,New onsets 1141/1160. Lost 0. Tail 2285. BG 0.914 starts/h.
+long_replay,IoMT policy=fixed4.25 width=32,Unrated,54,87.55787,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=fixed4.75 width=32,Unrated,1160,61.79149,,,,,,New onsets 1131/1160. Lost 6. Tail 2281. BG 0.769 starts/h.
+long_replay,IoMT policy=fixed4.75 width=32,Unrated,54,86.86343,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=fixed5.0 width=32,Unrated,1160,61.1611,,,,,,New onsets 1130/1160. Lost 7. Tail 2281. BG 0.726 starts/h.
+long_replay,IoMT policy=fixed5.0 width=32,Unrated,54,86.45833,,,,,,New onsets 54/54. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=restart width=128,Unrated,855,87.13176,,,,,,New onsets 854/855. Lost 0. Tail 8737. BG 0.628 starts/h.
+long_replay,IoMT policy=restart width=128,Unrated,13,95.91346,,,,,,New onsets 13/13. Lost 0. Tail 186. BG 0.000 starts.
+long_replay,DIAD policy=fast width=128,Unrated,855,77.18567,,,,,,New onsets 854/855. Lost 0. Tail 1728. BG 0.896 starts/h.
+long_replay,IoMT policy=fast width=128,Unrated,13,94.53125,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=paired1 width=128,Unrated,855,46.85947,,,,,,New onsets 854/855. Lost 0. Tail 105. BG 0.953 starts/h.
+long_replay,IoMT policy=paired1 width=128,Unrated,13,85.45673,,,,,,New onsets 13/13. Lost 0. Tail 2. BG 1.000 starts.
+long_replay,DIAD policy=paired2 width=128,Unrated,855,66.52047,,,,,,New onsets 854/855. Lost 0. Tail 786. BG 0.870 starts/h.
+long_replay,IoMT policy=paired2 width=128,Unrated,13,91.64663,,,,,,New onsets 13/13. Lost 0. Tail 16. BG 1.000 starts.
+long_replay,DIAD policy=paired3 width=128,Unrated,855,77.33461,,,,,,New onsets 854/855. Lost 0. Tail 1728. BG 0.896 starts/h.
+long_replay,IoMT policy=paired3 width=128,Unrated,13,94.65144,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=strong-1 width=128,Unrated,855,72.97789,,,,,,New onsets 854/855. Lost 0. Tail 1193. BG 0.908 starts/h.
+long_replay,IoMT policy=strong-1 width=128,Unrated,13,94.41106,,,,,,New onsets 13/13. Lost 0. Tail 19. BG 1.000 starts.
+long_replay,DIAD policy=strong-2 width=128,Unrated,855,75.86714,,,,,,New onsets 854/855. Lost 0. Tail 1410. BG 0.891 starts/h.
+long_replay,IoMT policy=strong-2 width=128,Unrated,13,94.47115,,,,,,New onsets 13/13. Lost 0. Tail 20. BG 1.000 starts.
+long_replay,DIAD policy=strong-3 width=128,Unrated,855,76.51407,,,,,,New onsets 854/855. Lost 0. Tail 1571. BG 0.896 starts/h.
+long_replay,IoMT policy=strong-3 width=128,Unrated,13,94.65144,,,,,,New onsets 13/13. Lost 0. Tail 25. BG 1.000 starts.
+long_replay,DIAD policy=reset width=128,Unrated,855,75.28143,,,,,,New onsets 854/855. Lost 0. Tail 1725. BG 0.580 starts/h.
+long_replay,IoMT policy=reset width=128,Unrated,13,93.14904,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 0.000 starts.
+long_replay,DIAD policy=peak0 width=128,Unrated,855,77.18933,,,,,,New onsets 854/855. Lost 0. Tail 1730. BG 1.156 starts/h.
+long_replay,IoMT policy=peak0 width=128,Unrated,13,94.83173,,,,,,New onsets 13/13. Lost 0. Tail 33. BG 12.000 starts.
+long_replay,DIAD policy=scan0 width=128,Unrated,855,84.5879,,,,,,New onsets 854/855. Lost 0. Tail 3737. BG 3.652 starts/h.
+long_replay,IoMT policy=scan0 width=128,Unrated,13,99.27885,,,,,,New onsets 13/13. Lost 0. Tail 140. BG 11.000 starts.
+long_replay,DIAD policy=peak0.25 width=128,Unrated,855,76.98191,,,,,,New onsets 854/855. Lost 0. Tail 1729. BG 1.016 starts/h.
+long_replay,IoMT policy=peak0.25 width=128,Unrated,13,94.83173,,,,,,New onsets 13/13. Lost 0. Tail 32. BG 8.000 starts.
+long_replay,DIAD policy=scan0.25 width=128,Unrated,855,82.11531,,,,,,New onsets 854/855. Lost 0. Tail 3005. BG 1.825 starts/h.
+long_replay,IoMT policy=scan0.25 width=128,Unrated,13,98.91827,,,,,,New onsets 13/13. Lost 0. Tail 122. BG 5.000 starts.
+long_replay,DIAD policy=peak0.5 width=128,Unrated,855,76.73428,,,,,,New onsets 854/855. Lost 0. Tail 1728. BG 0.865 starts/h.
+long_replay,IoMT policy=peak0.5 width=128,Unrated,13,94.83173,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 5.000 starts.
+long_replay,DIAD policy=scan0.5 width=128,Unrated,855,80.23849,,,,,,New onsets 854/855. Lost 0. Tail 2500. BG 1.296 starts/h.
+long_replay,IoMT policy=scan0.5 width=128,Unrated,13,97.71635,,,,,,New onsets 13/13. Lost 0. Tail 112. BG 1.000 starts.
+long_replay,DIAD policy=peak1.0 width=128,Unrated,855,76.26736,,,,,,New onsets 854/855. Lost 0. Tail 1727. BG 0.790 starts/h.
+long_replay,IoMT policy=peak1.0 width=128,Unrated,13,94.77163,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=scan1.0 width=128,Unrated,855,78.05099,,,,,,New onsets 854/855. Lost 0. Tail 1963. BG 0.919 starts/h.
+long_replay,IoMT policy=scan1.0 width=128,Unrated,13,95.73317,,,,,,New onsets 13/13. Lost 0. Tail 89. BG 1.000 starts.
+long_replay,DIAD policy=votes2.0_2 width=128,Unrated,855,78.16155,,,,,,New onsets 855/855. Lost 0. Tail 1790. BG 6.194 starts/h.
+long_replay,IoMT policy=votes2.0_2 width=128,Unrated,13,94.77163,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=votes2.0_4 width=128,Unrated,855,80.29697,,,,,,New onsets 855/855. Lost 0. Tail 1961. BG 6.922 starts/h.
+long_replay,IoMT policy=votes2.0_4 width=128,Unrated,13,95.3726,,,,,,New onsets 13/13. Lost 0. Tail 35. BG 6.000 starts.
+long_replay,DIAD policy=votes2.0_8 width=128,Unrated,855,81.29386,,,,,,New onsets 855/855. Lost 0. Tail 2368. BG 1.949 starts/h.
+long_replay,IoMT policy=votes2.0_8 width=128,Unrated,13,95.07212,,,,,,New onsets 13/13. Lost 0. Tail 55. BG 1.000 starts.
+long_replay,DIAD policy=votes2.5_2 width=128,Unrated,855,77.78235,,,,,,New onsets 855/855. Lost 0. Tail 1731. BG 1.386 starts/h.
+long_replay,IoMT policy=votes2.5_2 width=128,Unrated,13,94.65144,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=votes2.5_4 width=128,Unrated,855,79.40972,,,,,,New onsets 855/855. Lost 0. Tail 1774. BG 1.585 starts/h.
+long_replay,IoMT policy=votes2.5_4 width=128,Unrated,13,94.71154,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 3.000 starts.
+long_replay,DIAD policy=votes2.5_8 width=128,Unrated,855,79.96893,,,,,,New onsets 855/855. Lost 0. Tail 2190. BG 1.011 starts/h.
+long_replay,IoMT policy=votes2.5_8 width=128,Unrated,13,94.71154,,,,,,New onsets 13/13. Lost 0. Tail 49. BG 1.000 starts.
+long_replay,DIAD policy=votes3.0_2 width=128,Unrated,855,77.55026,,,,,,New onsets 854/855. Lost 0. Tail 1728. BG 1.049 starts/h.
+long_replay,IoMT policy=votes3.0_2 width=128,Unrated,13,94.65144,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=votes3.0_4 width=128,Unrated,855,78.71893,,,,,,New onsets 855/855. Lost 0. Tail 1750. BG 1.110 starts/h.
+long_replay,IoMT policy=votes3.0_4 width=128,Unrated,13,94.65144,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 2.000 starts.
+long_replay,DIAD policy=votes3.0_8 width=128,Unrated,855,78.96564,,,,,,New onsets 855/855. Lost 0. Tail 2067. BG 0.965 starts/h.
+long_replay,IoMT policy=votes3.0_8 width=128,Unrated,13,94.71154,,,,,,New onsets 13/13. Lost 0. Tail 45. BG 1.000 starts.
+long_replay,DIAD policy=votes3.5_2 width=128,Unrated,855,77.33461,,,,,,New onsets 854/855. Lost 0. Tail 1728. BG 0.896 starts/h.
+long_replay,IoMT policy=votes3.5_2 width=128,Unrated,13,94.65144,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=votes3.5_4 width=128,Unrated,855,78.01535,,,,,,New onsets 854/855. Lost 0. Tail 1736. BG 0.914 starts/h.
+long_replay,IoMT policy=votes3.5_4 width=128,Unrated,13,94.65144,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 2.000 starts.
+long_replay,DIAD policy=votes3.5_8 width=128,Unrated,855,78.10764,,,,,,New onsets 854/855. Lost 0. Tail 1935. BG 0.896 starts/h.
+long_replay,IoMT policy=votes3.5_8 width=128,Unrated,13,94.71154,,,,,,New onsets 13/13. Lost 0. Tail 44. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_2 width=128,Unrated,855,77.24872,,,,,,New onsets 854/855. Lost 0. Tail 1728. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_2 width=128,Unrated,13,94.65144,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_4 width=128,Unrated,855,77.64346,,,,,,New onsets 854/855. Lost 0. Tail 1734. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_4 width=128,Unrated,13,94.65144,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=votes4.0_8 width=128,Unrated,855,77.69828,,,,,,New onsets 854/855. Lost 0. Tail 1864. BG 0.896 starts/h.
+long_replay,IoMT policy=votes4.0_8 width=128,Unrated,13,94.65144,,,,,,New onsets 13/13. Lost 0. Tail 43. BG 1.000 starts.
+long_replay,DIAD policy=fixed3.75 width=128,Unrated,855,77.9121,,,,,,New onsets 855/855. Lost 0. Tail 1733. BG 1.402 starts/h.
+long_replay,IoMT policy=fixed3.75 width=128,Unrated,13,94.77163,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 3.000 starts.
+long_replay,DIAD policy=fixed4.0 width=128,Unrated,855,77.64711,,,,,,New onsets 854/855. Lost 0. Tail 1731. BG 1.124 starts/h.
+long_replay,IoMT policy=fixed4.0 width=128,Unrated,13,94.77163,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 2.000 starts.
+long_replay,DIAD policy=fixed4.25 width=128,Unrated,855,77.43604,,,,,,New onsets 854/855. Lost 0. Tail 1728. BG 0.914 starts/h.
+long_replay,IoMT policy=fixed4.25 width=128,Unrated,13,94.77163,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=fixed4.75 width=128,Unrated,855,76.96729,,,,,,New onsets 854/855. Lost 0. Tail 1726. BG 0.769 starts/h.
+long_replay,IoMT policy=fixed4.75 width=128,Unrated,13,94.47115,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.
+long_replay,DIAD policy=fixed5.0 width=128,Unrated,855,76.69773,,,,,,New onsets 854/855. Lost 0. Tail 1726. BG 0.726 starts/h.
+long_replay,IoMT policy=fixed5.0 width=128,Unrated,13,94.47115,,,,,,New onsets 13/13. Lost 0. Tail 31. BG 1.000 starts.

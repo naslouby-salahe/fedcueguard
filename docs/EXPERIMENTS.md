@@ -1,4 +1,8 @@
-# Experiment results · 19 December 2026
+# Experiment results · 20 December 2026
+
+[Transfer audit](TRANSFER_AUDIT.md) · [Weighting analysis](WEIGHTING.md)
+
+The forest reached 95.94% proxy coverage at 1.70% alerts. The released model uses far fewer bytes. The source screen abstained on all Feng targets.
 
 [Submission evidence](SUBMISSION.md) · [Literature and novelty](NOVELTY.md) · [Independent device study](SUBMISSION.md#independent-device-study)
 

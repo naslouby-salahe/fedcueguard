@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from statistics import fmean, median
 
 from docs.validation.followup import ALERT_LIMIT, ROOT, aggregate
+from docs.validation.priority_table import priority_checks
 
 
 def comparisons() -> Iterator[tuple[str, str, dict]]:
@@ -45,6 +46,7 @@ def comparisons() -> Iterator[tuple[str, str, dict]]:
     yield from diad_and_confirmation()
     yield from stream_diagnostics()
     yield from submission_checks()
+    yield from priority_checks()
 
 
 def transfers() -> Iterator[tuple[str, str, dict]]:
@@ -370,7 +372,7 @@ def submission_checks() -> Iterator[tuple[str, str, dict]]:
 
 
 def recovery_checks() -> Iterator[tuple[str, str, dict]]:
-    for name in ("recovery", "rearm", "accelerate"):
+    for name in ("recovery", "rearm", "accelerate", "paired_check"):
         groups = defaultdict(list)
         for r in json.loads((ROOT / f"{name}.json").read_text()):
             mode = r["site"].rsplit("_", 2)[0] if r["site"].startswith("comp_") else r["site"]
@@ -382,8 +384,9 @@ def recovery_checks() -> Iterator[tuple[str, str, dict]]:
             hits = sum(v.get("hits", v.get("first")) for v in group)
             lost = sum(v["lost"] for v in group)
             suffix = sum(v.get("suffix_flows", v.get("suffix_alert_flows")) for v in group)
+            reference = "fast" if name == "paired_check" else "restart"
             detail = (
-                f"First hits {hits}/{trials}. Lost {lost} vs restart. "
+                f"First hits {hits}/{trials}. Lost {lost} vs {reference}. "
                 f"Benign alert flows {suffix} after first burst."
             )
             if gap:

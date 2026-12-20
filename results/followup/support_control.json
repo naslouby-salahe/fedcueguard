@@ -1,0 +1,8240 @@
+[
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.35490253667991895,
+    "coverage": 0.4124293785310734,
+    "hit": 0.4717514124293785,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.38599174297772915,
+    "coverage": 0.6917372881355932,
+    "hit": 0.768361581920904,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.40793120058683247,
+    "coverage": 0.6919138418079096,
+    "hit": 0.7853107344632768,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -2.227502980520232,
+    "coverage": 0.7865466101694916,
+    "hit": 0.8361581920903954,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.416612600764403,
+    "coverage": 0.6537782485875706,
+    "hit": 0.7429378531073446,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 729,
+      "Mirai": 13,
+      "DarkNexus": 1,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22446236559139784,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.40793120058683247,
+    "coverage": 0.6919138418079096,
+    "hit": 0.7853107344632768,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.42345049652533656,
+    "coverage": 0.9482655502392344,
+    "hit": 0.9712918660287081,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.42345049652533656,
+    "coverage": 0.9482655502392344,
+    "hit": 0.9712918660287081,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3953818224179439,
+    "coverage": 0.9605263157894737,
+    "hit": 0.9760765550239234,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3953818224179439,
+    "coverage": 0.9605263157894737,
+    "hit": 0.9760765550239234,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.45473438850007,
+    "coverage": 0.9709928229665071,
+    "hit": 0.9808612440191388,
+    "fpr": 0.05
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.46228866202709,
+    "coverage": 0.9709928229665071,
+    "hit": 0.9808612440191388,
+    "fpr": 0.07
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.8087056489008614,
+    "coverage": 0.9659090909090909,
+    "hit": 0.9808612440191388,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -1.107396151106327,
+    "coverage": 0.9677033492822966,
+    "hit": 0.9808612440191388,
+    "fpr": 0.05
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3153611043324837,
+    "coverage": 0.9691985645933014,
+    "hit": 0.9808612440191388,
+    "fpr": 0.04
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.4047299975640753,
+    "coverage": 0.9703947368421053,
+    "hit": 0.9808612440191388,
+    "fpr": 0.06
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.45473438850007,
+    "coverage": 0.9709928229665071,
+    "hit": 0.9808612440191388,
+    "fpr": 0.05
+  },
+  {
+    "recipient": "mips",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 551,
+      "Mirai": 16,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.11619718309859155,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.46228866202709,
+    "coverage": 0.9709928229665071,
+    "hit": 0.9808612440191388,
+    "fpr": 0.07
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.38733720834608426,
+    "coverage": 0.9249338624338624,
+    "hit": 0.9682539682539683,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.38733720834608426,
+    "coverage": 0.9249338624338624,
+    "hit": 0.9682539682539683,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.37053454124633173,
+    "coverage": 0.9708994708994709,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.37053454124633173,
+    "coverage": 0.9708994708994709,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.21196064026451406,
+    "coverage": 0.9732142857142857,
+    "hit": 0.9841269841269841,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": 0.11475848723892812,
+    "coverage": 0.9494047619047619,
+    "hit": 0.9788359788359788,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.2935590899928852,
+    "coverage": 0.9563492063492064,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.2935590899928852,
+    "coverage": 0.9563492063492064,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.208364097263526,
+    "coverage": 0.97255291005291,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.30795343758331406,
+    "coverage": 0.9751984126984127,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.21196064026451406,
+    "coverage": 0.9732142857142857,
+    "hit": 0.9841269841269841,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 548,
+      "Mirai": 20,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.22144112478031636,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": 0.11475848723892812,
+    "coverage": 0.9494047619047619,
+    "hit": 0.9788359788359788,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.5063513958454132,
+    "coverage": 0.8119855967078189,
+    "hit": 0.8888888888888888,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.5063513958454132,
+    "coverage": 0.8119855967078189,
+    "hit": 0.8888888888888888,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.465256853501002,
+    "coverage": 0.8932613168724279,
+    "hit": 0.9176954732510288,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.465256853501002,
+    "coverage": 0.8932613168724279,
+    "hit": 0.9176954732510288,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.6394176391263803,
+    "coverage": 0.9176954732510288,
+    "hit": 0.9382716049382716,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.6394176391263803,
+    "coverage": 0.9176954732510288,
+    "hit": 0.9382716049382716,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -1.526534532904625,
+    "coverage": 0.9092078189300411,
+    "hit": 0.934156378600823,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -1.526534532904625,
+    "coverage": 0.9092078189300411,
+    "hit": 0.934156378600823,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.6239471579260296,
+    "coverage": 0.9169238683127572,
+    "hit": 0.9382716049382716,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.6239471579260296,
+    "coverage": 0.9169238683127572,
+    "hit": 0.9382716049382716,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.6394176391263803,
+    "coverage": 0.9176954732510288,
+    "hit": 0.9382716049382716,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 41,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 471,
+      "Mirai": 21
+    },
+    "proxy_share": 0.11382113821138211,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.6394176391263803,
+    "coverage": 0.9176954732510288,
+    "hit": 0.9382716049382716,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.4212316544010089,
+    "coverage": 0.5227754237288136,
+    "hit": 0.576271186440678,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.3638028251246,
+    "coverage": 0.6620762711864406,
+    "hit": 0.751412429378531,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.3657917211739681,
+    "coverage": 0.7535310734463276,
+    "hit": 0.807909604519774,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -2.613559590026397,
+    "coverage": 0.7999646892655368,
+    "hit": 0.844632768361582,
+    "fpr": 0.1
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.4141738769144584,
+    "coverage": 0.7010946327683616,
+    "hit": 0.768361581920904,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 769,
+      "Mirai": 12,
+      "DarkNexus": 4,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.12849872773536897,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.3657917211739681,
+    "coverage": 0.7535310734463276,
+    "hit": 0.807909604519774,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": 0.2284850461155544,
+    "coverage": 0.7930622009569378,
+    "hit": 0.9186602870813397,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.47114914154380927,
+    "coverage": 0.9524521531100478,
+    "hit": 0.9712918660287081,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": 0.27881059970384764,
+    "coverage": 0.8657296650717703,
+    "hit": 0.937799043062201,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3965458085093601,
+    "coverage": 0.9599282296650717,
+    "hit": 0.9665071770334929,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": 1.1032989638179174,
+    "coverage": 0.8776913875598086,
+    "hit": 0.9473684210526315,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.4033625665822147,
+    "coverage": 0.9697966507177034,
+    "hit": 0.9856459330143541,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": 0.752500730532187,
+    "coverage": 0.8729066985645934,
+    "hit": 0.9569377990430622,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.9290463939125155,
+    "coverage": 0.9593301435406698,
+    "hit": 0.9760765550239234,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": 0.7477527457162921,
+    "coverage": 0.8696172248803827,
+    "hit": 0.9473684210526315,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.2454185525852221,
+    "coverage": 0.9671052631578947,
+    "hit": 0.9808612440191388,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": 0.9312176982653729,
+    "coverage": 0.8851674641148325,
+    "hit": 0.9473684210526315,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 590,
+      "Mirai": 18,
+      "DarkNexus": 3,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.0718954248366013,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.4706814179173958,
+    "coverage": 0.9700956937799043,
+    "hit": 0.9856459330143541,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.3441381674164381,
+    "coverage": 0.8597883597883598,
+    "hit": 0.9470899470899471,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.3441381674164381,
+    "coverage": 0.8597883597883598,
+    "hit": 0.9470899470899471,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.3804437850530331,
+    "coverage": 0.9662698412698413,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.3804437850530331,
+    "coverage": 0.9662698412698413,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.40414327153792745,
+    "coverage": 0.97255291005291,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.40414327153792745,
+    "coverage": 0.97255291005291,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -2.530472737092238,
+    "coverage": 0.9877645502645502,
+    "hit": 0.9947089947089947,
+    "fpr": 0.1
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -1.8883575132259955,
+    "coverage": 0.9775132275132276,
+    "hit": 0.9894179894179894,
+    "fpr": 0.06
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.6562697776617148,
+    "coverage": 0.9907407407407407,
+    "hit": 0.9947089947089947,
+    "fpr": 0.06
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.6510758819488378,
+    "coverage": 0.9907407407407407,
+    "hit": 0.9947089947089947,
+    "fpr": 0.05
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.3780900887571848,
+    "coverage": 0.9606481481481481,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 579,
+      "Mirai": 21,
+      "DarkNexus": 2
+    },
+    "proxy_share": 0.4335548172757475,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.3780900887571848,
+    "coverage": 0.9606481481481481,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.46139308412869773,
+    "coverage": 0.7288580246913581,
+    "hit": 0.8641975308641975,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.46139308412869773,
+    "coverage": 0.7288580246913581,
+    "hit": 0.8641975308641975,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.42058092802762986,
+    "coverage": 0.8906893004115226,
+    "hit": 0.9218106995884774,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.42058092802762986,
+    "coverage": 0.8906893004115226,
+    "hit": 0.9218106995884774,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.46997214158376055,
+    "coverage": 0.9158950617283951,
+    "hit": 0.9423868312757202,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.46997214158376055,
+    "coverage": 0.9158950617283951,
+    "hit": 0.9423868312757202,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.9576178488632043,
+    "coverage": 0.8731995884773662,
+    "hit": 0.9176954732510288,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.9576178488632043,
+    "coverage": 0.8731995884773662,
+    "hit": 0.9176954732510288,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.4238909099664952,
+    "coverage": 0.9094650205761317,
+    "hit": 0.934156378600823,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.42935795004169147,
+    "coverage": 0.9099794238683128,
+    "hit": 0.934156378600823,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.5970070421695709,
+    "coverage": 0.9251543209876543,
+    "hit": 0.9547325102880658,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "x86",
+    "seed": 42,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 506,
+      "Mirai": 18,
+      "DarkNexus": 3
+    },
+    "proxy_share": 0.11764705882352941,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.5970070421695709,
+    "coverage": 0.9251543209876543,
+    "hit": 0.9547325102880658,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.43974492775324064,
+    "coverage": 0.5849223163841808,
+    "hit": 0.7005649717514124,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.39907562503447896,
+    "coverage": 0.7501765536723164,
+    "hit": 0.8050847457627118,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": 0.10889127105474472,
+    "coverage": 0.660840395480226,
+    "hit": 0.7542372881355932,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -1.4408632692379453,
+    "coverage": 0.7635946327683616,
+    "hit": 0.8163841807909604,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.6583568803273526,
+    "coverage": 0.797316384180791,
+    "hit": 0.8531073446327684,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 773,
+      "Mirai": 13,
+      "Gafgyt": 2,
+      "DarkNexus": 1,
+      "Generic": 1
+    },
+    "proxy_share": 0.10632911392405063,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": 0.10889127105474472,
+    "coverage": 0.660840395480226,
+    "hit": 0.7542372881355932,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3474309818866925,
+    "coverage": 0.5849282296650717,
+    "hit": 0.8038277511961722,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3474309818866925,
+    "coverage": 0.5849282296650717,
+    "hit": 0.8038277511961722,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.36574043627255237,
+    "coverage": 0.9569377990430622,
+    "hit": 0.9712918660287081,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.40585768394745314,
+    "coverage": 0.9596291866028708,
+    "hit": 0.9760765550239234,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.20558093067927238,
+    "coverage": 0.9533492822966507,
+    "hit": 0.9617224880382775,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.35806087399713504,
+    "coverage": 0.9575358851674641,
+    "hit": 0.9665071770334929,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.32686897539175475,
+    "coverage": 0.9398923444976076,
+    "hit": 0.9665071770334929,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -1.2094151710088437,
+    "coverage": 0.9605263157894737,
+    "hit": 0.9760765550239234,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": 0.23211319338625822,
+    "coverage": 0.9503588516746412,
+    "hit": 0.9665071770334929,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.22820848018790665,
+    "coverage": 0.9632177033492823,
+    "hit": 0.9760765550239234,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.20558093067927238,
+    "coverage": 0.9533492822966507,
+    "hit": 0.9617224880382775,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 593,
+      "Mirai": 21,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.4373983739837398,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.35806087399713504,
+    "coverage": 0.9575358851674641,
+    "hit": 0.9665071770334929,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.5222959253523084,
+    "coverage": 0.9626322751322751,
+    "hit": 0.9841269841269841,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.5222959253523085,
+    "coverage": 0.9626322751322751,
+    "hit": 0.9841269841269841,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.3848676515030272,
+    "coverage": 0.9636243386243386,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.42443945176071585,
+    "coverage": 0.9656084656084656,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": 0.22062738506514348,
+    "coverage": 0.9540343915343915,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.08746475767758158,
+    "coverage": 0.9626322751322751,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.21475561321885497,
+    "coverage": 0.933531746031746,
+    "hit": 0.9576719576719577,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -1.333498103061208,
+    "coverage": 0.9593253968253969,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": 0.33618170777220785,
+    "coverage": 0.9513888888888888,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.09853601865010497,
+    "coverage": 0.9619708994708994,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": 0.22062738506514348,
+    "coverage": 0.9540343915343915,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 587,
+      "Mirai": 23
+    },
+    "proxy_share": 0.10655737704918032,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.08746475767758158,
+    "coverage": 0.9626322751322751,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.569076855149534,
+    "coverage": 0.8503086419753086,
+    "hit": 0.9012345679012346,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.569076855149534,
+    "coverage": 0.8503086419753086,
+    "hit": 0.9012345679012346,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.4464865319637788,
+    "coverage": 0.8087448559670782,
+    "hit": 0.897119341563786,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.4464865319637788,
+    "coverage": 0.8087448559670782,
+    "hit": 0.897119341563786,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.731449143892085,
+    "coverage": 0.9323559670781894,
+    "hit": 0.9588477366255144,
+    "fpr": 0.06
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.731449143892085,
+    "coverage": 0.9323559670781894,
+    "hit": 0.9588477366255144,
+    "fpr": 0.06
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -2.3944034167668886,
+    "coverage": 0.9423868312757202,
+    "hit": 0.9670781893004116,
+    "fpr": 0.06
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -2.3944034167668886,
+    "coverage": 0.9423868312757202,
+    "hit": 0.9670781893004116,
+    "fpr": 0.06
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.85413116382228,
+    "coverage": 0.9367283950617284,
+    "hit": 0.9711934156378601,
+    "fpr": 0.04
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.85413116382228,
+    "coverage": 0.9367283950617284,
+    "hit": 0.9711934156378601,
+    "fpr": 0.04
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.731449143892085,
+    "coverage": 0.9323559670781894,
+    "hit": 0.9588477366255144,
+    "fpr": 0.06
+  },
+  {
+    "recipient": "x86",
+    "seed": 43,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 507,
+      "Mirai": 18,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.09315589353612168,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.731449143892085,
+    "coverage": 0.9323559670781894,
+    "hit": 0.9588477366255144,
+    "fpr": 0.06
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.3622968726528761,
+    "coverage": 0.3215042372881356,
+    "hit": 0.4124293785310734,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.18538228059426332,
+    "coverage": 0.5824505649717514,
+    "hit": 0.6892655367231638,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.43608303969869244,
+    "coverage": 0.7284604519774012,
+    "hit": 0.8135593220338984,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": 0.41916186496233326,
+    "coverage": 0.5436087570621468,
+    "hit": 0.615819209039548,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.005961013336976369,
+    "coverage": 0.5889830508474576,
+    "hit": 0.7146892655367232,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 719,
+      "Mirai": 9
+    },
+    "proxy_share": 0.2184065934065934,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.43608303969869244,
+    "coverage": 0.7284604519774012,
+    "hit": 0.8135593220338984,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3682659309452925,
+    "coverage": 0.0005980861244019139,
+    "hit": 0.009569377990430622,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3682659309452925,
+    "coverage": 0.0005980861244019139,
+    "hit": 0.009569377990430622,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.39879879216926223,
+    "coverage": 0.9605263157894737,
+    "hit": 0.9712918660287081,
+    "fpr": 0.05
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.39879879216926223,
+    "coverage": 0.9605263157894737,
+    "hit": 0.9712918660287081,
+    "fpr": 0.05
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.40359039388151247,
+    "coverage": 0.9575358851674641,
+    "hit": 0.9712918660287081,
+    "fpr": 0.04
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.39883862550442034,
+    "coverage": 0.9575358851674641,
+    "hit": 0.9712918660287081,
+    "fpr": 0.03
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.7358536554548221,
+    "coverage": 0.9485645933014354,
+    "hit": 0.9760765550239234,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -1.044303592819816,
+    "coverage": 0.958433014354067,
+    "hit": 0.9808612440191388,
+    "fpr": 0.04
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.0877565855685717,
+    "coverage": 0.9533492822966507,
+    "hit": 0.9712918660287081,
+    "fpr": 0.05
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.18831885520082253,
+    "coverage": 0.9611244019138756,
+    "hit": 0.9760765550239234,
+    "fpr": 0.05
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.40359039388151247,
+    "coverage": 0.9575358851674641,
+    "hit": 0.9712918660287081,
+    "fpr": 0.04
+  },
+  {
+    "recipient": "mips",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 546,
+      "Mirai": 15,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.23309608540925267,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.39883862550442034,
+    "coverage": 0.9575358851674641,
+    "hit": 0.9712918660287081,
+    "fpr": 0.03
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.3611516081847442,
+    "coverage": 0.0,
+    "hit": 0.0,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.3611516081847442,
+    "coverage": 0.0,
+    "hit": 0.0,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.13849556911736727,
+    "coverage": 0.9348544973544973,
+    "hit": 0.9682539682539683,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.37677981265080285,
+    "coverage": 0.9646164021164021,
+    "hit": 0.9841269841269841,
+    "fpr": 0.05
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.2586060418532445,
+    "coverage": 0.9375,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.43731879500242377,
+    "coverage": 0.9623015873015873,
+    "hit": 0.9735449735449735,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.2295123939999403,
+    "coverage": 0.9348544973544973,
+    "hit": 0.9682539682539683,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.5098727429046844,
+    "coverage": 0.9417989417989417,
+    "hit": 0.9788359788359788,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": 0.37556145053643447,
+    "coverage": 0.921957671957672,
+    "hit": 0.9682539682539683,
+    "fpr": 0.03
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": 0.06890666217376024,
+    "coverage": 0.9470899470899471,
+    "hit": 0.9735449735449735,
+    "fpr": 0.04
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.2586060418532445,
+    "coverage": 0.9375,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 567,
+      "Mirai": 18,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.2235494880546075,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.43731879500242377,
+    "coverage": 0.9623015873015873,
+    "hit": 0.9735449735449735,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.40109666943550104,
+    "coverage": 0.4747942386831276,
+    "hit": 0.6255144032921811,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.40109666943550104,
+    "coverage": 0.4747942386831276,
+    "hit": 0.6255144032921811,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.3726227962349852,
+    "coverage": 0.8909465020576132,
+    "hit": 0.9218106995884774,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.3929891498883565,
+    "coverage": 0.8940329218106996,
+    "hit": 0.9218106995884774,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.3778771777202686,
+    "coverage": 0.9022633744855967,
+    "hit": 0.9259259259259259,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.38538112103111216,
+    "coverage": 0.9030349794238683,
+    "hit": 0.9259259259259259,
+    "fpr": 0.03
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.36026038179794945,
+    "coverage": 0.8582818930041153,
+    "hit": 0.897119341563786,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.42042362630367275,
+    "coverage": 0.8613683127572016,
+    "hit": 0.897119341563786,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.15044131691257157,
+    "coverage": 0.8667695473251029,
+    "hit": 0.9094650205761317,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.4303812928994496,
+    "coverage": 0.9097222222222222,
+    "hit": 0.9382716049382716,
+    "fpr": 0.03
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.3778771777202686,
+    "coverage": 0.9022633744855967,
+    "hit": 0.9259259259259259,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "x86",
+    "seed": 44,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 464,
+      "Mirai": 13,
+      "DarkNexus": 1
+    },
+    "proxy_share": 0.29916317991631797,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.38538112103111216,
+    "coverage": 0.9030349794238683,
+    "hit": 0.9259259259259259,
+    "fpr": 0.03
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.6367440941157164,
+    "coverage": 0.7277542372881356,
+    "hit": 0.7909604519774012,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.3410221028291149,
+    "coverage": 0.558792372881356,
+    "hit": 0.6581920903954802,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.34296280619354896,
+    "coverage": 0.6876765536723164,
+    "hit": 0.7655367231638418,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.534162516211286,
+    "coverage": 0.7198093220338984,
+    "hit": 0.788135593220339,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.5020348446236716,
+    "coverage": 0.7512358757062146,
+    "hit": 0.8107344632768362,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": null
+  },
+  {
+    "recipient": "arm",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 779,
+      "Mirai": 10,
+      "Gafgyt": 1
+    },
+    "proxy_share": 0.04050632911392405,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 10,
+    "test_pos": 354,
+    "threshold": -0.34296280619354896,
+    "coverage": 0.6876765536723164,
+    "hit": 0.7655367231638418,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.37494307164198315,
+    "coverage": 0.7281698564593302,
+    "hit": 0.8755980861244019,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.37494307164198315,
+    "coverage": 0.7281698564593302,
+    "hit": 0.8755980861244019,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3685975172437536,
+    "coverage": 0.9626196172248804,
+    "hit": 0.9760765550239234,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3685975172437536,
+    "coverage": 0.9626196172248804,
+    "hit": 0.9760765550239234,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.17821661478433853,
+    "coverage": 0.937799043062201,
+    "hit": 0.9712918660287081,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.17821661478433853,
+    "coverage": 0.937799043062201,
+    "hit": 0.9712918660287081,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -1.890804063767577,
+    "coverage": 0.9688995215311005,
+    "hit": 0.9856459330143541,
+    "fpr": 0.06
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -1.2712224934441156,
+    "coverage": 0.9614234449760766,
+    "hit": 0.9760765550239234,
+    "fpr": 0.03
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.46001357776232255,
+    "coverage": 0.9694976076555024,
+    "hit": 0.9808612440191388,
+    "fpr": 0.07
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.3214552726310033,
+    "coverage": 0.965011961722488,
+    "hit": 0.9808612440191388,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": null
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.17821661478433853,
+    "coverage": 0.937799043062201,
+    "hit": 0.9712918660287081,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mips",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 613,
+      "Mirai": 12
+    },
+    "proxy_share": 0.1904,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 209,
+    "threshold": -0.17821661478433853,
+    "coverage": 0.937799043062201,
+    "hit": 0.9712918660287081,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.43572515669541484,
+    "coverage": 0.9580026455026455,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.43572515669541484,
+    "coverage": 0.9580026455026455,
+    "hit": 0.9735449735449735,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.3650686434255196,
+    "coverage": 0.96494708994709,
+    "hit": 0.9788359788359788,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.36506864342551965,
+    "coverage": 0.96494708994709,
+    "hit": 0.9788359788359788,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.44144230966384596,
+    "coverage": 0.9712301587301587,
+    "hit": 0.9894179894179894,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.42886958901698774,
+    "coverage": 0.9708994708994709,
+    "hit": 0.9894179894179894,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": 0.07180080247613099,
+    "coverage": 0.9305555555555556,
+    "hit": 0.9682539682539683,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": 0.04321989226035583,
+    "coverage": 0.9338624338624338,
+    "hit": 0.9682539682539683,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.016531551495576516,
+    "coverage": 0.9642857142857143,
+    "hit": 0.9788359788359788,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.2022359904188376,
+    "coverage": 0.968915343915344,
+    "hit": 0.9788359788359788,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": null
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.44144230966384596,
+    "coverage": 0.9712301587301587,
+    "hit": 0.9894179894179894,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "mipsel",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 595,
+      "Mirai": 17
+    },
+    "proxy_share": 0.1568627450980392,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 189,
+    "threshold": -0.42886958901698774,
+    "coverage": 0.9708994708994709,
+    "hit": 0.9894179894179894,
+    "fpr": 0.01
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.48733835339546205,
+    "coverage": 0.7896090534979424,
+    "hit": 0.8765432098765432,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "residual",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.48733835339546205,
+    "coverage": 0.7896090534979424,
+    "hit": 0.8765432098765432,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.4284979868928591,
+    "coverage": 0.9107510288065843,
+    "hit": 0.9382716049382716,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic-soft",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.4284979868928591,
+    "coverage": 0.9107510288065843,
+    "hit": 0.9382716049382716,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.5422626489028335,
+    "coverage": 0.9189814814814815,
+    "hit": 0.9465020576131687,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "donor",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.5934344734748205,
+    "coverage": 0.9238683127572016,
+    "hit": 0.9506172839506173,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -1.1517751888434091,
+    "coverage": 0.8906893004115226,
+    "hit": 0.9176954732510288,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "traffic",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -1.4698026676476001,
+    "coverage": 0.9040637860082305,
+    "hit": 0.9259259259259259,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.4654551142454147,
+    "coverage": 0.9143518518518519,
+    "hit": 0.9423868312757202,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "local_host",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.4654551142454147,
+    "coverage": 0.9143518518518519,
+    "hit": 0.9423868312757202,
+    "fpr": 0.0
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 15,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 30,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": null
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 59,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.5422626489028335,
+    "coverage": 0.9189814814814815,
+    "hit": 0.9465020576131687,
+    "fpr": 0.02
+  },
+  {
+    "recipient": "x86",
+    "seed": 45,
+    "family": "Mirai-eligible",
+    "method": "guard",
+    "source": {
+      "Benign": 505,
+      "Mirai": 13
+    },
+    "proxy_share": 0.12162162162162163,
+    "senders": 3,
+    "cal": 100,
+    "test_neg": 100,
+    "test_pos": 243,
+    "threshold": -0.5934344734748205,
+    "coverage": 0.9238683127572016,
+    "hit": 0.9506172839506173,
+    "fpr": 0.02
+  }
+]

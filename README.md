@@ -10,6 +10,8 @@ FedCueGuard trains a network-only malware detector from paired host and traffic 
 
 **The single residual detector reached 95.12% strict coverage at 0.93% benign-run alerts** on CIC-YNU-IoTMal development data. Its average serialized size was 2,244 bytes. It gained 3.52 percentage points over a single traffic baseline and 1.15 over the original donor with the same running score. Relative to the five-detector residual ensemble it gave up 0.05 points and saved 80% of deployment bytes.
 
+**Where it holds up.** The [matched source comparisons](docs/TRANSFER_AUDIT.md) found a forest with higher coverage (95.94%) at 1.70% benign alerts and about 1.8 MB of model arrays. Residual coverage was 65.32% with Mirai excluded and 65.72% with Mirai restored at the same low training counts. The experimental [source guard](docs/WEIGHTING.md#proxy-corruption) and uniform donor weighting both reached 88.03% there. Keep the released profile for the original population.
+
 **External limit.** The [independent eight-device study](docs/SUBMISSION.md#independent-device-study) failed. On raw crowdsensing logs, a separately fitted version of the host-proxy method covered 0.09% of malware-condition windows versus 0.61% for residual traffic grouping. The development result applies to the paired program protocol. It does not establish general IoT performance.
 
 | Prefix profile | Coverage | Minimum | Mean FPR | Worst FPR | Mean training bytes | Mean detector bytes |
@@ -18,6 +20,8 @@ FedCueGuard trains a network-only malware detector from paired host and traffic 
 | `traffic-soft` | 94.02% | 84.79% | 0.88% | 3.13% | 213,086 | 2,237 |
 
 Both profiles average the first layout in each of two blocks on the same 15 supported rotations. Training bytes include source masks, actual encoded uploads, donor exchange and teacher distribution. The traffic-only control uses no host grouping and trains five teachers. It uses the same paired development loader. Deployment uses network windows alone. [Per-fit records](results/followup/residual_host.json) and [paired comparisons](docs/CONSISTENCY.md#prefix-detectors) describe the trade-offs. ARM lacks development support. Independent confirmation on another per-program corpus remains open.
+
+The [continuous stream experiments](docs/TRANSFER_AUDIT.md#continuous-recovery) are separate from program detection. The two-negative paired filter retained short onsets and roughly halved lingering alerts in DIAD replays. Sustained coverage fell on long attacks. It is an experimental Python option.
 
 ### Earlier per-window profiles
 
@@ -87,7 +91,7 @@ Prediction expects a CSV header matching the ordered network schema and one row 
 
 - [Mechanism controls](docs/SUBMISSION.md#what-drives-the-gain) separate supervised labels, host proxy quality and program weighting. The labeled residual detector reached 95.13%. The central supervised forest reached 95.34% at 1.18% benign alerts. The ordinary traffic comparison favored the residual detector by 3.52 points with a conditional component interval of 2.46–4.83.
 - [ARM emulation](docs/SUBMISSION.md#embedded-and-host-checks) matched all 4,128 alerts and clears per build on Cortex-M0 and Cortex-M4 targets at three optimization levels. No physical-device timings are implied.
-- [Alert recovery](docs/SUBMISSION.md#alert-recovery) reset the accumulator after three nonpositive scores. It preserved 295/320 first-burst detections and reduced lingering alert volume by 68.9%. The optional fast path reached 317/320 at 0.90 starts/hour, but only 152/224 on later slices. This is a separate ARP experiment.
+- [Alert recovery](docs/SUBMISSION.md#alert-recovery) reset the accumulator after three nonpositive scores. It preserved 295/320 first-burst detections and reduced lingering alert volume by 68.9%. The optional fast path reached 317/320 at 0.90 starts/hour, but only 152/224 on later slices. The [paired reset](docs/TRANSFER_AUDIT.md#continuous-recovery) reached 317/320 and 154/224. On the same short trials, lingering alerts fell from 867 to 399 flows. This is a separate ARP experiment.
 
 ## Earlier robustness experiments
 

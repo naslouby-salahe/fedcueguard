@@ -1,5 +1,9 @@
 # Delayed feedback, host supervision and DIAD
 
+[Transfer audit](TRANSFER_AUDIT.md) · [Weighting analysis](WEIGHTING.md)
+
+The later experiments test clustered proxy errors, architecture and family shift, and the trade-off between fast recovery and sustained attack coverage.
+
 [Submission evidence](SUBMISSION.md) · [Literature and novelty](NOVELTY.md) · [Independent device study](SUBMISSION.md#independent-device-study)
 
 18 December 2026 · Exploratory experiments

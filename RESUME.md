@@ -1,12 +1,14 @@
 # FedCueGuard research handoff
 
-19 December 2026
+20 December 2026
 
 ## Submission status
 
 Read the [novelty review](docs/NOVELTY.md) and [submission evidence](docs/SUBMISSION.md) first. Focus the manuscript on disagreement weighting and compact inference for paired program executions. The independent Feng study failed on eight devices. The true source-label residual control reached 95.13% versus 95.12% for proxy supervision. The older `oracle_size` arm uses counts, not malware labels.
 
-The [recovery filter](docs/SUBMISSION.md#alert-recovery) offers a lower-alert mode and an explicit fast path. The fast setting detected 317/320 initial short bursts and 152/224 on later slices. Report both. Cortex-M0 and Cortex-M4 predictions matched under emulation. The next hardware study must measure actual device timing, memory and power.
+The [recovery filter](docs/SUBMISSION.md#alert-recovery) offers a lower-alert mode and an explicit fast path. The fast setting detected 317/320 initial short bursts and 152/224 on later slices. Report both. Cortex-M0 and Cortex-M4 predictions matched under emulation. The [paired recovery study](docs/TRANSFER_AUDIT.md#continuous-recovery) retained 317/320 and reached 154/224 with fewer post-attack alerts. Keep the duration trade-off visible.
+
+The [new comparisons](docs/TRANSFER_AUDIT.md) favor a compactness claim. The larger forest led coverage. [Residual stress tests](docs/WEIGHTING.md) show clean proxy dependence. Treat the cap, guard and paired reset as exploratory options. Keep Feng as a negative study. No additional traffic-only benchmark is needed.
 
 ## What to use
 
@@ -27,6 +29,6 @@ The [scorecard](results/scorecard.html) and [CSV](results/scorecard.csv) include
 
 1. Freeze the selected models and thresholds before testing a new paired per-program malware corpus with unseen programs, devices and variable run lengths.
 2. Measure alert duration, recovery and new onsets on independently timestamped mixed traffic. Count background starts separately from episodes with any alert.
-3. Measure peak memory, latency and energy on the target device with real boundary loss. Verify calibration on the intended deployment population.
+3. Validate the fallback on independently collected labels and compare an author-verified IDS implementation before claiming superiority to that system.
 
 Use the [reproduction steps](docs/CONSISTENCY.md#reproduction), then run `make check` and `make build`. Never mix archived thresholds with the new profiles.

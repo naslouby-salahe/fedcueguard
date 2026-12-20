@@ -1,5 +1,9 @@
 # FedCueGuard research guide
 
+[Transfer audit](TRANSFER_AUDIT.md) · [Weighting analysis](WEIGHTING.md)
+
+Separate the supported development endpoint from family holdouts and continuous specialist replays. Use the original profile for reproduction and label guard or reset variants exploratory.
+
 [Submission evidence](SUBMISSION.md) · [Literature and novelty](NOVELTY.md) · [Independent device study](SUBMISSION.md#independent-device-study)
 
 The paired development result applies to the supported program executions. The separate Feng replication failed on independent device logs. Keep the earlier sealed analysis, the exploratory prefix profiles and the external device experiment separate.

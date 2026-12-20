@@ -4,9 +4,9 @@
 
 **The compact detector gained coverage from host supervision on all three supported development architectures. DIAD performance depended heavily on how the flow files were split.** These findings apply to the protocols below. New profiles are opt-in. The earlier studies below keep their original settings and sealed artifacts.
 
-Use the [searchable table](../results/scorecard.html) offline or the [CSV](../results/scorecard.csv). The 10,869 comparisons include 2,366 Strong, 7,241 Weak, 30 Mean only and 1,232 Unrated rows. See [the rating criteria](ROBUSTNESS.md#how-to-read-the-ratings). Rows include related settings and repeated controls. They are dependent observations.
+Use the [searchable table](../results/scorecard.html) offline or the [CSV](../results/scorecard.csv). The 12,089 comparisons include 2,587 Strong, 7,473 Weak, 30 Mean only and 1,999 Unrated rows. See [the rating criteria](ROBUSTNESS.md#how-to-read-the-ratings). Rows include related settings and repeated controls. They are dependent observations.
 
-The [latest submission evidence](SUBMISSION.md) covers the failed independent device replication, new supervised controls, component-level uncertainty, improved recovery, and ARM emulation. The comparisons below describe earlier protocols.
+The [transfer audit](TRANSFER_AUDIT.md) adds matched comparisons, low-support holdouts, source screening and continuous replay. The [weighting study](WEIGHTING.md) covers floors and proxy noise. The [submission evidence](SUBMISSION.md) covers the failed independent device replication, new supervised controls, component-level uncertainty, improved recovery, and ARM emulation. The comparisons below describe earlier protocols.
 
 ## Paired compact detectors
 

@@ -1,8 +1,10 @@
 # Submission evidence and limits
 
-19 December 2026 · [Literature review](NOVELTY.md) · [Scorecard](../results/scorecard.html) · [CSV](../results/scorecard.csv)
+20 December 2026 · [Literature review](NOVELTY.md) · [Scorecard](../results/scorecard.html) · [CSV](../results/scorecard.csv)
 
 **Ready to write a focused methods paper.** The evidence supports a small traffic detector learned from distributed paired executions under a specific calibration protocol. The independent device experiment failed. Submitting a broad claim of general IoT malware detection would be premature.
+
+The [new transfer and cost audit](TRANSFER_AUDIT.md) adds federated comparisons, simultaneous family and architecture exclusions, richer Feng features, source-only screening and long replay. The [weighting analysis](WEIGHTING.md) derives the floor bounds and shows why errors in the proxy can reverse the gain. Restoring Mirai at matched low source counts barely moved coverage. Discuss [source support](TRANSFER_AUDIT.md#matched-source-counts) alongside family transfer. Treat the older recovery results below as baselines.
 
 ## What drives the gain
 
@@ -150,5 +152,5 @@ ARM replay needs host GCC, `arm-none-eabi-gcc`, `arm-none-eabi-nm` and `arm-none
 
 1. Freeze the manuscript endpoint and the supported population. Make the failed device study visible in the abstract and limitations.
 2. Test the frozen training recipe on a new corpus with separately captured benign and malicious program executions and paired network and host traces. The independent crowdsensing study answers a different question.
-3. Prioritize a published federated comparator with matched labels, costs and calibration. Distinguish locally implemented controls from direct reproductions.
-4. Obtain independently timestamped attack starts and ends for recovery claims. Measure latency, peak RAM and energy on physical hardware before making device-level claims.
+3. Present the matched FedAvg, FedProx, forest and distillation controls with their byte assumptions. Require an independently verified reproduction for direct claims about Sentinel.
+4. Obtain independently timestamped attack starts and ends for recovery claims. Limit deployment statements to measured host costs, serialized bytes and emulated parity.
