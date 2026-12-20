@@ -108,6 +108,7 @@ def _decode_profile(data: DetectorBytes, profile: ReleaseFormat) -> Detector | A
         ReleaseFormat.GUARDED_RESIDUAL,
         ReleaseFormat.TRAFFIC_SOFT,
         ReleaseFormat.RESIDUAL_WINDOW,
+        ReleaseFormat.GUARDED_RESIDUAL_WINDOW,
         ReleaseFormat.TRAFFIC_SOFT_WINDOW,
     ):
         return decode_detector(data)

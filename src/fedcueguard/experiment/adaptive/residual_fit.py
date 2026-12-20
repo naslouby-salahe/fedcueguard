@@ -77,6 +77,7 @@ def release_variant(profile: ReleaseFormat) -> CompactVariant:
         ReleaseFormat.GUARDED_RESIDUAL,
         ReleaseFormat.TRAFFIC_SOFT,
         ReleaseFormat.RESIDUAL_WINDOW,
+        ReleaseFormat.GUARDED_RESIDUAL_WINDOW,
         ReleaseFormat.TRAFFIC_SOFT_WINDOW,
     ):
         return prefix_variant(profile)
@@ -96,7 +97,12 @@ def release_compact_profile(
     raw = detector_scores(model.detector, cal.windows)
     scores = (
         raw
-        if plan.profile in (ReleaseFormat.RESIDUAL_WINDOW, ReleaseFormat.TRAFFIC_SOFT_WINDOW)
+        if plan.profile
+        in (
+            ReleaseFormat.RESIDUAL_WINDOW,
+            ReleaseFormat.GUARDED_RESIDUAL_WINDOW,
+            ReleaseFormat.TRAFFIC_SOFT_WINDOW,
+        )
         else prefix_running_mean(raw, cal.lengths, ItemCount(0))
     )
     maxima = run_maxima(scores, cal.lengths)

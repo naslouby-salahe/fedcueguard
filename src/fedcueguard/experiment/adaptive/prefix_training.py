@@ -120,6 +120,7 @@ def train_prefix(sites: Sites, plan: PrefixPlan, screen: SenderReport) -> Prefix
     if plan.profile not in (
         ReleaseFormat.RESIDUAL,
         ReleaseFormat.RESIDUAL_WINDOW,
+        ReleaseFormat.GUARDED_RESIDUAL_WINDOW,
         ReleaseFormat.GUARDED_RESIDUAL,
     ):
         raise DataIntegrityError("Expected a prefix profile")
@@ -127,7 +128,10 @@ def train_prefix(sites: Sites, plan: PrefixPlan, screen: SenderReport) -> Prefix
         (proxy.groups, source_probability(panel, proxy.groups, plan.rotation.seed, ItemCount(idx)))
         for idx, (panel, proxy) in enumerate(zip(sites.panels, proxies, strict=True))
     ]
-    guarded = plan.profile is ReleaseFormat.GUARDED_RESIDUAL
+    guarded = plan.profile in (
+        ReleaseFormat.GUARDED_RESIDUAL,
+        ReleaseFormat.GUARDED_RESIDUAL_WINDOW,
+    )
     masses = guarded_masses(pairs) if guarded else [residual_masses(g, p) for g, p in pairs]
     model = histogram_model(data, masses, Switch(1))
     control = 2 * len(pairs) if guarded else 0

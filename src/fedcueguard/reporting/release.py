@@ -84,6 +84,7 @@ def release_model(
         ReleaseFormat.GUARDED_RESIDUAL,
         ReleaseFormat.TRAFFIC_SOFT,
         ReleaseFormat.RESIDUAL_WINDOW,
+        ReleaseFormat.GUARDED_RESIDUAL_WINDOW,
         ReleaseFormat.TRAFFIC_SOFT_WINDOW,
     )
     if static or plan.profile is ReleaseFormat.CYCLIC:

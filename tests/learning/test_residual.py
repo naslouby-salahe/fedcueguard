@@ -136,3 +136,12 @@ def test_guard_requires_strict_majority_and_no_reversal() -> None:
         np.testing.assert_array_equal(fallback[0].negative, 1 - g)
     with pytest.raises(DataIntegrityError):
         _ = guarded_masses([])
+
+
+def test_guard_vetoes_constant_prior_even_when_rounding_creates_a_positive_gap() -> None:
+    g = np.array([0.0, 0.0, 1.0, 1.0])
+    scarce = (np.arange(11) < 3).astype(np.float64)
+    prior = np.full(11, 3 / 11, dtype=np.float64)
+    result = guarded_masses([(g, g), (scarce, prior), (g, g)])
+    np.testing.assert_array_equal(result[0].positive, g)
+    np.testing.assert_array_equal(result[1].negative, 1 - scarce)

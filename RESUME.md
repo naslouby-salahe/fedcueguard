@@ -1,6 +1,6 @@
 # FedCueGuard research handoff
 
-The [final review](docs/FINAL_PHASE.md) freezes the opt-in `guarded-residual` profile. Start with its reproduction section. Full results are in [the comparison table](results/final/final_table.csv). The bounded search is closed. Earlier findings below remain archived.
+Start with the [default release study](docs/DEFAULT.md) and [matched neural results](results/expanded/matched.csv). New program releases use `guarded-residual`. The [earlier review](docs/FINAL_PHASE.md) records the prior opt-in decision and remains the nested study reference.
 
 20 December 2026
 
@@ -14,7 +14,7 @@ The [new comparisons](docs/TRANSFER_AUDIT.md) favor a compactness claim. The lar
 
 ## What to use
 
-Start with the [README](README.md#quick-start) for release and prediction commands. The default is unchanged. Keep each detector with its matching manifest and configuration.
+Start with the [README](README.md#quick-start) for release and prediction commands. Use `--profile cyclic-int8-v1` for the original per-window default. Keep each detector with its matching manifest and configuration.
 
 - For complete programs, `residual` reached 95.12% coverage at 0.93% benign-run alerts. One detector averaged 2,244 bytes and trailed five by 0.05 percentage points. It uses host supervision only during training.
 - The traffic-only student `traffic-soft` reached 94.02% at 0.88%. Teacher distribution makes training more expensive. The paired loader still requires host tables.

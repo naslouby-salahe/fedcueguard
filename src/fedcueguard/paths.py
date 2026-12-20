@@ -49,7 +49,9 @@ def compact_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.COMPACT_REPORT
 
 
-def release_directory(rotation: Rotation, profile: ReleaseFormat = ReleaseFormat.CYCLIC) -> Path:
+def release_directory(
+    rotation: Rotation, profile: ReleaseFormat = ReleaseFormat.GUARDED_RESIDUAL
+) -> Path:
     name = SourcePattern.RELEASE.format(seed=rotation.seed, recipient=rotation.recipient)
     if profile is not ReleaseFormat.CYCLIC:
         name = SourcePattern.PROFILE_RELEASE.format(name=name, profile=profile)

@@ -1,5 +1,7 @@
 # Submission evidence and limits
 
+[Current release evidence](DEFAULT.md) covers guarded program and window scoring, new source faults, family holdouts and two training schedules for four neural controls. Earlier experiments below retain their own protocols.
+
 See [the final reviewer verdict](FINAL_PHASE.md#reviewer-verdict) for the guarded release and scope of submission. The earlier comparisons below remain the historical record.
 
 20 December 2026 · [Literature review](NOVELTY.md) · [Scorecard](../results/scorecard.html) · [CSV](../results/scorecard.csv)

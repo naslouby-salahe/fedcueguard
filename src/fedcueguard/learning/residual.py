@@ -118,7 +118,7 @@ def prefix_running_mean(scores: FloatVector, lengths: IntVector, damping: ItemCo
 
 
 def _separation_vote(mass: EpisodeMasses, probability: FloatVector) -> ItemCount:
-    if not mass.positive.sum() or not mass.negative.sum():
+    if not mass.positive.sum() or not mass.negative.sum() or not np.ptp(probability):
         return ItemCount(0)
     gap = np.average(probability, weights=mass.positive) - np.average(
         probability, weights=mass.negative

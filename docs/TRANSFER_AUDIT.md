@@ -1,5 +1,7 @@
 # Transfer, cost and recovery
 
+[Current release evidence](DEFAULT.md) covers guarded program and window scoring, new source faults, family holdouts and two training schedules for four neural controls. Earlier experiments below retain their own protocols.
+
 20 December 2026 · [Submission evidence](SUBMISSION.md) · [Scorecard](../results/scorecard.html) · [Weighting analysis](WEIGHTING.md)
 
 **Write the paper around compact, traffic-only inference from paired source executions.** A larger forest detects more of each attack. Traffic-only training can beat residual weighting when the dominant malware family disappears. Independent device recordings remain difficult. All new experiments reuse development data or previously explored recordings. They inform model design and cannot serve as an untouched confirmation.

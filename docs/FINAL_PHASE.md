@@ -1,5 +1,7 @@
 # Final phase at 6ce18a5
 
+**Historical decision at 4648e32.** The [expanded study](DEFAULT.md) promotes guarded scoring to the CLI default. Use the earlier commit to verify its original implementation checksums. The result files remain unchanged.
+
 ## Design recorded before fitting
 
 Three passes only. Preserve the historical release and results. Budget up to 60 CPU minutes for candidate experiments, at most four simultaneous CPU jobs, plus one CUDA comparison capped at 20 GPU minutes. Limit to existing development programs and one exploratory Feng campaign. No physical device study. Run verification separately.

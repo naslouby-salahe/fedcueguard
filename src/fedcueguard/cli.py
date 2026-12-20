@@ -208,7 +208,7 @@ def release(
     seed: Seed,
     recipient: Architecture,
     layout: Repetition | None = None,
-    profile: ReleaseFormat = ReleaseFormat.CYCLIC,
+    profile: ReleaseFormat = ReleaseFormat.GUARDED_RESIDUAL,
 ) -> None:
     _ = verify_development_data()
     programs = load_programs()

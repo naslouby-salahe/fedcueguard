@@ -48,10 +48,12 @@ ROTATION = Rotation(seed=Seed(41), recipient=Architecture.ARM)
 
 
 def _release(layout: list[str] | None = None) -> Path:
-    result = CliRunner().invoke(app, ["release", "41", "arm", *(layout or [])])
+    result = CliRunner().invoke(
+        app, ["release", "41", "arm", "--profile", ReleaseFormat.CYCLIC, *(layout or [])]
+    )
     assert result.exit_code == 0, result.output
     assert LogEvent.RELEASE_WRITTEN in result.output
-    return release_directory(ROTATION)
+    return release_directory(ROTATION, ReleaseFormat.CYCLIC)
 
 
 def _request(path: Path, header: str, windows: WindowMatrix) -> Path:
@@ -206,6 +208,7 @@ def test_adaptive_release_round_trip(
         ReleaseFormat.GUARDED_RESIDUAL,
         ReleaseFormat.TRAFFIC_SOFT,
         ReleaseFormat.RESIDUAL_WINDOW,
+        ReleaseFormat.GUARDED_RESIDUAL_WINDOW,
         ReleaseFormat.TRAFFIC_SOFT_WINDOW,
     ],
 )
@@ -219,7 +222,11 @@ def test_prefix_release_replays_measured_profile(
     assert result.exit_code == 0, result.output
     report = load_config(residual_report_path(), PrefixReport)
     assert report.folds == study_config().compact.teacher_folds
-    instant = profile in (ReleaseFormat.RESIDUAL_WINDOW, ReleaseFormat.TRAFFIC_SOFT_WINDOW)
+    instant = profile in (
+        ReleaseFormat.RESIDUAL_WINDOW,
+        ReleaseFormat.GUARDED_RESIDUAL_WINDOW,
+        ReleaseFormat.TRAFFIC_SOFT_WINDOW,
+    )
     base = ReleaseFormat(profile.removesuffix("-window"))
     measured = next(x for x in report.fits if x.rotation == ROTATION and x.profile == base)
     result = runner.invoke(app, ["release", "41", "arm", "--profile", profile])
@@ -249,3 +256,22 @@ def test_prefix_release_replays_measured_profile(
     assert [line.endswith(Verdict.ALERT) for line in lines] == (
         expected > detector.threshold
     ).tolist()
+
+
+def test_default_release_matches_explicit_guard_and_preserves_cyclic(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_signed_tables(monkeypatch, {"alert_rate": 0.5, "excess_probability": 0.5})
+    cyclic = _release()
+    original = detector_path(cyclic).read_bytes()
+    runner = CliRunner()
+    args = ["release", "41", "arm"]
+    assert runner.invoke(app, args).exit_code == 0
+    directory = release_directory(ROTATION)
+    assert directory != cyclic
+    manifest = load_config(manifest_path(directory), ReleaseManifest)
+    assert manifest.format is ReleaseFormat.GUARDED_RESIDUAL
+    assert manifest.feedback_sha256 is None
+    assert runner.invoke(app, [*args, "--profile", ReleaseFormat.GUARDED_RESIDUAL]).exit_code == 0
+    assert load_config(manifest_path(directory), ReleaseManifest) == manifest
+    assert detector_path(cyclic).read_bytes() == original

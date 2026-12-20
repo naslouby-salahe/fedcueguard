@@ -1,6 +1,6 @@
 # FedCueGuard
 
-**Final study.** [Guarded residual results, audit and reproduction](docs/FINAL_PHASE.md) cover automatic fallback, nested selection, CUDA comparisons and Feng.
+**Default release** · [Guarded scoring, family transfer and four federated comparisons](docs/DEFAULT.md) · [Earlier nested selection and Feng study](docs/FINAL_PHASE.md)
 
 **Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry**
 
@@ -9,11 +9,12 @@
 FedCueGuard trains a network-only malware detector from paired host and traffic records distributed across labs. Each source checks the relationship between its host activity and a traffic cue, then shares compact summaries. A second check determines whether a peer's proposed grouping is useful locally. Each source sends cell statistics for a shared collection of binary feature tests. Exposure weighting counts how many presumed benign runs reach a cell. A recipient calibrates the resulting score on its own trusted benign traffic.
 
 ## Results at a glance
+
 On layout 5, `guarded-residual` preserved all 15 clean residual detectors at 95.10% coverage and 0.93% false alerts. At 10% random proxy corruption it switched to uniform weighting and reached 94.04% coverage at 1.02% false alerts. Unguarded residual reached 27.96% at 0.09%. This exploratory result uses simulated flips. [See the full trade-offs](docs/FINAL_PHASE.md#before-and-after).
 
 **The single residual detector reached 95.12% strict coverage at 0.93% benign-run alerts** on CIC-YNU-IoTMal development data. Its average serialized size was 2,244 bytes. It gained 3.52 percentage points over a single traffic baseline and 1.15 over the original donor with the same running score. Relative to the five-detector residual ensemble it gave up 0.05 points and saved 80% of deployment bytes.
 
-**Where it holds up.** The [matched source comparisons](docs/TRANSFER_AUDIT.md) found a forest with higher coverage (95.94%) at 1.70% benign alerts and about 1.8 MB of model arrays. Residual coverage was 65.32% with Mirai excluded and 65.72% with Mirai restored at the same low training counts. The experimental [source guard](docs/WEIGHTING.md#proxy-corruption) and uniform donor weighting both reached 88.03% there. Keep the released profile for the original population.
+**Where it holds up.** The [matched source comparisons](docs/TRANSFER_AUDIT.md) found a forest with higher coverage (95.94%) at 1.70% benign alerts and about 1.8 MB of model arrays. Residual coverage was 65.32% with Mirai excluded and 65.72% with Mirai restored at the same low training counts. The experimental [source guard](docs/WEIGHTING.md#proxy-corruption) and uniform donor weighting both reached 88.03% there. The [new default](docs/DEFAULT.md) also reached 88.03% without Mirai on that layout.
 
 **External limit.** The [independent eight-device study](docs/SUBMISSION.md#independent-device-study) failed. On raw crowdsensing logs, a separately fitted version of the host-proxy method covered 0.09% of malware-condition windows versus 0.61% for residual traffic grouping. The development result applies to the paired program protocol. It does not establish general IoT performance.
 
@@ -55,10 +56,12 @@ uv run --locked fedcueguard prepare
 uv run --locked fedcueguard compact
 uv run --locked fedcueguard costs
 uv run --locked fedcueguard release 41 mips
-uv run --locked fedcueguard predict outputs/releases/seed41_mips request.csv predictions.csv
+uv run --locked fedcueguard predict outputs/releases/seed41_mips_guarded-residual request.csv predictions.csv
 ```
 
-To reproduce the first layout and release either prefix profile, run the following commands after preparation.
+**Migration from the old CLI default.** A bare release now uses `guarded-residual`. Each CSV should contain one program in order. The old unsuffixed directory remains untouched. To preserve independent windows and verified feedback, use `--profile cyclic-int8-v1` and the original `outputs/releases/seed41_mips` directory. If you prefer independent windows with guarded training, use `--profile guarded-residual-window`.
+
+To reproduce the first layout and release the prefix profiles, run the following commands after preparation.
 
 ```bash
 uv run --locked fedcueguard residual
@@ -69,11 +72,13 @@ uv run --locked fedcueguard release 41 mips --profile traffic-soft
 uv run --locked fedcueguard predict outputs/releases/seed41_mips_traffic-soft request.csv predictions.csv
 ```
 
-The [current prefix report](results/final/prefix_report.json) corresponds to `outputs/reports/residual.json`. It uses layout 5 only. Pass one complete program per CSV in observation order. Each request starts fresh. The running mean also restarts after the configured 16-window program limit. Keep the manifest with the detector so prediction applies the correct score. The three prefix profiles use static calibration and reject feedback. The default release still scores individual windows.
+The [current prefix report](results/final/prefix_report.json) corresponds to `outputs/reports/residual.json`. It uses layout 5 only. Pass one complete program per CSV in observation order. Each request starts fresh. The running mean also restarts after the configured 16-window program limit. Keep the manifest with the detector so prediction applies the correct score. The three prefix profiles use static calibration and reject feedback. The default release uses a running mean. The manifest selects the scoring rule during prediction.
 
 When program boundaries are unreliable, use a stateless profile with its own raw-score threshold. On layout 5, `residual-window` reached 86.21% coverage and `traffic-soft-window` reached 80.29%. Both stayed below 3.21% worst benign-program alerts. These rates use the original program boundaries for evaluation.
 
 ```bash
+uv run --locked fedcueguard release 41 mips --profile guarded-residual-window
+uv run --locked fedcueguard predict outputs/releases/seed41_mips_guarded-residual-window request.csv predictions.csv
 uv run --locked fedcueguard release 41 mips --profile residual-window
 uv run --locked fedcueguard predict outputs/releases/seed41_mips_residual-window request.csv predictions.csv
 uv run --locked fedcueguard release 41 mips --profile traffic-soft-window
