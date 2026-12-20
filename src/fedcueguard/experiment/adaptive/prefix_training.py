@@ -18,6 +18,7 @@ from fedcueguard.learning.adaptive_ferns import EpisodeMasses
 from fedcueguard.learning.ferns import evidence_weights, quantize
 from fedcueguard.learning.residual import (
     crossfit_traffic_probability,
+    guarded_masses,
     residual_masses,
 )
 from fedcueguard.protocol.detector import (
@@ -116,16 +117,23 @@ def train_prefix(sites: Sites, plan: PrefixPlan, screen: SenderReport) -> Prefix
     if plan.profile in (ReleaseFormat.TRAFFIC_SOFT, ReleaseFormat.TRAFFIC_SOFT_WINDOW):
         targets = [EpisodeMasses(proxy.groups, 1 - proxy.groups) for proxy in proxies]
         return _distill(sites, plan, data, targets)
-    if plan.profile not in (ReleaseFormat.RESIDUAL, ReleaseFormat.RESIDUAL_WINDOW):
+    if plan.profile not in (
+        ReleaseFormat.RESIDUAL,
+        ReleaseFormat.RESIDUAL_WINDOW,
+        ReleaseFormat.GUARDED_RESIDUAL,
+    ):
         raise DataIntegrityError("Expected a prefix profile")
-    masses = [
-        residual_masses(
-            proxy.groups,
-            source_probability(panel, proxy.groups, plan.rotation.seed, ItemCount(idx)),
-        )
+    pairs = [
+        (proxy.groups, source_probability(panel, proxy.groups, plan.rotation.seed, ItemCount(idx)))
         for idx, (panel, proxy) in enumerate(zip(sites.panels, proxies, strict=True))
     ]
+    guarded = plan.profile is ReleaseFormat.GUARDED_RESIDUAL
+    masses = guarded_masses(pairs) if guarded else [residual_masses(g, p) for g, p in pairs]
     model = histogram_model(data, masses, Switch(1))
+    control = 2 * len(pairs) if guarded else 0
     return PrefixModel(
-        model.detector, model.upload, ByteCount(sum(p.payload for p in proxies)), model.delivery
+        model.detector,
+        ByteCount(model.upload + control),
+        ByteCount(sum(p.payload for p in proxies)),
+        model.delivery,
     )

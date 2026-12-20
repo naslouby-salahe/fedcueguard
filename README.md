@@ -1,5 +1,7 @@
 # FedCueGuard
 
+**Final study.** [Guarded residual results, audit and reproduction](docs/FINAL_PHASE.md) cover automatic fallback, nested selection, CUDA comparisons and Feng.
+
 **Reliability-Aware Federated Cross-Modal Supervision for Network-Only Malware Detection under Permanent Observation Asymmetry**
 
 [Literature and novelty](docs/NOVELTY.md) · [Submission evidence](docs/SUBMISSION.md) · [Current results](docs/EXPERIMENTS.md) · [Research guide](docs/FINAL_RESEARCH_DESIGN.md) · [Confirmation](docs/FINAL_RESEARCH_DESIGN.md#confirmation) · [Evidence archive](results/studies.zip) · [Citation](CITATION.cff) · [License](LICENSE)
@@ -7,6 +9,7 @@
 FedCueGuard trains a network-only malware detector from paired host and traffic records distributed across labs. Each source checks the relationship between its host activity and a traffic cue, then shares compact summaries. A second check determines whether a peer's proposed grouping is useful locally. Each source sends cell statistics for a shared collection of binary feature tests. Exposure weighting counts how many presumed benign runs reach a cell. A recipient calibrates the resulting score on its own trusted benign traffic.
 
 ## Results at a glance
+On layout 5, `guarded-residual` preserved all 15 clean residual detectors at 95.10% coverage and 0.93% false alerts. At 10% random proxy corruption it switched to uniform weighting and reached 94.04% coverage at 1.02% false alerts. Unguarded residual reached 27.96% at 0.09%. This exploratory result uses simulated flips. [See the full trade-offs](docs/FINAL_PHASE.md#before-and-after).
 
 **The single residual detector reached 95.12% strict coverage at 0.93% benign-run alerts** on CIC-YNU-IoTMal development data. Its average serialized size was 2,244 bytes. It gained 3.52 percentage points over a single traffic baseline and 1.15 over the original donor with the same running score. Relative to the five-detector residual ensemble it gave up 0.05 points and saved 80% of deployment bytes.
 
@@ -60,12 +63,13 @@ To reproduce the first layout and release either prefix profile, run the followi
 ```bash
 uv run --locked fedcueguard residual
 uv run --locked fedcueguard release 41 mips --profile residual
+uv run --locked fedcueguard release 41 mips --profile guarded-residual
 uv run --locked fedcueguard predict outputs/releases/seed41_mips_residual request.csv predictions.csv
 uv run --locked fedcueguard release 41 mips --profile traffic-soft
 uv run --locked fedcueguard predict outputs/releases/seed41_mips_traffic-soft request.csv predictions.csv
 ```
 
-The [prefix report](results/followup/prefix_report.json) corresponds to `outputs/reports/residual.json`. It uses layout 5 only. Pass one complete program per CSV in observation order. Each request starts fresh. The running mean also restarts after the configured 16-window program limit. Keep the manifest with the detector so prediction applies the correct score. These two profiles use static calibration and reject feedback. The default release still scores individual windows.
+The [current prefix report](results/final/prefix_report.json) corresponds to `outputs/reports/residual.json`. It uses layout 5 only. Pass one complete program per CSV in observation order. Each request starts fresh. The running mean also restarts after the configured 16-window program limit. Keep the manifest with the detector so prediction applies the correct score. The three prefix profiles use static calibration and reject feedback. The default release still scores individual windows.
 
 When program boundaries are unreliable, use a stateless profile with its own raw-score threshold. On layout 5, `residual-window` reached 86.21% coverage and `traffic-soft-window` reached 80.29%. Both stayed below 3.21% worst benign-program alerts. These rates use the original program boundaries for evaluation.
 

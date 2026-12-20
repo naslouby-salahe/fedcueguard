@@ -1,5 +1,7 @@
 # Submission evidence and limits
 
+See [the final reviewer verdict](FINAL_PHASE.md#reviewer-verdict) for the guarded release and scope of submission. The earlier comparisons below remain the historical record.
+
 20 December 2026 · [Literature review](NOVELTY.md) · [Scorecard](../results/scorecard.html) · [CSV](../results/scorecard.csv)
 
 **Ready to write a focused methods paper.** The evidence supports a small traffic detector learned from distributed paired executions under a specific calibration protocol. The independent device experiment failed. Submitting a broad claim of general IoT malware detection would be premature.

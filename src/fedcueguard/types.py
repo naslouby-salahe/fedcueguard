@@ -1057,6 +1057,7 @@ class ExchangePolicy(StrEnum):
 
 
 class ReleaseFormat(StrEnum):
+    GUARDED_RESIDUAL = "guarded-residual"
     RESIDUAL_WINDOW = "residual-window"
     TRAFFIC_SOFT_WINDOW = "traffic-soft-window"
     RESIDUAL = "residual"

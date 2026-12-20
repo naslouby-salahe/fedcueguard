@@ -105,6 +105,7 @@ def _decode_profile(data: DetectorBytes, profile: ReleaseFormat) -> Detector | A
     if profile in (
         ReleaseFormat.CYCLIC,
         ReleaseFormat.RESIDUAL,
+        ReleaseFormat.GUARDED_RESIDUAL,
         ReleaseFormat.TRAFFIC_SOFT,
         ReleaseFormat.RESIDUAL_WINDOW,
         ReleaseFormat.TRAFFIC_SOFT_WINDOW,

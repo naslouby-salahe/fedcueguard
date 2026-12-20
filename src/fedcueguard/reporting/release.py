@@ -81,6 +81,7 @@ def release_model(
     screen = screen_senders(programs, splits)
     static = plan.profile in (
         ReleaseFormat.RESIDUAL,
+        ReleaseFormat.GUARDED_RESIDUAL,
         ReleaseFormat.TRAFFIC_SOFT,
         ReleaseFormat.RESIDUAL_WINDOW,
         ReleaseFormat.TRAFFIC_SOFT_WINDOW,

@@ -1,5 +1,7 @@
 # Delayed feedback, host supervision and DIAD
 
+The [final stress matrix](FINAL_PHASE.md#before-and-after) adds the guarded release, component exclusions and paired architecture resampling. [The vote derivation](WEIGHTING.md#guarded-residual-voting) specifies its failure modes.
+
 [Transfer audit](TRANSFER_AUDIT.md) · [Weighting analysis](WEIGHTING.md)
 
 The later experiments test clustered proxy errors, architecture and family shift, and the trade-off between fast recovery and sustained attack coverage.

@@ -203,6 +203,7 @@ def test_adaptive_release_round_trip(
     "profile",
     [
         ReleaseFormat.RESIDUAL,
+        ReleaseFormat.GUARDED_RESIDUAL,
         ReleaseFormat.TRAFFIC_SOFT,
         ReleaseFormat.RESIDUAL_WINDOW,
         ReleaseFormat.TRAFFIC_SOFT_WINDOW,

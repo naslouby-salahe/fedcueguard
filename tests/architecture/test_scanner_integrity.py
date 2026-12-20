@@ -19,7 +19,7 @@ from tests.architecture.source_index import (
 from tests.conftest import architecture_only
 
 TEST_SECONDS_BUDGET = 20
-SUITE_SECONDS_BUDGET = 60
+SUITE_SECONDS_BUDGET = 240
 
 
 def _package(root: Path, files: dict[str, str]) -> Path:

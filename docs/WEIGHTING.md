@@ -58,3 +58,11 @@ The [replication](../results/followup/proxy_guard.json) uses three new masks per
 | Clustered 20% | 39.86 | 89.18 | 92.63 | 92.63 |
 
 All rows in this replication stayed below 5% worst benign-run alerts. Clean FPR rose from 0.93% to 1.08% with the cap and 1.24% with the guard. The cap is a useful moderate-noise candidate. Uniform weighting remains a strong fallback under severe uncertainty. The [matched-count experiment](TRANSFER_AUDIT.md#matched-source-counts) also implicates scarce source positives. The guard frequently reproduces that fallback and has no demonstrated independent advantage over it. These experiments model synthetic membership errors, not malicious clients or arbitrary sensor failures.
+
+## Guarded residual voting
+
+The [guarded profile](FINAL_PHASE.md) uses the original cross-fitted probabilities. For each source, compute the positive residual-mass weighted average of p minus its negative residual-mass weighted average. Vote zero for missing mass or a nonpositive gap, two for a gap strictly above one half, and one otherwise. The decision uses a strict majority of twos and no zero. Every site uses the same decision. Otherwise use the original proxy classes with uniform within-class weights, retaining mass pooling. A constant prior has zero separation in exact arithmetic. A tiny rounding artifact should never supply a strong vote.
+
+Each source can send one vote byte and receive one decision byte before uploading its usual summary. The simulator accounts for this traffic and computes the vote locally in memory. No individual probabilities need cross the boundary. Votes still reveal information and one faulty voter can force fallback. There is no Byzantine or privacy guarantee.
+
+Writing class mass as w and expectation within class as E, the weighted mean score equals E[p] + Cov(w,p)/E[w]. For binary positives, w decreases with p, making the covariance nonpositive. For negatives it increases, making the covariance nonnegative. This follows by taking half the expected product of the two differences for independent copies. Thus residual weighting can only shrink the within-site score gap on these fixed predictions. A reversal means the weighted classes contradict their traffic ordering. The majority threshold is a design heuristic. A positive gap offers no proof of transfer, correct labels or stable calibration.

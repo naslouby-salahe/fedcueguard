@@ -1,5 +1,7 @@
 # FedCueGuard research handoff
 
+The [final review](docs/FINAL_PHASE.md) freezes the opt-in `guarded-residual` profile. Start with its reproduction section. Full results are in [the comparison table](results/final/final_table.csv). The bounded search is closed. Earlier findings below remain archived.
+
 20 December 2026
 
 ## Submission status

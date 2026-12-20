@@ -9,6 +9,7 @@ from fedcueguard.learning.adaptive_ferns import EpisodeMasses
 from fedcueguard.learning.ferns import histogram, run_cells
 from fedcueguard.learning.residual import (
     crossfit_traffic_probability,
+    guarded_masses,
     pool_weighted_summaries,
     prefix_running_mean,
     residual_masses,
@@ -120,3 +121,18 @@ def test_weighted_exchange_includes_both_masses_and_rejects_damage() -> None:
             pool_uploads([UploadBytes(damaged)], ItemCount(cov.cells), Switch(1))
     with pytest.raises(ProtocolError):
         pool_uploads([], ItemCount(cov.cells), Switch(1))
+
+
+def test_guard_requires_strict_majority_and_no_reversal() -> None:
+    g = np.array([0.0, 0.0, 1.0, 1.0])
+    strong = (g, g)
+    weak = (g, np.array([0.25, 0.25, 0.75, 0.75]))
+    reversed_pair = (g, 1 - g)
+    weighted = guarded_masses([strong, weak, strong])
+    np.testing.assert_array_equal(weighted[1].positive, residual_masses(*weak).positive)
+    for group in ([strong, weak], [strong, strong, reversed_pair], [strong, strong, (g, g * 0)]):
+        fallback = guarded_masses(group)
+        np.testing.assert_array_equal(fallback[0].positive, g)
+        np.testing.assert_array_equal(fallback[0].negative, 1 - g)
+    with pytest.raises(DataIntegrityError):
+        _ = guarded_masses([])

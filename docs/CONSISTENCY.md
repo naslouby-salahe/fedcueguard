@@ -155,7 +155,7 @@ do
 done
 ```
 
-Use `uv run --locked python -m docs.validation.diad_arp --recompute` to force a score refit before continuous replay. Compare `outputs/*.json` with [published records](../results/followup/) and `outputs/reports/residual.json` with `prefix_report.json`. Timing varies by host. The scorecard reads the published files. Rebuild with `uv run --locked python -m docs.validation.scorecard`.
+Use `uv run --locked python -m docs.validation.diad_arp --recompute` to force a score refit before continuous replay. Compare `outputs/*.json` with [published records](../results/followup/) and `outputs/reports/residual.json` with [the current three-profile report](../results/final/prefix_report.json). Timing varies by host. The scorecard reads the published files. Rebuild with `uv run --locked python -m docs.validation.scorecard`.
 
 For the earlier studies, contrast supplies logits to consensus. See [FOLLOWUP](FOLLOWUP.md) for the sealed replay.
 

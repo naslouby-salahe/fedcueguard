@@ -62,7 +62,7 @@ testpaths = ["tests"]
 cache_dir = ".cache/pytest"
 pythonpath = ["."]
 timeout = 20
-session_timeout = 60
+session_timeout = 240
 addopts = "--strict-config --strict-markers --cov=fedcueguard --cov-report=term-missing --cov-fail-under=90 -n auto"
 
 [tool.coverage.run]

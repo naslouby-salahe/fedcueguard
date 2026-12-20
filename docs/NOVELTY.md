@@ -1,5 +1,7 @@
 # Where FedCueGuard contributes
 
+The [final study](FINAL_PHASE.md) adds a source vote on residual-weighted separation. Its incremental claim is clean parity and automatic fallback under simulated errors. Uniform weighting already explains the corrupted fits. The vote is exploratory and no claim of priority for disagreement weighting itself is warranted.
+
 20 December 2026 · [Experimental evidence](SUBMISSION.md) · [Methods](FINAL_RESEARCH_DESIGN.md#prefix-release-profiles)
 
 **Research question.** Does training a small network-only IoT malware detector from disagreement between peer-derived host groups and traffic predictions contribute something beyond prior privileged learning, federated distillation and compact classifiers?

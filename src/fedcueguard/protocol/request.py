@@ -108,7 +108,11 @@ def predict(
     profile: ReleaseFormat = ReleaseFormat.CYCLIC,
 ) -> Predictions:
     scores = _request_scores(detector, request)
-    if profile in (ReleaseFormat.RESIDUAL, ReleaseFormat.TRAFFIC_SOFT):
+    if profile in (
+        ReleaseFormat.RESIDUAL,
+        ReleaseFormat.GUARDED_RESIDUAL,
+        ReleaseFormat.TRAFFIC_SOFT,
+    ):
         if history is not None:
             raise ProtocolError(
                 "Prefix detectors use one complete episode per request without feedback"

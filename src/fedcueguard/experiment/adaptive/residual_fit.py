@@ -74,6 +74,7 @@ class PrefixReport(FrozenRecord):
 def release_variant(profile: ReleaseFormat) -> CompactVariant:
     if profile in (
         ReleaseFormat.RESIDUAL,
+        ReleaseFormat.GUARDED_RESIDUAL,
         ReleaseFormat.TRAFFIC_SOFT,
         ReleaseFormat.RESIDUAL_WINDOW,
         ReleaseFormat.TRAFFIC_SOFT_WINDOW,
@@ -156,7 +157,11 @@ def evaluate_residual(programs: Programs, splits: SplitReport) -> PrefixReport:
             continue
         sites = training_sites(programs, manifest)
         held = held_out(programs, manifest)
-        for profile in (ReleaseFormat.RESIDUAL, ReleaseFormat.TRAFFIC_SOFT):
+        for profile in (
+            ReleaseFormat.RESIDUAL,
+            ReleaseFormat.GUARDED_RESIDUAL,
+            ReleaseFormat.TRAFFIC_SOFT,
+        ):
             plan = PrefixPlan(manifest.rotation, rules.first_layout, profile)
             fits.append(_evaluate(sites, held, screen, plan))
     return PrefixReport(folds=ItemCount(rules.teacher_folds), fits=tuple(fits))

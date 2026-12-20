@@ -3,7 +3,11 @@ from collections.abc import Sequence
 import numpy as np
 
 from fedcueguard.config import study_config
-from fedcueguard.learning.adaptive_ferns import EpisodeMasses, weighted_histogram
+from fedcueguard.learning.adaptive_ferns import (
+    EpisodeMasses,
+    masses_from_groups,
+    weighted_histogram,
+)
 from fedcueguard.learning.ferns import Coverage
 from fedcueguard.runtime.logs import step
 from fedcueguard.types import (
@@ -111,3 +115,25 @@ def prefix_running_mean(scores: FloatVector, lengths: IntVector, damping: ItemCo
         out[start : start + length] = np.cumsum(block) / (steps + damping)
         start += length
     return out
+
+
+def _separation_vote(mass: EpisodeMasses, probability: FloatVector) -> ItemCount:
+    if not mass.positive.sum() or not mass.negative.sum():
+        return ItemCount(0)
+    gap = np.average(probability, weights=mass.positive) - np.average(
+        probability, weights=mass.negative
+    )
+    if gap > Membership.UNDECIDED:
+        return ItemCount(2)
+    return ItemCount(1 if gap > 0 else 0)
+
+
+@step
+def guarded_masses(pairs: Sequence[tuple[FloatVector, FloatVector]]) -> list[EpisodeMasses]:
+    if not pairs:
+        raise DataIntegrityError("Missing source probabilities")
+    masses = [residual_masses(g, p) for g, p in pairs]
+    votes = tuple(_separation_vote(mass, p) for mass, (_, p) in zip(masses, pairs, strict=True))
+    if min(votes) and 2 * votes.count(2) > len(votes):
+        return masses
+    return [masses_from_groups(g) for g, _ in pairs]
