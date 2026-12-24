@@ -11,8 +11,3 @@ repos:
         entry: uv run ruff format
         language: system
         types: [python]
-      - id: sqlfluff
-        name: Format DuckDB SQL
-        entry: uv run --locked sqlfluff fix --quiet
-        language: system
-        files: ^configs/publication/.*\.sql$

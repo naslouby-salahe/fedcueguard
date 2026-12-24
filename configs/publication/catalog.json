@@ -80,11 +80,11 @@
         "Mirai",
         "Components"
       ],
-      "summary": "select armname(architecture),num(programs),num(benign),num(malicious),num(mirai),num(components) from dataset_summary",
-      "export": "select * from dataset_summary",
+      "summary": "summary_dataset_summary",
       "note": "Components may span architectures. Counts are per architecture.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "dataset_summary"
     },
     {
       "area": "datasets",
@@ -99,11 +99,11 @@
         "Total",
         "Share (%)"
       ],
-      "summary": "select family,num(arm),num(mips),num(mipsel),num(x86),num(programs),pct(share) from family_distribution",
-      "export": "select * from family_distribution",
+      "summary": "summary_family_distribution",
       "note": "Shares use all development programs, including benign programs.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "family_distribution"
     },
     {
       "area": "datasets",
@@ -116,11 +116,11 @@
         "Median size",
         "Largest"
       ],
-      "summary": "select replace(replace(replace(replace(members,'mipsel','MIPSel'),'mips','MIPS'),'arm','ARM'),'+',' / '),num(components),num(programs_total),median_size::varchar,num(largest) from component_statistics",
-      "export": "select * from component_statistics",
+      "summary": "summary_component_statistics",
       "note": "Each connected component is counted once.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "component_statistics"
     },
     {
       "area": "datasets",
@@ -137,11 +137,11 @@
         "Positive",
         "Mirai"
       ],
-      "summary": "select armname(recipient),seed::varchar,num(training),num(adaptation),num(calibration),num(test),num(benign),num(positive),num(mirai) from split_summary",
-      "export": "select * from split_summary",
+      "summary": "summary_split_summary",
       "note": "The final three columns describe the test partition. Adaptation is unused.",
       "group": 5,
-      "left": 1
+      "left": 1,
+      "source": "split_summary"
     },
     {
       "area": "datasets",
@@ -155,11 +155,11 @@
         "Positive test",
         "Shortfall"
       ],
-      "summary": "select armname(recipient),seed::varchar,num(benign_calibration),num(benign),num(positive),if(supported,'None',shortfall) from rotation_support",
-      "export": "select * from rotation_support",
+      "summary": "summary_rotation_support",
       "note": "Eligibility is evaluated before fitting. Calibration uses benign programs only.",
       "group": 5,
-      "left": 1
+      "left": 1,
+      "source": "rotation_support"
     },
     {
       "area": "datasets",
@@ -169,11 +169,11 @@
         "Parameter",
         "Value"
       ],
-      "summary": "select replace(replace(parameter,'_',' '),'.',' / '),setting::varchar from experimental_settings where parameter in ('calibration.alert_rate','calibration.excess_probability','compact.teacher_folds','compact.first_layout','compact.level_bits','compact.cell_bits','compact.cycles','contract.windows_per_program','evaluation.support_minimum','split.similarity','residual.floor','residual.logistic_c','faults.repetitions','calibration_curve.draws') order by 1",
-      "export": "select * from experimental_settings",
+      "summary": "summary_experimental_settings",
       "note": "Scalar settings from the study configuration.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "experimental_settings"
     },
     {
       "area": "datasets",
@@ -183,11 +183,11 @@
         "Parameter",
         "Value"
       ],
-      "summary": "select replace(parameter,'_',' '),setting::varchar from baseline_settings  order by 1",
-      "export": "select * from baseline_settings",
+      "summary": "summary_baseline_settings",
       "note": "Scalar settings from the study configuration.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "baseline_settings"
     },
     {
       "area": "datasets",
@@ -201,33 +201,33 @@
         "Min. cal.",
         "Max. cal."
       ],
-      "summary": "select protocol,if(protocol='Donor',condition,scenario_name(condition)),num(fits),num(rotations),num(min_cal),num(max_cal) from protocol_comparison order by 1,2",
-      "export": "select * from protocol_comparison",
+      "summary": "summary_protocol_comparison",
       "note": "Donor rows include unsupported splits. Rotations count supported splits for that protocol.",
       "group": 0,
-      "left": 2
+      "left": 2,
+      "source": "protocol_comparison"
     },
     {
       "area": "performance",
       "name": "program_fits",
       "title": "All program fits",
       "headings": [],
-      "summary": "",
-      "export": "select * exclude(trace,evidence,timing,idx) from program_fits order by idx",
+      "summary": null,
       "note": "",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "export_program_fits"
     },
     {
       "area": "performance",
       "name": "baseline_fits",
       "title": "All matched control fits",
       "headings": [],
-      "summary": "",
-      "export": "select * exclude(evidence,checkpoints) from baseline_fits order by 1,2,3,4",
+      "summary": null,
       "note": "",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "export_baseline_fits"
     },
     {
       "area": "performance",
@@ -242,11 +242,11 @@
         "FPR",
         "Max. FPR"
       ],
-      "summary": "select scenario_name(condition_id(\"case\",fault,rate)),modelname(method),num(rows),pct(coverage),pct(min_coverage),pct(fpr),pct(max_fpr) from performance order by scen(condition_id(\"case\",fault,rate)),method",
-      "export": "select * from performance",
+      "summary": "summary_performance",
       "note": "Percentages. Coverage averages within-program fractions. FPR counts benign programs with any alert.",
       "group": 0,
-      "left": 2
+      "left": 2,
+      "source": "performance"
     },
     {
       "area": "performance",
@@ -261,11 +261,11 @@
         "Any hit",
         "Size (B)"
       ],
-      "summary": "select scenario_name(\"case\"),modelname(method),num(rows),if(coverage=max(coverage) over(partition by \"case\"),'!','')||pct(coverage),if(fpr=min(fpr) over(partition by \"case\"),'!','')||pct(fpr),if(any_hit=max(any_hit) over(partition by \"case\"),'!','')||pct(any_hit),num(release) from matched_baselines order by \"case\",model_order(method)",
-      "export": "select * from matched_baselines",
+      "summary": "summary_matched_baselines",
       "note": "Bold marks the best rate (%) per condition. IID uses mask 0. *Adaptations. Size excludes runtime.",
       "group": 6,
-      "left": 2
+      "left": 2,
+      "source": "matched_baselines"
     },
     {
       "area": "performance",
@@ -279,11 +279,11 @@
         "MIPSel",
         "x86"
       ],
-      "summary": "select scenario_name(\"case\"),modelname(method),coalesce(pct(max(coverage) filter(recipient='arm')),'--'),coalesce(pct(max(coverage) filter(recipient='mips')),'--'),coalesce(pct(max(coverage) filter(recipient='mipsel')),'--'),coalesce(pct(max(coverage) filter(recipient='x86')),'--') from architecture_performance group by \"case\",method order by \"case\",model_order(method)",
-      "export": "select * from architecture_performance",
+      "summary": "summary_architecture_performance",
       "note": "Mean coverage (%). Dashes indicate unsupported targets. *Adaptations.",
       "group": 6,
-      "left": 2
+      "left": 2,
+      "source": "architecture_performance"
     },
     {
       "area": "performance",
@@ -299,11 +299,11 @@
         "Max.",
         "SD"
       ],
-      "summary": "select scenario_name(\"case\"),modelname(method),pct(minimum),pct(q1),pct(median),pct(q3),pct(maximum),pct(sd) from performance_distribution where metric='coverage' order by \"case\",model_order(method)",
-      "export": "select * from performance_distribution",
+      "summary": "summary_performance_distribution",
       "note": "Coverage in %. SD is descriptive across dependent rotations. *Adaptations.",
       "group": 6,
-      "left": 2
+      "left": 2,
+      "source": "performance_distribution"
     },
     {
       "area": "performance",
@@ -318,11 +318,11 @@
         "Target",
         "Benign"
       ],
-      "summary": "select scenario_name(scenario),pct(min(coverage)),armname(arg_min(recipient,coverage)),num(arg_min(positive,coverage)),pct(max(fpr)),armname(arg_max(recipient,fpr)),num(arg_max(negative,fpr)) from worst_case_performance group by scenario order by scen(scenario)",
-      "export": "select * from worst_case_performance",
+      "summary": "summary_worst_case_performance",
       "note": "One target per extreme. The CSV includes tied observations and their seeds.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "worst_case_performance"
     },
     {
       "area": "performance",
@@ -338,11 +338,11 @@
         "Ties",
         "Losses"
       ],
-      "summary": "select scenario_name(\"case\"),modelname(comparator),num(pairs),pct(delta_coverage),pct(median_delta),num(wins),num(ties),num(losses) from paired_method_comparisons where focal='guarded' order by \"case\",model_order(comparator)",
-      "export": "select * from paired_method_comparisons",
+      "summary": "summary_paired_method_comparisons",
       "note": "FedCueGuard minus control, in percentage points. *Adaptations.",
       "group": 5,
-      "left": 2
+      "left": 2,
+      "source": "paired_method_comparisons"
     },
     {
       "area": "performance",
@@ -356,11 +356,11 @@
         "Trade-off",
         "Equal"
       ],
-      "summary": "select scenario_name(\"case\"),modelname(comparator),num(countif(dc>=0 and df<=0 and dc>df)),num(countif(dc<=0 and df>=0 and df>dc)),num(countif(dc*df>0)),num(countif(dc=0 and df=0)) from paired where focal='guarded' group by \"case\",comparator order by \"case\",model_order(comparator)",
-      "export": "select * from joint_detection_outcomes",
+      "summary": "summary_joint_detection_outcomes",
       "note": "Better means higher coverage or lower FPR with no deterioration in the other metric. *Adaptations.",
       "group": 5,
-      "left": 2
+      "left": 2,
+      "source": "joint_detection_outcomes"
     },
     {
       "area": "performance",
@@ -374,11 +374,11 @@
         "Any hit",
         "FPR"
       ],
-      "summary": "select scenario_name(\"case\"),modelname(method),pct(first_hit),pct(coverage),pct(any_hit),pct(fpr) from detection_endpoints where fault='clean' order by 1,2",
-      "export": "select * from detection_endpoints",
+      "summary": "summary_detection_endpoints",
       "note": "Rates in %. First refers to sampled position, without an elapsed-time interpretation.",
       "group": 4,
-      "left": 2
+      "left": 2,
+      "source": "detection_endpoints"
     },
     {
       "area": "robustness",
@@ -394,11 +394,11 @@
         "Losses",
         "Gain"
       ],
-      "summary": "select scenario_name(condition_id(\"case\",fault,rate)),num(pairs),num(same_plain),num(same_residual),num(wins),num(ties),num(losses),pct(delta_coverage) from weighting_comparison order by scen(condition_id(\"case\",fault,rate))",
-      "export": "select * from weighting_comparison",
+      "summary": "summary_weighting_comparison",
       "note": "C and R denote identical count and residual detectors. Wins and gains (pp) compare against counts.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "weighting_comparison"
     },
     {
       "area": "robustness",
@@ -413,11 +413,11 @@
         "AUC",
         "AP"
       ],
-      "summary": "select modelname(profile),scoring,pct(coverage),pct(fpr),pct(any_hit),pct(roc_auc),pct(average_precision) from scoring_ablation",
-      "export": "select * from scoring_ablation",
+      "summary": "summary_scoring_ablation",
       "note": "Rates in %. AUC and AP scaled to 100. Each scoring policy has its own calibration.",
       "group": 3,
-      "left": 2
+      "left": 2,
+      "source": "scoring_ablation"
     },
     {
       "area": "robustness",
@@ -432,11 +432,11 @@
         "FPR",
         "Max. FPR"
       ],
-      "summary": "select scenario_name(condition_id(\"case\",fault,rate)),modelname(method),num(rows),pct(coverage),pct(min_coverage),pct(fpr),pct(max_fpr) from proxy_corruption",
-      "export": "select * from proxy_corruption",
+      "summary": "summary_proxy_corruption",
       "note": "Rates in %. Repeated masks share the same rotation.",
       "group": 3,
-      "left": 2
+      "left": 2,
+      "source": "proxy_corruption"
     },
     {
       "area": "robustness",
@@ -450,11 +450,11 @@
         "Counts",
         "Residual"
       ],
-      "summary": "select scenario_name(fault||round(rate*100)::int),repeat::varchar,num(max(rotations)),pct(max(coverage) filter(method='guarded-residual')),pct(max(coverage) filter(method='plain')),pct(max(coverage) filter(method='residual')) from corruption_repetitions group by fault,rate,repeat order by fault,rate,repeat",
-      "export": "select * from corruption_repetitions",
+      "summary": "summary_corruption_repetitions",
       "note": "Coverage (%). Matched controls use IID 10%, mask zero.",
       "group": 3,
-      "left": 1
+      "left": 1,
+      "source": "corruption_repetitions"
     },
     {
       "area": "robustness",
@@ -468,11 +468,11 @@
         "Gain",
         "FPR change"
       ],
-      "summary": "select scenario_name(scenario),num(count(*)),pct(avg(reference_coverage)),pct(avg(coverage)),pct(avg(gain)),pct(avg(alert_change)) from safeguard_recovery group by scenario order by scen(scenario)",
-      "export": "select * from safeguard_recovery",
+      "summary": "summary_safeguard_recovery",
       "note": "Coverage in %. Differences in percentage points, guarded minus residual.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "safeguard_recovery"
     },
     {
       "area": "robustness",
@@ -487,11 +487,11 @@
         "Any veto",
         "Flips (%)"
       ],
-      "summary": "select scenario_name(scenario),num(count(*)),num(countif(decision='weighted')),num(countif(decision='counts')),num(countif(decision='capped')),num(countif(vetoes>0)),pct(avg(realized_rate)) from guard_decisions group by scenario order by scen(scenario)",
-      "export": "select * from guard_decisions",
+      "summary": "summary_guard_decisions",
       "note": "One decision per fit. A veto can lead to counts or the exploratory cap.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "guard_decisions"
     },
     {
       "area": "robustness",
@@ -506,11 +506,11 @@
         "Constant",
         "Empty"
       ],
-      "summary": "select scenario_name(scenario),num(count(*)),num(countif(vote='strong')),num(countif(vote='weak')),num(countif(vote='nonpositive')),num(countif(vote='constant')),num(countif(vote='empty')) from sites group by scenario order by scen(scenario)",
-      "export": "select * from source_reliability",
+      "summary": "summary_source_reliability",
       "note": "Counts refer to site decisions. The last three categories veto weighting.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "source_reliability"
     },
     {
       "area": "robustness",
@@ -524,11 +524,11 @@
         "Positives",
         "Applied mass"
       ],
-      "summary": "select armname(recipient),seed::varchar,armname(sender),num(programs),num(positives),num(applied_mass) from sparse_support where decision='capped'",
-      "export": "select * from sparse_support",
+      "summary": "summary_sparse_support",
       "note": "Exploratory cap. Counts refer to proxy membership, without ground-truth labels.",
       "group": 3,
-      "left": 1
+      "left": 1,
+      "source": "sparse_support"
     },
     {
       "area": "robustness",
@@ -543,11 +543,11 @@
         "Max. FPR",
         "Rev. max."
       ],
-      "summary": "select scenario_name(scenario),pct(avg(coverage)),pct(avg(reverse_coverage)),pct(avg(fpr)),pct(avg(reverse_fpr)),pct(max(fpr)),pct(max(reverse_fpr)) from order_sensitivity group by scenario order by scen(scenario)",
-      "export": "select * from order_sensitivity",
+      "summary": "summary_order_sensitivity",
       "note": "Rates in %. Maxima can occur on different rotations. The ARM benign denominator is ten.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "order_sensitivity"
     },
     {
       "area": "robustness",
@@ -560,11 +560,11 @@
         "Screened",
         "Fallback"
       ],
-      "summary": "select replace(kind,'_',' '),pct(rate),pct(ungated_coverage),pct(screened_coverage),pct(fallback_rate) from source_faults",
-      "export": "select * from source_faults",
+      "summary": "summary_source_faults",
       "note": "Separate donor protocol. All rates and coverages in %.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "source_faults"
     },
     {
       "area": "calibration",
@@ -578,11 +578,11 @@
         "Tail cov.",
         "Tail FPR"
       ],
-      "summary": "select modelname(profile),scoring,pct(avg(marginal_coverage)),pct(avg(marginal_fpr)),pct(avg(coverage)),pct(avg(fpr)) from policies group by profile,scoring order by profile,scoring",
-      "export": "select * from calibration_policies",
+      "summary": "summary_calibration_policies",
       "note": "Clean development rotations. Rates in %. Each column uses its own calibration policy.",
       "group": 3,
-      "left": 2
+      "left": 2,
+      "source": "calibration_policies"
     },
     {
       "area": "calibration",
@@ -596,11 +596,11 @@
         "Coverage",
         "FPR"
       ],
-      "summary": "select scenario_name(scenario),num(samples),num(max(draws)),num(count(*)),pct(avg(coverage)),pct(avg(fpr)) from sensitivity group by scenario,samples order by scen(scenario),samples",
-      "export": "select * from calibration_sensitivity",
+      "summary": "summary_calibration_sensitivity",
       "note": "Rates in %. Eligible rotations vary by sample count. Draws reuse calibration programs.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "calibration_sensitivity"
     },
     {
       "area": "calibration",
@@ -617,11 +617,11 @@
         "Tail cov.",
         "FPR"
       ],
-      "summary": "select family,armname(recipient),num(calibration),num(positive),num(negative),if(status='eligible','Eligible',if(supported=1,'No tail','Shortfall')),coalesce(pct(matched_coverage),'--'),coalesce(pct(coverage),'--'),coalesce(pct(fpr),'--') from family_support",
-      "export": "select * from family_support",
+      "summary": "summary_family_support",
       "note": "Rates in %. Dashes indicate unavailable estimates. The CSV records specific support shortfalls.",
       "group": 4,
-      "left": 2
+      "left": 2,
+      "source": "family_support"
     },
     {
       "area": "calibration",
@@ -638,11 +638,11 @@
         "Tail cov.",
         "FPR"
       ],
-      "summary": "select fold,armname(recipient),num(calibration),num(positive),num(negative),if(status='eligible','Eligible',if(supported=1,'No tail','Shortfall')),coalesce(pct(matched_coverage),'--'),coalesce(pct(coverage),'--'),coalesce(pct(fpr),'--') from cluster_holdouts",
-      "export": "select * from cluster_holdouts",
+      "summary": "summary_cluster_holdouts",
       "note": "Rates in %. Dashes indicate unavailable estimates. The CSV records specific support shortfalls.",
       "group": 4,
-      "left": 2
+      "left": 2,
+      "source": "cluster_holdouts"
     },
     {
       "area": "robustness",
@@ -656,11 +656,11 @@
         "Excluded FPR",
         "Scarce FPR"
       ],
-      "summary": "select armname(recipient),num(count(*)),pct(avg(excluded_coverage)),pct(avg(scarce_coverage)),pct(avg(excluded_fpr)),pct(avg(scarce_fpr)) from mirai_exclusion group by recipient order by recipient",
-      "export": "select * from mirai_exclusion",
+      "summary": "summary_mirai_exclusion",
       "note": "Rates in %. Matched scarcity restores family access at fixed positive source counts.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "mirai_exclusion"
     },
     {
       "area": "performance",
@@ -675,11 +675,11 @@
         "Max. cov.",
         "Median FPR"
       ],
-      "summary": "select study,strategy_label(strategy),num(count(*)),pct(min(coverage)),pct(median(coverage)),pct(max(coverage)),pct(median(fpr)) from reference_models group by study,strategy order by 1,2",
-      "export": "select * from reference_models",
+      "summary": "summary_reference_models",
       "note": "Rates in %. This grid uses a separate reference protocol. Each variant has equal weight.",
       "group": 0,
-      "left": 2
+      "left": 2,
+      "source": "reference_models"
     },
     {
       "area": "generalization",
@@ -694,11 +694,11 @@
         "Positive",
         "Repeated"
       ],
-      "summary": "select dataset_label(dataset),num(max(site_count)),num(min(calibration)),num(max(calibration)),num(sum(benign)),num(sum(positive)),num(sum(repeated)) from external_protocols group by dataset order by 1",
-      "export": "select * from external_protocols",
+      "summary": "summary_external_protocols",
       "note": "Counts describe adapter-specific episodes. Positive episodes include repeats.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "external_protocols"
     },
     {
       "area": "generalization",
@@ -713,11 +713,11 @@
         "Max. cov.",
         "Median FPR"
       ],
-      "summary": "select dataset_label(dataset),replace(supervision,'_',' '),num(count(*)),num(count(tail_coverage)),coalesce(pct(min(tail_coverage)),'--'),coalesce(pct(max(tail_coverage)),'--'),coalesce(pct(median(tail_false_alerts)),'--') from external_results group by dataset,supervision order by 1,2",
-      "export": "select * from external_results",
+      "summary": "summary_external_results",
       "note": "Rates in %. Different extractors and protocols. These are not independent tests of the guarded release.",
       "group": 0,
-      "left": 2
+      "left": 2,
+      "source": "external_results"
     },
     {
       "area": "efficiency",
@@ -730,11 +730,11 @@
         "Total (B)",
         "Release (B)"
       ],
-      "summary": "select modelname(method),num(avg(donor)),num(avg(model_exchange)),num(avg(total_bytes)),num(avg(release)) from communication_costs where \"case\"='clean' group by method order by model_order(method)",
-      "export": "select * from communication_costs",
+      "summary": "summary_communication_costs",
       "note": "Clean means, rounded separately. Model includes control traffic. *Adaptations. No transport headers.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "communication_costs"
     },
     {
       "area": "efficiency",
@@ -748,11 +748,11 @@
         "Header + scale",
         "Total"
       ],
-      "summary": "select scenario_name(scenario),num(avg(feature_indices)),num(avg(bitmap)),num(avg(codes)),num(avg(header_and_scale)),num(avg(release)) from detector_representation group by scenario order by scen(scenario)",
-      "export": "select * from detector_representation",
+      "summary": "summary_detector_representation",
       "note": "Mean encoded bytes per detector, rounded separately. Runtime workspace is excluded.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "detector_representation"
     },
     {
       "area": "efficiency",
@@ -766,22 +766,22 @@
         "Time (us)",
         "Peak (MiB)"
       ],
-      "summary": "select scenario_name(scenario),num(count(*)),num(max(repeats)),num(avg(windows)),printf('%.3f',avg(median_batch_us_per_window)),printf('%.2f',avg(peak_traced_bytes)/1048576) from runtime_measurements group by scenario order by scen(scenario)",
-      "export": "select * from runtime_measurements",
+      "summary": "summary_runtime_measurements",
       "note": "Window time in microseconds, averaged over fit medians. Peak traced allocation excludes model loading.",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "runtime_measurements"
     },
     {
       "area": "efficiency",
       "name": "reproducibility_manifest",
       "title": "Report and configuration fingerprints",
       "headings": [],
-      "summary": "",
-      "export": "select * from reproducibility_manifest",
+      "summary": null,
       "note": "",
       "group": 0,
-      "left": 1
+      "left": 1,
+      "source": "reproducibility_manifest"
     },
     {
       "area": "performance",
@@ -796,11 +796,11 @@
         "Initial FPR",
         "Final FPR"
       ],
-      "summary": "select scenario_name(\"case\"),modelname(method),num(max(step)),pct(arg_min(cov,step)),pct(arg_max(cov,step)),pct(arg_min(alerts,step)),pct(arg_max(alerts,step)) from (select \"case\",method,step,avg(coverage) cov,avg(fpr) alerts from round_metrics group by all) group by \"case\",method order by \"case\",model_order(method)",
-      "export": "select * from round_metrics",
+      "summary": "summary_round_metrics",
       "note": "Rates in %. Initial is round one. Each round is calibrated independently. *Adaptations.",
       "group": 4,
-      "left": 2
+      "left": 2,
+      "source": "round_metrics"
     },
     {
       "area": "robustness",
@@ -816,11 +816,11 @@
         "Cov. gain",
         "FPR change"
       ],
-      "summary": "select scenario_name(scenario),armname(recipient),num(pairs),num(wins),num(ties),num(losses),pct(delta_coverage),pct(delta_fpr) from weighting_by_target where method='plain' and scenario in ('standard','excluded','scarce') order by scen(scenario),recipient",
-      "export": "select * from weighting_by_target",
+      "summary": "summary_weighting_by_target",
       "note": "Changes in percentage points. Additional controls and faulted fits appear in the CSV.",
       "group": 0,
-      "left": 2
+      "left": 2,
+      "source": "weighting_by_target"
     }
   ],
   "figures": [
@@ -832,7 +832,6 @@
       "height": 2.72,
       "panels": [
         {
-          "query": "with points as (select i/100 as p,json_extract(getvariable('study'),'$.residual.floor')::double as f from range(101) t(i)) select p,f+(1-p)^2,'Positive','' from points union all select p,f+p^2,'Negative','' from points union all select p,1,'Counts','' from points",
           "xlabel": "Cross-fitted probability, $p$",
           "ylabel": "Weight",
           "geometry": "line",
@@ -844,9 +843,10 @@
           "scale": "linear",
           "legend": 3,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_residual_weights",
+          "labels": null
         }
       ]
     },
@@ -858,7 +858,6 @@
       "height": 2.72,
       "panels": [
         {
-          "query": "with r as (select evidence from guarded where scenario='standard' order by recipient,seed limit 1),s as (select generate_subscripts(evidence.example,1) i,unnest(evidence.example) p,evidence.threshold as cut from r) select i,p,'Prefix mean','' from s union all select i,cut,'Cutoff','' from s",
           "xlabel": "Sampled position",
           "ylabel": "Detector score",
           "geometry": "line",
@@ -877,8 +876,9 @@
             12,
             16
           ],
-          "labels_query": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_prefix_scores",
+          "labels": null
         }
       ]
     },
@@ -890,7 +890,6 @@
       "height": 2.72,
       "panels": [
         {
-          "query": "select benign,row_number() over(order by architecture)-1-.09,'Benign','' from dataset_summary union all select malicious,row_number() over(order by architecture)-1+.09,'Malicious','' from dataset_summary",
           "xlabel": "Programs",
           "ylabel": "",
           "geometry": "dot",
@@ -907,9 +906,10 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_architecture_counts",
+          "labels": null
         }
       ]
     },
@@ -921,7 +921,6 @@
       "height": 2.1,
       "panels": [
         {
-          "query": "select programs,row_number() over(order by programs desc)-1,'','' from family_distribution where family<>'Benign'",
           "xlabel": "Malicious programs (log scale)",
           "ylabel": "",
           "geometry": "dot",
@@ -939,9 +938,10 @@
           "scale": "log",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_malware_families",
+          "labels": null
         }
       ]
     },
@@ -953,7 +953,6 @@
       "height": 2.72,
       "panels": [
         {
-          "query": "select distinct programs,100*cume_dist() over(order by programs),'','' from population_groups order by 1",
           "xlabel": "Programs per component (log scale)",
           "ylabel": "Cumulative share (%)",
           "geometry": "step",
@@ -965,9 +964,10 @@
           "scale": "log",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_component_sizes",
+          "labels": null
         }
       ]
     },
@@ -979,7 +979,6 @@
       "height": 1.84,
       "panels": [
         {
-          "query": "select dense_rank() over(order by a.architecture)-1,dense_rank() over(order by b.architecture)-1,log10(1+count(distinct component))::varchar,num(count(distinct component)) from population a join population b using(component) group by a.architecture,b.architecture",
           "xlabel": "",
           "ylabel": "",
           "geometry": "matrix",
@@ -1001,9 +1000,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_architecture_overlap",
+          "labels": null
         }
       ]
     },
@@ -1015,7 +1015,6 @@
       "height": 2.05,
       "panels": [
         {
-          "query": "select median(benign_calibration),list_position(['arm','mips','mipsel','x86'],recipient)-1,'',min(benign_calibration)||'|'||max(benign_calibration) from rotation_support group by recipient",
           "xlabel": "Programs",
           "ylabel": "",
           "geometry": "range",
@@ -1032,12 +1031,12 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_evaluation_support_1",
+          "labels": null
         },
         {
-          "query": "select median(benign),list_position(['arm','mips','mipsel','x86'],recipient)-1,'',min(benign)||'|'||max(benign) from rotation_support group by recipient",
           "xlabel": "Programs",
           "ylabel": "",
           "geometry": "range",
@@ -1054,12 +1053,12 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_evaluation_support_2",
+          "labels": null
         },
         {
-          "query": "select median(positive),list_position(['arm','mips','mipsel','x86'],recipient)-1,'',min(positive)||'|'||max(positive) from rotation_support group by recipient",
           "xlabel": "Programs",
           "ylabel": "",
           "geometry": "range",
@@ -1076,9 +1075,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_evaluation_support_3",
+          "labels": null
         }
       ]
     },
@@ -1090,7 +1090,6 @@
       "height": 2.04,
       "panels": [
         {
-          "query": "select list_position(['arm','mips','mipsel','x86'],recipient)-1,dense_rank() over(order by family)-1,if(calibrated,'2',supported::varchar),positive||if(calibrated,' T',if(supported=1,' R',' -')) from family_support",
           "xlabel": "",
           "ylabel": "",
           "geometry": "matrix",
@@ -1113,9 +1112,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_family_support",
+          "labels": null
         }
       ]
     },
@@ -1127,7 +1127,6 @@
       "height": 2.04,
       "panels": [
         {
-          "query": "select list_position(['arm','mips','mipsel','x86'],recipient)-1,dense_rank() over(order by fold)-1,if(calibrated,'2',supported::varchar),positive||if(calibrated,' T',if(supported=1,' R',' -')) from cluster_holdouts",
           "xlabel": "",
           "ylabel": "",
           "geometry": "matrix",
@@ -1150,9 +1149,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_cluster_holdouts",
+          "labels": null
         }
       ]
     },
@@ -1164,7 +1164,6 @@
       "height": 3.08,
       "panels": [
         {
-          "query": "select coverage*100,model_order(method)-1+(list_position(['arm','mips','mipsel','x86'],recipient)-1-2)*.15+((seed-avg(seed) over(partition by recipient))*0.061)*.45,armname(recipient),'' from matched where \"case\"='clean' order by recipient",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "strip",
@@ -1183,12 +1182,12 @@
           "scale": "linear",
           "legend": 3,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_clean_performance_1",
+          "labels": null
         },
         {
-          "query": "select fpr*100,model_order(method)-1+(list_position(['arm','mips','mipsel','x86'],recipient)-1-2)*.15+((seed-avg(seed) over(partition by recipient))*0.061)*.45,armname(recipient),'' from matched where \"case\"='clean' order by recipient",
           "xlabel": "False alerts (%)",
           "ylabel": "",
           "geometry": "strip",
@@ -1207,9 +1206,10 @@
           "scale": "linear",
           "legend": 3,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_clean_performance_2",
+          "labels": null
         }
       ]
     },
@@ -1221,7 +1221,6 @@
       "height": 3.64,
       "panels": [
         {
-          "query": "select fpr*100,coverage*100,modelname(method),'' from matched_baselines where \"case\"='clean' order by model_order(method)",
           "xlabel": "False alerts (%)",
           "ylabel": "Coverage (%)",
           "geometry": "dot",
@@ -1233,12 +1232,12 @@
           "scale": "linear",
           "legend": 1,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_detection_tradeoff_1",
+          "labels": null
         },
         {
-          "query": "select fpr*100,coverage*100,modelname(method),'' from matched_baselines where \"case\"='iid10' order by model_order(method)",
           "xlabel": "False alerts (%)",
           "ylabel": "Coverage (%)",
           "geometry": "dot",
@@ -1250,12 +1249,12 @@
           "scale": "linear",
           "legend": 1,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_detection_tradeoff_2",
+          "labels": null
         },
         {
-          "query": "select fpr*100,coverage*100,modelname(method),'' from matched_baselines where \"case\"='excluded' order by model_order(method)",
           "xlabel": "False alerts (%)",
           "ylabel": "Coverage (%)",
           "geometry": "dot",
@@ -1267,9 +1266,10 @@
           "scale": "linear",
           "legend": 1,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_detection_tradeoff_3",
+          "labels": null
         }
       ]
     },
@@ -1281,7 +1281,6 @@
       "height": 2.35,
       "panels": [
         {
-          "query": "select dc*100,list_position(['arm','mips','mipsel','x86'],recipient)-1-1+(seed-avg(seed) over(partition by recipient))*0.137,'','' from pairing where scenario='standard' and method='plain'",
           "xlabel": "Coverage change (pp)",
           "ylabel": "",
           "geometry": "dot",
@@ -1297,12 +1296,12 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_paired_gains_1",
+          "labels": null
         },
         {
-          "query": "select dc*100,list_position(['arm','mips','mipsel','x86'],recipient)-1-0+(seed-avg(seed) over(partition by recipient))*0.137,'','' from pairing where scenario='excluded' and method='plain'",
           "xlabel": "Coverage change (pp)",
           "ylabel": "",
           "geometry": "dot",
@@ -1319,9 +1318,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_paired_gains_2",
+          "labels": null
         }
       ]
     },
@@ -1333,7 +1333,6 @@
       "height": 2.98,
       "panels": [
         {
-          "query": "select df*100,dc*100,armname(recipient),'' from paired where focal='guarded' and comparator='forest' and \"case\"='clean' order by recipient",
           "xlabel": "FPR change (pp)",
           "ylabel": "Coverage change (pp)",
           "geometry": "dot",
@@ -1345,12 +1344,12 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_forest_contrasts_1",
+          "labels": null
         },
         {
-          "query": "select df*100,dc*100,armname(recipient),'' from paired where focal='guarded' and comparator='forest' and \"case\"='iid10' order by recipient",
           "xlabel": "FPR change (pp)",
           "ylabel": "Coverage change (pp)",
           "geometry": "dot",
@@ -1362,12 +1361,12 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_forest_contrasts_2",
+          "labels": null
         },
         {
-          "query": "select df*100,dc*100,armname(recipient),'' from paired where focal='guarded' and comparator='forest' and \"case\"='excluded' order by recipient",
           "xlabel": "FPR change (pp)",
           "ylabel": "Coverage change (pp)",
           "geometry": "dot",
@@ -1379,9 +1378,10 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_forest_contrasts_3",
+          "labels": null
         }
       ]
     },
@@ -1393,7 +1393,6 @@
       "height": 3.06,
       "panels": [
         {
-          "query": "select coverage*100,model_order(method)-1+(list_position(['arm','mips','mipsel','x86'],recipient)-1-1.5)*.15,armname(recipient),'' from architecture_performance where \"case\"='clean' order by recipient",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -1412,12 +1411,12 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_target_performance_1",
+          "labels": null
         },
         {
-          "query": "select coverage*100,model_order(method)-1+(list_position(['arm','mips','mipsel','x86'],recipient)-1-1.5)*.15,armname(recipient),'' from architecture_performance where \"case\"='iid10' order by recipient",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -1436,12 +1435,12 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_target_performance_2",
+          "labels": null
         },
         {
-          "query": "select coverage*100,model_order(method)-1+(list_position(['arm','mips','mipsel','x86'],recipient)-1-1.5)*.15,armname(recipient),'' from architecture_performance where \"case\"='excluded' order by recipient",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -1460,9 +1459,10 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_target_performance_3",
+          "labels": null
         }
       ]
     },
@@ -1474,7 +1474,6 @@
       "height": 3.15,
       "panels": [
         {
-          "query": "select median*100,model_order(method)-1+case \"case\" when 'clean' then -.22 when 'excluded' then .22 else 0 end,scenario_name(\"case\"),(q1*100)||'|'||(q3*100) from performance_distribution where metric='coverage' order by list_position(['clean','iid10','excluded'],\"case\") ",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "range",
@@ -1493,9 +1492,10 @@
           "scale": "linear",
           "legend": 3,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_rotation_dispersion",
+          "labels": null
         }
       ]
     },
@@ -1507,7 +1507,6 @@
       "height": 2.72,
       "panels": [
         {
-          "query": "select avg(coverage)*100,scen(scenario)-1,'',(avg(coverage)*100)||'|'||(min(coverage)*100) from guarded group by scenario",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "range",
@@ -1527,12 +1526,12 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_extremes_1",
+          "labels": null
         },
         {
-          "query": "select avg(fpr)*100,scen(scenario)-1,'',(avg(fpr)*100)||'|'||(max(fpr)*100) from guarded group by scenario",
           "xlabel": "False alerts (%)",
           "ylabel": "",
           "geometry": "range",
@@ -1552,9 +1551,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_extremes_2",
+          "labels": null
         }
       ]
     },
@@ -1566,7 +1566,6 @@
       "height": 2.72,
       "panels": [
         {
-          "query": "select v*100,list_position(['standard','excluded','scarce'],\"case\")-1+case m when 'first_hit' then -.19 when 'coverage' then 0 else .19 end,case m when 'first_hit' then 'First' when 'any_hit' then 'Any hit' else 'Coverage' end,'' from (unpivot detection_endpoints on first_hit,coverage,any_hit into name m value v) where fault='clean' and method='guarded-residual' order by 2",
           "xlabel": "Detection (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -1582,9 +1581,10 @@
           "scale": "linear",
           "legend": 3,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_detection_endpoints",
+          "labels": null
         }
       ]
     },
@@ -1596,7 +1596,6 @@
       "height": 1.93,
       "panels": [
         {
-          "query": "select coverage*100,list_position(['prefix','resettable','raw'],scoring)-1,'','' from scoring_ablation where profile='guarded-residual'",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -1612,12 +1611,12 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_scoring_ablation_1",
+          "labels": null
         },
         {
-          "query": "select any_hit*100,list_position(['prefix','resettable','raw'],scoring)-1,'','' from scoring_ablation where profile='guarded-residual'",
           "xlabel": "Any hit (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -1633,12 +1632,12 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_scoring_ablation_2",
+          "labels": null
         },
         {
-          "query": "select fpr*100,list_position(['prefix','resettable','raw'],scoring)-1,'','' from scoring_ablation where profile='guarded-residual'",
           "xlabel": "False alerts (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -1654,9 +1653,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_scoring_ablation_3",
+          "labels": null
         }
       ]
     },
@@ -1668,7 +1668,6 @@
       "height": 3.27,
       "panels": [
         {
-          "query": "select 100*fpr,100*coverage,strategy_label(strategy),'' from reference_models where study='forest' order by strategy",
           "xlabel": "False alerts (%)",
           "ylabel": "Coverage (%)",
           "geometry": "dot",
@@ -1680,12 +1679,12 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_reference_grid_1",
+          "labels": null
         },
         {
-          "query": "select 100*fpr,100*coverage,strategy_label(strategy),'' from reference_models where study='federated' order by strategy",
           "xlabel": "False alerts (%)",
           "ylabel": "Coverage (%)",
           "geometry": "dot",
@@ -1697,9 +1696,10 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_reference_grid_2",
+          "labels": null
         }
       ]
     },
@@ -1711,7 +1711,6 @@
       "height": 3.03,
       "panels": [
         {
-          "query": "select rate*100,100*coverage,modelname(method),'' from performance where \"case\"='standard' and fault in ('clean','iid') and method!='traffic' order by case method when 'plain' then 0 when 'residual' then 1 else 2 end,rate",
           "xlabel": "Proxy flips (%)",
           "ylabel": "Coverage (%)",
           "geometry": "line",
@@ -1724,11 +1723,11 @@
           "legend": 3,
           "strokes": [],
           "observed_ticks": 1,
-          "labels_query": null,
-          "positions": null
+          "positions": null,
+          "source": "plot_independent_corruption_1",
+          "labels": null
         },
         {
-          "query": "select rate*100,100*fpr,modelname(method),'' from performance where \"case\"='standard' and fault in ('clean','iid') and method!='traffic' order by case method when 'plain' then 0 when 'residual' then 1 else 2 end,rate",
           "xlabel": "Proxy flips (%)",
           "ylabel": "False alerts (%)",
           "geometry": "line",
@@ -1741,8 +1740,9 @@
           "legend": 3,
           "strokes": [],
           "observed_ticks": 1,
-          "labels_query": null,
-          "positions": null
+          "positions": null,
+          "source": "plot_independent_corruption_2",
+          "labels": null
         }
       ]
     },
@@ -1754,7 +1754,6 @@
       "height": 3.03,
       "panels": [
         {
-          "query": "select rate*100,100*coverage,modelname(method),'' from performance where \"case\"='standard' and fault in ('clean','cluster') and method!='traffic' order by case method when 'plain' then 0 when 'residual' then 1 else 2 end,rate",
           "xlabel": "Proxy flips (%)",
           "ylabel": "Coverage (%)",
           "geometry": "line",
@@ -1767,11 +1766,11 @@
           "legend": 3,
           "strokes": [],
           "observed_ticks": 1,
-          "labels_query": null,
-          "positions": null
+          "positions": null,
+          "source": "plot_clustered_corruption_1",
+          "labels": null
         },
         {
-          "query": "select rate*100,100*fpr,modelname(method),'' from performance where \"case\"='standard' and fault in ('clean','cluster') and method!='traffic' order by case method when 'plain' then 0 when 'residual' then 1 else 2 end,rate",
           "xlabel": "Proxy flips (%)",
           "ylabel": "False alerts (%)",
           "geometry": "line",
@@ -1784,8 +1783,9 @@
           "legend": 3,
           "strokes": [],
           "observed_ticks": 1,
-          "labels_query": null,
-          "positions": null
+          "positions": null,
+          "source": "plot_clustered_corruption_2",
+          "labels": null
         }
       ]
     },
@@ -1797,7 +1797,6 @@
       "height": 2.72,
       "panels": [
         {
-          "query": "select 100*avg(gain),scen(scenario)-1,'',(100*min(gain))||'|'||(100*max(gain)) from safeguard_recovery group by scenario",
           "xlabel": "Coverage change (pp)",
           "ylabel": "",
           "geometry": "range",
@@ -1817,9 +1816,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_safeguard_recovery",
+          "labels": null
         }
       ]
     },
@@ -1831,7 +1831,6 @@
       "height": 3.17,
       "panels": [
         {
-          "query": "select 100*avg(identical::int),scen(scenario)-1+if(method='plain',-.1,.1),modelname(method),'' from pairing where method in ('residual','plain') group by scenario,method order by method",
           "xlabel": "Identical detectors (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -1851,9 +1850,10 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_detector_equivalence",
+          "labels": null
         }
       ]
     },
@@ -1865,7 +1865,6 @@
       "height": 3.55,
       "panels": [
         {
-          "query": "select d,scen(scenario)-1+if(m='ordinary',-.13,.13)+.12*(percent_rank() over(partition by m,scenario order by seed,recipient,repeat,sender)-.5),if(m='ordinary','Ordinary','Weighted'),'' from (unpivot sites on ordinary,weighted into name m value d) order by m",
           "xlabel": "Class separation",
           "ylabel": "",
           "geometry": "strip",
@@ -1885,9 +1884,10 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_source_separation",
+          "labels": null
         }
       ]
     },
@@ -1899,7 +1899,6 @@
       "height": 2.64,
       "panels": [
         {
-          "query": "select list_position(['weighted','counts','capped','veto'],k)-1,scen(scenario)-1,(v*2/total)::varchar,num(v) from (unpivot (select scenario,count(*) total,countif(decision='weighted') weighted,countif(decision='counts') counts,countif(decision='capped') capped,countif(vetoes>0) veto from guard_decisions group by scenario) on weighted,counts,capped,veto into name k value v)",
           "xlabel": "",
           "ylabel": "",
           "geometry": "matrix",
@@ -1924,9 +1923,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_guard_decisions",
+          "labels": null
         }
       ]
     },
@@ -1938,7 +1938,6 @@
       "height": 3.12,
       "panels": [
         {
-          "query": "select mass,dense_rank() over(order by seed,sender)-1+if(m='positives',-.1,.1),if(m='positives','Before','After'),'' from (unpivot sparse_support on positives,applied_mass into name m value mass) where decision='capped' order by m desc",
           "xlabel": "Positive mass (log scale)",
           "ylabel": "Seed / source",
           "geometry": "dot",
@@ -1950,9 +1949,10 @@
           "scale": "log",
           "legend": 2,
           "strokes": [],
-          "labels_query": "select seed||' / '||armname(sender) from sparse_support where decision='capped' group by seed,sender order by seed,sender",
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_capped_mass",
+          "labels": "labels_capped_mass"
         }
       ]
     },
@@ -1964,7 +1964,6 @@
       "height": 2.22,
       "panels": [
         {
-          "query": "select 100*(excluded_coverage-scarce_coverage),list_position(['arm','mips','mipsel','x86'],recipient)-1+(seed-avg(seed) over(partition by recipient))*0.137,'','' from mirai_exclusion",
           "xlabel": "Coverage change (pp)",
           "ylabel": "",
           "geometry": "dot",
@@ -1988,11 +1987,11 @@
             10,
             15
           ],
-          "labels_query": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_matched_scarcity_1",
+          "labels": null
         },
         {
-          "query": "select 100*(excluded_fpr-scarce_fpr),list_position(['arm','mips','mipsel','x86'],recipient)-1+(seed-avg(seed) over(partition by recipient))*0.137,'','' from mirai_exclusion",
           "xlabel": "FPR change (pp)",
           "ylabel": "",
           "geometry": "dot",
@@ -2009,9 +2008,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_matched_scarcity_2",
+          "labels": null
         }
       ]
     },
@@ -2023,7 +2023,6 @@
       "height": 4.15,
       "panels": [
         {
-          "query": "select 100*v,list_position(['arm','mips','mipsel','x86'],recipient)-1-1+(seed-avg(seed) over(partition by recipient))*0.17,if(m='fpr','Sampled','Reversed'),(if(m='fpr',100*b,100*v))::varchar from (unpivot (select *,reverse_fpr as b from order_sensitivity) on fpr,reverse_fpr into name m value v) where scenario='standard' order by m",
           "xlabel": "False alerts (%)",
           "ylabel": "",
           "geometry": "link",
@@ -2039,12 +2038,12 @@
           "scale": "linear",
           "legend": 1,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_order_sensitivity_1",
+          "labels": null
         },
         {
-          "query": "select 100*v,list_position(['arm','mips','mipsel','x86'],recipient)-1-0+(seed-avg(seed) over(partition by recipient))*0.17,if(m='fpr','Sampled','Reversed'),(if(m='fpr',100*b,100*v))::varchar from (unpivot (select *,reverse_fpr as b from order_sensitivity) on fpr,reverse_fpr into name m value v) where scenario='excluded' order by m",
           "xlabel": "False alerts (%)",
           "ylabel": "",
           "geometry": "link",
@@ -2061,12 +2060,12 @@
           "scale": "linear",
           "legend": 1,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_order_sensitivity_2",
+          "labels": null
         },
         {
-          "query": "select 100*v,list_position(['arm','mips','mipsel','x86'],recipient)-1-0+(seed-avg(seed) over(partition by recipient))*0.17,if(m='fpr','Sampled','Reversed'),(if(m='fpr',100*b,100*v))::varchar from (unpivot (select *,reverse_fpr as b from order_sensitivity) on fpr,reverse_fpr into name m value v) where scenario='scarce' order by m",
           "xlabel": "False alerts (%)",
           "ylabel": "",
           "geometry": "link",
@@ -2083,9 +2082,10 @@
           "scale": "linear",
           "legend": 1,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_order_sensitivity_3",
+          "labels": null
         }
       ]
     },
@@ -2097,7 +2097,6 @@
       "height": 3.4,
       "panels": [
         {
-          "query": "select v*100,dense_rank() over(order by kind,rate)-1+if(m='screened_coverage',-.1,.1),if(m='screened_coverage','Screened','Ungated'),'' from (unpivot source_faults on ungated_coverage,screened_coverage into name m value v) order by m",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -2118,9 +2117,10 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_source_faults",
+          "labels": null
         }
       ]
     },
@@ -2132,7 +2132,6 @@
       "height": 2.52,
       "panels": [
         {
-          "query": "select avg(v)*100,list_position(['prefix','resettable','raw'],scoring)-1+if(m='coverage',-.1,.1),if(m='coverage','Tail','Marginal'),'' from (unpivot policies on coverage,marginal_coverage into name m value v) where profile='guarded-residual' group by scoring,m order by m",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -2148,12 +2147,12 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_calibration_policies_1",
+          "labels": null
         },
         {
-          "query": "select avg(v)*100,list_position(['prefix','resettable','raw'],scoring)-1+if(m='fpr',-.1,.1),if(m='fpr','Tail','Marginal'),'' from (unpivot policies on fpr,marginal_fpr into name m value v) where profile='guarded-residual' group by scoring,m order by m",
           "xlabel": "False alerts (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -2169,9 +2168,10 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_calibration_policies_2",
+          "labels": null
         }
       ]
     },
@@ -2183,7 +2183,6 @@
       "height": 3.01,
       "panels": [
         {
-          "query": "select samples,avg(coverage)*100,scenario_name(scenario),'' from (select * from sensitivity qualify max(samples) over(partition by scenario,seed,recipient)=(select max(samples) from sensitivity)) group by scenario,samples order by scen(scenario),samples",
           "xlabel": "Calibration programs",
           "ylabel": "Coverage (%)",
           "geometry": "line",
@@ -2196,11 +2195,11 @@
           "legend": 3,
           "strokes": [],
           "observed_ticks": 1,
-          "labels_query": null,
-          "positions": null
+          "positions": null,
+          "source": "plot_calibration_size_1",
+          "labels": null
         },
         {
-          "query": "select samples,avg(fpr)*100,scenario_name(scenario),'' from (select * from sensitivity qualify max(samples) over(partition by scenario,seed,recipient)=(select max(samples) from sensitivity)) group by scenario,samples order by scen(scenario),samples",
           "xlabel": "Calibration programs",
           "ylabel": "False alerts (%)",
           "geometry": "line",
@@ -2213,8 +2212,9 @@
           "legend": 3,
           "strokes": [],
           "observed_ticks": 1,
-          "labels_query": null,
-          "positions": null
+          "positions": null,
+          "source": "plot_calibration_size_2",
+          "labels": null
         }
       ]
     },
@@ -2226,7 +2226,6 @@
       "height": 2.72,
       "panels": [
         {
-          "query": "select 100*v,list_position(['arm','mips','mipsel','x86'],recipient)-1+if(m='coverage',.14,-.14)+((row_number() over(partition by recipient,m order by holdout)-1)*.05),if(m='coverage','Tail','Rank'),'' from (unpivot eligibility on matched_coverage,coverage into name m value v) where study='family' order by m",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -2243,12 +2242,12 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_holdout_performance_1",
+          "labels": null
         },
         {
-          "query": "select 100*v,list_position(['arm','mips','mipsel','x86'],recipient)-1+if(m='coverage',.14,-.14)+((row_number() over(partition by recipient,m order by holdout)-1)*.05),if(m='coverage','Tail','Rank'),'' from (unpivot eligibility on matched_coverage,coverage into name m value v) where study='cluster' order by m",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "dot",
@@ -2271,8 +2270,9 @@
             90,
             95
           ],
-          "labels_query": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_holdout_performance_2",
+          "labels": null
         }
       ]
     },
@@ -2284,7 +2284,6 @@
       "height": 3.95,
       "panels": [
         {
-          "query": "select 100*median(tail_coverage),row_number() over(order by dataset,supervision)-1,'',(100*min(tail_coverage))||'|'||(100*max(tail_coverage)) from external_results group by dataset,supervision having count(tail_coverage)>0",
           "xlabel": "Coverage (%)",
           "ylabel": "",
           "geometry": "range",
@@ -2296,12 +2295,12 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": "select dataset_label(dataset)||if(dataset='ton_iot',if(supervision='traffic',' (traffic)',' (host)'),'') from external_results group by dataset,supervision having count(tail_coverage)>0 order by dataset,supervision",
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_external_diagnostics_1",
+          "labels": "labels_external_diagnostics"
         },
         {
-          "query": "select 100*median(tail_false_alerts),row_number() over(order by dataset,supervision)-1,'',(100*min(tail_false_alerts))||'|'||(100*max(tail_false_alerts)) from external_results group by dataset,supervision having count(tail_false_alerts)>0",
           "xlabel": "False alerts (%)",
           "ylabel": "",
           "geometry": "range",
@@ -2313,9 +2312,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": "select dataset_label(dataset)||if(dataset='ton_iot',if(supervision='traffic',' (traffic)',' (host)'),'') from external_results group by dataset,supervision having count(tail_coverage)>0 order by dataset,supervision",
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_external_diagnostics_2",
+          "labels": "labels_external_diagnostics"
         }
       ]
     },
@@ -2327,7 +2327,6 @@
       "height": 2.72,
       "panels": [
         {
-          "query": "with ranks as (select scenario,recipient,seed,score,sum((benign=0)::int) over w as tp,sum(benign) over w as fp,sum((benign=0)::int) over u as pos,sum(benign) over u as neg from detector_scores where scenario in ('standard','excluded','scarce') window w as (partition by scenario,recipient,seed order by score desc),u as (partition by scenario,recipient,seed)),r as (select scenario,recipient,seed,ceil(100*fp/neg) as i,max(tp/pos) tpr from ranks group by all),grid as (select distinct scenario,recipient,seed,i from ranks cross join range(101) t(i)),points as (select scenario,recipient,seed,i,coalesce(max(tpr) over(partition by scenario,recipient,seed order by i),0) tpr from grid left join r using(scenario,recipient,seed,i)) select i,100*avg(tpr),scenario_name(scenario),'' from points group by scenario,i order by scen(scenario),i",
           "xlabel": "Program false-positive rate (%)",
           "ylabel": "Programs detected (%)",
           "geometry": "line",
@@ -2339,9 +2338,10 @@
           "scale": "linear",
           "legend": 3,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_threshold_curves",
+          "labels": null
         }
       ]
     },
@@ -2353,7 +2353,6 @@
       "height": 3.4,
       "panels": [
         {
-          "query": "select release/1000,coverage*100,modelname(method),'' from matched_baselines where \"case\"='clean' order by model_order(method)",
           "xlabel": "Representation (kB, log scale)",
           "ylabel": "Coverage (%)",
           "geometry": "dot",
@@ -2365,12 +2364,12 @@
           "scale": "log",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_representation_tradeoff_1",
+          "labels": null
         },
         {
-          "query": "select release/1000,fpr*100,modelname(method),'' from matched_baselines where \"case\"='clean' order by model_order(method)",
           "xlabel": "Representation (kB, log scale)",
           "ylabel": "False alerts (%)",
           "geometry": "dot",
@@ -2382,9 +2381,10 @@
           "scale": "log",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_representation_tradeoff_2",
+          "labels": null
         }
       ]
     },
@@ -2396,7 +2396,6 @@
       "height": 2.72,
       "panels": [
         {
-          "query": "select total_bytes/1000,model_order(method)-1,'','' from matched_baselines where \"case\"='clean'",
           "xlabel": "Logical communication (kB, log scale)",
           "ylabel": "",
           "geometry": "dot",
@@ -2415,9 +2414,10 @@
           "scale": "log",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_communication",
+          "labels": null
         }
       ]
     },
@@ -2429,7 +2429,6 @@
       "height": 2.22,
       "panels": [
         {
-          "query": "select avg(v),list_position(['upload','donor','masks','control'],m)-1,'','' from (unpivot detector_representation on upload,donor,masks,control into name m value v) where scenario='standard' group by m",
           "xlabel": "Bytes (log scale)",
           "ylabel": "",
           "geometry": "dot",
@@ -2446,12 +2445,12 @@
           "scale": "log",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_byte_breakdown_1",
+          "labels": null
         },
         {
-          "query": "select avg(v),list_position(['codes','bitmap','feature_indices','header_and_scale'],m)-1,'','' from (unpivot detector_representation on codes,bitmap,feature_indices,header_and_scale into name m value v) where scenario='standard' group by m",
           "xlabel": "Bytes (log scale)",
           "ylabel": "",
           "geometry": "dot",
@@ -2468,9 +2467,10 @@
           "scale": "log",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_byte_breakdown_2",
+          "labels": null
         }
       ]
     },
@@ -2482,7 +2482,6 @@
       "height": 2.01,
       "panels": [
         {
-          "query": "select median_batch_us_per_window,list_position(['standard','excluded','scarce'],scenario)-1+.4*(percent_rank() over(partition by scenario order by recipient,seed)-.5),'','' from runtime_measurements",
           "xlabel": "Batch median ($\\mu$s)",
           "ylabel": "",
           "geometry": "strip",
@@ -2498,12 +2497,12 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_inference_resources_1",
+          "labels": null
         },
         {
-          "query": "select peak_traced_bytes/1048576,list_position(['standard','excluded','scarce'],scenario)-1+.4*(percent_rank() over(partition by scenario order by recipient,seed)-.5),'','' from runtime_measurements",
           "xlabel": "Traced memory (MiB)",
           "ylabel": "",
           "geometry": "strip",
@@ -2519,9 +2518,10 @@
           "scale": "linear",
           "legend": 0,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_inference_resources_2",
+          "labels": null
         }
       ]
     },
@@ -2533,7 +2533,6 @@
       "height": 3.22,
       "panels": [
         {
-          "query": "select step,100*avg(coverage),modelname(method),'' from round_metrics where \"case\"='clean' group by method,step order by model_order(method),step",
           "xlabel": "Communication round",
           "ylabel": "Coverage (%)",
           "geometry": "line",
@@ -2545,12 +2544,12 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_control_rounds_1",
+          "labels": null
         },
         {
-          "query": "select step,100*avg(fpr),modelname(method),'' from round_metrics where \"case\"='clean' group by method,step order by model_order(method),step",
           "xlabel": "Communication round",
           "ylabel": "False alerts (%)",
           "geometry": "line",
@@ -2562,9 +2561,10 @@
           "scale": "linear",
           "legend": 2,
           "strokes": [],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": "plot_control_rounds_2",
+          "labels": null
         }
       ]
     },
@@ -2576,7 +2576,6 @@
       "height": 2.38,
       "panels": [
         {
-          "query": "",
           "xlabel": "",
           "ylabel": "",
           "geometry": "drawing",
@@ -2623,9 +2622,10 @@
             {"kind": "text", "x": 0.855, "y": 0.742, "end": 0, "top": 0, "label": "Traffic and boundaries", "ink": "#202532", "size": 7.8, "bold": 0},
             {"kind": "arrow", "x": 0.855, "y": 0.692, "end": 0.855, "top": 0.601, "label": "", "ink": "#202532", "size": 0.82, "bold": 0}
           ],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": null,
+          "labels": null
         }
       ]
     },
@@ -2637,7 +2637,6 @@
       "height": 1.96,
       "panels": [
         {
-          "query": "",
           "xlabel": "",
           "ylabel": "",
           "geometry": "drawing",
@@ -2694,9 +2693,10 @@
             {"kind": "text", "x": 0.847, "y": 0.171, "end": 0, "top": 0, "label": "Candidate masses $a_i,b_i$", "ink": "#202532", "size": 8, "bold": 0},
             {"kind": "arrow", "x": 0.847, "y": 0.36, "end": 0.847, "top": 0.245, "label": "", "ink": "#202532", "size": 0.82, "bold": 0}
           ],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": null,
+          "labels": null
         }
       ]
     },
@@ -2708,7 +2708,6 @@
       "height": 1.82,
       "panels": [
         {
-          "query": "",
           "xlabel": "",
           "ylabel": "",
           "geometry": "drawing",
@@ -2739,9 +2738,10 @@
             {"kind": "text", "x": 0.75, "y": 0.265, "end": 0, "top": 0, "label": "No veto and a strict strong majority", "ink": "#202532", "size": 8, "bold": 0},
             {"kind": "text", "x": 0.75, "y": 0.095, "end": 0, "top": 0, "label": "Residual weighting", "ink": "#164e82", "size": 8, "bold": 1}
           ],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": null,
+          "labels": null
         }
       ]
     },
@@ -2753,7 +2753,6 @@
       "height": 2.42,
       "panels": [
         {
-          "query": "",
           "xlabel": "",
           "ylabel": "",
           "geometry": "drawing",
@@ -2787,9 +2786,10 @@
             {"kind": "text", "x": 0.698, "y": 0.476, "end": 0, "top": 0, "label": "Training ends after aggregation", "ink": "#637183", "size": 7.6, "bold": 0},
             {"kind": "text", "x": 0.698, "y": 0.272, "end": 0, "top": 0, "label": "Recipient calibrates on benign runs", "ink": "#637183", "size": 7.6, "bold": 0}
           ],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": null,
+          "labels": null
         }
       ]
     },
@@ -2801,7 +2801,6 @@
       "height": 1.89,
       "panels": [
         {
-          "query": "",
           "xlabel": "",
           "ylabel": "",
           "geometry": "drawing",
@@ -2842,9 +2841,10 @@
             {"kind": "text", "x": 0.854, "y": 0.326, "end": 0, "top": 0, "label": "Signed 8-bit codes", "ink": "#202532", "size": 8, "bold": 0},
             {"kind": "text", "x": 0.854, "y": 0.122, "end": 0, "top": 0, "label": "Mean over active cells", "ink": "#202532", "size": 8, "bold": 0}
           ],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": null,
+          "labels": null
         }
       ]
     },
@@ -2856,7 +2856,6 @@
       "height": 1.93,
       "panels": [
         {
-          "query": "",
           "xlabel": "",
           "ylabel": "",
           "geometry": "drawing",
@@ -2933,9 +2932,10 @@
             {"kind": "dot", "x": 0.76, "y": 0.157, "end": 0, "top": 0, "label": "", "ink": "#202532", "size": 5, "bold": 0},
             {"kind": "text", "x": 0.878, "y": 0.157, "end": 0, "top": 0, "label": "Testing", "ink": "#202532", "size": 8, "bold": 0}
           ],
-          "labels_query": null,
           "positions": null,
-          "observed_ticks": 0
+          "observed_ticks": 0,
+          "source": null,
+          "labels": null
         }
       ]
     }

@@ -15,11 +15,12 @@ from fedcueguard.paths import (
     generalization_report_path,
     program_report_path,
     publication_file,
+    publication_sql,
     residual_report_path,
     split_report_path,
+    sql_source_name,
 )
-from fedcueguard.reporting.paper.catalog import statement
-from fedcueguard.runtime.logs import stage
+from fedcueguard.runtime.logs import stage, step
 from fedcueguard.runtime.reuse import fingerprint
 from fedcueguard.runtime.storage import file_digest, read_record
 from fedcueguard.types import (
@@ -28,7 +29,17 @@ from fedcueguard.types import (
     FileDigest,
     FileName,
     PaperFile,
+    PaperSQL,
+    TextEncoding,
 )
+
+
+@step
+def _statement(db: duckdb.DuckDBPyConnection, source: PaperSQL) -> None:
+    try:
+        db.execute(publication_sql(source).read_text(encoding=TextEncoding.UTF8))
+    except duckdb.Error as error:
+        raise DataIntegrityError(f"Invalid evidence in {source}: {error}") from error
 
 
 def _validate() -> None:
@@ -70,7 +81,8 @@ def _external() -> list[Path]:
 
 
 def inputs() -> dict[FileName, FileDigest]:
-    return {FileName(p.as_posix()): file_digest(p) for p in _sources() + _external()}
+    files = {FileName(p.as_posix()): file_digest(p) for p in _sources() + _external()}
+    return files | {sql_source_name(item): file_digest(publication_sql(item)) for item in PaperSQL}
 
 
 def _load_external(db: duckdb.DuckDBPyConnection) -> None:
@@ -79,7 +91,7 @@ def _load_external(db: duckdb.DuckDBPyConnection) -> None:
             "create temp table external_reports as select * from read_json_auto(?)",
             [[p.as_posix() for p in paths]],
         )
-        statement(db, PaperFile.EXTERNAL)
+        _statement(db, PaperSQL.EXTERNAL)
 
 
 @stage
@@ -93,9 +105,11 @@ def prepare(db: duckdb.DuckDBPyConnection) -> dict[FileName, FileDigest]:
     db.execute("set variable minimum=?", [settings.evaluation.support_minimum])
     db.execute("set variable cap=?", [settings.compact.teacher_folds])
     db.execute("set variable host=?", [platform.machine()])
-    statement(db, PaperFile.EVIDENCE)
-    statement(db, PaperFile.TABLES)
-    statement(db, PaperFile.CHECKS)
+    _statement(db, PaperSQL.EVIDENCE)
+    _statement(db, PaperSQL.TABLES)
+    _statement(db, PaperSQL.CHECKS)
+    _statement(db, PaperSQL.SUMMARIES)
+    _statement(db, PaperSQL.FIGURES)
     _load_external(db)
     db.execute("create table reproducibility_manifest (source varchar,sha256 varchar)")
     db.executemany("insert into reproducibility_manifest values (?,?)", list(sources.items()))

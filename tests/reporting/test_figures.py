@@ -12,7 +12,7 @@ from fedcueguard.cli import app
 from fedcueguard.config import study_config
 from fedcueguard.experiment.adaptive.observations import measurement_host
 from fedcueguard.reporting.paper.catalog import Library
-from fedcueguard.types import BaselineMethod, DataIntegrityError, PublicationArea
+from fedcueguard.types import BaselineMethod, DataIntegrityError, PaperSQL, PublicationArea
 from tests.support.tables import write_signed_tables
 
 RESULTS = Path(__file__).resolve().parents[2] / "results"
@@ -304,7 +304,16 @@ def _reports(monkeypatch: pytest.MonkeyPatch) -> None:
         {
             "lofo_rows": [{**gen, "family": "Mirai"}],
             "cluster_rows": [{**gen, "fold": 0}],
-            "fault_rows": [{"kind": "shuffle", "rate": 1.0}],
+            "fault_rows": [
+                {
+                    "kind": "shuffle",
+                    "rate": 1.0,
+                    "corrupted": 1,
+                    "ungated_coverage": 0.8,
+                    "screened_coverage": 0.9,
+                    "fallback_rate": 0.0,
+                }
+            ],
         },
     )
     folder = Path("configs/publication")
@@ -410,3 +419,16 @@ def test_guard_decisions_match_individual_source_votes() -> None:
         assert vetoes == int(decision["vetoes"])
         assert (decision["decision"] == "weighted") == (not vetoes and group.count("strong") >= 2)
     assert not votes
+
+
+def test_publication_sql_is_packaged_outside_configuration() -> None:
+    root = RESULTS.parent
+    queries = root / "src/fedcueguard/reporting/paper/sql"
+    assert {path.name for path in queries.glob("*.sql")} == set(PaperSQL)
+    assert not list((root / "configs").rglob("*.sql"))
+    catalog = Library.model_validate_json((root / "configs/publication/catalog.json").read_bytes())
+    for chart in catalog.figures:
+        for panel in chart.panels:
+            assert bool(panel.source) != bool(panel.strokes)
+    for table in catalog.tables:
+        assert bool(table.summary) == bool(table.headings)

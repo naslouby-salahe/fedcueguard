@@ -119,6 +119,7 @@ strictSetInference = true
 
 [tool.sqlfluff.core]
 dialect = "duckdb"
+large_file_skip_byte_limit = 0
 templater = "raw"
 max_line_length = 100
 rules = "layout,CP01,CP04"

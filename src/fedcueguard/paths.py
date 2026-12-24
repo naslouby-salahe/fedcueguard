@@ -18,6 +18,7 @@ from fedcueguard.types import (
     FileName,
     LogFileFormat,
     PaperFile,
+    PaperSQL,
     ParquetInput,
     PreparedTable,
     PublicationArea,
@@ -373,6 +374,15 @@ def baseline_report_path() -> Path:
 
 def publication_file(name: PaperFile) -> Path:
     return Path(DirectoryName.CONFIGS) / DirectoryName.PUBLICATION / name
+
+
+def publication_sql(name: PaperSQL) -> Path:
+    return package_root() / DirectoryName.PAPER_SQL / name
+
+
+def sql_source_name(name: PaperSQL) -> FileName:
+    source = Path(DirectoryName.SOURCE) / package_root().name / DirectoryName.PAPER_SQL / name
+    return FileName(source.as_posix())
 
 
 def published_root() -> Path:

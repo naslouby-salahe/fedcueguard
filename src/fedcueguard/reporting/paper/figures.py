@@ -174,16 +174,18 @@ def _panel(ax: Axes, panel: Panel, db: duckdb.DuckDBPyConnection, style: Appeara
         for stroke in panel.strokes:
             _stroke(ax, stroke)
         return
-    rows = TypeAdapter(list[PointRow]).validate_python(db.execute(panel.query).fetchall())
+    if panel.source is None:
+        raise DataIntegrityError(f"Missing data source for {panel.title}")
+    rows = TypeAdapter(list[PointRow]).validate_python(db.table(panel.source).fetchall())
     if not rows:
         raise DataIntegrityError(f"No data for {panel.title} {panel.xlabel}")
     if panel.geometry is Geometry.MATRIX:
         _matrix(ax, panel, rows, style)
     else:
         labels = panel.categories
-        if panel.labels_query:
+        if panel.labels:
             categories = TypeAdapter(list[tuple[PaperLabel]]).validate_python(
-                db.execute(panel.labels_query).fetchall()
+                db.table(panel.labels).fetchall()
             )
             labels = [label for (label,) in categories]
         _prepare(ax, panel, labels)

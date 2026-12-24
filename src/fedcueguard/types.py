@@ -8,7 +8,7 @@ from typing import Annotated, ClassVar, NewType, Self
 import numpy as np
 from annotated_types import MinLen
 from numpy.typing import NDArray
-from pydantic import BaseModel, ConfigDict, GetCoreSchemaHandler, model_validator
+from pydantic import BaseModel, ConfigDict, GetCoreSchemaHandler, StringConstraints, model_validator
 from pydantic_core import CoreSchema, core_schema
 
 DatasetName = NewType("DatasetName", str)
@@ -1275,6 +1275,8 @@ class LogTimestampFormat(StrEnum):
 class DirectoryName(StrEnum):
     CONFIGS = "configs"
     PUBLICATION = "publication"
+    PAPER_SQL = "reporting/paper/sql"
+    SOURCE = "src"
     DATA = "data"
     RAW = "raw"
     PREPARED = "prepared"
@@ -1673,6 +1675,11 @@ class PoolDecision(StrEnum):
 class PaperFile(StrEnum):
     CATALOG = "catalog.json"
     STYLE = "journal.mplstyle"
+
+
+class PaperSQL(StrEnum):
+    FIGURES = "figures.sql"
+    SUMMARIES = "summaries.sql"
     EVIDENCE = "evidence.sql"
     TABLES = "tables.sql"
     CHECKS = "checks.sql"
@@ -1745,7 +1752,7 @@ class PublicationArea(StrEnum):
 
 
 PaperLabel = NewType("PaperLabel", str)
-Query = NewType("Query", str)
+RelationName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$")]
 
 
 class Coordinate(FiniteFloat):

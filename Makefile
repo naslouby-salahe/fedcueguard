@@ -1,5 +1,5 @@
 SEMGREP = semgrep@1.188.0
-SQL = configs/publication
+SQL = src/fedcueguard/reporting/paper/sql
 
 .PHONY: setup check fast format test build lint-sql
 
@@ -10,7 +10,8 @@ setup:
 lint-sql:
 	uv run --locked sqlfluff lint $(SQL)
 
-check: lint-sql
+check:
+	uv run --locked sqlfluff lint $(SQL)
 	uv run --locked ruff check .
 	uv run --locked ruff format --check .
 	uv run --locked basedpyright

@@ -1,14 +1,11 @@
 from pathlib import Path
 
-import duckdb
-
 from fedcueguard.paths import publication_file, publication_path
 from fedcueguard.runtime.logs import step
 from fedcueguard.runtime.storage import read_record
 from fedcueguard.types import (
     AxisScale,
     Coordinate,
-    DataIntegrityError,
     DirectoryName,
     Element,
     FileName,
@@ -19,10 +16,9 @@ from fedcueguard.types import (
     PaperFile,
     PaperLabel,
     PublicationArea,
-    Query,
+    RelationName,
     Share,
     Switch,
-    TextEncoding,
 )
 
 
@@ -42,10 +38,10 @@ class Panel(FrozenRecord):
     title: PaperLabel
     xlabel: PaperLabel
     ylabel: PaperLabel
-    query: Query
+    source: RelationName | None
     geometry: Geometry
     scale: AxisScale
-    labels_query: Query | None
+    labels: RelationName | None
     positions: list[Coordinate] | None
     observed_ticks: Switch
     categories: list[PaperLabel]
@@ -69,8 +65,8 @@ class Tabulation(FrozenRecord):
     area: PublicationArea
     name: FileName
     title: PaperLabel
-    export: Query
-    summary: Query
+    source: RelationName
+    summary: RelationName | None
     headings: list[PaperLabel]
     note: PaperLabel
     group: ItemCount
@@ -116,11 +112,3 @@ def destination(root: Path, item: Chart | Tabulation) -> Path:
     path = publication_path(root, folder, item.area, item.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
-
-
-@step
-def statement(db: duckdb.DuckDBPyConnection, source: PaperFile) -> None:
-    try:
-        db.execute(publication_file(source).read_text(encoding=TextEncoding.UTF8))
-    except duckdb.Error as error:
-        raise DataIntegrityError(f"Invalid evidence in {source}: {error}") from error

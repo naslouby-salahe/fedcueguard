@@ -105,11 +105,11 @@ def _preview(path: Path, t: Tabulation, rows: list[PaperRow], style: Appearance)
 
 def render(db: duckdb.DuckDBPyConnection, t: Tabulation, root: Path, style: Appearance) -> None:
     path = destination(root, t)
-    db.sql(t.export).write_csv(
+    db.table(t.source).write_csv(
         path.with_suffix(Extension.CSV).as_posix(), header=True, na_rep=TableFormat.NOT_AVAILABLE
     )
     if t.summary:
-        rows = TypeAdapter(list[PaperRow]).validate_python(db.execute(t.summary).fetchall())
+        rows = TypeAdapter(list[PaperRow]).validate_python(db.table(t.summary).fetchall())
         if not rows or not all(len(row) == len(t.headings) for row in rows):
             raise DataIntegrityError(f"Invalid rows for {t.name}")
         write_text(path.with_suffix(Extension.TEX), _tex(t, rows))
