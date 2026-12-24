@@ -1,12 +1,16 @@
 SEMGREP = semgrep@1.188.0
+SQL = configs/publication
 
-.PHONY: setup check fast format test build
+.PHONY: setup check fast format test build lint-sql
 
 setup:
 	uv sync --locked
 	uv run --locked pre-commit install
 
-check:
+lint-sql:
+	uv run --locked sqlfluff lint $(SQL)
+
+check: lint-sql
 	uv run --locked ruff check .
 	uv run --locked ruff format --check .
 	uv run --locked basedpyright
@@ -18,12 +22,13 @@ check:
 	uv run --locked pip-audit --skip-editable --timeout 60
 	uv run --locked pytest
 
-fast:
+fast: lint-sql
 	uv run --locked ruff check .
 	uv run --locked basedpyright
 	uv run --locked pytest -x -q --no-cov
 
 format:
+	uv run --locked sqlfluff fix --quiet $(SQL)
 	uv run --locked ruff format .
 
 test:

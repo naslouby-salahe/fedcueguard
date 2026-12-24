@@ -14,7 +14,7 @@ make prepare          # Build development tables from Parquet
 make experiment       # Train and evaluate models, proxy faults and family holdouts
 make baselines        # Run additional reference models
 make generalization   # Test family and cluster holdouts on CIC-YNU
-make results          # Generate paper tables and figures from the experiment reports
+make results          # Build all figures, panels and tables
 make release          # Export the seed 41 MIPS detector
 make predict REQUEST=request.csv PREDICTIONS=predictions.csv
 ```
@@ -23,7 +23,7 @@ Experiments write to `outputs/reports/`. Run `make results` after the three expe
 
 ## Optional external evaluations
 
-After `make prepare`, download the CSV files for any one of these datasets under `data/shared/`. Run `make external DATASET=hitl_iot` with the corresponding dataset ID. These studies use different protocols from the main experiment.
+After `make prepare`, download the CSV files for any of these datasets under `data/shared/`. Run `make external DATASET=hitl_iot` with the corresponding dataset ID. Run `make results` again to include all available external evaluations under their separate protocols.
 
 | Dataset ID | Path under `data/shared/` |
 |---|---|

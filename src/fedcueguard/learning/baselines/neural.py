@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
@@ -225,7 +225,7 @@ def _predict(clients: list[_Client], test: Tensor, state: _Round) -> Prediction:
 
 def train_neural(
     data: list[Samples], test: Tensor, method: BaselineMethod, seed: Seed
-) -> Prediction:
+) -> Iterator[Prediction]:
     import torch
     from torch.nn.utils import parameters_to_vector
 
@@ -241,4 +241,5 @@ def train_neural(
     rounds = study_config().baselines.rounds
     for number in range(0 if md else 1, rounds + 1):
         shared = _advance(clients, _Round(method, ItemCount(number), shared, public), counts)
-    return _predict(clients, test, _Round(method, ItemCount(rounds), shared, public))
+        if number:
+            yield _predict(clients, test, _Round(method, ItemCount(number), shared, public))

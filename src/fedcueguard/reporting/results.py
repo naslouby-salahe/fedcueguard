@@ -10,7 +10,7 @@ from fedcueguard.paths import (
     residual_report_path,
 )
 from fedcueguard.reporting.diagnostics import write_results as write_diagnostics
-from fedcueguard.reporting.paper.tables import publish
+from fedcueguard.reporting.paper.publish import publish
 from fedcueguard.runtime.logs import emit, stage
 from fedcueguard.runtime.storage import write_record
 from fedcueguard.types import (

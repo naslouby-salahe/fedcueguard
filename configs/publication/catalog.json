@@ -1,0 +1,2943 @@
+{
+  "style": {
+    "inks": [
+      "#124e84",
+      "#af451d",
+      "#556273",
+      "#128177",
+      "#79529b",
+      "#956515",
+      "#28313d",
+      "#ad3975"
+    ],
+    "markers": [
+      "o",
+      "^",
+      "s",
+      "D",
+      "v",
+      "P",
+      "X",
+      "h"
+    ],
+    "marker_area": 3.7,
+    "dot_alpha": 0.65,
+    "legend_y": -0.24,
+    "line_width": 0.46,
+    "gap": 0.24,
+    "text_size": 8,
+    "row_height": 13.6,
+    "padding": 10.8,
+    "note_size": 7.25,
+    "title_size": 9.5,
+    "cell_width": 5.14,
+    "inset": 72,
+    "identities": {
+      "ARM": 3,
+      "MIPS": 0,
+      "MIPSel": 1,
+      "x86": 2,
+      "Counts": 2,
+      "FedCueGuard": 0,
+      "Residual": 1,
+      "Scarce": 2,
+      "Mirai out": 1,
+      "Clean": 0,
+      "IID 10%": 2,
+      "FedAvg": 2,
+      "FedProx": 3,
+      "FedMD*": 4,
+      "Sentinel*": 5,
+      "Forests": 1,
+      "Sampled": 0,
+      "Reversed": 1
+    },
+    "table_margin": 4,
+    "rule_offset": 1.5,
+    "marker_limit": 11,
+    "line_patterns": [
+      "-",
+      "--",
+      ":",
+      "-."
+    ],
+    "outline": [
+      "Counts",
+      "Residual",
+      "Sampled"
+    ]
+  },
+  "tables": [
+    {
+      "area": "datasets",
+      "name": "dataset_summary",
+      "title": "Development programs by architecture",
+      "headings": [
+        "Architecture",
+        "Programs",
+        "Benign",
+        "Malicious",
+        "Mirai",
+        "Components"
+      ],
+      "summary": "select armname(architecture),num(programs),num(benign),num(malicious),num(mirai),num(components) from dataset_summary",
+      "export": "select * from dataset_summary",
+      "note": "Components may span architectures. Counts are per architecture.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "datasets",
+      "name": "family_distribution",
+      "title": "Family composition",
+      "headings": [
+        "Family",
+        "ARM",
+        "MIPS",
+        "MIPSel",
+        "x86",
+        "Total",
+        "Share (%)"
+      ],
+      "summary": "select family,num(arm),num(mips),num(mipsel),num(x86),num(programs),pct(share) from family_distribution",
+      "export": "select * from family_distribution",
+      "note": "Shares use all development programs, including benign programs.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "datasets",
+      "name": "component_statistics",
+      "title": "Cross-architecture components",
+      "headings": [
+        "Members",
+        "Components",
+        "Programs",
+        "Median size",
+        "Largest"
+      ],
+      "summary": "select replace(replace(replace(replace(members,'mipsel','MIPSel'),'mips','MIPS'),'arm','ARM'),'+',' / '),num(components),num(programs_total),median_size::varchar,num(largest) from component_statistics",
+      "export": "select * from component_statistics",
+      "note": "Each connected component is counted once.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "datasets",
+      "name": "split_summary",
+      "title": "Standard split sizes",
+      "headings": [
+        "Target",
+        "Seed",
+        "Train",
+        "Adapt",
+        "Cal.",
+        "Test",
+        "Benign",
+        "Positive",
+        "Mirai"
+      ],
+      "summary": "select armname(recipient),seed::varchar,num(training),num(adaptation),num(calibration),num(test),num(benign),num(positive),num(mirai) from split_summary",
+      "export": "select * from split_summary",
+      "note": "The final three columns describe the test partition. Adaptation is unused.",
+      "group": 5,
+      "left": 1
+    },
+    {
+      "area": "datasets",
+      "name": "rotation_support",
+      "title": "Standard evaluation eligibility",
+      "headings": [
+        "Target",
+        "Seed",
+        "Benign cal.",
+        "Benign test",
+        "Positive test",
+        "Shortfall"
+      ],
+      "summary": "select armname(recipient),seed::varchar,num(benign_calibration),num(benign),num(positive),if(supported,'None',shortfall) from rotation_support",
+      "export": "select * from rotation_support",
+      "note": "Eligibility is evaluated before fitting. Calibration uses benign programs only.",
+      "group": 5,
+      "left": 1
+    },
+    {
+      "area": "datasets",
+      "name": "experimental_settings",
+      "title": "Study parameters",
+      "headings": [
+        "Parameter",
+        "Value"
+      ],
+      "summary": "select replace(replace(parameter,'_',' '),'.',' / '),setting::varchar from experimental_settings where parameter in ('calibration.alert_rate','calibration.excess_probability','compact.teacher_folds','compact.first_layout','compact.level_bits','compact.cell_bits','compact.cycles','contract.windows_per_program','evaluation.support_minimum','split.similarity','residual.floor','residual.logistic_c','faults.repetitions','calibration_curve.draws') order by 1",
+      "export": "select * from experimental_settings",
+      "note": "Scalar settings from the study configuration.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "datasets",
+      "name": "baseline_settings",
+      "title": "Matched baseline parameters",
+      "headings": [
+        "Parameter",
+        "Value"
+      ],
+      "summary": "select replace(parameter,'_',' '),setting::varchar from baseline_settings  order by 1",
+      "export": "select * from baseline_settings",
+      "note": "Scalar settings from the study configuration.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "datasets",
+      "name": "protocol_comparison",
+      "title": "Evaluation protocols",
+      "headings": [
+        "Protocol",
+        "Condition",
+        "Rows",
+        "Rotations",
+        "Min. cal.",
+        "Max. cal."
+      ],
+      "summary": "select protocol,if(protocol='Donor',condition,scenario_name(condition)),num(fits),num(rotations),num(min_cal),num(max_cal) from protocol_comparison order by 1,2",
+      "export": "select * from protocol_comparison",
+      "note": "Donor rows include unsupported splits. Rotations count supported splits for that protocol.",
+      "group": 0,
+      "left": 2
+    },
+    {
+      "area": "performance",
+      "name": "program_fits",
+      "title": "All program fits",
+      "headings": [],
+      "summary": "",
+      "export": "select * exclude(trace,evidence,timing,idx) from program_fits order by idx",
+      "note": "",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "performance",
+      "name": "baseline_fits",
+      "title": "All matched control fits",
+      "headings": [],
+      "summary": "",
+      "export": "select * exclude(evidence,checkpoints) from baseline_fits order by 1,2,3,4",
+      "note": "",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "performance",
+      "name": "performance",
+      "title": "Program-level detection",
+      "headings": [
+        "Condition",
+        "Method",
+        "Fits",
+        "Cov.",
+        "Min. cov.",
+        "FPR",
+        "Max. FPR"
+      ],
+      "summary": "select scenario_name(condition_id(\"case\",fault,rate)),modelname(method),num(rows),pct(coverage),pct(min_coverage),pct(fpr),pct(max_fpr) from performance order by scen(condition_id(\"case\",fault,rate)),method",
+      "export": "select * from performance",
+      "note": "Percentages. Coverage averages within-program fractions. FPR counts benign programs with any alert.",
+      "group": 0,
+      "left": 2
+    },
+    {
+      "area": "performance",
+      "name": "matched_baselines",
+      "title": "Matched methods",
+      "headings": [
+        "Condition",
+        "Method",
+        "Pairs",
+        "Coverage",
+        "FPR",
+        "Any hit",
+        "Size (B)"
+      ],
+      "summary": "select scenario_name(\"case\"),modelname(method),num(rows),if(coverage=max(coverage) over(partition by \"case\"),'!','')||pct(coverage),if(fpr=min(fpr) over(partition by \"case\"),'!','')||pct(fpr),if(any_hit=max(any_hit) over(partition by \"case\"),'!','')||pct(any_hit),num(release) from matched_baselines order by \"case\",model_order(method)",
+      "export": "select * from matched_baselines",
+      "note": "Bold marks the best rate (%) per condition. IID uses mask 0. *Adaptations. Size excludes runtime.",
+      "group": 6,
+      "left": 2
+    },
+    {
+      "area": "performance",
+      "name": "architecture_performance",
+      "title": "Matched coverage by target",
+      "headings": [
+        "Condition",
+        "Method",
+        "ARM",
+        "MIPS",
+        "MIPSel",
+        "x86"
+      ],
+      "summary": "select scenario_name(\"case\"),modelname(method),coalesce(pct(max(coverage) filter(recipient='arm')),'--'),coalesce(pct(max(coverage) filter(recipient='mips')),'--'),coalesce(pct(max(coverage) filter(recipient='mipsel')),'--'),coalesce(pct(max(coverage) filter(recipient='x86')),'--') from architecture_performance group by \"case\",method order by \"case\",model_order(method)",
+      "export": "select * from architecture_performance",
+      "note": "Mean coverage (%). Dashes indicate unsupported targets. *Adaptations.",
+      "group": 6,
+      "left": 2
+    },
+    {
+      "area": "performance",
+      "name": "performance_distribution",
+      "title": "Distribution of matched coverage",
+      "headings": [
+        "Condition",
+        "Method",
+        "Min.",
+        "Q1",
+        "Median",
+        "Q3",
+        "Max.",
+        "SD"
+      ],
+      "summary": "select scenario_name(\"case\"),modelname(method),pct(minimum),pct(q1),pct(median),pct(q3),pct(maximum),pct(sd) from performance_distribution where metric='coverage' order by \"case\",model_order(method)",
+      "export": "select * from performance_distribution",
+      "note": "Coverage in %. SD is descriptive across dependent rotations. *Adaptations.",
+      "group": 6,
+      "left": 2
+    },
+    {
+      "area": "performance",
+      "name": "worst_case_performance",
+      "title": "Extremes by condition",
+      "headings": [
+        "Condition",
+        "Minimum (%)",
+        "Target",
+        "Positives",
+        "Max. FPR (%)",
+        "Target",
+        "Benign"
+      ],
+      "summary": "select scenario_name(scenario),pct(min(coverage)),armname(arg_min(recipient,coverage)),num(arg_min(positive,coverage)),pct(max(fpr)),armname(arg_max(recipient,fpr)),num(arg_max(negative,fpr)) from worst_case_performance group by scenario order by scen(scenario)",
+      "export": "select * from worst_case_performance",
+      "note": "One target per extreme. The CSV includes tied observations and their seeds.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "performance",
+      "name": "paired_method_comparisons",
+      "title": "Paired coverage gains over controls",
+      "headings": [
+        "Condition",
+        "Control",
+        "Pairs",
+        "Mean",
+        "Median",
+        "Wins",
+        "Ties",
+        "Losses"
+      ],
+      "summary": "select scenario_name(\"case\"),modelname(comparator),num(pairs),pct(delta_coverage),pct(median_delta),num(wins),num(ties),num(losses) from paired_method_comparisons where focal='guarded' order by \"case\",model_order(comparator)",
+      "export": "select * from paired_method_comparisons",
+      "note": "FedCueGuard minus control, in percentage points. *Adaptations.",
+      "group": 5,
+      "left": 2
+    },
+    {
+      "area": "performance",
+      "name": "joint_detection_outcomes",
+      "title": "Joint outcomes against matched controls",
+      "headings": [
+        "Condition",
+        "Control",
+        "Better",
+        "Worse",
+        "Trade-off",
+        "Equal"
+      ],
+      "summary": "select scenario_name(\"case\"),modelname(comparator),num(countif(dc>=0 and df<=0 and dc>df)),num(countif(dc<=0 and df>=0 and df>dc)),num(countif(dc*df>0)),num(countif(dc=0 and df=0)) from paired where focal='guarded' group by \"case\",comparator order by \"case\",model_order(comparator)",
+      "export": "select * from joint_detection_outcomes",
+      "note": "Better means higher coverage or lower FPR with no deterioration in the other metric. *Adaptations.",
+      "group": 5,
+      "left": 2
+    },
+    {
+      "area": "performance",
+      "name": "detection_endpoints",
+      "title": "Detection endpoints by program",
+      "headings": [
+        "Condition",
+        "Method",
+        "First",
+        "Coverage",
+        "Any hit",
+        "FPR"
+      ],
+      "summary": "select scenario_name(\"case\"),modelname(method),pct(first_hit),pct(coverage),pct(any_hit),pct(fpr) from detection_endpoints where fault='clean' order by 1,2",
+      "export": "select * from detection_endpoints",
+      "note": "Rates in %. First refers to sampled position, without an elapsed-time interpretation.",
+      "group": 4,
+      "left": 2
+    },
+    {
+      "area": "robustness",
+      "name": "weighting_comparison",
+      "title": "Paired weighting comparisons",
+      "headings": [
+        "Condition",
+        "Pairs",
+        "Same C",
+        "Same R",
+        "Wins",
+        "Ties",
+        "Losses",
+        "Gain"
+      ],
+      "summary": "select scenario_name(condition_id(\"case\",fault,rate)),num(pairs),num(same_plain),num(same_residual),num(wins),num(ties),num(losses),pct(delta_coverage) from weighting_comparison order by scen(condition_id(\"case\",fault,rate))",
+      "export": "select * from weighting_comparison",
+      "note": "C and R denote identical count and residual detectors. Wins and gains (pp) compare against counts.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "robustness",
+      "name": "scoring_ablation",
+      "title": "Scoring policy ablation",
+      "headings": [
+        "Training",
+        "Scoring",
+        "Coverage",
+        "FPR",
+        "Any hit",
+        "AUC",
+        "AP"
+      ],
+      "summary": "select modelname(profile),scoring,pct(coverage),pct(fpr),pct(any_hit),pct(roc_auc),pct(average_precision) from scoring_ablation",
+      "export": "select * from scoring_ablation",
+      "note": "Rates in %. AUC and AP scaled to 100. Each scoring policy has its own calibration.",
+      "group": 3,
+      "left": 2
+    },
+    {
+      "area": "robustness",
+      "name": "proxy_corruption",
+      "title": "Proxy corruption",
+      "headings": [
+        "Condition",
+        "Method",
+        "Fits",
+        "Cov.",
+        "Min. cov.",
+        "FPR",
+        "Max. FPR"
+      ],
+      "summary": "select scenario_name(condition_id(\"case\",fault,rate)),modelname(method),num(rows),pct(coverage),pct(min_coverage),pct(fpr),pct(max_fpr) from proxy_corruption",
+      "export": "select * from proxy_corruption",
+      "note": "Rates in %. Repeated masks share the same rotation.",
+      "group": 3,
+      "left": 2
+    },
+    {
+      "area": "robustness",
+      "name": "corruption_repetitions",
+      "title": "Mask-specific outcomes",
+      "headings": [
+        "Fault",
+        "Mask",
+        "Rotations",
+        "Guard",
+        "Counts",
+        "Residual"
+      ],
+      "summary": "select scenario_name(fault||round(rate*100)::int),repeat::varchar,num(max(rotations)),pct(max(coverage) filter(method='guarded-residual')),pct(max(coverage) filter(method='plain')),pct(max(coverage) filter(method='residual')) from corruption_repetitions group by fault,rate,repeat order by fault,rate,repeat",
+      "export": "select * from corruption_repetitions",
+      "note": "Coverage (%). Matched controls use IID 10%, mask zero.",
+      "group": 3,
+      "left": 1
+    },
+    {
+      "area": "robustness",
+      "name": "safeguard_recovery",
+      "title": "Recovery relative to residual weighting",
+      "headings": [
+        "Condition",
+        "Fits",
+        "Residual",
+        "Guarded",
+        "Gain",
+        "FPR change"
+      ],
+      "summary": "select scenario_name(scenario),num(count(*)),pct(avg(reference_coverage)),pct(avg(coverage)),pct(avg(gain)),pct(avg(alert_change)) from safeguard_recovery group by scenario order by scen(scenario)",
+      "export": "select * from safeguard_recovery",
+      "note": "Coverage in %. Differences in percentage points, guarded minus residual.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "robustness",
+      "name": "guard_decisions",
+      "title": "Collective decisions",
+      "headings": [
+        "Condition",
+        "Fits",
+        "Weighted",
+        "Counts",
+        "Capped",
+        "Any veto",
+        "Flips (%)"
+      ],
+      "summary": "select scenario_name(scenario),num(count(*)),num(countif(decision='weighted')),num(countif(decision='counts')),num(countif(decision='capped')),num(countif(vetoes>0)),pct(avg(realized_rate)) from guard_decisions group by scenario order by scen(scenario)",
+      "export": "select * from guard_decisions",
+      "note": "One decision per fit. A veto can lead to counts or the exploratory cap.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "robustness",
+      "name": "source_reliability",
+      "title": "Source reliability and veto reasons",
+      "headings": [
+        "Condition",
+        "Sites",
+        "Strong",
+        "Weak",
+        "Nonpositive",
+        "Constant",
+        "Empty"
+      ],
+      "summary": "select scenario_name(scenario),num(count(*)),num(countif(vote='strong')),num(countif(vote='weak')),num(countif(vote='nonpositive')),num(countif(vote='constant')),num(countif(vote='empty')) from sites group by scenario order by scen(scenario)",
+      "export": "select * from source_reliability",
+      "note": "Counts refer to site decisions. The last three categories veto weighting.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "robustness",
+      "name": "sparse_support",
+      "title": "Capped positive mass by source",
+      "headings": [
+        "Target",
+        "Seed",
+        "Source",
+        "Programs",
+        "Positives",
+        "Applied mass"
+      ],
+      "summary": "select armname(recipient),seed::varchar,armname(sender),num(programs),num(positives),num(applied_mass) from sparse_support where decision='capped'",
+      "export": "select * from sparse_support",
+      "note": "Exploratory cap. Counts refer to proxy membership, without ground-truth labels.",
+      "group": 3,
+      "left": 1
+    },
+    {
+      "area": "robustness",
+      "name": "order_sensitivity",
+      "title": "Reversal with fixed calibration",
+      "headings": [
+        "Condition",
+        "Coverage",
+        "Reversed",
+        "FPR",
+        "Reversed FPR",
+        "Max. FPR",
+        "Rev. max."
+      ],
+      "summary": "select scenario_name(scenario),pct(avg(coverage)),pct(avg(reverse_coverage)),pct(avg(fpr)),pct(avg(reverse_fpr)),pct(max(fpr)),pct(max(reverse_fpr)) from order_sensitivity group by scenario order by scen(scenario)",
+      "export": "select * from order_sensitivity",
+      "note": "Rates in %. Maxima can occur on different rotations. The ARM benign denominator is ten.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "robustness",
+      "name": "source_faults",
+      "title": "Source-screening diagnostics",
+      "headings": [
+        "Fault",
+        "Rate",
+        "Ungated",
+        "Screened",
+        "Fallback"
+      ],
+      "summary": "select replace(kind,'_',' '),pct(rate),pct(ungated_coverage),pct(screened_coverage),pct(fallback_rate) from source_faults",
+      "export": "select * from source_faults",
+      "note": "Separate donor protocol. All rates and coverages in %.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "calibration",
+      "name": "calibration_policies",
+      "title": "Marginal and population-tail calibration",
+      "headings": [
+        "Training",
+        "Scoring",
+        "Marg. cov.",
+        "Marg. FPR",
+        "Tail cov.",
+        "Tail FPR"
+      ],
+      "summary": "select modelname(profile),scoring,pct(avg(marginal_coverage)),pct(avg(marginal_fpr)),pct(avg(coverage)),pct(avg(fpr)) from policies group by profile,scoring order by profile,scoring",
+      "export": "select * from calibration_policies",
+      "note": "Clean development rotations. Rates in %. Each column uses its own calibration policy.",
+      "group": 3,
+      "left": 2
+    },
+    {
+      "area": "calibration",
+      "name": "calibration_sensitivity",
+      "title": "Benign calibration subsampling",
+      "headings": [
+        "Condition",
+        "Samples",
+        "Draws",
+        "Rotations",
+        "Coverage",
+        "FPR"
+      ],
+      "summary": "select scenario_name(scenario),num(samples),num(max(draws)),num(count(*)),pct(avg(coverage)),pct(avg(fpr)) from sensitivity group by scenario,samples order by scen(scenario),samples",
+      "export": "select * from calibration_sensitivity",
+      "note": "Rates in %. Eligible rotations vary by sample count. Draws reuse calibration programs.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "calibration",
+      "name": "family_support",
+      "title": "Family exclusion in the donor study",
+      "headings": [
+        "Family",
+        "Target",
+        "Cal.",
+        "Pos.",
+        "Neg.",
+        "Eligibility",
+        "Rank cov.",
+        "Tail cov.",
+        "FPR"
+      ],
+      "summary": "select family,armname(recipient),num(calibration),num(positive),num(negative),if(status='eligible','Eligible',if(supported=1,'No tail','Shortfall')),coalesce(pct(matched_coverage),'--'),coalesce(pct(coverage),'--'),coalesce(pct(fpr),'--') from family_support",
+      "export": "select * from family_support",
+      "note": "Rates in %. Dashes indicate unavailable estimates. The CSV records specific support shortfalls.",
+      "group": 4,
+      "left": 2
+    },
+    {
+      "area": "calibration",
+      "name": "cluster_holdouts",
+      "title": "Cluster holdouts in the donor study",
+      "headings": [
+        "Fold",
+        "Target",
+        "Cal.",
+        "Pos.",
+        "Neg.",
+        "Eligibility",
+        "Rank cov.",
+        "Tail cov.",
+        "FPR"
+      ],
+      "summary": "select fold,armname(recipient),num(calibration),num(positive),num(negative),if(status='eligible','Eligible',if(supported=1,'No tail','Shortfall')),coalesce(pct(matched_coverage),'--'),coalesce(pct(coverage),'--'),coalesce(pct(fpr),'--') from cluster_holdouts",
+      "export": "select * from cluster_holdouts",
+      "note": "Rates in %. Dashes indicate unavailable estimates. The CSV records specific support shortfalls.",
+      "group": 4,
+      "left": 2
+    },
+    {
+      "area": "robustness",
+      "name": "mirai_exclusion",
+      "title": "Mirai exclusion and matched scarcity",
+      "headings": [
+        "Target",
+        "Pairs",
+        "Excluded cov.",
+        "Scarce cov.",
+        "Excluded FPR",
+        "Scarce FPR"
+      ],
+      "summary": "select armname(recipient),num(count(*)),pct(avg(excluded_coverage)),pct(avg(scarce_coverage)),pct(avg(excluded_fpr)),pct(avg(scarce_fpr)) from mirai_exclusion group by recipient order by recipient",
+      "export": "select * from mirai_exclusion",
+      "note": "Rates in %. Matched scarcity restores family access at fixed positive source counts.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "performance",
+      "name": "reference_models",
+      "title": "Supplementary model grid",
+      "headings": [
+        "Study",
+        "Strategy",
+        "Variants",
+        "Min. cov.",
+        "Median cov.",
+        "Max. cov.",
+        "Median FPR"
+      ],
+      "summary": "select study,strategy_label(strategy),num(count(*)),pct(min(coverage)),pct(median(coverage)),pct(max(coverage)),pct(median(fpr)) from reference_models group by study,strategy order by 1,2",
+      "export": "select * from reference_models",
+      "note": "Rates in %. This grid uses a separate reference protocol. Each variant has equal weight.",
+      "group": 0,
+      "left": 2
+    },
+    {
+      "area": "generalization",
+      "name": "external_protocols",
+      "title": "External evaluation support",
+      "headings": [
+        "Adapter",
+        "Sites",
+        "Min. cal.",
+        "Max. cal.",
+        "Benign",
+        "Positive",
+        "Repeated"
+      ],
+      "summary": "select dataset_label(dataset),num(max(site_count)),num(min(calibration)),num(max(calibration)),num(sum(benign)),num(sum(positive)),num(sum(repeated)) from external_protocols group by dataset order by 1",
+      "export": "select * from external_protocols",
+      "note": "Counts describe adapter-specific episodes. Positive episodes include repeats.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "generalization",
+      "name": "external_results",
+      "title": "External protocol diagnostics",
+      "headings": [
+        "Adapter",
+        "Supervision",
+        "Variants",
+        "Tail rows",
+        "Min. cov.",
+        "Max. cov.",
+        "Median FPR"
+      ],
+      "summary": "select dataset_label(dataset),replace(supervision,'_',' '),num(count(*)),num(count(tail_coverage)),coalesce(pct(min(tail_coverage)),'--'),coalesce(pct(max(tail_coverage)),'--'),coalesce(pct(median(tail_false_alerts)),'--') from external_results group by dataset,supervision order by 1,2",
+      "export": "select * from external_results",
+      "note": "Rates in %. Different extractors and protocols. These are not independent tests of the guarded release.",
+      "group": 0,
+      "left": 2
+    },
+    {
+      "area": "efficiency",
+      "name": "communication_costs",
+      "title": "Logical training communication",
+      "headings": [
+        "Method",
+        "Donor (B)",
+        "Model (B)",
+        "Total (B)",
+        "Release (B)"
+      ],
+      "summary": "select modelname(method),num(avg(donor)),num(avg(model_exchange)),num(avg(total_bytes)),num(avg(release)) from communication_costs where \"case\"='clean' group by method order by model_order(method)",
+      "export": "select * from communication_costs",
+      "note": "Clean means, rounded separately. Model includes control traffic. *Adaptations. No transport headers.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "efficiency",
+      "name": "detector_representation",
+      "title": "Serialized detector components",
+      "headings": [
+        "Condition",
+        "Indices",
+        "Bitmap",
+        "Codes",
+        "Header + scale",
+        "Total"
+      ],
+      "summary": "select scenario_name(scenario),num(avg(feature_indices)),num(avg(bitmap)),num(avg(codes)),num(avg(header_and_scale)),num(avg(release)) from detector_representation group by scenario order by scen(scenario)",
+      "export": "select * from detector_representation",
+      "note": "Mean encoded bytes per detector, rounded separately. Runtime workspace is excluded.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "efficiency",
+      "name": "runtime_measurements",
+      "title": "CPU batch inference",
+      "headings": [
+        "Condition",
+        "Rotations",
+        "Repeats",
+        "Windows",
+        "Time (us)",
+        "Peak (MiB)"
+      ],
+      "summary": "select scenario_name(scenario),num(count(*)),num(max(repeats)),num(avg(windows)),printf('%.3f',avg(median_batch_us_per_window)),printf('%.2f',avg(peak_traced_bytes)/1048576) from runtime_measurements group by scenario order by scen(scenario)",
+      "export": "select * from runtime_measurements",
+      "note": "Window time in microseconds, averaged over fit medians. Peak traced allocation excludes model loading.",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "efficiency",
+      "name": "reproducibility_manifest",
+      "title": "Report and configuration fingerprints",
+      "headings": [],
+      "summary": "",
+      "export": "select * from reproducibility_manifest",
+      "note": "",
+      "group": 0,
+      "left": 1
+    },
+    {
+      "area": "performance",
+      "name": "round_metrics",
+      "title": "Prespecified neural endpoints",
+      "headings": [
+        "Condition",
+        "Control",
+        "Rounds",
+        "Initial cov.",
+        "Final cov.",
+        "Initial FPR",
+        "Final FPR"
+      ],
+      "summary": "select scenario_name(\"case\"),modelname(method),num(max(step)),pct(arg_min(cov,step)),pct(arg_max(cov,step)),pct(arg_min(alerts,step)),pct(arg_max(alerts,step)) from (select \"case\",method,step,avg(coverage) cov,avg(fpr) alerts from round_metrics group by all) group by \"case\",method order by \"case\",model_order(method)",
+      "export": "select * from round_metrics",
+      "note": "Rates in %. Initial is round one. Each round is calibrated independently. *Adaptations.",
+      "group": 4,
+      "left": 2
+    },
+    {
+      "area": "robustness",
+      "name": "weighting_by_target",
+      "title": "Paired changes against counts",
+      "headings": [
+        "Condition",
+        "Target",
+        "Pairs",
+        "Wins",
+        "Ties",
+        "Losses",
+        "Cov. gain",
+        "FPR change"
+      ],
+      "summary": "select scenario_name(scenario),armname(recipient),num(pairs),num(wins),num(ties),num(losses),pct(delta_coverage),pct(delta_fpr) from weighting_by_target where method='plain' and scenario in ('standard','excluded','scarce') order by scen(scenario),recipient",
+      "export": "select * from weighting_by_target",
+      "note": "Changes in percentage points. Additional controls and faulted fits appear in the CSV.",
+      "group": 0,
+      "left": 2
+    }
+  ],
+  "figures": [
+    {
+      "area": "methodology",
+      "name": "residual_weights",
+      "caption": "Class-specific residual weights for binary proxy assignments. Counts assign unit weight.",
+      "width": 4.44,
+      "height": 2.72,
+      "panels": [
+        {
+          "query": "with points as (select i/100 as p,json_extract(getvariable('study'),'$.residual.floor')::double as f from range(101) t(i)) select p,f+(1-p)^2,'Positive','' from points union all select p,f+p^2,'Negative','' from points union all select p,1,'Counts','' from points",
+          "xlabel": "Cross-fitted probability, $p$",
+          "ylabel": "Weight",
+          "geometry": "line",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "methodology",
+      "name": "prefix_scores",
+      "caption": "First sampled standard test program in recipient and seed order. Positions refer to sampled order.",
+      "width": 4.44,
+      "height": 2.72,
+      "panels": [
+        {
+          "query": "with r as (select evidence from guarded where scenario='standard' order by recipient,seed limit 1),s as (select generate_subscripts(evidence.example,1) i,unnest(evidence.example) p,evidence.threshold as cut from r) select i,p,'Prefix mean','' from s union all select i,cut,'Cutoff','' from s",
+          "xlabel": "Sampled position",
+          "ylabel": "Detector score",
+          "geometry": "line",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "positions": [
+            1,
+            4,
+            8,
+            12,
+            16
+          ],
+          "labels_query": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "datasets",
+      "name": "architecture_counts",
+      "caption": "Program counts before cross-architecture grouping.",
+      "width": 4.44,
+      "height": 2.72,
+      "panels": [
+        {
+          "query": "select benign,row_number() over(order by architecture)-1-.09,'Benign','' from dataset_summary union all select malicious,row_number() over(order by architecture)-1+.09,'Malicious','' from dataset_summary",
+          "xlabel": "Programs",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "datasets",
+      "name": "malware_families",
+      "caption": "Malicious programs by family. Log scale preserves the rare families.",
+      "width": 4.44,
+      "height": 2.1,
+      "panels": [
+        {
+          "query": "select programs,row_number() over(order by programs desc)-1,'','' from family_distribution where family<>'Benign'",
+          "xlabel": "Malicious programs (log scale)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "",
+          "categories": [
+            "Mirai",
+            "DarkNexus",
+            "Gafgyt",
+            "Generic",
+            "Tsunami"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "log",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "datasets",
+      "name": "component_sizes",
+      "caption": "Empirical cumulative distribution of the number of programs per connected component.",
+      "width": 4.44,
+      "height": 2.72,
+      "panels": [
+        {
+          "query": "select distinct programs,100*cume_dist() over(order by programs),'','' from population_groups order by 1",
+          "xlabel": "Programs per component (log scale)",
+          "ylabel": "Cumulative share (%)",
+          "geometry": "step",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "log",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "datasets",
+      "name": "architecture_overlap",
+      "caption": "Distinct components containing each pair of architectures. Diagonal entries count all components involving that architecture.",
+      "width": 3.6,
+      "height": 1.84,
+      "panels": [
+        {
+          "query": "select dense_rank() over(order by a.architecture)-1,dense_rank() over(order by b.architecture)-1,log10(1+count(distinct component))::varchar,num(count(distinct component)) from population a join population b using(component) group by a.architecture,b.architecture",
+          "xlabel": "",
+          "ylabel": "",
+          "geometry": "matrix",
+          "title": "",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "datasets",
+      "name": "evaluation_support",
+      "caption": "Standard support before exclusions. Each point summarizes five seeds by the median and range.",
+      "width": 6.94,
+      "height": 2.05,
+      "panels": [
+        {
+          "query": "select median(benign_calibration),list_position(['arm','mips','mipsel','x86'],recipient)-1,'',min(benign_calibration)||'|'||max(benign_calibration) from rotation_support group by recipient",
+          "xlabel": "Programs",
+          "ylabel": "",
+          "geometry": "range",
+          "title": "(a)  Calibration",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select median(benign),list_position(['arm','mips','mipsel','x86'],recipient)-1,'',min(benign)||'|'||max(benign) from rotation_support group by recipient",
+          "xlabel": "Programs",
+          "ylabel": "",
+          "geometry": "range",
+          "title": "(b)  Benign test",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select median(positive),list_position(['arm','mips','mipsel','x86'],recipient)-1,'',min(positive)||'|'||max(positive) from rotation_support group by recipient",
+          "xlabel": "Programs",
+          "ylabel": "",
+          "geometry": "range",
+          "title": "(c)  Positive test",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "calibration",
+      "name": "family_support",
+      "caption": "Donor protocol. Cells give positive support. A dash marks insufficient support, R denotes ranking only and T denotes tail calibration.",
+      "width": 4.12,
+      "height": 2.04,
+      "panels": [
+        {
+          "query": "select list_position(['arm','mips','mipsel','x86'],recipient)-1,dense_rank() over(order by family)-1,if(calibrated,'2',supported::varchar),positive||if(calibrated,' T',if(supported=1,' R',' -')) from family_support",
+          "xlabel": "",
+          "ylabel": "",
+          "geometry": "matrix",
+          "title": "",
+          "categories": [
+            "DarkNexus",
+            "Gafgyt",
+            "Generic",
+            "Mirai",
+            "Tsunami"
+          ],
+          "xticks": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "calibration",
+      "name": "cluster_holdouts",
+      "caption": "Donor protocol. Cells give positive support. A dash marks insufficient support, R denotes ranking only and T denotes tail calibration.",
+      "width": 4.12,
+      "height": 2.04,
+      "panels": [
+        {
+          "query": "select list_position(['arm','mips','mipsel','x86'],recipient)-1,dense_rank() over(order by fold)-1,if(calibrated,'2',supported::varchar),positive||if(calibrated,' T',if(supported=1,' R',' -')) from cluster_holdouts",
+          "xlabel": "",
+          "ylabel": "",
+          "geometry": "matrix",
+          "title": "",
+          "categories": [
+            "Fold 0",
+            "Fold 1",
+            "Fold 2",
+            "Fold 3",
+            "Fold 4"
+          ],
+          "xticks": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "clean_performance",
+      "caption": "Matched clean rotations. Points represent individual recipients and seeds. Asterisks denote adaptations.",
+      "width": 6.94,
+      "height": 3.08,
+      "panels": [
+        {
+          "query": "select coverage*100,model_order(method)-1+(list_position(['arm','mips','mipsel','x86'],recipient)-1-2)*.15+((seed-avg(seed) over(partition by recipient))*0.061)*.45,armname(recipient),'' from matched where \"case\"='clean' order by recipient",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "strip",
+          "title": "(a)  Coverage",
+          "categories": [
+            "FedCueGuard",
+            "Forests",
+            "FedAvg",
+            "FedProx",
+            "FedMD*",
+            "Sentinel*"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select fpr*100,model_order(method)-1+(list_position(['arm','mips','mipsel','x86'],recipient)-1-2)*.15+((seed-avg(seed) over(partition by recipient))*0.061)*.45,armname(recipient),'' from matched where \"case\"='clean' order by recipient",
+          "xlabel": "False alerts (%)",
+          "ylabel": "",
+          "geometry": "strip",
+          "title": "(b)  False alerts",
+          "categories": [
+            "FedCueGuard",
+            "Forests",
+            "FedAvg",
+            "FedProx",
+            "FedMD*",
+            "Sentinel*"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "detection_tradeoff",
+      "caption": "Each point gives mean coverage and benign alert rate for one matched method. Asterisks denote adaptations.",
+      "width": 7.19,
+      "height": 3.64,
+      "panels": [
+        {
+          "query": "select fpr*100,coverage*100,modelname(method),'' from matched_baselines where \"case\"='clean' order by model_order(method)",
+          "xlabel": "False alerts (%)",
+          "ylabel": "Coverage (%)",
+          "geometry": "dot",
+          "title": "(a)  Clean",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 1,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select fpr*100,coverage*100,modelname(method),'' from matched_baselines where \"case\"='iid10' order by model_order(method)",
+          "xlabel": "False alerts (%)",
+          "ylabel": "Coverage (%)",
+          "geometry": "dot",
+          "title": "(b)  IID 10%",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 1,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select fpr*100,coverage*100,modelname(method),'' from matched_baselines where \"case\"='excluded' order by model_order(method)",
+          "xlabel": "False alerts (%)",
+          "ylabel": "Coverage (%)",
+          "geometry": "dot",
+          "title": "(c)  Mirai excluded",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 1,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "paired_gains",
+      "caption": "FedCueGuard minus counts by seed. The two panels use different scales. The cap was developed after inspecting the ARM failures.",
+      "width": 6.94,
+      "height": 2.35,
+      "panels": [
+        {
+          "query": "select dc*100,list_position(['arm','mips','mipsel','x86'],recipient)-1-1+(seed-avg(seed) over(partition by recipient))*0.137,'','' from pairing where scenario='standard' and method='plain'",
+          "xlabel": "Coverage change (pp)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(a)  Clean",
+          "categories": [
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 1,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select dc*100,list_position(['arm','mips','mipsel','x86'],recipient)-1-0+(seed-avg(seed) over(partition by recipient))*0.137,'','' from pairing where scenario='excluded' and method='plain'",
+          "xlabel": "Coverage change (pp)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(b)  Mirai excluded",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 1,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "forest_contrasts",
+      "caption": "FedCueGuard minus forest results. Upper left favors FedCueGuard on both metrics.",
+      "width": 7.19,
+      "height": 2.98,
+      "panels": [
+        {
+          "query": "select df*100,dc*100,armname(recipient),'' from paired where focal='guarded' and comparator='forest' and \"case\"='clean' order by recipient",
+          "xlabel": "FPR change (pp)",
+          "ylabel": "Coverage change (pp)",
+          "geometry": "dot",
+          "title": "(a)  Clean",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 1,
+          "zero_y": 1,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select df*100,dc*100,armname(recipient),'' from paired where focal='guarded' and comparator='forest' and \"case\"='iid10' order by recipient",
+          "xlabel": "FPR change (pp)",
+          "ylabel": "Coverage change (pp)",
+          "geometry": "dot",
+          "title": "(b)  IID 10%",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 1,
+          "zero_y": 1,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select df*100,dc*100,armname(recipient),'' from paired where focal='guarded' and comparator='forest' and \"case\"='excluded' order by recipient",
+          "xlabel": "FPR change (pp)",
+          "ylabel": "Coverage change (pp)",
+          "geometry": "dot",
+          "title": "(c)  Mirai excluded",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 1,
+          "zero_y": 1,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "target_performance",
+      "caption": "Target means across matched seeds. Asterisks denote adaptations.",
+      "width": 7.19,
+      "height": 3.06,
+      "panels": [
+        {
+          "query": "select coverage*100,model_order(method)-1+(list_position(['arm','mips','mipsel','x86'],recipient)-1-1.5)*.15,armname(recipient),'' from architecture_performance where \"case\"='clean' order by recipient",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(a)  Clean",
+          "categories": [
+            "FedCueGuard",
+            "Forests",
+            "FedAvg",
+            "FedProx",
+            "FedMD*",
+            "Sentinel*"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select coverage*100,model_order(method)-1+(list_position(['arm','mips','mipsel','x86'],recipient)-1-1.5)*.15,armname(recipient),'' from architecture_performance where \"case\"='iid10' order by recipient",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(b)  IID 10%",
+          "categories": [
+            "FedCueGuard",
+            "Forests",
+            "FedAvg",
+            "FedProx",
+            "FedMD*",
+            "Sentinel*"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select coverage*100,model_order(method)-1+(list_position(['arm','mips','mipsel','x86'],recipient)-1-1.5)*.15,armname(recipient),'' from architecture_performance where \"case\"='excluded' order by recipient",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(c)  Mirai excluded",
+          "categories": [
+            "FedCueGuard",
+            "Forests",
+            "FedAvg",
+            "FedProx",
+            "FedMD*",
+            "Sentinel*"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "rotation_dispersion",
+      "caption": "Coverage median and interquartile range by condition. Asterisks denote adaptations.",
+      "width": 4.44,
+      "height": 3.15,
+      "panels": [
+        {
+          "query": "select median*100,model_order(method)-1+case \"case\" when 'clean' then -.22 when 'excluded' then .22 else 0 end,scenario_name(\"case\"),(q1*100)||'|'||(q3*100) from performance_distribution where metric='coverage' order by list_position(['clean','iid10','excluded'],\"case\") ",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "range",
+          "title": "",
+          "categories": [
+            "FedCueGuard",
+            "Forests",
+            "FedAvg",
+            "FedProx",
+            "FedMD*",
+            "Sentinel*"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "extremes",
+      "caption": "Markers give mean performance. Lines extend to the least favorable fit within each condition.",
+      "width": 6.94,
+      "height": 2.72,
+      "panels": [
+        {
+          "query": "select avg(coverage)*100,scen(scenario)-1,'',(avg(coverage)*100)||'|'||(min(coverage)*100) from guarded group by scenario",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "range",
+          "title": "(a)  Minimum to mean",
+          "categories": [
+            "Clean",
+            "IID 10%",
+            "IID 20%",
+            "Block 10%",
+            "Block 20%",
+            "Mirai out",
+            "Scarce"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select avg(fpr)*100,scen(scenario)-1,'',(avg(fpr)*100)||'|'||(max(fpr)*100) from guarded group by scenario",
+          "xlabel": "False alerts (%)",
+          "ylabel": "",
+          "geometry": "range",
+          "title": "(b)  Mean to maximum",
+          "categories": [
+            "Clean",
+            "IID 10%",
+            "IID 20%",
+            "Block 10%",
+            "Block 20%",
+            "Mirai out",
+            "Scarce"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "detection_endpoints",
+      "caption": "Mean detection by endpoint. First refers to sampled position, without a time interpretation.",
+      "width": 4.44,
+      "height": 2.72,
+      "panels": [
+        {
+          "query": "select v*100,list_position(['standard','excluded','scarce'],\"case\")-1+case m when 'first_hit' then -.19 when 'coverage' then 0 else .19 end,case m when 'first_hit' then 'First' when 'any_hit' then 'Any hit' else 'Coverage' end,'' from (unpivot detection_endpoints on first_hit,coverage,any_hit into name m value v) where fault='clean' and method='guarded-residual' order by 2",
+          "xlabel": "Detection (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "",
+          "categories": [
+            "Clean",
+            "Mirai out",
+            "Scarce"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "scoring_ablation",
+      "caption": "Guarded detector on clean rotations under three separately calibrated scoring policies.",
+      "width": 6.94,
+      "height": 1.93,
+      "panels": [
+        {
+          "query": "select coverage*100,list_position(['prefix','resettable','raw'],scoring)-1,'','' from scoring_ablation where profile='guarded-residual'",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(a)  Coverage",
+          "categories": [
+            "Prefix",
+            "Resettable",
+            "Raw"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select any_hit*100,list_position(['prefix','resettable','raw'],scoring)-1,'','' from scoring_ablation where profile='guarded-residual'",
+          "xlabel": "Any hit (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(b)  Any hit",
+          "categories": [
+            "Prefix",
+            "Resettable",
+            "Raw"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select fpr*100,list_position(['prefix','resettable','raw'],scoring)-1,'','' from scoring_ablation where profile='guarded-residual'",
+          "xlabel": "False alerts (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(c)  False alerts",
+          "categories": [
+            "Prefix",
+            "Resettable",
+            "Raw"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "reference_grid",
+      "caption": "Individual reference configurations, separate from the matched comparison.",
+      "width": 6.94,
+      "height": 3.27,
+      "panels": [
+        {
+          "query": "select 100*fpr,100*coverage,strategy_label(strategy),'' from reference_models where study='forest' order by strategy",
+          "xlabel": "False alerts (%)",
+          "ylabel": "Coverage (%)",
+          "geometry": "dot",
+          "title": "(a)  Forest",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select 100*fpr,100*coverage,strategy_label(strategy),'' from reference_models where study='federated' order by strategy",
+          "xlabel": "False alerts (%)",
+          "ylabel": "Coverage (%)",
+          "geometry": "dot",
+          "title": "(b)  Federated",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "robustness",
+      "name": "independent_corruption",
+      "caption": "Three masks per faulted rotation. FedCueGuard equals counts on faulted fits and residual weighting on clean fits.",
+      "width": 7.28,
+      "height": 3.03,
+      "panels": [
+        {
+          "query": "select rate*100,100*coverage,modelname(method),'' from performance where \"case\"='standard' and fault in ('clean','iid') and method!='traffic' order by case method when 'plain' then 0 when 'residual' then 1 else 2 end,rate",
+          "xlabel": "Proxy flips (%)",
+          "ylabel": "Coverage (%)",
+          "geometry": "line",
+          "title": "(a)  Coverage",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "observed_ticks": 1,
+          "labels_query": null,
+          "positions": null
+        },
+        {
+          "query": "select rate*100,100*fpr,modelname(method),'' from performance where \"case\"='standard' and fault in ('clean','iid') and method!='traffic' order by case method when 'plain' then 0 when 'residual' then 1 else 2 end,rate",
+          "xlabel": "Proxy flips (%)",
+          "ylabel": "False alerts (%)",
+          "geometry": "line",
+          "title": "(b)  False alerts",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "observed_ticks": 1,
+          "labels_query": null,
+          "positions": null
+        }
+      ]
+    },
+    {
+      "area": "robustness",
+      "name": "clustered_corruption",
+      "caption": "Three masks per faulted rotation. FedCueGuard equals counts on faulted fits and residual weighting on clean fits.",
+      "width": 7.28,
+      "height": 3.03,
+      "panels": [
+        {
+          "query": "select rate*100,100*coverage,modelname(method),'' from performance where \"case\"='standard' and fault in ('clean','cluster') and method!='traffic' order by case method when 'plain' then 0 when 'residual' then 1 else 2 end,rate",
+          "xlabel": "Proxy flips (%)",
+          "ylabel": "Coverage (%)",
+          "geometry": "line",
+          "title": "(a)  Coverage",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "observed_ticks": 1,
+          "labels_query": null,
+          "positions": null
+        },
+        {
+          "query": "select rate*100,100*fpr,modelname(method),'' from performance where \"case\"='standard' and fault in ('clean','cluster') and method!='traffic' order by case method when 'plain' then 0 when 'residual' then 1 else 2 end,rate",
+          "xlabel": "Proxy flips (%)",
+          "ylabel": "False alerts (%)",
+          "geometry": "line",
+          "title": "(b)  False alerts",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "observed_ticks": 1,
+          "labels_query": null,
+          "positions": null
+        }
+      ]
+    },
+    {
+      "area": "robustness",
+      "name": "safeguard_recovery",
+      "caption": "Paired gains over residual weighting. Lines span observed rotations and masks. Markers show means.",
+      "width": 4.44,
+      "height": 2.72,
+      "panels": [
+        {
+          "query": "select 100*avg(gain),scen(scenario)-1,'',(100*min(gain))||'|'||(100*max(gain)) from safeguard_recovery group by scenario",
+          "xlabel": "Coverage change (pp)",
+          "ylabel": "",
+          "geometry": "range",
+          "title": "",
+          "categories": [
+            "Clean",
+            "IID 10%",
+            "IID 20%",
+            "Block 10%",
+            "Block 20%",
+            "Mirai out",
+            "Scarce"
+          ],
+          "xticks": [],
+          "zero_x": 1,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "robustness",
+      "name": "detector_equivalence",
+      "caption": "Fraction of serialized releases identical to each reference detector, including threshold.",
+      "width": 4.44,
+      "height": 3.17,
+      "panels": [
+        {
+          "query": "select 100*avg(identical::int),scen(scenario)-1+if(method='plain',-.1,.1),modelname(method),'' from pairing where method in ('residual','plain') group by scenario,method order by method",
+          "xlabel": "Identical detectors (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "",
+          "categories": [
+            "Clean",
+            "IID 10%",
+            "IID 20%",
+            "Block 10%",
+            "Block 20%",
+            "Mirai out",
+            "Scarce"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "robustness",
+      "name": "source_separation",
+      "caption": "Separation before and after residual weighting. Each observation represents one source and fit.",
+      "width": 5.7,
+      "height": 3.55,
+      "panels": [
+        {
+          "query": "select d,scen(scenario)-1+if(m='ordinary',-.13,.13)+.12*(percent_rank() over(partition by m,scenario order by seed,recipient,repeat,sender)-.5),if(m='ordinary','Ordinary','Weighted'),'' from (unpivot sites on ordinary,weighted into name m value d) order by m",
+          "xlabel": "Class separation",
+          "ylabel": "",
+          "geometry": "strip",
+          "title": "",
+          "categories": [
+            "Clean",
+            "IID 10%",
+            "IID 20%",
+            "Block 10%",
+            "Block 20%",
+            "Mirai out",
+            "Scarce"
+          ],
+          "xticks": [],
+          "zero_x": 1,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "robustness",
+      "name": "guard_decisions",
+      "caption": "Decision counts per condition. A veto is a reason for rejection and may coincide with the cap.",
+      "width": 4.44,
+      "height": 2.64,
+      "panels": [
+        {
+          "query": "select list_position(['weighted','counts','capped','veto'],k)-1,scen(scenario)-1,(v*2/total)::varchar,num(v) from (unpivot (select scenario,count(*) total,countif(decision='weighted') weighted,countif(decision='counts') counts,countif(decision='capped') capped,countif(vetoes>0) veto from guard_decisions group by scenario) on weighted,counts,capped,veto into name k value v)",
+          "xlabel": "",
+          "ylabel": "",
+          "geometry": "matrix",
+          "title": "",
+          "categories": [
+            "Clean",
+            "IID 10%",
+            "IID 20%",
+            "Block 10%",
+            "Block 20%",
+            "Mirai out",
+            "Scarce"
+          ],
+          "xticks": [
+            "Weighted",
+            "Counts",
+            "Capped",
+            "Any veto"
+          ],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "robustness",
+      "name": "capped_mass",
+      "caption": "The two observed cap activations. Positive counts use proxy groups. Applied mass is capped separately per source.",
+      "width": 4.44,
+      "height": 3.12,
+      "panels": [
+        {
+          "query": "select mass,dense_rank() over(order by seed,sender)-1+if(m='positives',-.1,.1),if(m='positives','Before','After'),'' from (unpivot sparse_support on positives,applied_mass into name m value mass) where decision='capped' order by m desc",
+          "xlabel": "Positive mass (log scale)",
+          "ylabel": "Seed / source",
+          "geometry": "dot",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "log",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": "select seed||' / '||armname(sender) from sparse_support where decision='capped' group by seed,sender order by seed,sender",
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "robustness",
+      "name": "matched_scarcity",
+      "caption": "Paired effects of excluding Mirai compared with retaining Mirai at matched source support.",
+      "width": 6.94,
+      "height": 2.22,
+      "panels": [
+        {
+          "query": "select 100*(excluded_coverage-scarce_coverage),list_position(['arm','mips','mipsel','x86'],recipient)-1+(seed-avg(seed) over(partition by recipient))*0.137,'','' from mirai_exclusion",
+          "xlabel": "Coverage change (pp)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(a)  Coverage",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 1,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "positions": [
+            -5,
+            0,
+            5,
+            10,
+            15
+          ],
+          "labels_query": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select 100*(excluded_fpr-scarce_fpr),list_position(['arm','mips','mipsel','x86'],recipient)-1+(seed-avg(seed) over(partition by recipient))*0.137,'','' from mirai_exclusion",
+          "xlabel": "FPR change (pp)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(b)  FPR",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 1,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "robustness",
+      "name": "order_sensitivity",
+      "caption": "Benign alerts before and after reversal within each rotation. The two 10% ARM observations each represent one alert among ten programs.",
+      "width": 7.19,
+      "height": 4.15,
+      "panels": [
+        {
+          "query": "select 100*v,list_position(['arm','mips','mipsel','x86'],recipient)-1-1+(seed-avg(seed) over(partition by recipient))*0.17,if(m='fpr','Sampled','Reversed'),(if(m='fpr',100*b,100*v))::varchar from (unpivot (select *,reverse_fpr as b from order_sensitivity) on fpr,reverse_fpr into name m value v) where scenario='standard' order by m",
+          "xlabel": "False alerts (%)",
+          "ylabel": "",
+          "geometry": "link",
+          "title": "(a)  Clean",
+          "categories": [
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 1,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select 100*v,list_position(['arm','mips','mipsel','x86'],recipient)-1-0+(seed-avg(seed) over(partition by recipient))*0.17,if(m='fpr','Sampled','Reversed'),(if(m='fpr',100*b,100*v))::varchar from (unpivot (select *,reverse_fpr as b from order_sensitivity) on fpr,reverse_fpr into name m value v) where scenario='excluded' order by m",
+          "xlabel": "False alerts (%)",
+          "ylabel": "",
+          "geometry": "link",
+          "title": "(b)  Mirai out",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 1,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select 100*v,list_position(['arm','mips','mipsel','x86'],recipient)-1-0+(seed-avg(seed) over(partition by recipient))*0.17,if(m='fpr','Sampled','Reversed'),(if(m='fpr',100*b,100*v))::varchar from (unpivot (select *,reverse_fpr as b from order_sensitivity) on fpr,reverse_fpr into name m value v) where scenario='scarce' order by m",
+          "xlabel": "False alerts (%)",
+          "ylabel": "",
+          "geometry": "link",
+          "title": "(c)  Scarce",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 1,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "robustness",
+      "name": "source_faults",
+      "caption": "Separate sender-screening experiment. Overlapping estimates coincide.",
+      "width": 4.44,
+      "height": 3.4,
+      "panels": [
+        {
+          "query": "select v*100,dense_rank() over(order by kind,rate)-1+if(m='screened_coverage',-.1,.1),if(m='screened_coverage','Screened','Ungated'),'' from (unpivot source_faults on ungated_coverage,screened_coverage into name m value v) order by m",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "",
+          "categories": [
+            "Missing 20%",
+            "Missing 40%",
+            "Missing 60%",
+            "Shuffle 10%",
+            "Shuffle 25%",
+            "Shuffle 50%",
+            "Full shuffle",
+            "Sign flip"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "calibration",
+      "name": "calibration_policies",
+      "caption": "Marginal and tail operating points of the clean guarded detector by scoring policy.",
+      "width": 6.94,
+      "height": 2.52,
+      "panels": [
+        {
+          "query": "select avg(v)*100,list_position(['prefix','resettable','raw'],scoring)-1+if(m='coverage',-.1,.1),if(m='coverage','Tail','Marginal'),'' from (unpivot policies on coverage,marginal_coverage into name m value v) where profile='guarded-residual' group by scoring,m order by m",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(a)  Coverage",
+          "categories": [
+            "Prefix",
+            "Resettable",
+            "Raw"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select avg(v)*100,list_position(['prefix','resettable','raw'],scoring)-1+if(m='fpr',-.1,.1),if(m='fpr','Tail','Marginal'),'' from (unpivot policies on fpr,marginal_fpr into name m value v) where profile='guarded-residual' group by scoring,m order by m",
+          "xlabel": "False alerts (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(b)  False alerts",
+          "categories": [
+            "Prefix",
+            "Resettable",
+            "Raw"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "calibration",
+      "name": "calibration_size",
+      "caption": "Calibration subsets sampled without replacement. The displayed sample sizes share a common set of eligible rotations within each condition.",
+      "width": 6.94,
+      "height": 3.01,
+      "panels": [
+        {
+          "query": "select samples,avg(coverage)*100,scenario_name(scenario),'' from (select * from sensitivity qualify max(samples) over(partition by scenario,seed,recipient)=(select max(samples) from sensitivity)) group by scenario,samples order by scen(scenario),samples",
+          "xlabel": "Calibration programs",
+          "ylabel": "Coverage (%)",
+          "geometry": "line",
+          "title": "(a)  Coverage",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "observed_ticks": 1,
+          "labels_query": null,
+          "positions": null
+        },
+        {
+          "query": "select samples,avg(fpr)*100,scenario_name(scenario),'' from (select * from sensitivity qualify max(samples) over(partition by scenario,seed,recipient)=(select max(samples) from sensitivity)) group by scenario,samples order by scen(scenario),samples",
+          "xlabel": "Calibration programs",
+          "ylabel": "False alerts (%)",
+          "geometry": "line",
+          "title": "(b)  False alerts",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "observed_ticks": 1,
+          "labels_query": null,
+          "positions": null
+        }
+      ]
+    },
+    {
+      "area": "calibration",
+      "name": "holdout_performance",
+      "caption": "Separate donor study. No point is drawn in the absence of an eligible score. Tail eligibility is more restrictive.",
+      "width": 6.94,
+      "height": 2.72,
+      "panels": [
+        {
+          "query": "select 100*v,list_position(['arm','mips','mipsel','x86'],recipient)-1+if(m='coverage',.14,-.14)+((row_number() over(partition by recipient,m order by holdout)-1)*.05),if(m='coverage','Tail','Rank'),'' from (unpivot eligibility on matched_coverage,coverage into name m value v) where study='family' order by m",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(a)  Family",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select 100*v,list_position(['arm','mips','mipsel','x86'],recipient)-1+if(m='coverage',.14,-.14)+((row_number() over(partition by recipient,m order by holdout)-1)*.05),if(m='coverage','Tail','Rank'),'' from (unpivot eligibility on matched_coverage,coverage into name m value v) where study='cluster' order by m",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(b)  Cluster",
+          "categories": [
+            "ARM",
+            "MIPS",
+            "MIPSel",
+            "x86"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "positions": [
+            80,
+            85,
+            90,
+            95
+          ],
+          "labels_query": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "generalization",
+      "name": "external_diagnostics",
+      "caption": "Ranges and medians over calibrated variants for each adapter and supervision mode. The units and protocols differ across datasets.",
+      "width": 6.94,
+      "height": 3.95,
+      "panels": [
+        {
+          "query": "select 100*median(tail_coverage),row_number() over(order by dataset,supervision)-1,'',(100*min(tail_coverage))||'|'||(100*max(tail_coverage)) from external_results group by dataset,supervision having count(tail_coverage)>0",
+          "xlabel": "Coverage (%)",
+          "ylabel": "",
+          "geometry": "range",
+          "title": "(a)  Coverage",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": "select dataset_label(dataset)||if(dataset='ton_iot',if(supervision='traffic',' (traffic)',' (host)'),'') from external_results group by dataset,supervision having count(tail_coverage)>0 order by dataset,supervision",
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select 100*median(tail_false_alerts),row_number() over(order by dataset,supervision)-1,'',(100*min(tail_false_alerts))||'|'||(100*max(tail_false_alerts)) from external_results group by dataset,supervision having count(tail_false_alerts)>0",
+          "xlabel": "False alerts (%)",
+          "ylabel": "",
+          "geometry": "range",
+          "title": "(b)  False alerts",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": "select dataset_label(dataset)||if(dataset='ton_iot',if(supervision='traffic',' (traffic)',' (host)'),'') from external_results group by dataset,supervision having count(tail_coverage)>0 order by dataset,supervision",
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "calibration",
+      "name": "threshold_curves",
+      "caption": "Program-level ROC curves. Scores are swept separately per rotation, then sensitivity is averaged on a fixed false-alert grid. Test-only diagnostic.",
+      "width": 4.44,
+      "height": 2.72,
+      "panels": [
+        {
+          "query": "with ranks as (select scenario,recipient,seed,score,sum((benign=0)::int) over w as tp,sum(benign) over w as fp,sum((benign=0)::int) over u as pos,sum(benign) over u as neg from detector_scores where scenario in ('standard','excluded','scarce') window w as (partition by scenario,recipient,seed order by score desc),u as (partition by scenario,recipient,seed)),r as (select scenario,recipient,seed,ceil(100*fp/neg) as i,max(tp/pos) tpr from ranks group by all),grid as (select distinct scenario,recipient,seed,i from ranks cross join range(101) t(i)),points as (select scenario,recipient,seed,i,coalesce(max(tpr) over(partition by scenario,recipient,seed order by i),0) tpr from grid left join r using(scenario,recipient,seed,i)) select i,100*avg(tpr),scenario_name(scenario),'' from points group by scenario,i order by scen(scenario),i",
+          "xlabel": "Program false-positive rate (%)",
+          "ylabel": "Programs detected (%)",
+          "geometry": "line",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 3,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "efficiency",
+      "name": "representation_tradeoff",
+      "caption": "Clean performance versus representation bytes. Forest arrays, neural tensors and the serialized detector have different storage boundaries. Asterisks denote adaptations.",
+      "width": 6.94,
+      "height": 3.4,
+      "panels": [
+        {
+          "query": "select release/1000,coverage*100,modelname(method),'' from matched_baselines where \"case\"='clean' order by model_order(method)",
+          "xlabel": "Representation (kB, log scale)",
+          "ylabel": "Coverage (%)",
+          "geometry": "dot",
+          "title": "(a)  Coverage",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "log",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select release/1000,fpr*100,modelname(method),'' from matched_baselines where \"case\"='clean' order by model_order(method)",
+          "xlabel": "Representation (kB, log scale)",
+          "ylabel": "False alerts (%)",
+          "geometry": "dot",
+          "title": "(b)  False alerts",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "log",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "efficiency",
+      "name": "communication",
+      "caption": "Mean modeled training exchange in clean rotations, including proxy exchange for every method. Asterisks denote adaptations.",
+      "width": 4.44,
+      "height": 2.72,
+      "panels": [
+        {
+          "query": "select total_bytes/1000,model_order(method)-1,'','' from matched_baselines where \"case\"='clean'",
+          "xlabel": "Logical communication (kB, log scale)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "",
+          "categories": [
+            "FedCueGuard",
+            "Forests",
+            "FedAvg",
+            "FedProx",
+            "FedMD*",
+            "Sentinel*"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "log",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "efficiency",
+      "name": "byte_breakdown",
+      "caption": "Mean bytes per clean fit. Training control messages and encoded model header are counted separately.",
+      "width": 6.94,
+      "height": 2.22,
+      "panels": [
+        {
+          "query": "select avg(v),list_position(['upload','donor','masks','control'],m)-1,'','' from (unpivot detector_representation on upload,donor,masks,control into name m value v) where scenario='standard' group by m",
+          "xlabel": "Bytes (log scale)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(a)  Training",
+          "categories": [
+            "Histograms",
+            "Donor",
+            "Masks",
+            "Control"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "log",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select avg(v),list_position(['codes','bitmap','feature_indices','header_and_scale'],m)-1,'','' from (unpivot detector_representation on codes,bitmap,feature_indices,header_and_scale into name m value v) where scenario='standard' group by m",
+          "xlabel": "Bytes (log scale)",
+          "ylabel": "",
+          "geometry": "dot",
+          "title": "(b)  Detector",
+          "categories": [
+            "Codes",
+            "Bitmap",
+            "Indices",
+            "Header"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "log",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "efficiency",
+      "name": "inference_resources",
+      "caption": "CPU batch scoring including prefixes. Each mark is one rotation. Peak traced allocation is measured separately from timing.",
+      "width": 6.94,
+      "height": 2.01,
+      "panels": [
+        {
+          "query": "select median_batch_us_per_window,list_position(['standard','excluded','scarce'],scenario)-1+.4*(percent_rank() over(partition by scenario order by recipient,seed)-.5),'','' from runtime_measurements",
+          "xlabel": "Batch median ($\\mu$s)",
+          "ylabel": "",
+          "geometry": "strip",
+          "title": "(a)  Time per window",
+          "categories": [
+            "Clean",
+            "Mirai out",
+            "Scarce"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select peak_traced_bytes/1048576,list_position(['standard','excluded','scarce'],scenario)-1+.4*(percent_rank() over(partition by scenario order by recipient,seed)-.5),'','' from runtime_measurements",
+          "xlabel": "Traced memory (MiB)",
+          "ylabel": "",
+          "geometry": "strip",
+          "title": "(b)  Peak allocation",
+          "categories": [
+            "Clean",
+            "Mirai out",
+            "Scarce"
+          ],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "performance",
+      "name": "control_rounds",
+      "caption": "Round-by-round matched clean performance. Calibration is repeated per round. The final round is fixed in advance. Asterisks denote adaptations.",
+      "width": 6.94,
+      "height": 3.22,
+      "panels": [
+        {
+          "query": "select step,100*avg(coverage),modelname(method),'' from round_metrics where \"case\"='clean' group by method,step order by model_order(method),step",
+          "xlabel": "Communication round",
+          "ylabel": "Coverage (%)",
+          "geometry": "line",
+          "title": "(a)  Coverage",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        },
+        {
+          "query": "select step,100*avg(fpr),modelname(method),'' from round_metrics where \"case\"='clean' group by method,step order by model_order(method),step",
+          "xlabel": "Communication round",
+          "ylabel": "False alerts (%)",
+          "geometry": "line",
+          "title": "(b)  False alerts",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 2,
+          "strokes": [],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "methodology",
+      "name": "method",
+      "caption": "Three sites use paired host and traffic observations. The collective rule selects masses before pooling. A recipient calibrates locally and needs only traffic and program boundaries at inference.",
+      "width": 6.86,
+      "height": 2.38,
+      "panels": [
+        {
+          "query": "",
+          "xlabel": "",
+          "ylabel": "",
+          "geometry": "drawing",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [
+            {"kind": "text", "x": 0.144, "y": 0.932, "end": 0, "top": 0, "label": "Source laboratories", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.008, "y": 0.85, "end": 0.29, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.504, "y": 0.932, "end": 0, "top": 0, "label": "Collective rule", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.345, "y": 0.85, "end": 0.666, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.858, "y": 0.932, "end": 0, "top": 0, "label": "Recipient", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.728, "y": 0.85, "end": 0.992, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.047, "y": 0.72, "end": 0, "top": 0, "label": "$s_1$", "ink": "#164e82", "size": 10, "bold": 0},
+            {"kind": "text", "x": 0.18, "y": 0.72, "end": 0, "top": 0, "label": "$h_i$, $x_{i,1:T}$ $\\to$ $g_i$, $p_i$", "ink": "#202532", "size": 9, "bold": 0},
+            {"kind": "rule", "x": 0.015, "y": 0.637, "end": 0.284, "top": 0.637, "label": "", "ink": "#dbe0e5", "size": 0.65, "bold": 0},
+            {"kind": "arrow", "x": 0.286, "y": 0.72, "end": 0.36, "top": 0.72, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.047, "y": 0.535, "end": 0, "top": 0, "label": "$s_2$", "ink": "#164e82", "size": 10, "bold": 0},
+            {"kind": "text", "x": 0.18, "y": 0.535, "end": 0, "top": 0, "label": "$h_i$, $x_{i,1:T}$ $\\to$ $g_i$, $p_i$", "ink": "#202532", "size": 9, "bold": 0},
+            {"kind": "rule", "x": 0.015, "y": 0.452, "end": 0.284, "top": 0.452, "label": "", "ink": "#dbe0e5", "size": 0.65, "bold": 0},
+            {"kind": "arrow", "x": 0.286, "y": 0.535, "end": 0.36, "top": 0.535, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.047, "y": 0.35, "end": 0, "top": 0, "label": "$s_3$", "ink": "#164e82", "size": 10, "bold": 0},
+            {"kind": "text", "x": 0.18, "y": 0.35, "end": 0, "top": 0, "label": "$h_i$, $x_{i,1:T}$ $\\to$ $g_i$, $p_i$", "ink": "#202532", "size": 9, "bold": 0},
+            {"kind": "rule", "x": 0.015, "y": 0.26699999999999996, "end": 0.284, "top": 0.26699999999999996, "label": "", "ink": "#dbe0e5", "size": 0.65, "bold": 0},
+            {"kind": "arrow", "x": 0.286, "y": 0.35, "end": 0.36, "top": 0.35, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.503, "y": 0.72, "end": 0, "top": 0, "label": "Local separation votes", "ink": "#164e82", "size": 8, "bold": 1},
+            {"kind": "text", "x": 0.503, "y": 0.565, "end": 0, "top": 0, "label": "$D_s=\\bar p_{+,w}-\\bar p_{-,w}$", "ink": "#202532", "size": 11, "bold": 0},
+            {"kind": "text", "x": 0.503, "y": 0.42, "end": 0, "top": 0, "label": "No veto and strict majority", "ink": "#202532", "size": 7.8, "bold": 0},
+            {"kind": "text", "x": 0.503, "y": 0.31, "end": 0, "top": 0, "label": "Residual weights  /  counts", "ink": "#164e82", "size": 8, "bold": 1},
+            {"kind": "arrow", "x": 0.502, "y": 0.265, "end": 0.502, "top": 0.167, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.503, "y": 0.096, "end": 0, "top": 0, "label": "Pool weighted histograms", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "text", "x": 0.144, "y": 0.157, "end": 0, "top": 0, "label": "Local observations", "ink": "#202532", "size": 8, "bold": 1},
+            {"kind": "text", "x": 0.144, "y": 0.055, "end": 0, "top": 0, "label": "System calls and traffic", "ink": "#202532", "size": 7.5, "bold": 0},
+            {"kind": "rule", "x": 0.66, "y": 0.097, "end": 0.855, "top": 0.097, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.755, "y": 0.169, "end": 0, "top": 0, "label": "8-bit model", "ink": "#164e82", "size": 7.5, "bold": 0},
+            {"kind": "arrow", "x": 0.855, "y": 0.096, "end": 0.855, "top": 0.256, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.855, "y": 0.313, "end": 0, "top": 0, "label": "Benign calibration", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "arrow", "x": 0.855, "y": 0.369, "end": 0.855, "top": 0.49, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.855, "y": 0.557, "end": 0, "top": 0, "label": "Prefix score", "ink": "#164e82", "size": 8, "bold": 1},
+            {"kind": "text", "x": 0.855, "y": 0.742, "end": 0, "top": 0, "label": "Traffic and boundaries", "ink": "#202532", "size": 7.8, "bold": 0},
+            {"kind": "arrow", "x": 0.855, "y": 0.692, "end": 0.855, "top": 0.601, "label": "", "ink": "#202532", "size": 0.82, "bold": 0}
+          ],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "methodology",
+      "name": "proxy_construction",
+      "caption": "Schematic examples. Peer-derived host groups supervise cross-fitted predictions from traffic. Each prediction excludes the program from its training fold.",
+      "width": 6.86,
+      "height": 1.96,
+      "panels": [
+        {
+          "query": "",
+          "xlabel": "",
+          "ylabel": "",
+          "geometry": "drawing",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [
+            {"kind": "text", "x": 0.157, "y": 0.932, "end": 0, "top": 0, "label": "Paired observations", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.01, "y": 0.85, "end": 0.305, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.504, "y": 0.932, "end": 0, "top": 0, "label": "Peer supervision", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.356, "y": 0.85, "end": 0.652, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.844, "y": 0.932, "end": 0, "top": 0, "label": "Local cross-fitting", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.701, "y": 0.85, "end": 0.99, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.155, "y": 0.7, "end": 0, "top": 0, "label": "System-call indicators", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "dot", "x": 0.042, "y": 0.575, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5.3, "bold": 0},
+            {"kind": "dot", "x": 0.067, "y": 0.575, "end": 0, "top": 0, "label": "", "ink": "#dbe0e5", "size": 5.3, "bold": 0},
+            {"kind": "dot", "x": 0.092, "y": 0.575, "end": 0, "top": 0, "label": "", "ink": "#dbe0e5", "size": 5.3, "bold": 0},
+            {"kind": "dot", "x": 0.11700000000000002, "y": 0.575, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5.3, "bold": 0},
+            {"kind": "dot", "x": 0.14200000000000002, "y": 0.575, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5.3, "bold": 0},
+            {"kind": "dot", "x": 0.167, "y": 0.575, "end": 0, "top": 0, "label": "", "ink": "#dbe0e5", "size": 5.3, "bold": 0},
+            {"kind": "dot", "x": 0.19200000000000003, "y": 0.575, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5.3, "bold": 0},
+            {"kind": "dot", "x": 0.21700000000000003, "y": 0.575, "end": 0, "top": 0, "label": "", "ink": "#dbe0e5", "size": 5.3, "bold": 0},
+            {"kind": "dot", "x": 0.24200000000000002, "y": 0.575, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5.3, "bold": 0},
+            {"kind": "dot", "x": 0.267, "y": 0.575, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5.3, "bold": 0},
+            {"kind": "text", "x": 0.155, "y": 0.338, "end": 0, "top": 0, "label": "Traffic windows", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "rule", "x": 0.037, "y": 0.094, "end": 0.037, "top": 0.164, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.05499999999999999, "y": 0.094, "end": 0.05499999999999999, "top": 0.134, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.073, "y": 0.094, "end": 0.073, "top": 0.214, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.091, "y": 0.094, "end": 0.091, "top": 0.194, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.10899999999999999, "y": 0.094, "end": 0.10899999999999999, "top": 0.124, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.127, "y": 0.094, "end": 0.127, "top": 0.134, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.145, "y": 0.094, "end": 0.145, "top": 0.224, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.163, "y": 0.094, "end": 0.163, "top": 0.164, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.181, "y": 0.094, "end": 0.181, "top": 0.134, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.19899999999999998, "y": 0.094, "end": 0.19899999999999998, "top": 0.214, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.217, "y": 0.094, "end": 0.217, "top": 0.194, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.235, "y": 0.094, "end": 0.235, "top": 0.124, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.25299999999999995, "y": 0.094, "end": 0.25299999999999995, "top": 0.134, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "rule", "x": 0.27099999999999996, "y": 0.094, "end": 0.27099999999999996, "top": 0.224, "label": "", "ink": "#164e82", "size": 2.3, "bold": 0},
+            {"kind": "text", "x": 0.504, "y": 0.7, "end": 0, "top": 0, "label": "Peer host coefficients", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "text", "x": 0.504, "y": 0.53, "end": 0, "top": 0, "label": "$h_i \\longrightarrow g_i\\in\\{0,1\\}$", "ink": "#202532", "size": 10, "bold": 0},
+            {"kind": "arrow", "x": 0.303, "y": 0.56, "end": 0.377, "top": 0.56, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.504, "y": 0.338, "end": 0, "top": 0, "label": "Program features", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "text", "x": 0.504, "y": 0.17, "end": 0, "top": 0, "label": "$x_{i,1:T} \\longrightarrow \\phi_i$", "ink": "#202532", "size": 10, "bold": 0},
+            {"kind": "arrow", "x": 0.303, "y": 0.17, "end": 0.377, "top": 0.17, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "arrow", "x": 0.638, "y": 0.55, "end": 0.724, "top": 0.5, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "arrow", "x": 0.638, "y": 0.17, "end": 0.724, "top": 0.39, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.847, "y": 0.695, "end": 0, "top": 0, "label": "Held-out probability", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "text", "x": 0.847, "y": 0.45, "end": 0, "top": 0, "label": "$p_i= f_{-k(i)}(\\phi_i)$", "ink": "#164e82", "size": 11, "bold": 0},
+            {"kind": "text", "x": 0.847, "y": 0.171, "end": 0, "top": 0, "label": "Candidate masses $a_i,b_i$", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "arrow", "x": 0.847, "y": 0.36, "end": 0.847, "top": 0.245, "label": "", "ink": "#202532", "size": 0.82, "bold": 0}
+          ],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "methodology",
+      "name": "decision_regions",
+      "caption": "A constant predictor or missing class mass also vetoes weighting. The threshold of 0.5 is a design choice.",
+      "width": 6.86,
+      "height": 1.82,
+      "panels": [
+        {
+          "query": "",
+          "xlabel": "",
+          "ylabel": "",
+          "geometry": "drawing",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [
+            {"kind": "text", "x": 0.5, "y": 0.932, "end": 0, "top": 0, "label": "Local separation and collective weighting", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.013, "y": 0.85, "end": 0.987, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.163, "y": 0.73, "end": 0, "top": 0, "label": "$D_s\\leq 0$", "ink": "#202532", "size": 11, "bold": 0},
+            {"kind": "text", "x": 0.5, "y": 0.73, "end": 0, "top": 0, "label": "$0<D_s\\leq 0.5$", "ink": "#202532", "size": 11, "bold": 0},
+            {"kind": "text", "x": 0.837, "y": 0.73, "end": 0, "top": 0, "label": "$D_s>0.5$", "ink": "#202532", "size": 11, "bold": 0},
+            {"kind": "rule", "x": 0.038, "y": 0.6, "end": 0.342, "top": 0.6, "label": "", "ink": "#ac401f", "size": 2.1, "bold": 0},
+            {"kind": "rule", "x": 0.342, "y": 0.6, "end": 0.658, "top": 0.6, "label": "", "ink": "#637183", "size": 2.1, "bold": 0},
+            {"kind": "rule", "x": 0.658, "y": 0.6, "end": 0.962, "top": 0.6, "label": "", "ink": "#164e82", "size": 2.1, "bold": 0},
+            {"kind": "text", "x": 0.163, "y": 0.499, "end": 0, "top": 0, "label": "Veto", "ink": "#ac401f", "size": 8.6, "bold": 1},
+            {"kind": "text", "x": 0.5, "y": 0.499, "end": 0, "top": 0, "label": "Weak support", "ink": "#637183", "size": 8.6, "bold": 1},
+            {"kind": "text", "x": 0.837, "y": 0.499, "end": 0, "top": 0, "label": "Strong support", "ink": "#164e82", "size": 8.6, "bold": 1},
+            {"kind": "rule", "x": 0.342, "y": 0.566, "end": 0.342, "top": 0.64, "label": "", "ink": "#202532", "size": 1, "bold": 0},
+            {"kind": "rule", "x": 0.658, "y": 0.566, "end": 0.658, "top": 0.64, "label": "", "ink": "#202532", "size": 1, "bold": 0},
+            {"kind": "rule", "x": 0.014, "y": 0.388, "end": 0.986, "top": 0.388, "label": "", "ink": "#dbe0e5", "size": 0.65, "bold": 0},
+            {"kind": "text", "x": 0.255, "y": 0.265, "end": 0, "top": 0, "label": "At least one veto or no majority", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "text", "x": 0.255, "y": 0.095, "end": 0, "top": 0, "label": "Counts, subject to the sparse cap", "ink": "#ac401f", "size": 8, "bold": 1},
+            {"kind": "text", "x": 0.75, "y": 0.265, "end": 0, "top": 0, "label": "No veto and a strict strong majority", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "text", "x": 0.75, "y": 0.095, "end": 0, "top": 0, "label": "Residual weighting", "ink": "#164e82", "size": 8, "bold": 1}
+          ],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "methodology",
+      "name": "communication_protocol",
+      "caption": "Logical message sequence in the simulated protocol. Arrows summarize information dependencies rather than physical packet traces.",
+      "width": 6.86,
+      "height": 2.42,
+      "panels": [
+        {
+          "query": "",
+          "xlabel": "",
+          "ylabel": "",
+          "geometry": "drawing",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [
+            {"kind": "text", "x": 0.115, "y": 0.932, "end": 0, "top": 0, "label": "Sources", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.115, "y": 0.85, "end": 0.115, "top": 0.045, "label": "", "ink": "#637183", "size": 0.5, "bold": 0},
+            {"kind": "text", "x": 0.5, "y": 0.932, "end": 0, "top": 0, "label": "Coordinator", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.5, "y": 0.85, "end": 0.5, "top": 0.045, "label": "", "ink": "#637183", "size": 0.5, "bold": 0},
+            {"kind": "text", "x": 0.881, "y": 0.932, "end": 0, "top": 0, "label": "Recipient", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.881, "y": 0.85, "end": 0.881, "top": 0.045, "label": "", "ink": "#637183", "size": 0.5, "bold": 0},
+            {"kind": "arrow", "x": 0.115, "y": 0.77, "end": 0.5, "top": 0.77, "label": "", "ink": "#164e82", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.3075, "y": 0.8260000000000001, "end": 0, "top": 0, "label": "Feature masks and moments", "ink": "#202532", "size": 7.6, "bold": 0},
+            {"kind": "arrow", "x": 0.5, "y": 0.61, "end": 0.115, "top": 0.61, "label": "", "ink": "#164e82", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.3075, "y": 0.666, "end": 0, "top": 0, "label": "Peer summaries", "ink": "#202532", "size": 7.6, "bold": 0},
+            {"kind": "arrow", "x": 0.115, "y": 0.45, "end": 0.5, "top": 0.45, "label": "", "ink": "#164e82", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.3075, "y": 0.506, "end": 0, "top": 0, "label": "Local votes", "ink": "#202532", "size": 7.6, "bold": 0},
+            {"kind": "arrow", "x": 0.5, "y": 0.29, "end": 0.115, "top": 0.29, "label": "", "ink": "#164e82", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.3075, "y": 0.346, "end": 0, "top": 0, "label": "Weighting decision", "ink": "#202532", "size": 7.6, "bold": 0},
+            {"kind": "arrow", "x": 0.115, "y": 0.13, "end": 0.5, "top": 0.13, "label": "", "ink": "#164e82", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.3075, "y": 0.186, "end": 0, "top": 0, "label": "Histograms and totals", "ink": "#202532", "size": 7.6, "bold": 0},
+            {"kind": "arrow", "x": 0.5, "y": 0.088, "end": 0.881, "top": 0.088, "label": "", "ink": "#164e82", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.6905, "y": 0.144, "end": 0, "top": 0, "label": "Quantized detector", "ink": "#202532", "size": 7.6, "bold": 0},
+            {"kind": "text", "x": 0.698, "y": 0.68, "end": 0, "top": 0, "label": "Program observations remain local", "ink": "#637183", "size": 7.6, "bold": 0},
+            {"kind": "text", "x": 0.698, "y": 0.476, "end": 0, "top": 0, "label": "Training ends after aggregation", "ink": "#637183", "size": 7.6, "bold": 0},
+            {"kind": "text", "x": 0.698, "y": 0.272, "end": 0, "top": 0, "label": "Recipient calibrates on benign runs", "ink": "#637183", "size": 7.6, "bold": 0}
+          ],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "methodology",
+      "name": "detector_construction",
+      "caption": "Example binary tests index a table cell. Positive mass rewards repeated occupancy. Negative mass counts a program once per visited cell.",
+      "width": 6.86,
+      "height": 1.89,
+      "panels": [
+        {
+          "query": "",
+          "xlabel": "",
+          "ylabel": "",
+          "geometry": "drawing",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [
+            {"kind": "text", "x": 0.145, "y": 0.932, "end": 0, "top": 0, "label": "Binary tests", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.009, "y": 0.85, "end": 0.286, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.502, "y": 0.932, "end": 0, "top": 0, "label": "Cell evidence", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.344, "y": 0.85, "end": 0.657, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.854, "y": 0.932, "end": 0, "top": 0, "label": "Quantized score", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.72, "y": 0.85, "end": 0.989, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.04, "y": 0.65, "end": 0, "top": 0, "label": "1", "ink": "#164e82", "size": 10, "bold": 1},
+            {"kind": "rule", "x": 0.024, "y": 0.54, "end": 0.056, "top": 0.54, "label": "", "ink": "#164e82", "size": 1.3, "bold": 0},
+            {"kind": "text", "x": 0.081, "y": 0.65, "end": 0, "top": 0, "label": "0", "ink": "#637183", "size": 10, "bold": 1},
+            {"kind": "rule", "x": 0.065, "y": 0.54, "end": 0.097, "top": 0.54, "label": "", "ink": "#637183", "size": 1.3, "bold": 0},
+            {"kind": "text", "x": 0.122, "y": 0.65, "end": 0, "top": 0, "label": "1", "ink": "#164e82", "size": 10, "bold": 1},
+            {"kind": "rule", "x": 0.106, "y": 0.54, "end": 0.138, "top": 0.54, "label": "", "ink": "#164e82", "size": 1.3, "bold": 0},
+            {"kind": "text", "x": 0.163, "y": 0.65, "end": 0, "top": 0, "label": "1", "ink": "#164e82", "size": 10, "bold": 1},
+            {"kind": "rule", "x": 0.14700000000000002, "y": 0.54, "end": 0.179, "top": 0.54, "label": "", "ink": "#164e82", "size": 1.3, "bold": 0},
+            {"kind": "text", "x": 0.20400000000000001, "y": 0.65, "end": 0, "top": 0, "label": "0", "ink": "#637183", "size": 10, "bold": 1},
+            {"kind": "rule", "x": 0.188, "y": 0.54, "end": 0.22000000000000003, "top": 0.54, "label": "", "ink": "#637183", "size": 1.3, "bold": 0},
+            {"kind": "text", "x": 0.24500000000000002, "y": 0.65, "end": 0, "top": 0, "label": "0", "ink": "#637183", "size": 10, "bold": 1},
+            {"kind": "rule", "x": 0.22900000000000004, "y": 0.54, "end": 0.261, "top": 0.54, "label": "", "ink": "#637183", "size": 1.3, "bold": 0},
+            {"kind": "text", "x": 0.144, "y": 0.32, "end": 0, "top": 0, "label": "Six bits per table", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "text", "x": 0.144, "y": 0.121, "end": 0, "top": 0, "label": "64 possible cells", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "arrow", "x": 0.279, "y": 0.57, "end": 0.35, "top": 0.57, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.501, "y": 0.676, "end": 0, "top": 0, "label": "$P_c=\\sum_i a_i q_{ic}\\,/\\,\\sum_i a_i$", "ink": "#202532", "size": 10, "bold": 0},
+            {"kind": "text", "x": 0.501, "y": 0.427, "end": 0, "top": 0, "label": "$N_c=\\sum_i b_i\\,\\mathbf{1}_{q_{ic}>0}\\,/\\,\\sum_i b_i$", "ink": "#202532", "size": 10, "bold": 0},
+            {"kind": "text", "x": 0.501, "y": 0.122, "end": 0, "top": 0, "label": "Occupancy and exposure", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "arrow", "x": 0.652, "y": 0.57, "end": 0.727, "top": 0.57, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "text", "x": 0.854, "y": 0.635, "end": 0, "top": 0, "label": "$\\log\\left[(P_c+\\epsilon)/(N_c+\\epsilon)\\right]$", "ink": "#164e82", "size": 9, "bold": 0},
+            {"kind": "text", "x": 0.854, "y": 0.326, "end": 0, "top": 0, "label": "Signed 8-bit codes", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "text", "x": 0.854, "y": 0.122, "end": 0, "top": 0, "label": "Mean over active cells", "ink": "#202532", "size": 8, "bold": 0}
+          ],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    },
+    {
+      "area": "datasets",
+      "name": "component_partition",
+      "caption": "Schematic grouping by cross-architecture similarity. Each component has one role and contributes at most one representative. Adaptation is unused by the release.",
+      "width": 6.86,
+      "height": 1.93,
+      "panels": [
+        {
+          "query": "",
+          "xlabel": "",
+          "ylabel": "",
+          "geometry": "drawing",
+          "title": "",
+          "categories": [],
+          "xticks": [],
+          "zero_x": 0,
+          "zero_y": 0,
+          "scale": "linear",
+          "legend": 0,
+          "strokes": [
+            {"kind": "text", "x": 0.15, "y": 0.932, "end": 0, "top": 0, "label": "Programs", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.012, "y": 0.85, "end": 0.29, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.496, "y": 0.932, "end": 0, "top": 0, "label": "Connected components", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.34, "y": 0.85, "end": 0.65, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.853, "y": 0.932, "end": 0, "top": 0, "label": "Disjoint roles", "ink": "#202532", "size": 9, "bold": 1},
+            {"kind": "rule", "x": 0.72, "y": 0.85, "end": 0.986, "top": 0.85, "label": "", "ink": "#202532", "size": 0.9, "bold": 0},
+            {"kind": "text", "x": 0.062, "y": 0.724, "end": 0, "top": 0, "label": "ARM", "ink": "#202532", "size": 7.6, "bold": 0},
+            {"kind": "dot", "x": 0.135, "y": 0.724, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.17500000000000002, "y": 0.724, "end": 0, "top": 0, "label": "", "ink": "#ac401f", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.21500000000000002, "y": 0.724, "end": 0, "top": 0, "label": "", "ink": "#637183", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.255, "y": 0.724, "end": 0, "top": 0, "label": "", "ink": "#202532", "size": 5, "bold": 0},
+            {"kind": "text", "x": 0.062, "y": 0.54, "end": 0, "top": 0, "label": "MIPS", "ink": "#202532", "size": 7.6, "bold": 0},
+            {"kind": "dot", "x": 0.135, "y": 0.54, "end": 0, "top": 0, "label": "", "ink": "#ac401f", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.17500000000000002, "y": 0.54, "end": 0, "top": 0, "label": "", "ink": "#637183", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.21500000000000002, "y": 0.54, "end": 0, "top": 0, "label": "", "ink": "#202532", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.255, "y": 0.54, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5, "bold": 0},
+            {"kind": "text", "x": 0.062, "y": 0.35, "end": 0, "top": 0, "label": "MIPSel", "ink": "#202532", "size": 7.6, "bold": 0},
+            {"kind": "dot", "x": 0.135, "y": 0.35, "end": 0, "top": 0, "label": "", "ink": "#637183", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.17500000000000002, "y": 0.35, "end": 0, "top": 0, "label": "", "ink": "#202532", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.21500000000000002, "y": 0.35, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.255, "y": 0.35, "end": 0, "top": 0, "label": "", "ink": "#ac401f", "size": 5, "bold": 0},
+            {"kind": "text", "x": 0.062, "y": 0.157, "end": 0, "top": 0, "label": "x86", "ink": "#202532", "size": 7.6, "bold": 0},
+            {"kind": "dot", "x": 0.135, "y": 0.157, "end": 0, "top": 0, "label": "", "ink": "#202532", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.17500000000000002, "y": 0.157, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.21500000000000002, "y": 0.157, "end": 0, "top": 0, "label": "", "ink": "#ac401f", "size": 5, "bold": 0},
+            {"kind": "dot", "x": 0.255, "y": 0.157, "end": 0, "top": 0, "label": "", "ink": "#637183", "size": 5, "bold": 0},
+            {"kind": "rule", "x": 0.393, "y": 0.674, "end": 0.364, "top": 0.6920000000000001, "label": "", "ink": "#164e82", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.364, "y": 0.6920000000000001, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.393, "y": 0.674, "end": 0.42200000000000004, "top": 0.749, "label": "", "ink": "#164e82", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.42200000000000004, "y": 0.749, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.393, "y": 0.674, "end": 0.41400000000000003, "top": 0.5800000000000001, "label": "", "ink": "#164e82", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.41400000000000003, "y": 0.5800000000000001, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 4.5, "bold": 0},
+            {"kind": "dot", "x": 0.393, "y": 0.674, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.567, "y": 0.655, "end": 0.5379999999999999, "top": 0.673, "label": "", "ink": "#ac401f", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.5379999999999999, "y": 0.673, "end": 0, "top": 0, "label": "", "ink": "#ac401f", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.567, "y": 0.655, "end": 0.596, "top": 0.73, "label": "", "ink": "#ac401f", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.596, "y": 0.73, "end": 0, "top": 0, "label": "", "ink": "#ac401f", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.567, "y": 0.655, "end": 0.588, "top": 0.561, "label": "", "ink": "#ac401f", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.588, "y": 0.561, "end": 0, "top": 0, "label": "", "ink": "#ac401f", "size": 4.5, "bold": 0},
+            {"kind": "dot", "x": 0.567, "y": 0.655, "end": 0, "top": 0, "label": "", "ink": "#ac401f", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.416, "y": 0.285, "end": 0.38699999999999996, "top": 0.303, "label": "", "ink": "#637183", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.38699999999999996, "y": 0.303, "end": 0, "top": 0, "label": "", "ink": "#637183", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.416, "y": 0.285, "end": 0.445, "top": 0.36, "label": "", "ink": "#637183", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.445, "y": 0.36, "end": 0, "top": 0, "label": "", "ink": "#637183", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.416, "y": 0.285, "end": 0.437, "top": 0.19099999999999998, "label": "", "ink": "#637183", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.437, "y": 0.19099999999999998, "end": 0, "top": 0, "label": "", "ink": "#637183", "size": 4.5, "bold": 0},
+            {"kind": "dot", "x": 0.416, "y": 0.285, "end": 0, "top": 0, "label": "", "ink": "#637183", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.578, "y": 0.284, "end": 0.5489999999999999, "top": 0.302, "label": "", "ink": "#202532", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.5489999999999999, "y": 0.302, "end": 0, "top": 0, "label": "", "ink": "#202532", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.578, "y": 0.284, "end": 0.607, "top": 0.359, "label": "", "ink": "#202532", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.607, "y": 0.359, "end": 0, "top": 0, "label": "", "ink": "#202532", "size": 4.5, "bold": 0},
+            {"kind": "rule", "x": 0.578, "y": 0.284, "end": 0.599, "top": 0.18999999999999997, "label": "", "ink": "#202532", "size": 0.65, "bold": 0},
+            {"kind": "dot", "x": 0.599, "y": 0.18999999999999997, "end": 0, "top": 0, "label": "", "ink": "#202532", "size": 4.5, "bold": 0},
+            {"kind": "dot", "x": 0.578, "y": 0.284, "end": 0, "top": 0, "label": "", "ink": "#202532", "size": 4.5, "bold": 0},
+            {"kind": "arrow", "x": 0.278, "y": 0.47, "end": 0.348, "top": 0.47, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "arrow", "x": 0.643, "y": 0.47, "end": 0.722, "top": 0.47, "label": "", "ink": "#202532", "size": 0.82, "bold": 0},
+            {"kind": "dot", "x": 0.76, "y": 0.724, "end": 0, "top": 0, "label": "", "ink": "#164e82", "size": 5, "bold": 0},
+            {"kind": "text", "x": 0.878, "y": 0.724, "end": 0, "top": 0, "label": "Training", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "dot", "x": 0.76, "y": 0.54, "end": 0, "top": 0, "label": "", "ink": "#ac401f", "size": 5, "bold": 0},
+            {"kind": "text", "x": 0.878, "y": 0.54, "end": 0, "top": 0, "label": "Adaptation", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "dot", "x": 0.76, "y": 0.35, "end": 0, "top": 0, "label": "", "ink": "#637183", "size": 5, "bold": 0},
+            {"kind": "text", "x": 0.878, "y": 0.35, "end": 0, "top": 0, "label": "Calibration", "ink": "#202532", "size": 8, "bold": 0},
+            {"kind": "dot", "x": 0.76, "y": 0.157, "end": 0, "top": 0, "label": "", "ink": "#202532", "size": 5, "bold": 0},
+            {"kind": "text", "x": 0.878, "y": 0.157, "end": 0, "top": 0, "label": "Testing", "ink": "#202532", "size": 8, "bold": 0}
+          ],
+          "labels_query": null,
+          "positions": null,
+          "observed_ticks": 0
+        }
+      ]
+    }
+  ]
+}

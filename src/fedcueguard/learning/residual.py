@@ -14,10 +14,13 @@ from fedcueguard.types import (
     DataIntegrityError,
     FloatMatrix,
     FloatVector,
+    FrozenRecord,
     IntVector,
     ItemCount,
+    LocalVote,
     Membership,
     Panels,
+    PoolDecision,
     ScoreValue,
     Seed,
 )
@@ -117,31 +120,85 @@ def prefix_running_mean(scores: FloatVector, lengths: IntVector, damping: ItemCo
     return out
 
 
-def _separation_vote(mass: EpisodeMasses, probability: FloatVector) -> ItemCount:
-    if not mass.positive.sum() or not mass.negative.sum() or not np.ptp(probability):
-        return ItemCount(0)
-    gap = np.average(probability, weights=mass.positive) - np.average(
-        probability, weights=mass.negative
+class SiteDecision(FrozenRecord):
+    positive: ItemCount
+    size: ItemCount
+    ordinary: ScoreValue | None
+    weighted: ScoreValue | None
+    positive_mass: ScoreValue
+    negative_mass: ScoreValue
+    vote: LocalVote
+    max_weight: ScoreValue
+
+
+class Decision(FrozenRecord):
+    sites: tuple[SiteDecision, ...]
+    mode: PoolDecision
+
+
+def _gap(mass: EpisodeMasses, probability: FloatVector) -> ScoreValue | None:
+    if not mass.positive.sum() or not mass.negative.sum():
+        return None
+    return ScoreValue(
+        (
+            np.average(probability, weights=mass.positive)
+            - np.average(probability, weights=mass.negative)
+        ).item()
     )
-    if gap > Membership.UNDECIDED:
-        return ItemCount(2)
-    return ItemCount(1 if gap > 0 else 0)
 
 
-def _fallback_masses(pairs: Sequence[tuple[FloatVector, FloatVector]]) -> list[EpisodeMasses]:
+def _vote(gap: ScoreValue | None, p: FloatVector) -> LocalVote:
+    if gap is None:
+        return LocalVote.EMPTY
+    if not np.ptp(p):
+        return LocalVote.CONSTANT
+    if gap <= 0:
+        return LocalVote.REVERSED
+    return LocalVote.STRONG if gap > Membership.UNDECIDED else LocalVote.WEAK
+
+
+def _site(g: FloatVector, p: FloatVector) -> SiteDecision:
+    mass = residual_masses(g, p)
+    gap = _gap(mass, p)
+    return SiteDecision(
+        positive=ItemCount(np.count_nonzero(g).item()),
+        size=ItemCount(len(g)),
+        ordinary=_gap(masses_from_groups(g), p),
+        weighted=gap,
+        vote=_vote(gap, p),
+        positive_mass=ScoreValue(mass.positive.sum().item()),
+        negative_mass=ScoreValue(mass.negative.sum().item()),
+        max_weight=ScoreValue((mass.positive + mass.negative).max(initial=0).item()),
+    )
+
+
+def decide(pairs: Sequence[tuple[FloatVector, FloatVector]]) -> Decision:
+    if not pairs:
+        raise DataIntegrityError("Missing source probabilities")
+    sites = tuple(_site(g, p) for g, p in pairs)
+    yes = sum(x.vote is LocalVote.STRONG for x in sites)
+    if 2 * yes > len(sites) and all(x.vote in (LocalVote.WEAK, LocalVote.STRONG) for x in sites):
+        return Decision(sites=sites, mode=PoolDecision.ACCEPT)
+    return _fallback(pairs, sites)
+
+
+def _fallback(
+    pairs: Sequence[tuple[FloatVector, FloatVector]], sites: tuple[SiteDecision, ...]
+) -> Decision:
     folds = study_config().compact.teacher_folds
     scarce = any(0 < g.sum() <= folds and g.mean() < Membership.UNDECIDED for g, _ in pairs)
-    if scarce and any(g.mean() > Membership.UNDECIDED for g, _ in pairs):
-        return [EpisodeMasses(g * (folds / max(folds, g.sum().item())), 1 - g) for g, _ in pairs]
-    return [masses_from_groups(g) for g, _ in pairs]
+    cap = scarce and any(g.mean() > Membership.UNDECIDED for g, _ in pairs)
+    return Decision(sites=sites, mode=PoolDecision.CAP if cap else PoolDecision.FALLBACK)
 
 
 @step
-def guarded_masses(pairs: Sequence[tuple[FloatVector, FloatVector]]) -> list[EpisodeMasses]:
-    if not pairs:
-        raise DataIntegrityError("Missing source probabilities")
-    masses = [residual_masses(g, p) for g, p in pairs]
-    votes = tuple(_separation_vote(mass, p) for mass, (_, p) in zip(masses, pairs, strict=True))
-    if min(votes) and 2 * votes.count(2) > len(votes):
-        return masses
-    return _fallback_masses(pairs)
+def guarded_masses(
+    pairs: Sequence[tuple[FloatVector, FloatVector]], decision: Decision | None = None
+) -> list[EpisodeMasses]:
+    mode = (decision or decide(pairs)).mode
+    if mode is PoolDecision.ACCEPT:
+        return [residual_masses(g, p) for g, p in pairs]
+    if mode is PoolDecision.CAP:
+        folds = study_config().compact.teacher_folds
+        return [EpisodeMasses(g * (folds / max(folds, g.sum().item())), 1 - g) for g, _ in pairs]
+    return [masses_from_groups(g) for g, _ in pairs]

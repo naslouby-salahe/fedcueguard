@@ -1,265 +1,116 @@
-from statistics import fmean
+from pathlib import Path
 
-from fedcueguard.config import study_config
-from fedcueguard.evaluation.studies.extensions.generalization import GeneralizationReport
-from fedcueguard.evaluation.studies.federated import FederatedReport
-from fedcueguard.evaluation.studies.forests import ForestReport
-from fedcueguard.experiment.adaptive.comparison import BaselineReport
-from fedcueguard.experiment.adaptive.programs import ProgramFit, ProgramReport, ProgramSummary
-from fedcueguard.paths import (
-    baseline_report_path,
-    federated_report_path,
-    forest_report_path,
-    generalization_report_path,
-    paper_table_path,
-    program_report_path,
-)
-from fedcueguard.reporting.paper.figures import draw_figures
-from fedcueguard.reporting.tables import federated_label, forest_label
-from fedcueguard.runtime.logs import stage, step
-from fedcueguard.runtime.storage import read_record, write_text
+import duckdb
+from matplotlib.figure import Figure
+from pydantic import TypeAdapter
+
+from fedcueguard.reporting.paper.catalog import Appearance, Tabulation, destination
+from fedcueguard.runtime.storage import write_text
 from fedcueguard.types import (
-    ArtifactName,
-    BaselineMethod,
-    ComparisonCase,
+    Alignment,
+    Coordinate,
     DataIntegrityError,
+    ExportDate,
+    Extension,
+    Ink,
     ItemCount,
-    Metric,
-    OperatingPoint,
-    ProgramCase,
-    ProgramMethod,
-    ProxyFault,
-    Switch,
+    LabelWeight,
+    PaperLabel,
+    PaperRow,
     TableFormat,
     TableText,
 )
 
 
-def _csv(lines: list[TableText]) -> TableText:
-    return TableText(TableFormat.NEWLINE.join(lines) + TableFormat.NEWLINE)
+def _escaped(cell: PaperLabel) -> TableText:
+    if cell.startswith(TableFormat.EMPHASIS):
+        value = _escaped(PaperLabel(cell.removeprefix(TableFormat.EMPHASIS)))
+        return TableText(r"\textbf{" + value + "}")
+    special = frozenset("_%&$#")
+    return TableText("".join(f"\\{c}" if c in special else c for c in cell))
 
 
-def _program_rows(report: ProgramReport) -> TableText:
-    lines = [
-        TableText(
-            "case,fault,rate,repeat,recipient,seed,method,cal,positive,"
-            + "negative,coverage,fpr,first_window_hit,any_hit,reverse_coverage,"
-            + "reverse_fpr,release,training_bytes,sha256"
-        )
-    ]
-    for r in report.fits:
-        c = r.condition
-        lines.append(
-            TableText(
-                f"{c.case},{c.fault},{c.rate},{c.repeat},{r.rotation.recipient},"
-                + f"{r.rotation.seed},{r.method},{r.calibration_runs},"
-                + f"{r.positive_runs},{r.benign_runs},{r.coverage},{r.fpr},"
-                + f"{r.first_window_hit},{r.any_hit},{r.reverse_coverage},"
-                + f"{r.reverse_fpr},{r.detector_bytes},{r.training_bytes},"
-                + f"{r.detector_sha256}"
-            )
-        )
-    return _csv(lines)
+def _tex(t: Tabulation, rows: list[PaperRow]) -> TableText:
+    spec = "l" * t.left + "r" * (len(t.headings) - t.left)
+    lines = [r"\begin{tabular}{@{}" + spec + r"@{}}", r"\toprule"]
+    for i, row in enumerate([tuple(t.headings), *rows]):
+        if i == 1:
+            lines.append(r"\midrule")
+        elif t.group and (i - 1) % t.group == 0:
+            lines.append(r"\addlinespace")
+        lines.append(" & ".join(_escaped(c) for c in row) + r" \\")
+    lines.extend([r"\bottomrule", r"\end{tabular}", ""])
+    return TableText("\n".join(lines))
 
 
-def _group(report: ProgramReport, s: ProgramSummary) -> list[ProgramFit]:
+def _widths(t: Tabulation, rows: list[PaperRow], style: Appearance) -> list[Coordinate]:
     return [
-        r
-        for r in report.fits
-        if r.method == s.method
-        and r.condition.case == s.case
-        and r.condition.fault == s.fault
-        and r.condition.rate == s.rate
+        Coordinate(
+            max(len(heading) + 1, *(len(row[i]) for row in rows)) * style.cell_width + style.padding
+        )
+        for i, heading in enumerate(t.headings)
     ]
 
 
-def _performance(report: ProgramReport) -> TableText:
-    lines = [
-        TableText(
-            "case,fault,rate,method,rows,coverage,fpr,min_coverage,max_fpr,release,training_bytes"
-        )
-    ]
-    for s in report.summaries:
-        rows = _group(report, s)
-        if len(rows) != s.fits:
-            raise DataIntegrityError("Incorrect number of fits in program summary")
-        coverage = fmean(r.coverage for r in rows)
-        alerts = fmean(r.fpr for r in rows)
-        low = min(r.coverage for r in rows)
-        high = max(r.fpr for r in rows)
-        if (coverage, alerts, low, high) != (s.coverage, s.fpr, s.minimum_coverage, s.worst_fpr):
-            raise DataIntegrityError("Program metrics do not match the saved fits")
-        size = fmean(r.detector_bytes for r in rows)
-        wire = fmean(r.training_bytes for r in rows)
-        lines.append(
-            TableText(
-                f"{s.case},{s.fault},{s.rate},{s.method},{len(rows)},{coverage},"
-                + f"{alerts},{low},{high},{size},{wire}"
+def _separator(i: ItemCount, t: Tabulation) -> Ink | None:
+    if i == 1:
+        return Ink.GREY
+    if t.group and i > 1 and (i - 1) % t.group == 0:
+        return Ink.GRID
+    return None
+
+
+def _preview(path: Path, t: Tabulation, rows: list[PaperRow], style: Appearance) -> None:
+    widths = _widths(t, rows, style)
+    width = max(sum(widths), len(t.title) * style.title_size / 2, len(t.note) * style.note_size / 2)
+    spread = (width - sum(widths)) / (len(widths) - 1)
+    step = style.row_height
+    height = step * (len(rows) + style.table_margin)
+    fig = Figure(figsize=(width / style.inset, height / style.inset))
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set_xlim(0, width)
+    ax.set_ylim(0, height)
+    ax.set_axis_off()
+    ax.text(0, height - step, t.title, fontsize=style.title_size, weight=LabelWeight.BOLD)
+    ax.plot([0, width], [height - step * style.rule_offset] * 2, color=Ink.BLACK, lw=1)
+    for i, row in enumerate([tuple(t.headings), *rows]):
+        y = height - step * (i + 2)
+        if separator := _separator(ItemCount(i), t):
+            ax.plot(
+                [0, width],
+                [y + step / 2] * 2,
+                color=separator,
+                lw=style.line_width,
             )
-        )
-    return _csv(lines)
+        start = 0
+        for j, (cell, length) in enumerate(zip(row, widths, strict=True)):
+            left = j < t.left
+            ax.text(
+                start if left else start + length,
+                y,
+                cell.removeprefix(TableFormat.EMPHASIS),
+                ha=Alignment.LEFT if left else Alignment.RIGHT,
+                va=Alignment.CENTER,
+                fontsize=style.text_size,
+                weight=LabelWeight.BOLD
+                if not i or cell.startswith(TableFormat.EMPHASIS)
+                else LabelWeight.REGULAR,
+            )
+            start += length + spread
+    ax.plot([0, width], [step * style.rule_offset] * 2, color=Ink.BLACK, lw=1)
+    ax.text(0, step / 2, t.note, fontsize=style.note_size, color=Ink.GREY)
+    fig.savefig(path.with_suffix(Extension.PDF), metadata={ExportDate.PDF: None})
+    fig.clear()
 
 
-def _contrasts(report: ProgramReport) -> TableText:
-    lines = [
-        TableText(
-            "case,fault,rate,pairs,same_plain,same_residual,wins,ties,losses,"
-            + "delta_coverage,delta_fpr"
-        )
-    ]
-    lookup = {(r.rotation, r.condition, r.method): r for r in report.fits}
-    if len(lookup) != len(report.fits):
-        raise DataIntegrityError("Duplicate program fit")
-    for s in report.summaries:
-        if s.method is not ProgramMethod.GUARDED:
-            continue
-        guarded = _group(report, s)
-        pairs = [(r, lookup[r.rotation, r.condition, ProgramMethod.PLAIN]) for r in guarded]
-        plain = sum(r.detector_sha256 == p.detector_sha256 for r, p in pairs)
-        residual = sum(
-            r.detector_sha256
-            == lookup[r.rotation, r.condition, ProgramMethod.RESIDUAL].detector_sha256
-            for r in guarded
-        )
-        lines.append(_gains(s, pairs, ItemCount(plain), ItemCount(residual)))
-    return _csv(lines)
-
-
-def _gains(
-    s: ProgramSummary,
-    pairs: list[tuple[ProgramFit, ProgramFit]],
-    plain: ItemCount,
-    residual: ItemCount,
-) -> TableText:
-    gains = [r.coverage - p.coverage for r, p in pairs]
-    wins = sum(g > 0 for g in gains)
-    losses = sum(g < 0 for g in gains)
-    alerts = fmean(r.fpr - p.fpr for r, p in pairs)
-    return TableText(
-        f"{s.case},{s.fault},{s.rate},{len(pairs)},{plain},{residual},"
-        + f"{wins},{gains.count(0)},{losses},{fmean(gains)},{alerts}"
+def render(db: duckdb.DuckDBPyConnection, t: Tabulation, root: Path, style: Appearance) -> None:
+    path = destination(root, t)
+    db.sql(t.export).write_csv(
+        path.with_suffix(Extension.CSV).as_posix(), header=True, na_rep=TableFormat.NOT_AVAILABLE
     )
-
-
-def _matched(r: ProgramFit, case: ComparisonCase) -> Switch:
-    if r.method is not ProgramMethod.GUARDED or r.condition.repeat:
-        return Switch(0)
-    c = r.condition
-    if case is ComparisonCase.CORRUPTED:
-        return Switch(
-            c.fault is ProxyFault.INDEPENDENT and c.rate == study_config().baselines.corruption
-        )
-    wanted = ProgramCase.EXCLUDED if case is ComparisonCase.EXCLUDED else ProgramCase.STANDARD
-    return Switch(c.fault is ProxyFault.CLEAN and c.case == wanted)
-
-
-def _paired_control(
-    reference: BaselineReport,
-    case: ComparisonCase,
-    method: BaselineMethod,
-    guarded: list[ProgramFit],
-) -> TableText:
-    rows = [n for n in reference.fits if n.case == case and n.method == method]
-    expected = {r.rotation.model_dump_json() for r in guarded}
-    actual = {n.rotation.model_dump_json() for n in rows}
-    if expected != actual or len(rows) != len(expected):
-        raise DataIntegrityError(f"Unpaired {method} rotations for {case}")
-    return TableText(
-        f"{case},{method},{len(rows)},{fmean(n.coverage for n in rows)},"
-        + f"{fmean(n.fpr for n in rows)},{fmean(n.release for n in rows)}"
-    )
-
-
-def _comparison(report: ProgramReport, reference: BaselineReport) -> TableText:
-    lines = [TableText("case,method,rows,coverage,fpr,release")]
-    if (
-        reference.rounds != study_config().baselines.rounds
-        or reference.corruption != study_config().baselines.corruption
-    ):
-        raise DataIntegrityError("Baseline settings changed since training")
-    for case in ComparisonCase:
-        guarded = [r for r in report.fits if _matched(r, case)]
-        if not guarded:
-            raise DataIntegrityError(f"No matched program fits for {case}")
-        lines.append(
-            TableText(
-                f"{case},guarded,{len(guarded)},"
-                + f"{fmean(r.coverage for r in guarded)},{fmean(r.fpr for r in guarded)},"
-                + f"{fmean(r.detector_bytes for r in guarded)}"
-            )
-        )
-        lines.extend(_paired_control(reference, case, m, guarded) for m in BaselineMethod)
-    return _csv(lines)
-
-
-def _baseline_rows(reference: BaselineReport) -> TableText:
-    lines = [TableText("case,method,recipient,seed,coverage,fpr,release,wire")]
-    lines.extend(
-        TableText(
-            f"{n.case},{n.method},{n.rotation.recipient},{n.rotation.seed},"
-            + f"{n.coverage},{n.fpr},{n.release},{n.wire}"
-        )
-        for n in reference.fits
-    )
-    return _csv(lines)
-
-
-@step
-def _references() -> TableText:
-    forests = read_record(forest_report_path(), ForestReport)
-    federated = read_record(federated_report_path(), FederatedReport)
-    lines = [TableText("study,variant,rotations,coverage,fpr")]
-    for f in forests.variants:
-        values = f.means[OperatingPoint.POPULATION_TAIL]
-        lines.append(
-            TableText(
-                f"forest,{forest_label(f.variant)},{forests.supported_fits},"
-                + f"{values[Metric.COVERAGE]},{values[Metric.FALSE_ALERTS]}"
-            )
-        )
-    for v in federated.variants:
-        values = v.means[OperatingPoint.POPULATION_TAIL]
-        lines.append(
-            TableText(
-                f"federated,{federated_label(v.variant)},"
-                + f"{federated.supported_fits},{values[Metric.COVERAGE]},"
-                + f"{values[Metric.FALSE_ALERTS]}"
-            )
-        )
-    return _csv(lines)
-
-
-@step
-def _support() -> TableText:
-    report = read_record(generalization_report_path(), GeneralizationReport)
-    lines = [TableText("family,recipient,calibration,positive,negative,supported,coverage,fpr")]
-    for row in report.lofo_rows:
-        coverage = TableFormat.NOT_AVAILABLE if row.tail_coverage is None else row.tail_coverage
-        alerts = TableFormat.NOT_AVAILABLE if row.false_alerts is None else row.false_alerts
-        lines.append(
-            TableText(
-                f"{row.family},{row.recipient},{row.calibration_runs},"
-                + f"{row.positive_runs},{row.benign_runs},{row.supported},{coverage},"
-                + f"{alerts}"
-            )
-        )
-    return _csv(lines)
-
-
-@stage
-def publish() -> None:
-    report = read_record(program_report_path(), ProgramReport)
-    reference = read_record(baseline_report_path(), BaselineReport)
-    baselines = _comparison(report, reference)
-    tables = {
-        ArtifactName.PROGRAM_FITS: _program_rows(report),
-        ArtifactName.BASELINE_FITS: _baseline_rows(reference),
-        ArtifactName.MATCHED_BASELINES: baselines,
-        ArtifactName.PERFORMANCE: _performance(report),
-        ArtifactName.WEIGHTING: _contrasts(report),
-        ArtifactName.SITE_CONTROLS: _references(),
-        ArtifactName.FAMILY_SUPPORT: _support(),
-    }
-    draw_figures(report, baselines)
-    for name, text in tables.items():
-        write_text(paper_table_path(name), text)
+    if t.summary:
+        rows = TypeAdapter(list[PaperRow]).validate_python(db.execute(t.summary).fetchall())
+        if not rows or not all(len(row) == len(t.headings) for row in rows):
+            raise DataIntegrityError(f"Invalid rows for {t.name}")
+        write_text(path.with_suffix(Extension.TEX), _tex(t, rows))
+        _preview(path, t, rows, style)

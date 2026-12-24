@@ -7,6 +7,7 @@ import numpy as np
 from fedcueguard.config import study_config
 from fedcueguard.datasets.programs import Programs
 from fedcueguard.datasets.splits import SplitReport
+from fedcueguard.experiment.adaptive.observations import Evidence, observations
 from fedcueguard.experiment.adaptive.programs import (
     Condition,
     ProgramContext,
@@ -21,11 +22,13 @@ from fedcueguard.learning.baselines.neural import Prediction, Samples, features,
 from fedcueguard.learning.residual import prefix_running_mean
 from fedcueguard.protocol.donor import DonorField, proxy_groups
 from fedcueguard.runtime.logs import configure_logging, stage, tracked
+from fedcueguard.runtime.reuse import fingerprint
 from fedcueguard.types import (
     BaselineMethod,
     ByteCount,
     ComparisonCase,
     DataIntegrityError,
+    FileDigest,
     FrozenRecord,
     ItemCount,
     Metric,
@@ -36,9 +39,18 @@ from fedcueguard.types import (
     Repetition,
     Rotation,
     RoundCount,
+    ScoreValue,
     Seed,
     Share,
+    Switch,
 )
+
+
+class RoundMetrics(FrozenRecord):
+    coverage: Share
+    fpr: Share
+    wire: ByteCount
+    threshold: ScoreValue
 
 
 class BaselineFit(FrozenRecord):
@@ -49,12 +61,16 @@ class BaselineFit(FrozenRecord):
     fpr: Share
     release: ByteCount
     wire: ByteCount
+    evidence: Evidence
+    checkpoints: tuple[RoundMetrics, ...]
+    donor: ByteCount
 
 
 class BaselineReport(FrozenRecord):
     rounds: RoundCount
     corruption: Share
     fits: tuple[BaselineFit, ...]
+    study: FileDigest
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,7 +79,13 @@ class _Job:
     case: ComparisonCase
 
 
-def _samples(job: _Job) -> list[Samples]:
+@dataclass(frozen=True, slots=True)
+class TrainingBatch:
+    samples: list[Samples]
+    donor: ByteCount
+
+
+def _samples(job: _Job) -> TrainingBatch:
     import torch
 
     ctx = job.setup.context
@@ -87,45 +109,59 @@ def _samples(job: _Job) -> list[Samples]:
         mask = np.repeat(np.isin(np.arange(len(targets)), picked), panel.lengths)
         y = torch.tensor(np.repeat(targets, panel.lengths), dtype=torch.long)
         data.append(Samples(features(panel.windows), y, torch.tensor(mask)))
-    return data
+    return TrainingBatch(data, ByteCount(sum(v.payload for v in trial.proxies)))
 
 
-def _measure(job: _Job, method: BaselineMethod, output: Prediction) -> BaselineFit:
+def _statistics(job: _Job, output: Prediction) -> RoundMetrics:
     ctx = job.setup.context
     held = ctx.held
     lens = np.concatenate([held.lengths, held.calibration])
-    metrics, _ = measure(held, prefix_running_mean(output.scores, lens, ItemCount(0)))
+    metrics, cuts = measure(held, prefix_running_mean(output.scores, lens, ItemCount(0)))
     scores = metrics[OperatingPoint.POPULATION_TAIL]
     coverage = scores[Metric.COVERAGE]
     fpr = scores[Metric.FALSE_ALERTS]
-    if coverage is None or fpr is None:
+    cut = cuts[OperatingPoint.POPULATION_TAIL]
+    if cut is None or coverage is None or fpr is None:
         raise DataIntegrityError("Unsupported calibration in neural comparison")
-    return BaselineFit(
-        case=job.case,
-        rotation=ctx.rotation,
-        method=method,
-        coverage=coverage,
-        fpr=fpr,
-        release=output.release,
-        wire=output.wire,
-    )
+    return RoundMetrics(coverage=coverage, fpr=fpr, threshold=cut, wire=output.wire)
 
 
 def _compare(job: _Job) -> list[BaselineFit]:
     import torch
 
     torch.set_num_threads(1)
-    data = _samples(job)
-    test = features(job.setup.context.held.windows)
+    batch = _samples(job)
+    data = batch.samples
+    held = job.setup.context.held
+    test = features(held.windows)
     seed = Seed(study_config().baselines.seed + job.setup.index)
     rows: list[BaselineFit] = []
     for method in BaselineMethod:
-        output = (
-            local_forests(data, test, seed)
+        checkpoints: list[RoundMetrics] = []
+        stream = (
+            iter([local_forests(data, test, seed)])
             if method is BaselineMethod.FOREST
             else train_neural(data, test, method, seed)
         )
-        rows.append(_measure(job, method, output))
+        output = next(stream)
+        checkpoints.append(_statistics(job, output))
+        for output in stream:
+            checkpoints.append(_statistics(job, output))
+        measured = checkpoints[-1]
+        rows.append(
+            BaselineFit(
+                case=job.case,
+                rotation=job.setup.context.rotation,
+                method=method,
+                coverage=measured.coverage,
+                fpr=measured.fpr,
+                release=output.release,
+                wire=output.wire,
+                donor=batch.donor,
+                evidence=observations(held, output.scores, measured.threshold, Switch(0)),
+                checkpoints=tuple(checkpoints),
+            )
+        )
     return rows
 
 
@@ -144,6 +180,7 @@ def evaluate_baselines(programs: Programs, splits: SplitReport) -> BaselineRepor
     ) as pool:
         groups = tracked(pool.map(_compare, jobs), ItemCount(len(jobs)), OperationName("baselines"))
         return BaselineReport(
+            study=fingerprint(study_config()),
             rounds=study_config().baselines.rounds,
             corruption=study_config().baselines.corruption,
             fits=tuple(fit for group in groups for fit in group),

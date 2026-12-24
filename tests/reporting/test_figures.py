@@ -3,19 +3,24 @@ import json
 import shutil
 from pathlib import Path
 from statistics import fmean
+from typing import cast
 
 import pytest
 from typer.testing import CliRunner
 
 from fedcueguard.cli import app
-from fedcueguard.types import BaselineMethod, DataIntegrityError, Figure
+from fedcueguard.config import study_config
+from fedcueguard.experiment.adaptive.observations import measurement_host
+from fedcueguard.reporting.paper.catalog import Library
+from fedcueguard.types import BaselineMethod, DataIntegrityError, PublicationArea
+from tests.support.tables import write_signed_tables
 
 RESULTS = Path(__file__).resolve().parents[2] / "results"
 type Row = dict[str, str]
 
 
 def _table(name: str) -> list[Row]:
-    with (RESULTS / "tables" / name).open(encoding="utf-8", newline="") as stream:
+    with next((RESULTS / "tables").rglob(name)).open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
@@ -99,28 +104,108 @@ def test_baselines_share_recipients_and_mask_zero(case: str) -> None:
             assert fmean(float(r[metric]) for r in fits) == pytest.approx(float(row[metric]))
 
 
-def _reports() -> None:
+def _reports(monkeypatch: pytest.MonkeyPatch) -> None:
+    write_signed_tables(monkeypatch, {"alert_rate": 0.5, "excess_probability": 0.5})
     out = Path("outputs/reports")
     out.mkdir(parents=True, exist_ok=True)
+
+    def save(name: str, data: object) -> None:
+        (out / f"{name}.json").write_text(json.dumps(data))
+
     rotation = {"seed": 41, "recipient": "mips"}
-    comparisons = [
-        {
-            "rotation": rotation,
-            "case": case,
-            "method": method,
-            "coverage": 0.8,
-            "fpr": 0.01,
-            "wire": 120,
-            "release": 100,
-        }
-        for case in ("clean", "iid10", "excluded")
-        for method in BaselineMethod
+    names = [f"{i:064x}" for i in range(study_config().contract.programs)]
+    sample = {
+        "names": names[:2],
+        "families": ["Benign", "Mirai"],
+        "lengths": [10, 10],
+        "benign": [1, 0],
+    }
+    population = [
+        {"name": name, "architecture": "mips", "family": "Mirai" if i else "Benign", "component": i}
+        for i, name in enumerate(names)
     ]
-    (out / "baselines.json").write_text(
-        json.dumps({"rounds": 1, "corruption": 0.1, "fits": comparisons})
+    save(
+        "splits",
+        {
+            "components": len(names),
+            "manifests": [
+                {
+                    "rotation": rotation,
+                    "roles": {
+                        k: [names[i + 3]]
+                        for i, k in enumerate(
+                            ["arm", "mips", "mipsel", "x86", "adapt", "calibration"]
+                        )
+                    }
+                    | {"test": names[:2]},
+                }
+            ],
+        },
+    )
+    evidence = {
+        "threshold": 0.5,
+        "maximum": [0.1, 0.9],
+        "first": [0.1, 0.6],
+        "first_hit": [0, 1],
+        "hits": [0, 9],
+        "reverse_hits": [0, 9],
+        "any_hit": 1,
+        "first_rate": 1,
+        "calibration": [0.5],
+        "example": [0.1, 0.1],
+        "replay": [{"samples": 1, "draws": 1, "coverage": 0.9, "fpr": 0.0}],
+    }
+    base = {"rotation": rotation, "coverage": 0.9, "fpr": 0.0, "evidence": evidence}
+    save(
+        "baselines",
+        {
+            "rounds": 1,
+            "study": measurement_host().study,
+            "corruption": 0.1,
+            "fits": [
+                {
+                    **base,
+                    "case": case,
+                    "method": method,
+                    "wire": 100,
+                    "release": 32,
+                    "donor": 5,
+                    "checkpoints": [{"wire": 100, "threshold": 0.5, "coverage": 0.9, "fpr": 0.0}],
+                }
+                for case in ("clean", "iid10", "excluded")
+                for method in BaselineMethod
+            ],
+        },
     )
     fits: list[dict[str, object]] = []
     summaries: list[dict[str, object]] = []
+    site = {
+        "positive": 5,
+        "size": 10,
+        "ordinary": 0.8,
+        "weighted": 0.6,
+        "positive_mass": 1,
+        "negative_mass": 1,
+        "vote": "strong",
+        "max_weight": 1,
+    }
+    training = {
+        "masks": 1,
+        "upload": 88,
+        "control": 6,
+        "donor": 5,
+        "flips": [0] * 3,
+        "decision": {"sites": [site] * 3, "mode": "weighted"},
+    }
+    timing = {
+        "microseconds": 1,
+        "peak": 100,
+        "windows": 20,
+        "repeats": 5,
+        "columns": 3,
+        "bitmap": 5,
+        "codes": 10,
+    }
     for case, fault, rate in (
         ("standard", "clean", 0.0),
         ("excluded", "clean", 0.0),
@@ -128,56 +213,200 @@ def _reports() -> None:
     ):
         condition = {"case": case, "fault": fault, "rate": rate}
         for method in ("guarded-residual", "residual", "plain"):
-            values = {"method": method, "coverage": 0.9, "fpr": 0.02}
             fits.append(
                 {
-                    **values,
-                    "rotation": rotation,
+                    **base,
+                    "method": method,
                     "condition": {**condition, "repeat": 0},
-                    "calibration_runs": 100,
-                    "positive_runs": 25,
-                    "benign_runs": 100,
+                    "calibration_runs": 1,
+                    "positive_runs": 1,
+                    "benign_runs": 1,
                     "detector_sha256": "f" * 64,
                     "detector_bytes": 32,
                     "training_bytes": 100,
-                    "first_window_hit": 0.8,
-                    "any_hit": 1.0,
-                    "reverse_coverage": 0.85,
-                    "reverse_fpr": 0.04,
+                    "first_window_hit": 1,
+                    "any_hit": 1,
+                    "reverse_coverage": 0.9,
+                    "reverse_fpr": 0,
+                    "training": training,
+                    "timing": timing,
                 }
             )
             summaries.append(
-                {**values, **condition, "fits": 1, "minimum_coverage": 0.9, "worst_fpr": 0.02}
+                {
+                    **condition,
+                    "method": method,
+                    "fits": 1,
+                    "coverage": 0.9,
+                    "fpr": 0,
+                    "minimum_coverage": 0.9,
+                    "worst_fpr": 0,
+                }
             )
-    (out / "programs.json").write_text(json.dumps({"fits": fits, "summaries": summaries}))
-    for name in ("forests", "federated"):
-        (out / f"{name}.json").write_text(
-            json.dumps({"supported_fits": 0, "variants": [], "results": []})
-        )
-    (out / "generalization.json").write_text(
-        json.dumps({"lofo_rows": [], "cluster_rows": [], "fault_rows": []})
+    save(
+        "programs",
+        {
+            "host": measurement_host().model_dump(),
+            "fits": fits,
+            "summaries": summaries,
+            "population": population,
+            "cohorts": [sample] * 2,
+        },
     )
-    shutil.copytree(RESULTS.parent / "configs/figures", Path("configs/figures"))
+    scores = {"coverage": 0.9, "false_alerts": 0.0, "any_hit": 1.0}
+    measures = {
+        "ranking": {"roc_auc": 0.9, "average_precision": 0.9},
+        "population_tail": scores,
+        "marginal": scores,
+    }
+    for name in ("forests", "federated"):
+        save(
+            name,
+            {
+                "supported_fits": 1,
+                "variants": [
+                    {
+                        "variant": {"rule": "rank", "pooling": "fed", "learner": "avg"},
+                        "means": measures,
+                    }
+                ],
+            },
+        )
+    save(
+        "residual",
+        {
+            "fits": [
+                {
+                    "rotation": rotation,
+                    "profile": "guarded-residual",
+                    "fit": {"metrics": measures},
+                    "window_metrics": measures,
+                    "resettable_metrics": measures,
+                    "threshold": 0.5,
+                    "window_threshold": 0.5,
+                    "restart_aware_threshold": 0.5,
+                }
+            ]
+        },
+    )
+    gen = {
+        "recipient": "mips",
+        "calibration_runs": 20,
+        "positive_runs": 20,
+        "benign_runs": 20,
+        "supported": 1,
+        "matched_coverage": 0.9,
+        "tail_coverage": 0.9,
+        "false_alerts": 0.0,
+    }
+    save(
+        "generalization",
+        {
+            "lofo_rows": [{**gen, "family": "Mirai"}],
+            "cluster_rows": [{**gen, "fold": 0}],
+            "fault_rows": [{"kind": "shuffle", "rate": 1.0}],
+        },
+    )
+    folder = Path("configs/publication")
+    shutil.copytree(RESULTS.parent / folder, folder)
+    path = folder / "catalog.json"
+    doc = cast("dict[str, list[dict[str, object]]]", json.loads(path.read_text()))
+    doc["figures"] = [
+        f
+        for f in doc["figures"]
+        if f["name"] in ("method", "paired_gains", "residual_weights", "guard_decisions")
+    ]
+    doc["tables"] = [
+        t
+        for t in doc["tables"]
+        if t["name"] in ("program_fits", "matched_baselines", "weighting_comparison")
+    ]
+    path.write_text(json.dumps(doc))
 
 
-def test_results_builds_a_new_directory_from_reports() -> None:
-    _reports()
+def test_results_builds_a_new_directory_from_reports(monkeypatch: pytest.MonkeyPatch) -> None:
+    _reports(monkeypatch)
     assert not Path("results").exists()
     result = CliRunner().invoke(app, ["results"])
-    assert result.exit_code == 0, result.output
-    for root in (Path("results"), RESULTS):
-        assert {p.name for p in root.iterdir()} == {"figures", "tables"}
-        for figure in Figure:
-            for suffix, signature in [("png", b"\x89PNG"), ("pdf", b"%PDF-")]:
-                assert (root / "figures" / f"{figure}.{suffix}").read_bytes().startswith(signature)
-    assert len(Path("results/tables/program_fits.csv").read_text().splitlines()) == 10
+    assert result.exit_code == 0, (result.output, result.exception)
+    assert len(Path("results/tables/performance/program_fits.csv").read_text().splitlines()) == 10
+    assert len(list(Path("results/figures").rglob("*.pdf"))) == 6
+
+    assert {p.name for p in Path("results").iterdir()} == {"figures", "tables"}
 
 
-def test_unpaired_control_stops_before_writing() -> None:
-    _reports()
+def test_publication_files_match_catalog() -> None:
+    catalog = Library.model_validate_json(
+        (RESULTS.parent / "configs/publication/catalog.json").read_bytes()
+    )
+    external = any(
+        row["source"].endswith("/external.json") for row in _table("reproducibility_manifest.csv")
+    )
+    expected: set[Path] = set()
+    for chart in catalog.figures:
+        if chart.area is PublicationArea.TRANSFER and not external:
+            continue
+        stem = RESULTS / "figures" / chart.area / chart.name
+        stems = [stem]
+        if len(chart.panels) > 1:
+            stems.extend(stem.with_name(f"{stem.name}_{i + 1}") for i in range(len(chart.panels)))
+        expected.update(p.with_suffix(ext) for p in stems for ext in (".pdf", ".png", ".svg"))
+    for table in catalog.tables:
+        if table.area is PublicationArea.TRANSFER and not external:
+            continue
+        stem = RESULTS / "tables" / table.area / table.name
+        expected.add(stem.with_suffix(".csv"))
+        if table.summary:
+            expected.update(stem.with_suffix(ext) for ext in (".pdf", ".tex"))
+    assert {p for p in RESULTS.rglob("*") if p.is_file()} == expected
+    for path in expected:
+        data = path.read_bytes()
+        assert data
+        if path.suffix == ".pdf":
+            assert data.startswith(b"%PDF-")
+        if path.suffix == ".png":
+            assert data.startswith(b"\x89PNG")
+        if path.suffix == ".svg":
+            assert b"<svg" in data
+
+
+def test_unpaired_control_stops_before_writing(monkeypatch: pytest.MonkeyPatch) -> None:
+    _reports(monkeypatch)
     path = Path("outputs/reports/baselines.json")
     path.write_text(path.read_text().replace('"mips"', '"arm"', 1))
     result = CliRunner().invoke(app, ["results"])
     assert isinstance(result.exception, DataIntegrityError)
     assert "Unpaired" in str(result.exception)
     assert not Path("results").exists()
+
+
+def test_neural_endpoints_use_all_fixed_rounds() -> None:
+    keys = ("case", "recipient", "seed", "method")
+    history: dict[tuple[str, ...], list[Row]] = {}
+    for entry in _table("round_metrics.csv"):
+        history.setdefault(tuple(entry[k] for k in keys), []).append(entry)
+    for fit in _table("baseline_fits.csv"):
+        if fit["method"] == "forest":
+            continue
+        steps = history.pop(tuple(fit[k] for k in keys))
+        assert [int(row["step"]) for row in steps] == list(range(1, int(fit["rounds"]) + 1))
+        for metric in ("coverage", "fpr", "threshold"):
+            assert steps[-1][metric] == fit[metric]
+        assert steps[-1]["training_bytes"] == fit["total_bytes"]
+    assert not history
+
+
+def test_guard_decisions_match_individual_source_votes() -> None:
+    votes: dict[tuple[str, ...], list[str]] = {}
+    keys = ("scenario", "recipient", "seed", "repeat")
+    for site in _table("source_reliability.csv"):
+        votes.setdefault(tuple(site[k] for k in keys), []).append(site["vote"])
+    for decision in _table("guard_decisions.csv"):
+        group = votes.pop(tuple(decision[k] for k in keys))
+        assert len(group) == 3
+        for vote in ("strong", "weak"):
+            assert group.count(vote) == int(decision[vote])
+        vetoes = sum(vote not in ("strong", "weak") for vote in group)
+        assert vetoes == int(decision["vetoes"])
+        assert (decision["decision"] == "weighted") == (not vetoes and group.count("strong") >= 2)
+    assert not votes

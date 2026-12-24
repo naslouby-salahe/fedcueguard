@@ -14,13 +14,13 @@ from fedcueguard.types import (
     ExternalDirectory,
     ExternalGlob,
     ExternalSubdir,
-    Figure,
-    FigureFormat,
     FileDigest,
     FileName,
     LogFileFormat,
+    PaperFile,
     ParquetInput,
     PreparedTable,
+    PublicationArea,
     ReleaseFormat,
     ReservedPrefix,
     Rotation,
@@ -367,17 +367,25 @@ def program_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.PROGRAM_REPORT
 
 
-def paper_table_path(name: ArtifactName) -> Path:
-    return Path(DirectoryName.RESULTS) / DirectoryName.TABLES / name
-
-
-def figure_path(figure: Figure, extension: FigureFormat) -> Path:
-    if extension in (FigureFormat.SPEC, FigureFormat.SOURCE):
-        base = Path(DirectoryName.CONFIGS)
-    else:
-        base = Path(DirectoryName.RESULTS)
-    return base / DirectoryName.FIGURES / f"{figure}{extension}"
-
-
 def baseline_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.BASELINE_REPORT
+
+
+def publication_file(name: PaperFile) -> Path:
+    return Path(DirectoryName.CONFIGS) / DirectoryName.PUBLICATION / name
+
+
+def published_root() -> Path:
+    return Path(DirectoryName.RESULTS)
+
+
+def publication_path(
+    root: Path, kind: DirectoryName, area: PublicationArea, name: FileName
+) -> Path:
+    if not name.isidentifier():
+        raise DataIntegrityError(f"Invalid publication name {name}")
+    return root / kind / area / name
+
+
+def reserved_copy(folder: Path) -> Path:
+    return folder / "backup"

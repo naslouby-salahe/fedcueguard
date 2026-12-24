@@ -24,7 +24,8 @@ dependencies = [
   "scipy>=1.16,<2",
   "threadpoolctl>=3.8.0",
   "pyarrow>=20,<24",
-  "vl-convert-python>=1.8,<2",
+  "matplotlib>=3.10,<4",
+  "duckdb>=1.4,<2",
 ]
 
 [project.scripts]
@@ -44,6 +45,7 @@ dev = [
   "pytest-timeout>=2.4,<3",
   "pytest-xdist>=3.6,<4",
   "ruff>=0.14,<1",
+  "sqlfluff>=4.6.1,<5",
   "types-psutil>=7.2.2.20261216",
   "types-pyyaml",
   "vulture>=2.14,<3",
@@ -115,9 +117,22 @@ strictListInference = true
 strictDictionaryInference = true
 strictSetInference = true
 
+[tool.sqlfluff.core]
+dialect = "duckdb"
+templater = "raw"
+max_line_length = 100
+rules = "layout,CP01,CP04"
+processes = 4
+
+[tool.sqlfluff.rules.capitalisation.keywords]
+capitalisation_policy = "upper"
+
+[tool.sqlfluff.rules.capitalisation.literals]
+capitalisation_policy = "upper"
+
 [tool.deptry]
 known_first_party = ["fedcueguard"]
-per_rule_ignores = { DEP002 = ["basedpyright", "complexipy", "deptry", "import-linter", "pip-audit", "pre-commit", "pytest", "pytest-cov", "pytest-randomly", "pytest-timeout", "pytest-xdist", "ruff", "types-pyyaml", "vulture"] }
+per_rule_ignores = { DEP002 = ["basedpyright", "complexipy", "deptry", "import-linter", "pip-audit", "pre-commit", "pytest", "pytest-cov", "pytest-randomly", "pytest-timeout", "pytest-xdist", "ruff", "sqlfluff", "types-pyyaml", "vulture"] }
 
 [tool.importlinter]
 root_package = "fedcueguard"

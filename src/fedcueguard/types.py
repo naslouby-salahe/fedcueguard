@@ -1081,6 +1081,7 @@ class Verdict(StrEnum):
 
 
 class TableFormat(StrEnum):
+    EMPHASIS = "!"
     DELIMITER = ","
     NEWLINE = "\n"
     NOT_AVAILABLE = "n/a"
@@ -1273,6 +1274,7 @@ class LogTimestampFormat(StrEnum):
 
 class DirectoryName(StrEnum):
     CONFIGS = "configs"
+    PUBLICATION = "publication"
     DATA = "data"
     RAW = "raw"
     PREPARED = "prepared"
@@ -1305,14 +1307,7 @@ class ArtifactName(StrEnum):
     EXCHANGE_REPORT = "exchange.json"
     RESIDUAL_REPORT = "residual.json"
     PROGRAM_REPORT = "programs.json"
-    PROGRAM_FITS = "program_fits.csv"
-    PERFORMANCE = "performance.csv"
-    WEIGHTING = "weighting_comparison.csv"
-    BASELINE_FITS = "baseline_fits.csv"
-    SITE_CONTROLS = "reference_models.csv"
-    FAMILY_SUPPORT = "family_support.csv"
     BASELINE_REPORT = "baselines.json"
-    MATCHED_BASELINES = "matched_baselines.csv"
     COMPACT_REPORT = "compact.json"
     FOREST_REPORT = "forests.json"
     BUDGET_REPORT = "budget.json"
@@ -1644,21 +1639,6 @@ class ProgramMethod(StrEnum):
     TRAFFIC = "traffic"
 
 
-class Figure(StrEnum):
-    METHOD = "method"
-    GAINS = "paired_gains"
-    FAULTS = "proxy_faults"
-    BASELINES = "matched_baselines"
-    ORDER = "order_sensitivity"
-
-
-class FigureFormat(StrEnum):
-    SPEC = ".json"
-    SOURCE = ".svg"
-    PRINT = ".pdf"
-    PREVIEW = ".png"
-
-
 FigureBytes = NewType("FigureBytes", bytes)
 
 
@@ -1674,3 +1654,115 @@ class ComparisonCase(StrEnum):
     CLEAN = "clean"
     EXCLUDED = "excluded"
     CORRUPTED = "iid10"
+
+
+class LocalVote(StrEnum):
+    EMPTY = "empty"
+    CONSTANT = "constant"
+    REVERSED = "nonpositive"
+    WEAK = "weak"
+    STRONG = "strong"
+
+
+class PoolDecision(StrEnum):
+    ACCEPT = "weighted"
+    FALLBACK = "counts"
+    CAP = "capped"
+
+
+class PaperFile(StrEnum):
+    CATALOG = "catalog.json"
+    STYLE = "journal.mplstyle"
+    EVIDENCE = "evidence.sql"
+    TABLES = "tables.sql"
+    CHECKS = "checks.sql"
+    EXTERNAL = "external.sql"
+
+
+class Extension(StrEnum):
+    PDF = ".pdf"
+    SVG = ".svg"
+    PNG = ".png"
+    CSV = ".csv"
+    TEX = ".tex"
+
+
+class Geometry(StrEnum):
+    STEP = "step"
+    LINE = "line"
+    DOT = "dot"
+    STRIP = "strip"
+    RANGE = "range"
+    LINK = "link"
+    MATRIX = "matrix"
+    DRAWING = "drawing"
+
+
+class Element(StrEnum):
+    TEXT = "text"
+    ARROW = "arrow"
+    RULE = "rule"
+    DOT = "dot"
+
+
+class Ink(StrEnum):
+    BLUE = "#164e82"
+    RED = "#ac401f"
+    BLACK = "#202532"
+    GREY = "#637183"
+    GRID = "#dbe0e5"
+
+
+class Alignment(StrEnum):
+    LEFT = "left"
+    CENTER = "center"
+    RIGHT = "right"
+
+
+class LabelWeight(StrEnum):
+    REGULAR = "normal"
+    BOLD = "bold"
+
+
+class LineStyle(StrEnum):
+    DASH = "--"
+    NO_LINE = "none"
+
+
+class AxisScale(StrEnum):
+    LINEAR = "linear"
+    LOG = "log"
+
+
+class PublicationArea(StrEnum):
+    METHOD = "methodology"
+    DATA = "datasets"
+    PERFORMANCE = "performance"
+    STRESS = "robustness"
+    TRANSFER = "generalization"
+    CALIBRATION = "calibration"
+    COST = "efficiency"
+
+
+PaperLabel = NewType("PaperLabel", str)
+Query = NewType("Query", str)
+
+
+class Coordinate(FiniteFloat):
+    pass
+
+
+type PaperRow = tuple[PaperLabel, ...]
+
+type PointRow = tuple[Coordinate, Coordinate, PaperLabel, PaperLabel]
+
+
+class ArrowOption(StrEnum):
+    STYLE = "arrowstyle"
+    WIDTH = "lw"
+    INK = "color"
+
+
+class ExportDate(StrEnum):
+    PDF = "CreationDate"
+    SVG = "Date"
