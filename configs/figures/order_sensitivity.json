@@ -1,0 +1,254 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "background": "white",
+  "padding": 14,
+  "data": {
+    "values": "$observations"
+  },
+  "config": {
+    "font": "DejaVu Sans",
+    "view": {
+      "stroke": null
+    },
+    "title": {
+      "anchor": "start",
+      "fontSize": 17,
+      "color": "#16374b",
+      "offset": 16,
+      "subtitleFontSize": 14,
+      "subtitleColor": "#42586a",
+      "subtitlePadding": 7
+    },
+    "axis": {
+      "title": null,
+      "labelFontSize": 14,
+      "labelColor": "#16374b",
+      "domain": false,
+      "tickSize": 0,
+      "labelPadding": 8,
+      "gridColor": "#d9e2e8",
+      "labelLimit": 220
+    },
+    "legend": {
+      "orient": "bottom",
+      "labelFontSize": 14,
+      "symbolSize": 115,
+      "offset": 18,
+      "title": null,
+      "labelColor": "#16374b",
+      "columnPadding": 22
+    }
+  },
+  "title": {
+    "text": "Benign programs with at least one false alert",
+    "subtitle": "The detector and calibration threshold stay fixed when test windows are reversed."
+  },
+  "transform": [
+    {
+      "filter": "datum.method == 'guarded-residual' && datum.condition.fault == 'clean'"
+    },
+    {
+      "calculate": "datum.condition.case == 'standard' ? 'Standard' : datum.condition.case == 'excluded' ? 'Mirai excluded' : 'Matched low support'",
+      "as": "cohort"
+    },
+    {
+      "fold": [
+        "fpr",
+        "reverse_fpr"
+      ],
+      "as": [
+        "metric",
+        "alerts"
+      ]
+    },
+    {
+      "calculate": "datum.metric == 'fpr' ? 'Sampled order' : 'Reversed order'",
+      "as": "sequence"
+    }
+  ],
+  "spacing": 40,
+  "hconcat": [
+    {
+      "title": "A   Rotation mean",
+      "width": 240,
+      "height": 225,
+      "layer": [
+        {
+          "mark": {
+            "type": "bar",
+            "height": 15
+          },
+          "encoding": {
+            "color": {
+              "field": "sequence",
+              "type": "nominal",
+              "sort": [
+                "Sampled order",
+                "Reversed order"
+              ],
+              "scale": {
+                "domain": [
+                  "Sampled order",
+                  "Reversed order"
+                ],
+                "range": [
+                  "#21718a",
+                  "#c46016"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "mark": {
+            "type": "text",
+            "fontSize": 13,
+            "align": "left",
+            "dx": 5,
+            "color": "#16374b"
+          },
+          "encoding": {
+            "text": {
+              "field": "alerts",
+              "type": "quantitative",
+              "aggregate": "mean",
+              "format": ".2%"
+            }
+          }
+        }
+      ],
+      "encoding": {
+        "x": {
+          "field": "alerts",
+          "aggregate": "mean",
+          "type": "quantitative",
+          "scale": {
+            "domain": [
+              0,
+              0.13
+            ]
+          },
+          "axis": {
+            "format": ".0%",
+            "values": [
+              0,
+              0.03,
+              0.06,
+              0.09,
+              0.12
+            ]
+          }
+        },
+        "y": {
+          "field": "cohort",
+          "type": "nominal",
+          "sort": [
+            "Standard",
+            "Mirai excluded",
+            "Matched low support"
+          ],
+          "axis": {}
+        },
+        "yOffset": {
+          "field": "sequence",
+          "type": "nominal",
+          "sort": [
+            "Sampled order",
+            "Reversed order"
+          ]
+        }
+      }
+    },
+    {
+      "title": "B   Worst rotation",
+      "width": 240,
+      "height": 225,
+      "layer": [
+        {
+          "mark": {
+            "type": "bar",
+            "height": 15
+          },
+          "encoding": {
+            "color": {
+              "field": "sequence",
+              "type": "nominal",
+              "sort": [
+                "Sampled order",
+                "Reversed order"
+              ],
+              "scale": {
+                "domain": [
+                  "Sampled order",
+                  "Reversed order"
+                ],
+                "range": [
+                  "#21718a",
+                  "#c46016"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "mark": {
+            "type": "text",
+            "fontSize": 13,
+            "align": "left",
+            "dx": 5,
+            "color": "#16374b"
+          },
+          "encoding": {
+            "text": {
+              "field": "alerts",
+              "type": "quantitative",
+              "aggregate": "max",
+              "format": ".2%"
+            }
+          }
+        }
+      ],
+      "encoding": {
+        "x": {
+          "field": "alerts",
+          "aggregate": "max",
+          "type": "quantitative",
+          "scale": {
+            "domain": [
+              0,
+              0.13
+            ]
+          },
+          "axis": {
+            "format": ".0%",
+            "values": [
+              0,
+              0.03,
+              0.06,
+              0.09,
+              0.12
+            ]
+          }
+        },
+        "y": {
+          "field": "cohort",
+          "type": "nominal",
+          "sort": [
+            "Standard",
+            "Mirai excluded",
+            "Matched low support"
+          ],
+          "axis": null
+        },
+        "yOffset": {
+          "field": "sequence",
+          "type": "nominal",
+          "sort": [
+            "Sampled order",
+            "Reversed order"
+          ]
+        }
+      }
+    }
+  ]
+}

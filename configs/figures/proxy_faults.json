@@ -1,0 +1,287 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "background": "white",
+  "padding": 14,
+  "data": {
+    "values": "$observations"
+  },
+  "config": {
+    "font": "DejaVu Sans",
+    "view": {
+      "stroke": null
+    },
+    "title": {
+      "anchor": "start",
+      "fontSize": 17,
+      "color": "#16374b",
+      "offset": 16,
+      "subtitleFontSize": 14,
+      "subtitleColor": "#42586a",
+      "subtitlePadding": 7
+    },
+    "axis": {
+      "title": null,
+      "labelFontSize": 14,
+      "labelColor": "#16374b",
+      "domain": false,
+      "tickSize": 0,
+      "labelPadding": 8,
+      "gridColor": "#d9e2e8",
+      "labelLimit": 220
+    },
+    "legend": {
+      "orient": "bottom",
+      "labelFontSize": 14,
+      "symbolSize": 115,
+      "offset": 18,
+      "title": null,
+      "labelColor": "#16374b",
+      "columnPadding": 22
+    }
+  },
+  "transform": [
+    {
+      "calculate": "datum.condition.case",
+      "as": "cohort"
+    },
+    {
+      "calculate": "datum.condition.fault",
+      "as": "fault"
+    },
+    {
+      "filter": "datum.method != 'traffic'"
+    },
+    {
+      "calculate": "datum.method == 'plain' ? 'Plain counts' : datum.method == 'residual' ? 'Residual' : 'FedCueGuard'",
+      "as": "model"
+    },
+    {
+      "calculate": "datum.cohort == 'excluded' ? 'Mirai excluded' : datum.cohort == 'scarce' ? 'Matched low support' : datum.fault == 'clean' ? 'Clean' : (datum.fault == 'iid' ? 'Independent ' : 'Clustered ') + format(datum.condition.rate, '.0%')",
+      "as": "scenario"
+    },
+    {
+      "aggregate": [
+        {
+          "op": "mean",
+          "field": "coverage",
+          "as": "coverage"
+        },
+        {
+          "op": "mean",
+          "field": "fpr",
+          "as": "fpr"
+        }
+      ],
+      "groupby": [
+        "scenario",
+        "model"
+      ]
+    }
+  ],
+  "spacing": 38,
+  "hconcat": [
+    {
+      "title": "A   Malicious coverage",
+      "width": 340,
+      "height": 390,
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 107,
+        "opacity": 1
+      },
+      "encoding": {
+        "x": {
+          "field": "coverage",
+          "type": "quantitative",
+          "scale": {
+            "domain": [
+              0,
+              1
+            ],
+            "nice": false,
+            "padding": 7
+          },
+          "axis": {
+            "format": ".0%",
+            "tickCount": 5,
+            "labelFlush": false
+          }
+        },
+        "y": {
+          "field": "scenario",
+          "type": "nominal",
+          "sort": [
+            "Clean",
+            "Independent 10%",
+            "Independent 20%",
+            "Clustered 10%",
+            "Clustered 20%",
+            "Mirai excluded",
+            "Matched low support"
+          ],
+          "axis": {
+            "labels": true,
+            "grid": false
+          }
+        },
+        "yOffset": {
+          "field": "model",
+          "sort": [
+            "Plain counts",
+            "Residual",
+            "FedCueGuard"
+          ]
+        },
+        "color": {
+          "field": "model",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Plain counts",
+              "Residual",
+              "FedCueGuard"
+            ],
+            "range": [
+              "#506886",
+              "#c46016",
+              "#00796d"
+            ]
+          },
+          "sort": [
+            "Plain counts",
+            "Residual",
+            "FedCueGuard"
+          ]
+        },
+        "shape": {
+          "field": "model",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Plain counts",
+              "Residual",
+              "FedCueGuard"
+            ],
+            "range": [
+              "square",
+              "triangle-up",
+              "circle"
+            ]
+          },
+          "sort": [
+            "Plain counts",
+            "Residual",
+            "FedCueGuard"
+          ]
+        }
+      }
+    },
+    {
+      "title": "B   Benign false alerts",
+      "width": 228,
+      "height": 390,
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 107,
+        "opacity": 1
+      },
+      "encoding": {
+        "x": {
+          "field": "fpr",
+          "type": "quantitative",
+          "scale": {
+            "domain": [
+              0,
+              0.016
+            ],
+            "nice": false,
+            "padding": 7
+          },
+          "axis": {
+            "format": ".1%",
+            "values": [
+              0,
+              0.005,
+              0.01,
+              0.015
+            ],
+            "labelFlush": false
+          }
+        },
+        "y": {
+          "field": "scenario",
+          "type": "nominal",
+          "sort": [
+            "Clean",
+            "Independent 10%",
+            "Independent 20%",
+            "Clustered 10%",
+            "Clustered 20%",
+            "Mirai excluded",
+            "Matched low support"
+          ],
+          "axis": {
+            "labels": false,
+            "grid": false
+          }
+        },
+        "yOffset": {
+          "field": "model",
+          "sort": [
+            "Plain counts",
+            "Residual",
+            "FedCueGuard"
+          ]
+        },
+        "color": {
+          "field": "model",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Plain counts",
+              "Residual",
+              "FedCueGuard"
+            ],
+            "range": [
+              "#506886",
+              "#c46016",
+              "#00796d"
+            ]
+          },
+          "sort": [
+            "Plain counts",
+            "Residual",
+            "FedCueGuard"
+          ]
+        },
+        "shape": {
+          "field": "model",
+          "type": "nominal",
+          "scale": {
+            "domain": [
+              "Plain counts",
+              "Residual",
+              "FedCueGuard"
+            ],
+            "range": [
+              "square",
+              "triangle-up",
+              "circle"
+            ]
+          },
+          "sort": [
+            "Plain counts",
+            "Residual",
+            "FedCueGuard"
+          ]
+        }
+      }
+    }
+  ],
+  "title": {
+    "text": "Proxy corruption and limited source support",
+    "subtitle": "Means across 15 clean rotations, 45 fits per fault and 20 rotations per support condition."
+  }
+}

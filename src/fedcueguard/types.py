@@ -975,6 +975,7 @@ class TeachingRule(StrEnum):
 
 
 class TreeState(StrEnum):
+    NODES = "nodes"
     LEAF_VALUES = "values"
 
 
@@ -1279,6 +1280,8 @@ class DirectoryName(StrEnum):
     LOGS = "logs"
     CACHE = "cache"
     RESULTS = "results"
+    FIGURES = "figures"
+    TABLES = "tables"
     REPORTS = "reports"
     RELEASES = "releases"
     FEEDBACK = "feedback"
@@ -1302,6 +1305,14 @@ class ArtifactName(StrEnum):
     EXCHANGE_REPORT = "exchange.json"
     RESIDUAL_REPORT = "residual.json"
     PROGRAM_REPORT = "programs.json"
+    PROGRAM_FITS = "program_fits.csv"
+    PERFORMANCE = "performance.csv"
+    WEIGHTING = "weighting_comparison.csv"
+    BASELINE_FITS = "baseline_fits.csv"
+    SITE_CONTROLS = "reference_models.csv"
+    FAMILY_SUPPORT = "family_support.csv"
+    BASELINE_REPORT = "baselines.json"
+    MATCHED_BASELINES = "matched_baselines.csv"
     COMPACT_REPORT = "compact.json"
     FOREST_REPORT = "forests.json"
     BUDGET_REPORT = "budget.json"
@@ -1631,3 +1642,35 @@ class ProgramMethod(StrEnum):
     RESIDUAL = "residual"
     GUARDED = "guarded-residual"
     TRAFFIC = "traffic"
+
+
+class Figure(StrEnum):
+    METHOD = "method"
+    GAINS = "paired_gains"
+    FAULTS = "proxy_faults"
+    BASELINES = "matched_baselines"
+    ORDER = "order_sensitivity"
+
+
+class FigureFormat(StrEnum):
+    SPEC = ".json"
+    SOURCE = ".svg"
+    PRINT = ".pdf"
+    PREVIEW = ".png"
+
+
+FigureBytes = NewType("FigureBytes", bytes)
+
+
+class BaselineMethod(StrEnum):
+    FOREST = "forest"
+    AVG = "fedavg"
+    PROX = "fedprox"
+    DISTILL = "fedmd"
+    MENTOR = "sentinel"
+
+
+class ComparisonCase(StrEnum):
+    CLEAN = "clean"
+    EXCLUDED = "excluded"
+    CORRUPTED = "iid10"

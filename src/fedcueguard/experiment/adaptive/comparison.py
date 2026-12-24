@@ -1,0 +1,150 @@
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
+from multiprocessing import get_context
+
+import numpy as np
+
+from fedcueguard.config import study_config
+from fedcueguard.datasets.programs import Programs
+from fedcueguard.datasets.splits import SplitReport
+from fedcueguard.experiment.adaptive.programs import (
+    Condition,
+    ProgramContext,
+    ProgramTrial,
+    program_contexts,
+    proxy_targets,
+)
+from fedcueguard.experiment.compact import donor_variant
+from fedcueguard.experiment.support import measure
+from fedcueguard.learning.baselines.forest import local_forests
+from fedcueguard.learning.baselines.neural import Prediction, Samples, features, train_neural
+from fedcueguard.learning.residual import prefix_running_mean
+from fedcueguard.protocol.donor import DonorField, proxy_groups
+from fedcueguard.runtime.logs import configure_logging, stage, tracked
+from fedcueguard.types import (
+    BaselineMethod,
+    ByteCount,
+    ComparisonCase,
+    DataIntegrityError,
+    FrozenRecord,
+    ItemCount,
+    Metric,
+    OperatingPoint,
+    OperationName,
+    ProgramCase,
+    ProxyFault,
+    Repetition,
+    Rotation,
+    RoundCount,
+    Seed,
+    Share,
+)
+
+
+class BaselineFit(FrozenRecord):
+    case: ComparisonCase
+    rotation: Rotation
+    method: BaselineMethod
+    coverage: Share
+    fpr: Share
+    release: ByteCount
+    wire: ByteCount
+
+
+class BaselineReport(FrozenRecord):
+    rounds: RoundCount
+    corruption: Share
+    fits: tuple[BaselineFit, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _Job:
+    setup: ProgramContext
+    case: ComparisonCase
+
+
+def _samples(job: _Job) -> list[Samples]:
+    import torch
+
+    ctx = job.setup.context
+    rules = study_config().baselines
+    noisy = job.case is ComparisonCase.CORRUPTED
+    condition = Condition(
+        case=job.setup.case,
+        fault=ProxyFault.INDEPENDENT if noisy else ProxyFault.CLEAN,
+        rate=rules.corruption if noisy else Share(0),
+        repeat=Repetition(0),
+    )
+    field = DonorField(ctx.sites.views, ctx.passed, ctx.rotation)
+    trial = ProgramTrial(
+        job.setup.index, condition, ctx, proxy_groups(field, donor_variant(), ctx.sites.panels)
+    )
+    data: list[Samples] = []
+    for j, panel in enumerate(ctx.sites.panels):
+        targets = proxy_targets(trial, ItemCount(j))
+        rng = np.random.default_rng([rules.alignment_seed, trial.index, j])
+        picked = rng.permutation(len(targets))[: rules.alignment_programs]
+        mask = np.repeat(np.isin(np.arange(len(targets)), picked), panel.lengths)
+        y = torch.tensor(np.repeat(targets, panel.lengths), dtype=torch.long)
+        data.append(Samples(features(panel.windows), y, torch.tensor(mask)))
+    return data
+
+
+def _measure(job: _Job, method: BaselineMethod, output: Prediction) -> BaselineFit:
+    ctx = job.setup.context
+    held = ctx.held
+    lens = np.concatenate([held.lengths, held.calibration])
+    metrics, _ = measure(held, prefix_running_mean(output.scores, lens, ItemCount(0)))
+    scores = metrics[OperatingPoint.POPULATION_TAIL]
+    coverage = scores[Metric.COVERAGE]
+    fpr = scores[Metric.FALSE_ALERTS]
+    if coverage is None or fpr is None:
+        raise DataIntegrityError("Unsupported calibration in neural comparison")
+    return BaselineFit(
+        case=job.case,
+        rotation=ctx.rotation,
+        method=method,
+        coverage=coverage,
+        fpr=fpr,
+        release=output.release,
+        wire=output.wire,
+    )
+
+
+def _compare(job: _Job) -> list[BaselineFit]:
+    import torch
+
+    torch.set_num_threads(1)
+    data = _samples(job)
+    test = features(job.setup.context.held.windows)
+    seed = Seed(study_config().baselines.seed + job.setup.index)
+    rows: list[BaselineFit] = []
+    for method in BaselineMethod:
+        output = (
+            local_forests(data, test, seed)
+            if method is BaselineMethod.FOREST
+            else train_neural(data, test, method, seed)
+        )
+        rows.append(_measure(job, method, output))
+    return rows
+
+
+@stage
+def evaluate_baselines(programs: Programs, splits: SplitReport) -> BaselineReport:
+    jobs: list[_Job] = []
+    for setup in program_contexts(programs, splits):
+        if setup.case is ProgramCase.STANDARD:
+            jobs.extend([_Job(setup, ComparisonCase.CLEAN), _Job(setup, ComparisonCase.CORRUPTED)])
+        elif setup.case is ProgramCase.EXCLUDED:
+            jobs.append(_Job(setup, ComparisonCase.EXCLUDED))
+    with ProcessPoolExecutor(
+        initializer=configure_logging,
+        max_workers=study_config().baselines.workers,
+        mp_context=get_context("spawn"),
+    ) as pool:
+        groups = tracked(pool.map(_compare, jobs), ItemCount(len(jobs)), OperationName("baselines"))
+        return BaselineReport(
+            rounds=study_config().baselines.rounds,
+            corruption=study_config().baselines.corruption,
+            fits=tuple(fit for group in groups for fit in group),
+        )

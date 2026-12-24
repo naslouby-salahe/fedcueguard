@@ -14,11 +14,12 @@ make prepare          # Build development tables from Parquet
 make experiment       # Train and evaluate models, proxy faults and family holdouts
 make baselines        # Run additional reference models
 make generalization   # Test family and cluster holdouts on CIC-YNU
+make results          # Generate paper tables and figures from the experiment reports
 make release          # Export the seed 41 MIPS detector
 make predict REQUEST=request.csv PREDICTIONS=predictions.csv
 ```
 
-Reports go to `outputs/reports/`. Each prediction CSV input should contain one program with up to 16 rows and the 39 headers listed in `configs/study.yaml` under `contract.network_columns`.
+Experiments write to `outputs/reports/`. Run `make results` after the three experiments to build `results/tables/` and `results/figures/`. Each prediction CSV input should contain one program with up to 16 rows and the 39 headers listed in `configs/study.yaml` under `contract.network_columns`.
 
 ## Optional external evaluations
 

@@ -15,6 +15,7 @@ from fedcueguard.types import (
     DetectorBytes,
     DigestAlgorithm,
     FailureDetail,
+    FigureBytes,
     FileDigest,
     OperationName,
     TableText,
@@ -55,7 +56,7 @@ def read_record[Record: BaseModel](path: Path, model: type[Record]) -> Record:
 
 
 @step
-def write_bytes(path: Path, data: DetectorBytes) -> None:
+def write_bytes(path: Path, data: DetectorBytes | FigureBytes) -> None:
     with _atomic(path) as partial:
         _ = partial.write_bytes(data)
 

@@ -46,6 +46,4 @@ dist/
 
 # Local research notes and development history
 /docs/
-/results/inventory.csv
-/results/research-history.zip
-/results/research-snapshot.zip
+/.history/

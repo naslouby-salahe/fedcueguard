@@ -1,0 +1,209 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v6.json",
+  "background": "white",
+  "padding": 14,
+  "data": {
+    "values": "$observations"
+  },
+  "config": {
+    "font": "DejaVu Sans",
+    "view": {
+      "stroke": null
+    },
+    "title": {
+      "anchor": "start",
+      "fontSize": 17,
+      "color": "#16374b",
+      "offset": 16,
+      "subtitleFontSize": 14,
+      "subtitleColor": "#42586a",
+      "subtitlePadding": 7
+    },
+    "axis": {
+      "title": null,
+      "labelFontSize": 14,
+      "labelColor": "#16374b",
+      "domain": false,
+      "tickSize": 0,
+      "labelPadding": 8,
+      "gridColor": "#d9e2e8",
+      "labelLimit": 220
+    },
+    "legend": {
+      "orient": "bottom",
+      "labelFontSize": 14,
+      "symbolSize": 115,
+      "offset": 18,
+      "title": null,
+      "labelColor": "#16374b",
+      "columnPadding": 22
+    }
+  },
+  "title": {
+    "text": "Coverage change from plain counts (percentage points)",
+    "subtitle": "Matched recipients and seeds 41–45. Each cell represents one rotation."
+  },
+  "spacing": 24,
+  "transform": [
+    {
+      "calculate": "datum.condition.case",
+      "as": "cohort"
+    },
+    {
+      "calculate": "datum.condition.fault",
+      "as": "fault"
+    },
+    {
+      "calculate": "datum.rotation.seed",
+      "as": "seed"
+    },
+    {
+      "calculate": "datum.rotation.recipient",
+      "as": "lab"
+    },
+    {
+      "filter": "datum.fault == 'clean' && datum.cohort != 'scarce' && indexof(['plain','guarded-residual'], datum.method) >= 0"
+    },
+    {
+      "pivot": "method",
+      "value": "coverage",
+      "groupby": ["cohort", "seed", "lab"]
+    },
+    {
+      "calculate": "100 * (datum['guarded-residual'] - datum.plain)",
+      "as": "delta"
+    },
+    {
+      "calculate": "datum.delta > 0 ? 'Gain' : datum.delta < 0 ? 'Loss' : 'Tie'",
+      "as": "direction"
+    },
+    {
+      "calculate": "datum.delta == 0 ? '0' : format(datum.delta, '+.2f')",
+      "as": "change"
+    }
+  ],
+  "hconcat": [
+    {
+      "width": 290,
+      "height": {
+        "step": 44
+      },
+      "title": "A   Standard",
+      "transform": [
+        {
+          "filter": "datum.cohort == 'standard'"
+        }
+      ],
+      "encoding": {
+        "x": {
+          "field": "seed",
+          "type": "ordinal",
+          "axis": {
+            "orient": "top",
+            "labelAngle": 0,
+            "labelExpr": "'S' + datum.label"
+          }
+        },
+        "y": {
+          "field": "lab",
+          "type": "nominal",
+          "axis": {
+            "labelExpr": "datum.label == 'x86' ? 'x86' : datum.label == 'mipsel' ? 'MIPSel' : upper(datum.label)"
+          }
+        }
+      },
+      "layer": [
+        {
+          "mark": {
+            "type": "rect",
+            "stroke": "white",
+            "strokeWidth": 2
+          },
+          "encoding": {
+            "color": {
+              "field": "direction",
+              "type": "nominal",
+              "scale": {
+                "domain": ["Gain", "Tie", "Loss"],
+                "range": ["#bce6de", "#eef2f5", "#ffcfa5"]
+              }
+            }
+          }
+        },
+        {
+          "mark": {
+            "type": "text",
+            "fontSize": 15,
+            "color": "#12304a"
+          },
+          "encoding": {
+            "text": {
+              "field": "change"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "width": 290,
+      "height": {
+        "step": 44
+      },
+      "title": "B   Mirai excluded",
+      "transform": [
+        {
+          "filter": "datum.cohort == 'excluded'"
+        }
+      ],
+      "encoding": {
+        "x": {
+          "field": "seed",
+          "type": "ordinal",
+          "axis": {
+            "orient": "top",
+            "labelAngle": 0,
+            "labelExpr": "'S' + datum.label"
+          }
+        },
+        "y": {
+          "field": "lab",
+          "type": "nominal",
+          "axis": {
+            "labelExpr": "datum.label == 'x86' ? 'x86' : datum.label == 'mipsel' ? 'MIPSel' : upper(datum.label)"
+          }
+        }
+      },
+      "layer": [
+        {
+          "mark": {
+            "type": "rect",
+            "stroke": "white",
+            "strokeWidth": 2
+          },
+          "encoding": {
+            "color": {
+              "field": "direction",
+              "type": "nominal",
+              "scale": {
+                "domain": ["Gain", "Tie", "Loss"],
+                "range": ["#bce6de", "#eef2f5", "#ffcfa5"]
+              }
+            }
+          }
+        },
+        {
+          "mark": {
+            "type": "text",
+            "fontSize": 15,
+            "color": "#12304a"
+          },
+          "encoding": {
+            "text": {
+              "field": "change"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

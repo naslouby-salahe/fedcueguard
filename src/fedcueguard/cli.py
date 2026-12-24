@@ -30,8 +30,10 @@ from fedcueguard.experiment.studies.reports import (
 )
 from fedcueguard.reporting.release import ReleasePlan, export_edge, predict_windows, release_model
 from fedcueguard.reporting.results import (
+    baseline_study,
     extension_study,
     program_study,
+    publish_results,
     residual_study,
     write_results,
 )
@@ -180,7 +182,7 @@ def enrichment() -> None:
 
 
 @stage
-def results() -> None:
+def diagnostics() -> None:
     _ = verify_development_data()
     programs = load_programs()
     write_results(programs, reproduce_splits(programs))
@@ -301,6 +303,18 @@ def replicate(cohort: Path | None = None) -> None:
 
 
 @stage
+def results() -> None:
+    publish_results()
+
+
+@stage
+def baselines() -> None:
+    _ = verify_development_data()
+    programs = load_programs()
+    baseline_study(programs, reproduce_splits(programs))
+
+
+@stage
 def experiment() -> None:
     _ = verify_development_data()
     programs = load_programs()
@@ -348,9 +362,22 @@ for _command in (
     replicate,
     residual,
     experiment,
+    baselines,
+    diagnostics,
 ):
     app.command(
-        hidden=_command not in (prepare, parquet, splits, release, predict, residual, experiment)
+        hidden=_command
+        not in (
+            prepare,
+            parquet,
+            splits,
+            release,
+            predict,
+            residual,
+            experiment,
+            baselines,
+            results,
+        )
     )(_command)
 
 

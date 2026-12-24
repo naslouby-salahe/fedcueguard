@@ -24,6 +24,7 @@ dependencies = [
   "scipy>=1.16,<2",
   "threadpoolctl>=3.8.0",
   "pyarrow>=20,<24",
+  "vl-convert-python>=1.8,<2",
 ]
 
 [project.scripts]

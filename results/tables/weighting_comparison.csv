@@ -1,0 +1,8 @@
+case,fault,rate,pairs,same_plain,same_residual,wins,ties,losses,delta_coverage,delta_fpr
+excluded,clean,0.0,20,18,0,2,18,0,0.01967690677966102,0.0
+scarce,clean,0.0,20,20,0,0,20,0,0.0,0.0
+standard,clean,0.0,15,0,15,10,4,1,0.007206916351052957,-0.0025745250213746952
+standard,iid,0.1,45,45,0,0,45,0,0.0,0.0
+standard,iid,0.2,45,45,0,0,45,0,0.0,0.0
+standard,cluster,0.1,45,45,0,0,45,0,0.0,0.0
+standard,cluster,0.2,45,45,0,0,45,0,0.0,0.0

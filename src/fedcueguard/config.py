@@ -236,6 +236,29 @@ class ScaleBlock(FrozenRecord):
     count: CosineCount
 
 
+class BaselineRules(FrozenRecord):
+    trees: TreeCount
+    depth: BlockRows
+    workers: WorkerCount
+    seed: Seed
+    alignment_seed: Seed
+    alignment_programs: SampleCap
+    width: BlockRows
+    batch: BlockRows
+    rounds: RoundCount
+    rate: Penalty
+    decay: Penalty
+    proximal: Penalty
+    temperature: ScaleFactor
+    cooling: DecayFactor
+    cooling_rounds: RoundCount
+    cosine: Share
+    distill: Share
+    match: Share
+    norm_floor: NormFloor
+    corruption: Share
+
+
 class MatchedRules(FrozenRecord):
     rules: Annotated[tuple[TeachingRule, ...], MinLen(1)]
     adapted: Annotated[tuple[TeachingRule, ...], MinLen(1)]
@@ -445,6 +468,7 @@ class StudyConfig(FrozenRecord):
     forest: ForestRules
     forest_study: ForestStudyRules
     budget: BudgetRules
+    baselines: BaselineRules
     matched: MatchedRules
     faults: FaultRules
     uncertainty: UncertaintyRules

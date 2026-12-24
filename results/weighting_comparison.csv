@@ -1,8 +1,0 @@
-case,mode,pairs,same_plain,same_residual,wins,ties,losses,delta_coverage,delta_fpr
-excluded,clean,20,18,0,2,18,0,0.01967690677966102,0.0
-scarce,clean,20,20,0,0,20,0,0.0,0.0
-standard,clean,15,0,15,10,4,1,0.007206916351052957,-0.0025745250213746952
-standard,cluster10,45,45,0,0,45,0,0.0,0.0
-standard,cluster20,45,45,0,0,45,0,0.0,0.0
-standard,iid10,45,45,0,0,45,0,0.0,0.0
-standard,iid20,45,45,0,0,45,0,0.0,0.0

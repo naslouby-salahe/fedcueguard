@@ -143,6 +143,27 @@ faults:
   stream: 661
   repetitions: 3
   corrupted: [1, 2, 3]
+baselines:
+  trees: 32
+  depth: 12
+  workers: 4
+  seed: 1701
+  alignment_seed: 371
+  alignment_programs: 4
+  width: 64
+  batch: 512
+  rounds: 50
+  rate: 0.003
+  decay: 0.001
+  proximal: 0.005
+  temperature: 3.0
+  cooling: 0.95
+  cooling_rounds: 10
+  cosine: 0.5
+  distill: 0.2
+  match: 0.08
+  norm_floor: 1.0e-8
+  corruption: 0.1
 matched:
   rules: [rank, cue, hybrid, local, peer, distill]
   adapted: [rank, cue, hybrid]

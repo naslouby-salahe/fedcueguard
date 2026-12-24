@@ -14,6 +14,8 @@ from fedcueguard.types import (
     ExternalDirectory,
     ExternalGlob,
     ExternalSubdir,
+    Figure,
+    FigureFormat,
     FileDigest,
     FileName,
     LogFileFormat,
@@ -82,7 +84,7 @@ def attribution_report_path() -> Path:
 
 
 def result_path(name: ArtifactName) -> Path:
-    return Path(DirectoryName.RESULTS) / name
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.TABLES / name
 
 
 def cost_report_path() -> Path:
@@ -363,3 +365,19 @@ def parquet_file(lab: Architecture, name: ParquetInput) -> Path:
 
 def program_report_path() -> Path:
     return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.PROGRAM_REPORT
+
+
+def paper_table_path(name: ArtifactName) -> Path:
+    return Path(DirectoryName.RESULTS) / DirectoryName.TABLES / name
+
+
+def figure_path(figure: Figure, extension: FigureFormat) -> Path:
+    if extension in (FigureFormat.SPEC, FigureFormat.SOURCE):
+        base = Path(DirectoryName.CONFIGS)
+    else:
+        base = Path(DirectoryName.RESULTS)
+    return base / DirectoryName.FIGURES / f"{figure}{extension}"
+
+
+def baseline_report_path() -> Path:
+    return Path(DirectoryName.OUTPUTS) / DirectoryName.REPORTS / ArtifactName.BASELINE_REPORT

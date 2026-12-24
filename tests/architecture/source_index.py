@@ -13,6 +13,8 @@ COMMANDS = (
     "prepare",
     "parquet",
     "experiment",
+    "baselines",
+    "diagnostics",
     "residual",
     "splits",
     "sensitivity",

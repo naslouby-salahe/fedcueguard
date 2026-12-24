@@ -64,6 +64,9 @@ class ProgramFit(FrozenRecord):
     rotation: Rotation
     condition: Condition
     method: ProgramMethod
+    calibration_runs: ItemCount
+    positive_runs: ItemCount
+    benign_runs: ItemCount
     detector_sha256: FileDigest
     detector_bytes: ByteCount
     training_bytes: ByteCount
@@ -93,7 +96,7 @@ class ProgramReport(FrozenRecord):
 
 
 @dataclass(frozen=True, slots=True)
-class _Trial:
+class ProgramTrial:
     index: ItemCount
     condition: Condition
     context: CompactContext
@@ -116,7 +119,7 @@ def conditions(case: ProgramCase) -> Iterator[Condition]:
                     yield Condition(case=case, fault=fault, rate=rate, repeat=Repetition(repeat))
 
 
-def _perturb(trial: _Trial, index: ItemCount) -> FloatVector:
+def proxy_targets(trial: ProgramTrial, index: ItemCount) -> FloatVector:
     cond = trial.condition
     g = trial.proxies[index].groups
     if cond.fault is ProxyFault.CLEAN:
@@ -134,9 +137,9 @@ def _perturb(trial: _Trial, index: ItemCount) -> FloatVector:
     return np.where(mask, 1 - g, g)
 
 
-def _targets(trial: _Trial) -> dict[ProgramMethod, list[EpisodeMasses]]:
+def _targets(trial: ProgramTrial) -> dict[ProgramMethod, list[EpisodeMasses]]:
     ctx = trial.context
-    groups = [_perturb(trial, ItemCount(i)) for i in range(len(trial.proxies))]
+    groups = [proxy_targets(trial, ItemCount(i)) for i in range(len(trial.proxies))]
     pairs = [
         (g, source_probability(panel, g, ctx.rotation.seed, ItemCount(i)))
         for i, (g, panel) in enumerate(zip(groups, ctx.sites.panels, strict=True))
@@ -160,7 +163,7 @@ def _reverse(held: HeldOut, raw: FloatVector) -> FloatVector:
 
 
 @step
-def _score(trial: _Trial, candidate: _Candidate) -> ProgramFit:
+def _score(trial: ProgramTrial, candidate: _Candidate) -> ProgramFit:
     held = trial.context.held
     detector = candidate.detector
     raw = detector_scores(detector, held.windows)
@@ -185,6 +188,9 @@ def _score(trial: _Trial, candidate: _Candidate) -> ProgramFit:
         rotation=trial.context.rotation,
         condition=trial.condition,
         method=candidate.method,
+        calibration_runs=ItemCount(len(held.calibration)),
+        positive_runs=ItemCount(positive.sum().item()),
+        benign_runs=ItemCount(held.benign.sum().item()),
         detector_sha256=FileDigest(hashlib.sha256(payload).hexdigest()),
         detector_bytes=ByteCount(len(payload)),
         training_bytes=candidate.training_bytes,
@@ -206,7 +212,7 @@ def _rotation(ctx: CompactContext, index: ItemCount, case: ProgramCase) -> Itera
     layout = training_layout(panels, ctx.rotation.seed, study_config().compact.first_layout)
     masks = support_bytes(panels)
     for condition in conditions(case):
-        trial = _Trial(index, condition, ctx, proxies)
+        trial = ProgramTrial(index, condition, ctx, proxies)
         for method, targets in _targets(trial).items():
             model = histogram_model(layout, targets, Switch(1))
             donor = 0 if method is ProgramMethod.TRAFFIC else sum(v.payload for v in proxies)
@@ -239,10 +245,15 @@ class _Group:
     method: ProgramMethod
 
 
-@stage
-def evaluate_programs(programs: Programs, splits: SplitReport) -> ProgramReport:
-    rows: list[ProgramFit] = []
-    grouped: dict[_Group, list[ProgramFit]] = {}
+@dataclass(frozen=True, slots=True)
+class ProgramContext:
+    case: ProgramCase
+    index: ItemCount
+    context: CompactContext
+
+
+@step
+def program_contexts(programs: Programs, splits: SplitReport) -> Iterator[ProgramContext]:
     for split in program_splits(programs, splits):
         case, manifest, index = split.case, split.manifest, split.index
         if case is ProgramCase.STANDARD and not rotation_support(programs, manifest).supported:
@@ -252,9 +263,19 @@ def evaluate_programs(programs: Programs, splits: SplitReport) -> ProgramReport:
         )
         passed = frozenset(passed_senders(screen, manifest.rotation))
         ctx = rotation_context(programs, manifest, passed)
-        for row in _rotation(ctx, index, case):
+        yield ProgramContext(case, index, ctx)
+
+
+@stage
+def evaluate_programs(programs: Programs, splits: SplitReport) -> ProgramReport:
+    rows: list[ProgramFit] = []
+    grouped: dict[_Group, list[ProgramFit]] = {}
+    for setup in program_contexts(programs, splits):
+        for row in _rotation(setup.context, setup.index, setup.case):
             cond = row.condition
-            grouped.setdefault(_Group(case, cond.fault, cond.rate, row.method), []).append(row)
+            grouped.setdefault(_Group(setup.case, cond.fault, cond.rate, row.method), []).append(
+                row
+            )
             rows.append(row)
     if not rows:
         raise DataIntegrityError("No supported rotations for program evaluation")

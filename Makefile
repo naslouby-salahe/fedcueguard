@@ -40,7 +40,7 @@ RECIPIENT ?= mips
 REQUEST ?= request.csv
 PREDICTIONS ?= predictions.csv
 
-.PHONY: prepare experiment baselines generalization external release predict
+.PHONY: prepare experiment baselines generalization external release predict results
 
 prepare:
 	$(RUN) parquet
@@ -48,7 +48,11 @@ prepare:
 experiment:
 	$(RUN) experiment
 
+results:
+	$(RUN) results
+
 baselines:
+	$(RUN) baselines
 	$(RUN) residual
 	$(RUN) forests
 	$(RUN) federated

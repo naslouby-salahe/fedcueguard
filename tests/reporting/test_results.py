@@ -14,9 +14,9 @@ def test_results_hold_every_study_rotation_and_the_summary_tables_and_reruns_reu
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     write_signed_tables(monkeypatch, {"alert_rate": 0.5}, 480)
-    first = CliRunner().invoke(app, ["results"])
+    first = CliRunner().invoke(app, ["diagnostics"])
     assert first.exit_code == 0, first.output
-    second = CliRunner().invoke(app, ["results"])
+    second = CliRunner().invoke(app, ["diagnostics"])
     assert second.exit_code == 0, second.output
     assert LogEvent.RESULTS_WRITTEN in first.output
     assert LogEvent.RESULT_REUSED in second.output
