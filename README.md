@@ -82,16 +82,15 @@ Use `uv run --locked fedcueguard --help` for the installed CLI. Prefix each CLI 
 
 ## Citation
 
-Cite [FedCueGuard v1.0.0 on Zenodo](https://doi.org/10.5281/zenodo.25664792) if you used this release. [CITATION.cff](CITATION.cff) includes affiliations and ORCIDs.
+Cite [FedCueGuard v1.0.1 on Zenodo](https://doi.org/10.5281/zenodo.25664791) if you used this release. [CITATION.cff](CITATION.cff) includes affiliations and ORCIDs.
 
 ```bibtex
 @software{fedcueguard,
   author  = {Naslouby, Salaheddine and Lachgar, Mohamed and Hrimech, Hamid},
   title   = {{FedCueGuard}: Federated {IoT} Malware Detection through Cross-Modal Proxy Supervision and Guarded Reweighting},
-  version = {1.0.0},
+  version = {1.0.1},
   year = {2026},
   publisher = {Zenodo},
-  doi = {10.5281/zenodo.25664792},
   url     = {https://github.com/naslouby-salahe/fedcueguard}
 }
 ```
