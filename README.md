@@ -1,5 +1,7 @@
 # FedCueGuard
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25664791.svg)](https://doi.org/10.5281/zenodo.25664791)
+
 FedCueGuard trains a compact IoT malware detector from paired system calls and network traffic. Simulated laboratories derive proxy labels from peer summaries of host activity. When a traffic predictor disagrees with these labels, the laboratories test whether increasing the weight of those examples preserves group separation. A vote determines which counts they pool. The recipient calibrates the detector on benign runs. Prediction requires only traffic features and program boundaries.
 
 The experiments cover bounded executions on a Mirai-dominated corpus. Performance on concurrent network traffic remains untested.
@@ -80,13 +82,16 @@ Use `uv run --locked fedcueguard --help` for the installed CLI. Prefix each CLI 
 
 ## Citation
 
-Cite the version used and record its Git revision. [CITATION.cff](CITATION.cff) includes affiliations and ORCIDs.
+Cite [FedCueGuard v1.0.0 on Zenodo](https://doi.org/10.5281/zenodo.25664792) if you used this release. [CITATION.cff](CITATION.cff) includes affiliations and ORCIDs.
 
 ```bibtex
 @software{fedcueguard,
   author  = {Naslouby, Salaheddine and Lachgar, Mohamed and Hrimech, Hamid},
   title   = {{FedCueGuard}: Federated {IoT} Malware Detection through Cross-Modal Proxy Supervision and Guarded Reweighting},
   version = {1.0.0},
+  year = {2026},
+  publisher = {Zenodo},
+  doi = {10.5281/zenodo.25664792},
   url     = {https://github.com/naslouby-salahe/fedcueguard}
 }
 ```
