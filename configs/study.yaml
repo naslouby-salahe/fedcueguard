@@ -1,0 +1,359 @@
+dataset: cic_ynu_iotmal_2026
+tables:
+  source:
+    programs:
+      name: dev_per_binary.npz
+      sha256: 7a911cc7a8b2fe8eaa05af0ade045aa3ae6f88898500e428df04e5542099dadf
+    windows:
+      name: dev_windows16.npz
+      sha256: 8b30aa8947da2e06a1f6963abd9b88b0c836e5ef9e6e5751d5cecd60714d68bd
+  prepared:
+    hashes.npy: bb1f19329fce10b3c540d8764e5a07133e8e6f974bf30f1c50fd7a7acbc824c2
+    architectures.npy: d547d7fdbb05f0d6290cc44135cad325533b15a6f9743288d0f560cb6e90e52d
+    families.npy: 63df34a339f1ea40e6e619860af425241fbf5e4e17ff0be0a908fe4d57cace9c
+    traffic.npy: bf5a4e4eb962500dcf9e02cc0660bdc8b124f38b404a5b0b41ee985deb38fc62
+    syscalls.npy: 5609027d293c5a57fbfc84f982fa0f27c529e986ed8641fe6ca0675334c68847
+    windows.npy: e4ce5949d618cce51acb79db6a08b8ff691c33ccc60011234796927e6305ffff
+    panel_lengths.npy: 580673a19a80756dfab1593de77de252c4e57c3dc8d945c13eea1674e66bc41f
+    source_order.npy: d721bc8555a79eb40d3eefb893d0fdd027efc636daf5f60d4bc00856a00227b1
+contract:
+  traffic_batch: 500000
+  host_batch: 1000000
+  sampling_seed: 0
+  programs: 12816
+  benign_programs: 6998
+  windows_per_program: 16
+  panel_lengths_sha256: 05232b4e55f0ae9b2100c744569c6bed555535a2a1d40c66789aeda90f553a13
+  windows_sha256: 39ee3846b8aad2a3da103a2e367d78fa6ad2e3f485f4892d608617d7964e9653
+  syscall_totals_sha256: a34c0e79d5878e76e7a69593c57e51f15d0e4d2f43d9b3a1f41fb65e3c95b2e9
+  network_columns:
+    - Header_Length
+    - Protocol Type
+    - Time_To_Live
+    - Rate
+    - fin_flag_number
+    - syn_flag_number
+    - rst_flag_number
+    - psh_flag_number
+    - ack_flag_number
+    - ece_flag_number
+    - cwr_flag_number
+    - ack_count
+    - syn_count
+    - fin_count
+    - rst_count
+    - HTTP
+    - HTTPS
+    - DNS
+    - Telnet
+    - SMTP
+    - SSH
+    - IRC
+    - TCP
+    - UDP
+    - DHCP
+    - ARP
+    - ICMP
+    - IGMP
+    - IPv
+    - LLC
+    - Tot sum
+    - Min
+    - Max
+    - AVG
+    - Std
+    - Tot size
+    - IAT
+    - Number
+    - Variance
+cue:
+  mode: single_column
+  column: 5
+  columns: [3, 5, 12, 23, 26, 22, 15, 25, 35, 36]
+  spread_floor: 1.0e-14
+  deviation_floor: 0.05
+  z_clip: 10.0
+  robust_floor: 0.1
+  mad_scale: 1.4826
+  lower_quartile: 0.25
+  upper_quartile: 0.75
+  topk_divisor: 4
+  min_topk: 3
+privacy:
+  moment_epsilon: 0.0
+  upload_epsilon: 0.0
+  delta: 1.0e-5
+  cue_clip: 3.0
+  host_l2_clip: 8.0
+  denoise_uploads: 0
+  stream: 1103
+sender:
+  permutations: 1000
+  passing_rows: 25
+  stream: 822
+  tie_tolerance: 1.0e-12
+receiver:
+  permutations: 1000
+  passing_rows: 50
+  stream: 500
+  tie_tolerance: 1.0e-10
+teacher:
+  fraction_bits: 24
+  trim_divisor: 20
+split:
+  similarity: 0.99
+  norm_floor: 1.0e-12
+  block_rows: 2000
+  training_below: 0.5
+  adaptation_below: 0.65
+  calibration_below: 0.8
+forest:
+  trees: 16
+  leaf_windows: 2
+  features_per_split: sqrt
+  seed_per_rotation: 100
+  seed_per_recipient: 3
+cost_repeats: 5
+enrichment:
+  programs: 50
+  stream: 921
+  repetitions: 3
+  positives: [5, 25, 45]
+subsets:
+  - {sites: [0], rule: local}
+  - {sites: [0], rule: net}
+  - {sites: [0], rule: one}
+  - {sites: [1], rule: local}
+  - {sites: [1], rule: net}
+  - {sites: [1], rule: one}
+  - {sites: [2], rule: local}
+  - {sites: [2], rule: net}
+  - {sites: [2], rule: one}
+  - {sites: [1, 2], rule: local}
+  - {sites: [1, 2], rule: net}
+  - {sites: [1, 2], rule: sign}
+  - {sites: [1, 2], rule: two_sites}
+uncertainty:
+  seed: 9317
+  comparators: [local_host_grouping, largest_peer_only, local_traffic_ranks, traffic_summaries]
+  draws: 400
+  lower: 0.025
+  upper: 0.975
+faults:
+  stream: 661
+  repetitions: 3
+  corrupted: [1, 2, 3]
+baselines:
+  trees: 32
+  depth: 12
+  workers: 4
+  seed: 1701
+  alignment_seed: 371
+  alignment_programs: 4
+  width: 64
+  batch: 512
+  rounds: 50
+  rate: 0.003
+  decay: 0.001
+  proximal: 0.005
+  temperature: 3.0
+  cooling: 0.95
+  cooling_rounds: 10
+  cosine: 0.5
+  distill: 0.2
+  match: 0.08
+  norm_floor: 1.0e-8
+  corruption: 0.1
+matched:
+  rules: [rank, cue, hybrid, local, peer, distill]
+  adapted: [rank, cue, hybrid]
+  map_seed: 1729
+  cosines: 64
+  blocks:
+    - {scale: 0.5, count: 22}
+    - {scale: 1.0, count: 21}
+    - {scale: 2.0, count: 21}
+  deviation_floor: 0.001
+  clip: 5.0
+  ridge: 0.001
+  personal: 0.01
+  rounds: 50
+  local_steps: 5
+budget:
+  leaves: 17
+  header: 10
+  donors: 1
+  capped: [local, donor, cue, pair, peer]
+  uncapped: [donor]
+forest_study:
+  rules: [rank, cue, local, peer, one, distill, intersect, soft, localsoft]
+  poolings: [individual, fed, personal, all48]
+  own_trees: 8
+  other_trees: 4
+evaluation:
+  false_alert_rate: 0.05
+  support_minimum: 20
+  indicator_quantiles: [0.25, 0.5, 0.75]
+  paired_tolerance: 1.0e-11
+calibration:
+  alert_rate: 0.05
+  excess_probability: 0.05
+  deduplicate_components: 0
+  pool_peer_maxima: 0
+  aci_step: 0.0
+  aci_window: 120
+  aci_min_rate: 0.001
+  aci_max_rate: 0.25
+protocol:
+  initial_planes: 4
+  short_planes: 8
+  refinement_limit: 20000
+compact:
+  cell_bits: 6
+  teacher_folds: 4
+  cycles: 3
+  first_layout: 5
+  layouts: 5
+  seed_offset: 400
+  layout_stride: 100
+  cycle_stride: 1000
+  smoothing: 0.001
+  scale_floor: 0.001
+  kmeans_restarts: 10
+  level_bits: 8
+  upload_precision: float32
+  local_benign_weight: 0.0
+  released: {rule: donor, accounting: exposure, donors: 1}
+  variants:
+    - {rule: donor, accounting: exposure, donors: 1}
+    - {rule: donor, accounting: exposure, donors: 2}
+    - {rule: local_host, accounting: exposure, donors: 0}
+    - {rule: donor, accounting: window, donors: 1}
+    - {rule: donor, accounting: vote, donors: 1}
+    - {rule: above_mean, accounting: exposure, donors: 0}
+    - {rule: two_means, accounting: exposure, donors: 0}
+    - {rule: above_median, accounting: exposure, donors: 0}
+    - {rule: privileged_teacher, accounting: exposure, donors: 0}
+    - {rule: traffic_teacher, accounting: exposure, donors: 0}
+    - {rule: binary_kmeans, accounting: exposure, donors: 0}
+    - {rule: continuous_kmeans, accounting: exposure, donors: 0}
+edge:
+  rotations:
+    - {seed: 41, recipient: mips}
+    - {seed: 42, recipient: mipsel}
+    - {seed: 43, recipient: x86}
+  secondary_cycles: 2
+profiles:
+  cycles: [3, 2]
+  precisions: [float32, uint16, uint8]
+  mixtures: [1.0, 0.5, 0.0]
+  cuts: [positive, median, quartiles]
+  median_quantiles: [0.5]
+  quartile_quantiles: [0.5, 0.75]
+  small_leaves: 10
+generalization:
+  calibration_size: 100
+  arm_calibration: 59
+  benign_stream: 7023
+  attack_stream: 7024
+  support_stream: 3277
+  corruption_stream: 8001
+  flip_rates: [0.1, 0.2]
+  cluster_folds: 5
+  partial_rates: [0.1, 0.25, 0.5]
+  dropout_rates: [0.2, 0.4, 0.6]
+  source_family: Mirai
+perturbations:
+  epsilons: [16.0, 8.0, 4.0, 2.0, 1.0]
+  delta: 1.0e-5
+  denoise: [0, 1]
+drift:
+  sliding_windows: [60, 100]
+  decay_factors: [0.97, 0.95]
+  aci_steps: [0.02, 0.05, 0.1]
+  decay_buffer: 200
+calibration_curve:
+  sample_counts: [20, 30, 40, 50, 59, 80, 120, 200]
+  draws: 50
+  seed: 4242
+external:
+  episode_seconds: 60
+  command_vocab: 128
+  windows_per_episode: 16
+  site_count: 4
+  block_episodes: 60
+  guard_episodes: 2
+  benign_cap: 250
+  attack_cap: 200
+  max_window_value: 1.0e12
+  reference_cap: 80
+  stream_window: 100
+adaptive:
+  max_tests: 31
+  external_max_tests: 28
+  max_per_column: 2
+  stability_penalty: 0.3
+  dev_stability_penalty: 0.0
+  base_cycles: 2
+  boost_cycles: 1
+  boost_eta: 1.0
+  dev_worst_mix: 0.25
+  external_worst_mix: 0.35
+  external_smoothing: 0.002
+  local_adapt_fraction: 0.5
+  local_adapt_weight: 0.9
+  oof_margin: 0.05
+  quantile_low: 0.2
+  quantile_high: 0.9
+  upload_precision: uint8
+  logit_clip: 10.0
+  boost_floor: 0.2
+  rate_floor: 1.0e-4
+  var_floor: 1.0e-6
+  tie_tolerance: 1.0e-9
+  oof_low_quantile: 0.3
+  oof_high_quantile: 0.7
+  min_positive_samples: 10
+  quantile_points: 5
+  min_base_columns: 15
+  min_adapt_runs: 80
+  min_strict_runs: 59
+  oof_cycles: 2
+residual:
+  floor: 0.1
+  logistic_c: 0.5
+  logistic_iterations: 500
+  reset_k_slow: 12.0
+  reset_alpha_fast: 0.08333333333333333
+  reset_up: 0.25
+  reset_down: -0.35
+  reset_floor: -1.0
+  reset_horizon_cap: 128.0
+  reset_seed_steps: 4.0
+  reset_fast_penalty: 0.45
+expected_manifests:
+  41:
+    arm: 0d799b77088dfffc384bc5dd1911d7362d95d343752a4c4b2e1b280ead84a7a7
+    mips: 89bae03921e8ccab8dc3ed3979d65f8114117a2e924a4a63979667eff5b65923
+    mipsel: 63b488b1d175c54a11a72bb09fa6d8ac21c9c737ad413641b4715e65f1bb6054
+    x86: 51ab4d0f88892e17cd2dd03ddcd2559e9720a68f071298c5cd196733ec642c9f
+  42:
+    arm: d055fa32e9e6909cb6371b77feeacae7c362575977cf20661ada6bd5f4836a22
+    mips: 358c14c310cf79f9c984f15b346004397c41ec973d9c0d97b9fbee4fae3dfd48
+    mipsel: e416de82a9062ed4fc5be05c9edf1d0220aedfe7f2b8c34f2db438afd1268bce
+    x86: 3f763f4d48978884524c5f2ca9eeda0660b132b3e5f0c002901e8a675eb601bd
+  43:
+    arm: 9bde750d24ffc42312c5c006df103601e84096baa390071b848b8bbe33734e9d
+    mips: 62f49aa8c569129abefbefc4b600d933e307c367828cc2b1b43478f9cdfa966a
+    mipsel: 3bd44bab1432641f6facba1239681966060b2cd3a9498c1657ba385cf03ebbba
+    x86: 63a25cd64db1ccd001006cf312d8e2cfd514a0000154608396f815ae635f3e67
+  44:
+    arm: ee49f6cea55d31d37f6164f66b343b6f0804c49c9bae235e3566204e4758a909
+    mips: 99c0bae2b54da3021a0849e03a4b25cd1910f6cd0bfa020903484b52cf732b99
+    mipsel: d98f1d36358f19fb088f2eb403ee76fc2a8f2f1d5a09363fa61b7665546dd542
+    x86: 318864d4dcf4fdff715054b6b1088e62621de7abbb9f10ba796b3a0687eef6d5
+  45:
+    arm: 01404e4a6eee2c11f1eb84bb443b131cd7378444bdbb3aced6cb1fd8f06096e0
+    mips: fa2eee808244cdbd118ccb05e8b3312d5d6a103c6ba23f91d8ba46f920183f4e
+    mipsel: eef9d7ffbcbacbb6e40f954d8640e8d8cacc7f4a382cbea6757a2880433b8542
+    x86: f489a25b6c549541bd43f3cf9ea6921b53b091d719816683dbb1e4789fad9bef

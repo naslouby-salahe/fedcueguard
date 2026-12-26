@@ -1,0 +1,8 @@
+flip_rates: [0.01, 0.02, 0.05]
+complementary_size: 4207
+batches: 8
+tolerance: 1.0e-10
+fixed_tolerance: 1.0e-8
+forest_sizes:
+  - {trees: 1, depth: 2}
+  - {trees: 3, depth: 1}

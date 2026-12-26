@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: If you use this software or its experimental results, please cite the version you used.
+title: 'FedCueGuard: Federated IoT Malware Detection through Cross-Modal Proxy Supervision and Guarded
+  Reweighting'
+type: software
+authors:
+- family-names: Naslouby
+  given-names: Salaheddine
+  affiliation: LAMSAD Laboratory, National School of Applied Sciences (ENSA), Hassan First University,
+    Avenue de l'Université, B.P. 218, Berrechid, Morocco
+  orcid: https://orcid.org/0009-0002-7295-7816
+  email: naslouby.salahe@gmail.com
+- family-names: Lachgar
+  given-names: Mohamed
+  affiliation: L2IS Laboratory, Higher Normal School (ENS), Cadi Ayyad University, Hay Hassani, Route
+    d'Essaouira, 40000 Marrakech, Morocco
+  orcid: https://orcid.org/0000-0002-6155-3309
+- family-names: Hrimech
+  given-names: Hamid
+  affiliation: LAMSAD Laboratory, National School of Applied Sciences (ENSA), Hassan First University,
+    Avenue de l'Université, B.P. 218, Berrechid, Morocco
+  orcid: https://orcid.org/0000-0002-3980-1214
+repository-code: https://github.com/naslouby-salahe/fedcueguard
+abstract: FedCueGuard trains a traffic-only malware detector from paired system calls and network
+  traffic. Simulated laboratories use peer summaries to group programs and vote on disagreement weights
+  before pooling counts. The recipient calibrates the detector on benign runs. The software includes
+  CIC-YNU-IoTMal experiments and eight external component evaluations.
+license: MIT
+keywords:
+- federated learning
+- malware detection
+- cross-modal supervision
+- learning with privileged information
+- network security
+- distributed learning
+version: 0.1.0

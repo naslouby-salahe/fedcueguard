@@ -1,0 +1,39 @@
+{
+  "title": "FedCueGuard: Federated IoT Malware Detection through Cross-Modal Proxy Supervision and Guarded Reweighting",
+  "upload_type": "software",
+  "description": "FedCueGuard trains a traffic-only malware detector from paired system calls and network traffic. Simulated laboratories use peer summaries to group programs and vote on disagreement weights before pooling counts. The recipient calibrates the detector on benign runs. The software includes CIC-YNU-IoTMal experiments and eight external component evaluations.",
+  "creators": [
+    {
+      "name": "Naslouby, Salaheddine",
+      "affiliation": "LAMSAD Laboratory, National School of Applied Sciences (ENSA), Hassan First University, Avenue de l'Université, B.P. 218, Berrechid, Morocco",
+      "orcid": "0009-0002-7295-7816"
+    },
+    {
+      "name": "Lachgar, Mohamed",
+      "affiliation": "L2IS Laboratory, Higher Normal School (ENS), Cadi Ayyad University, Hay Hassani, Route d'Essaouira, 40000 Marrakech, Morocco",
+      "orcid": "0000-0002-6155-3309"
+    },
+    {
+      "name": "Hrimech, Hamid",
+      "affiliation": "LAMSAD Laboratory, National School of Applied Sciences (ENSA), Hassan First University, Avenue de l'Université, B.P. 218, Berrechid, Morocco",
+      "orcid": "0000-0002-3980-1214"
+    }
+  ],
+  "keywords": [
+    "federated learning",
+    "malware detection",
+    "cross-modal supervision",
+    "learning with privileged information",
+    "network security",
+    "distributed learning"
+  ],
+  "license": "mit",
+  "notes": "Version 0.1.0. Contact Salaheddine Naslouby at naslouby.salahe@gmail.com",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/naslouby-salahe/fedcueguard",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    }
+  ]
+}

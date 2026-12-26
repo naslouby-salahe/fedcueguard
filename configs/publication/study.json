@@ -1,0 +1,16 @@
+{
+  "colors": ["#183a63", "#b64d29", "#13755e", "#754477", "#464e57", "#bf7600"],
+  "markers": ["o", "s", "^", "D", "P", "X"],
+  "patterns": ["-", "--", ":", "-."],
+  "gains_size": [7.1, 3.3],
+  "votes_size": [6.8, 2.7],
+  "communication_size": [7.1, 3],
+  "zero_color": "#8c949e",
+  "zero_width": 0.7,
+  "dot_area": 15,
+  "label_size": 8,
+  "vote_ticks": [0, 15, 30, 45],
+  "votes_bottom": 0.32,
+  "communication_bottom": 0.3,
+  "communication_gap": 0.38
+}
