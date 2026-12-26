@@ -21,16 +21,32 @@ authors:
     Avenue de l'Université, B.P. 218, Berrechid, Morocco
   orcid: https://orcid.org/0000-0002-3980-1214
 repository-code: https://github.com/naslouby-salahe/fedcueguard
-abstract: FedCueGuard trains a traffic-only malware detector from paired system calls and network
-  traffic. Simulated laboratories use peer summaries to group programs and vote on disagreement weights
-  before pooling counts. The recipient calibrates the detector on benign runs. The software includes
-  CIC-YNU-IoTMal experiments and eight external component evaluations.
+abstract: >-
+  FedCueGuard trains an IoT malware detector from paired system calls and network traffic.
+  Simulated laboratories use peer summaries of host activity to derive proxy labels. They vote
+  on whether to increase the weight of examples where traffic predictions disagree with these
+  labels, then pool statistical summaries. The recipient calibrates the detector on benign
+  executions. Prediction uses only network traffic and program boundaries.
+
+
+  The primary study uses CIC-YNU-IoTMal 2026. Eight additional datasets support component
+  evaluations. These are TON-IoT, CICIoT2023, CICIoMT2024, N-BaIoT, Gotham2025, Edge-IIoTset,
+  CIC IoT-DIAD 2024 and HITL-IoT.
+
+
+  The archive includes source code, experiment configurations, a dependency lockfile, automated
+  tests, numerical evidence, tables and figures. Raw datasets are available separately from
+  their providers.
 license: MIT
 keywords:
 - federated learning
-- malware detection
+- IoT malware detection
 - cross-modal supervision
+- guarded reweighting
 - learning with privileged information
+- weak supervision
+- network traffic analysis
+- Internet of Things
 - network security
 - distributed learning
-version: 0.1.0
+version: 1.0.0

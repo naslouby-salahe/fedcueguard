@@ -86,7 +86,7 @@ Cite the version used and record its Git revision. [CITATION.cff](CITATION.cff) 
 @software{fedcueguard,
   author  = {Naslouby, Salaheddine and Lachgar, Mohamed and Hrimech, Hamid},
   title   = {{FedCueGuard}: Federated {IoT} Malware Detection through Cross-Modal Proxy Supervision and Guarded Reweighting},
-  version = {0.1.0},
+  version = {1.0.0},
   url     = {https://github.com/naslouby-salahe/fedcueguard}
 }
 ```

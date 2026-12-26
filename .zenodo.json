@@ -1,7 +1,7 @@
 {
   "title": "FedCueGuard: Federated IoT Malware Detection through Cross-Modal Proxy Supervision and Guarded Reweighting",
   "upload_type": "software",
-  "description": "FedCueGuard trains a traffic-only malware detector from paired system calls and network traffic. Simulated laboratories use peer summaries to group programs and vote on disagreement weights before pooling counts. The recipient calibrates the detector on benign runs. The software includes CIC-YNU-IoTMal experiments and eight external component evaluations.",
+  "description": "FedCueGuard trains an IoT malware detector from paired system calls and network traffic. Simulated laboratories use peer summaries of host activity to derive proxy labels. They vote on whether to increase the weight of examples where traffic predictions disagree with these labels, then pool statistical summaries. The recipient calibrates the detector on benign executions. Prediction uses only network traffic and program boundaries.\n\nThe primary study uses CIC-YNU-IoTMal 2026. Eight additional datasets support component evaluations. These are TON-IoT, CICIoT2023, CICIoMT2024, N-BaIoT, Gotham2025, Edge-IIoTset, CIC IoT-DIAD 2024 and HITL-IoT.\n\nThe archive includes source code, experiment configurations, a dependency lockfile, automated tests, numerical evidence, tables and figures. Raw datasets are available separately from their providers.",
   "creators": [
     {
       "name": "Naslouby, Salaheddine",
@@ -21,14 +21,18 @@
   ],
   "keywords": [
     "federated learning",
-    "malware detection",
+    "IoT malware detection",
     "cross-modal supervision",
+    "guarded reweighting",
     "learning with privileged information",
+    "weak supervision",
+    "network traffic analysis",
+    "Internet of Things",
     "network security",
     "distributed learning"
   ],
   "license": "mit",
-  "notes": "Version 0.1.0. Contact Salaheddine Naslouby at naslouby.salahe@gmail.com",
+  "notes": "Version 1.0.0. Contact Salaheddine Naslouby at naslouby.salahe@gmail.com",
   "related_identifiers": [
     {
       "identifier": "https://github.com/naslouby-salahe/fedcueguard",

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fedcueguard"
-version = "0.1.0"
+version = "1.0.0"
 description = "Federated cross-modal supervision for network-only malware detection"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
