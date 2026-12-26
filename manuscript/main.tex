@@ -13,6 +13,9 @@
 \providecommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
 \raggedbottom
 \brokenpenalty=10000
+\widowpenalty=10000
+\clubpenalty=10000
+\hyphenation{FedCueGuard}
 \begin{document}
 \begin{frontmatter}
 \title{FedCueGuard: Federated IoT Malware Detection\\through Cross-Modal Proxy Supervision and Guarded Reweighting}
@@ -233,13 +236,13 @@ Let $q_{ic}$ be the proportion of windows for program $i$ which fall into cell $
  N_c=\frac{\sum_i b_i\,\mathds{1}\{q_{ic}>0\}}{\sum_i b_i},
  \label{eq:cell}
 \end{equation}
-where the sums are over all programs at all sources. A class with no examples contributes 0. The first sum takes account of repeated visits. The second charges each pattern occurring in any example in class 0, however many times it occurs. For example, if a pattern occurs in one of the 16 windows making up an example, its contribution before weighting is $1/16$ for class 1, but 1 for class 0. More than one pattern may occur in the 16 windows for a single example, so the negative row need not sum to one.
+\looseness=-1 where the sums are over all programs at all sources. A class with no examples contributes 0. The first sum takes account of repeated visits. The second charges each pattern occurring in any example in class 0, however many times it occurs. For example, if a pattern occurs in one of the 16 windows making up an example, its contribution before weighting is $1/16$ for class 1, but 1 for class 0. More than one pattern may occur in the 16 windows for a single example, so the negative row need not sum to one.
 
 Each pattern is assigned a score
 \begin{equation}
  \ell_c=\log\frac{P_c+0.001}{N_c+0.001}.
 \end{equation}
-There is no obvious probabilistic meaning to be attached to this quantity. With $\lambda=\max_c|\ell_c|/127$, if $\lambda>0$ and the values $\ell_c/\lambda$ are rounded to the nearest integer, they will lie in the range of signed 8-bit integers. If the maximum is 0, all codes will also be 0. An unvisited table entry will have score 0, since the two smoothed quantities will be identical. The score $z_t$ for a particular window is simply the mean of the relevant decoded table entries. Means are accumulated $S_t=t^{-1}\sum_{j=1}^t z_j$ over all windows, and reset at each program change and every 16 windows. At inference time, $3d$ table entries are read for each window, and a sum and count accumulated.
+\looseness=-1 There is no obvious probabilistic meaning to be attached to this quantity. With $\lambda=\max_c|\ell_c|/127$, if $\lambda>0$ and the values $\ell_c/\lambda$ are rounded to the nearest integer, they will lie in the range of signed 8-bit integers. If the maximum is 0, all codes will also be 0. An unvisited table entry will have score 0, since the two smoothed quantities will be identical. The score $z_t$ for a particular window is simply the mean of the relevant decoded table entries. Means are accumulated $S_t=t^{-1}\sum_{j=1}^t z_j$ over all windows, and reset at each program change and every 16 windows. At inference time, $3d$ table entries are read for each window, and a sum and count accumulated.
 
 \subsection{Benign calibration}
 \label{sec:cal}
@@ -248,10 +251,10 @@ Even one alert may be sufficient to warrant further investigation of a particula
  k=\min\{j\in\{1,\ldots,n_b\}\mid
  \Pr[\mathrm{Bin}(n_b,0.95)\geq j]\leq0.05\}.\label{eq:rank}
 \end{equation}
-If there are fewer than 59 runs, no threshold is set and the detector abstains. An alert requires $S_t>M_{(k)}$. Assuming a fixed method of assigning scores to windows, and i.i.d. samples from some distribution of benign behaviour, the probability, over calibration samples, that the false alert rate for new benign runs exceeds 5\% is at most 5\% \citep{tong,alshammari2026certified}. Scores equal to the threshold do not trigger alerts. This guarantee does not bound the observed proportion of alerts on any given test set or apply simultaneously to all rotations of the detector. If different programs were run, or the windows re-ordered, the data might no longer come from a common distribution. Only the decision boundary is set here. Assigning probabilities to alerts is a separate calibration problem \citep{talpini2025}.
+\looseness=-1 If there are fewer than 59 runs, no threshold is set and the detector abstains. An alert requires $S_t>M_{(k)}$. Assuming a fixed method of assigning scores to windows, and i.i.d. samples from some distribution of benign behaviour, the probability, over calibration samples, that the false alert rate for new benign runs exceeds 5\% is at most 5\% \citep{tong,alshammari2026certified}. Scores equal to the threshold do not trigger alerts. This guarantee does not bound the observed proportion of alerts on any given test set or apply simultaneously to all rotations of the detector. If different programs were run, or the windows re-ordered, the data might no longer come from a common distribution. Only the decision boundary is set here. Assigning probabilities to alerts is a separate calibration problem \citep{talpini2025}.
 
 \paragraph{Computational cost}
-With $n$ examples, $W$ windows in total, $h$ host variables and $D$ traffic variables ($d$ retained), the permutation screens take $O(Bnh)$ time for $B$ permutations. At each of up to 20 intermediate precisions, peer certification forms pairwise distances in $O(n^2h)$ time and may scan $O(n^2)$ margins for each of $O(n)$ adjacent pairs. With the fixed refinement limit this gives worst-case time $O(n^2h+n^3)$ per precision and $O(n^2+nh)$ space. Forming traffic features and fitting 4 logistic models with $I$ gradient evaluations each take $O(WD+InD)$ time. For $K\leq64L$ occupied cells across $L=3d$ tables, forming counts takes $O(WL+nK+64L)$ time and space, including the per-program cell arrays. With one donor per source, training communication is $O(S(h+D+64L))$. The coordinator pools the rows in $O(64SL)$ time and space. Each recipient requires space $O(64L)$ to store the model, constant running state, and time $O(n_b\log n_b)$ and space $O(n_b)$ to sort the $n_b$ maximum scores for benign examples.
+\looseness=-1 With $n$ examples, $W$ windows in total, $h$ host variables and $D$ traffic variables ($d$ retained), the permutation screens take $O(Bnh)$ time for $B$ permutations. At each of up to 20 intermediate precisions, peer certification forms pairwise distances in $O(n^2h)$ time and may scan $O(n^2)$ margins for each of $O(n)$ adjacent pairs. With the fixed refinement limit this gives worst-case time $O(n^2h+n^3)$ per precision and $O(n^2+nh)$ space. Forming traffic features and fitting 4 logistic models with $I$ gradient evaluations each take $O(WD+InD)$ time. For $K\leq64L$ occupied cells across $L=3d$ tables, forming counts takes $O(WL+nK+64L)$ time and space, including the per-program cell arrays. With one donor per source, training communication is $O(S(h+D+64L))$. The coordinator pools the rows in $O(64SL)$ time and space. Each recipient requires space $O(64L)$ to store the model, constant running state, and time $O(n_b\log n_b)$ and space $O(n_b)$ to sort the $n_b$ maximum scores for benign examples.
 
 \section{Evaluation design}
 \label{sec:design}
@@ -268,7 +271,9 @@ There may well be considerable similarity between programs for different process
 
 For each of seeds 41--45, and each of ARM, MIPS, MIPSel and x86, components were allocated to source training, adaptation, recipient calibration and recipient testing with probabilities 0.50, 0.15, 0.15, 0.20. For components allocated to training, one of the available source types was chosen uniformly at random. A seeded hash ranking selected one eligible program per component, or none if none was available. Only benign programs were eligible for calibration. No detector made use of the programs allocated to adaptation.
 
-At least 20 programs were required to calibrate on, and at least 20 each to test on benign and malicious programs. A feasible rank was also required for calibration. With ARM as recipient there were only 9 to 13 suitable benign programs to calibrate on. So only the 15 combinations of seed and recipient type MIPS, little-endian MIPS (MIPSel) and x86 were used. The numbers of programs to calibrate on ranged from 72 to 110, to test on benign from 112 to 139, and to test on malicious from 27 to 60. Some programs appear more than once, with different seeds. There are 688 appearances of malicious programs in the test sets, 646 being Mirai.
+\begin{samepage}
+At least 20 programs were required to calibrate on, and at least 20 each to test on benign and malicious programs. A feasible rank was also required for calibration. With ARM as recipient there were only 9 to 13 suitable benign programs to calibrate on. So only the 15 combinations of seed and recipient type MIPS, little-endian MIPS (MIPSel) and x86 were used. The numbers of programs to calibrate on ranged from 72 to 110, to test on benign from 112 to 139, and to test on malicious from 27 to 60. Some programs appear more than once, with different seeds. There are 688 appearances of malicious programs in the test sets, 646 being Mirai.\par
+\end{samepage}
 
 \begin{table}[t]
 \caption{Support across the five seeds for each recipient. Ranges give programs per split. The final column totals Mirai appearances among malicious test appearances across seeds, including repeats. ARM fails the calibration requirement in every standard split.}
@@ -310,13 +315,6 @@ Since the vote selects between 2 sets of counts, alternative voting schemes were
 \paragraph{Family exclusion and low support}
 It may be informative to test against runs with no counterpart in the set used to fit the detector \citep{yue2026mcde}. One scheme sets aside one Mirai program for testing from each eligible recipient component, and excludes all components containing any Mirai variant from the fitting set. Purely benign components then provide 100 runs to calibrate on and a further 100 to test against for each recipient type, except ARM, for which the numbers are 59 and 10. As a control, the same recipients and benign sources are used, but the number of malicious programs drawn from each source is held fixed while allowing Mirai variants. These schemes all require knowledge of the true classification of runs. Fitting is nevertheless done using the proxy classification. There are 20 rotations per condition, differing from the usual scheme both in the make-up of the sample and the runs available for calibration.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=.99\textwidth]{../results/figures/study/paired_gains.pdf}
-\caption{Clean coverage differences for each of 15 rotations. For each architecture, the rows show seeds 41--45 from top to bottom. (a) Host projection versus traffic, unit weights. (b) Peers versus host projection, with vote. (c), (d) FedCueGuard versus unit peer counts and guarded symmetric frequencies respectively. The four differences have distinct comparators and cannot be added.}
-\label{fig:paired}
-\end{figure*}
-
 \paragraph{Isolated laboratories}
 To assess the contribution of pooling, detectors are also fitted using data from each source separately. Each determines its own host direction, proxy classifications, active features and tables. No information is passed between sources, but the source index used for the fold seed is kept at the value it would have in the 3-source case. The guarded fit uses weighting at a source if $D_s>1/2$. Partitioning, layout generator, calibration and test runs are all as for the 3-source case. The 3 detectors so obtained for each rotation are tested against the same runs. Results are presented averaging over the 3 detectors, and also selecting the detector fitted with the greatest number of runs, in both cases without reference to performance on the test runs. No attempt is made to equalize the number of runs used to fit the 1- and 3-source detectors.
 \subsection{Reference detectors and accounting}
@@ -328,6 +326,13 @@ FedAvg averaged source parameters weighted by local window count \citep{fedavg}.
 In the Sentinel adaptation \citep{sentinel}, a teacher NN, twice the width of the student, was trained locally. A combination of distillation in both directions and projection of intermediate teacher features onto the student feature space was used, with coefficients 0.2 and 0.08 respectively. The distillation temperature was $3(0.95)^{r/10}$ at round index $r$. The server averaged normalized student updates and multiplied the result by their mean norm. None of these implementations was intended to replicate exactly the conditions under which the respective papers reported results.
 
 The parameters for the original NN and forest methods were not varied. Only the first independent mask at 10\% was used for the NN comparisons at that rate, so that only one fit per rotation per method was required. Hence no indication could be obtained of variability with different masks. The iterative noise correction methods described in Section~\ref{sec:prior} require prediction histories, relabelling or shared examples, so are not directly comparable with making a decision to accept or reject a single set of counts. No conclusions can therefore be drawn as to their comparative merits.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{../results/figures/study/paired_gains.pdf}
+\caption{Clean coverage differences for each of 15 rotations. For each architecture, the rows show seeds 41--45 from top to bottom. (a) Host projection versus traffic, unit weights. (b) Peers versus host projection, with vote. (c), (d) FedCueGuard versus unit peer counts and guarded symmetric frequencies respectively. The four differences have distinct comparators and cannot be added.}
+\label{fig:paired}
+\end{figure*}
 
 \paragraph{Communication and storage costs}
 
@@ -466,15 +471,16 @@ Figure~\ref{fig:separation} shows the sources where weighting reverses a positiv
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.94\textwidth]{../results/figures/study/vote_sensitivity.pdf}
+\includegraphics[width=.90\textwidth]{../results/figures/study/vote_sensitivity.pdf}
 \caption{Number of acceptances in 45 trials at each error rate. All methods accepted all 15 clean trials. The horizontal axis spaces the tested rates equally. The full vote and majority alone coincide from 5\% upwards.}
 \label{fig:votes}
 \end{figure*}
 
 Figure~\ref{fig:votes} compares the majority and veto requirements. With 10\% block errors, there are 19 trials with all 3 weighted gaps positive, none with 2 sources having gaps above 0.5. With 10\% errors injected independently, no trial has all 3 gaps positive. So a block of errors can leave the relative order of the group means unchanged, but reduce their separation sufficiently to prevent a majority in favour of weighting. With 1\% independent errors, 11 trials had a majority in favour but a veto, and 8 had no majority but no veto.
 
+\begingroup\clubpenalties 3 10000 10000 0
 \paragraph{Sensitivity to the scale of the gap}
-The minimum of the median ordinary gaps over the 15 rotations is 0.924, and the maximum with 10--20\% errors injected is 0.784. So requiring a positive minimum ordinary gap and a median above 0.8 would give the same result as the full rule on all 15 clean and 180 high-error trials. The cut-off of 0.8 was chosen after examining these gaps. In fact, at $\alpha=0.1$, Proposition~1 shows that to guarantee a positive weighted gap for all possible distributions of scores, given only the ordinary gaps, requires $D_s^0>5/6$. No clean rotation satisfies this for all 3 sites. Using the actual masses avoids this worst-case requirement.
+The minimum of the median ordinary gaps over the 15 rotations is 0.924, and the maximum with 10--20\% errors injected is 0.784. So requiring a positive minimum ordinary gap and a median above 0.8 would give the same result as the full rule on all 15 clean and 180 high-error trials. The cut-off of 0.8 was chosen after examining these gaps. In fact, at $\alpha=0.1$, Proposition~1 shows that to guarantee a positive weighted gap for all possible distributions of scores, given only the ordinary gaps, requires $D_s^0>5/6$. No clean rotation satisfies this for all 3 sites. Using the actual masses avoids this worst-case requirement.\par\endgroup
 
 At 2\% and 5\% error, the difference between the full rule and the ordinary vote with cut-off 0.8 depends on how errors are distributed (Table~\ref{tab:faults}). With 2\% and 5\% block errors, the full rule gains 1.15 and 1.28 p.p. respectively, with increases of 0.39 and 0.05 p.p. in FPR. With 1\% errors, both the stricter ordinary vote and unconditional weighting give higher coverage and lower FPR. With 2\% block errors, vetoing as well as voting on the weighted majority gains 0.53 p.p. (93.50\% to 94.03\%), with both FPRs 1.01\%. At 5\% error the full rule selected ordinary counts in all 90 trials.
 
@@ -518,13 +524,13 @@ Capping the positive mass makes a difference only for ARM seeds 43 and 45. Over 
 \label{sec:cost}
 The forest achieves higher mean coverage and detects a higher proportion of malicious programs on average (Table~\ref{tab:baselines}). The mean gain is 0.84 p.p., despite FedCueGuard winning 8 pairs, tying 1 and losing 6. The forest requires about 811 times as much storage. FedCueGuard gains 3.70 p.p. over FedAvg, but the median gain is zero (7 wins, 4 ties, 4 losses). A few rotations account for most of this.
 
-Without capping the positive mass, FedCueGuard achieves 2.51 p.p. more coverage than the forest, and 8.23--12.25 p.p. more than the 4 neural methods, with Mirai excluded. On the first of the 3 masks with 10\% errors injected independently, Sentinel achieves 94.24\%, compared to 94.11\% for FedCueGuard. For the 4 neural methods, mean coverage on this mask exceeded the corresponding clean mean by 0.82 p.p. for FedMD, 1.54 for FedProx, 2.32 for FedAvg and 4.60 for Sentinel. With one mask per rotation, the comparison gives no estimate of variation across masks. Table~\ref{tab:faults} gives means over 3 masks for the counting methods.
+\looseness=-1 Without capping the positive mass, FedCueGuard achieves 2.51 p.p. more coverage than the forest, and 8.23--12.25 p.p. more than the 4 neural methods, with Mirai excluded. On the first of the 3 masks with 10\% errors injected independently, Sentinel achieves 94.24\%, compared to 94.11\% for FedCueGuard. For the 4 neural methods, mean coverage on this mask exceeded the corresponding clean mean by 0.82 p.p. for FedMD, 1.54 for FedProx, 2.32 for FedAvg and 4.60 for Sentinel. With one mask per rotation, the comparison gives no estimate of variation across masks. Table~\ref{tab:faults} gives means over 3 masks for the counting methods.
 
 The mean number of bytes transmitted to calculate the detector on the uncorrupted rotations is 26,619 for FedCueGuard and 26,613 for ordinary pooling. The difference of 6 bytes is accounted for by transmission of votes and replies. No additional parameters need to be stored by the recipient for the source-side logistic regressions. FedAvg requires 6.24 MB, or 234.5 times as much, over 50 rounds. The final model requires 9.3 times as much storage. These figures depend on details of implementation, and say nothing about latency, power consumption or bandwidth requirements.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.94\textwidth]{../results/figures/study/communication_performance.pdf}
+\includegraphics[width=.91\textwidth]{../results/figures/study/communication_performance.pdf}
 \caption{(a) Mean data transmitted and coverage over 15 clean rotations after 1, 5, 10, 25 and 50 rounds, for various neural methods. Data are in decimal kilobytes. Single points show totals for the forest and FedCueGuard. (b) Final coverage against false positive rate, with an expanded vertical scale. All methods were calibrated separately on benign runs. FedMD and Sentinel are the adaptations in Section~\ref{sec:baselines}.}
 \label{fig:traffic}
 \end{figure*}
