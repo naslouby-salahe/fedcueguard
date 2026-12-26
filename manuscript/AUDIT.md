@@ -1,0 +1,40 @@
+# FedCueGuard manuscript audit
+
+26 December 2026 · Branch `paper` · Implementation `fb2232c`
+
+**Ready for author review.** The [12-page manuscript](main.pdf) targets Elsevier’s *Journal of Network and Computer Applications* (JNCA). Its central contribution is a source vote that tests the effect of weighting disagreements before laboratories pool traffic counts. Proposition 1 explains why equal ordinary gaps can produce different weighted decisions. The empirical claim is limited to development data.
+
+## Evidence and reviewer concerns
+
+- Verified 24 manifest hashes, checked component separation in 60 assignments and reconstructed calibration thresholds, coverage and benign alert rates for 760 program fits and 250 baseline fits. Rebuilt 29 quantitative rows across five tables, including the additional cutoff column and the three paired alert rows. Checked the five qualitative comparisons against the methods described in the cited papers. These checks reuse existing observations. Three supported recipient architectures and repeated seeds do not establish population significance.
+- [Clean controls](evidence/clean_controls.csv) cover six configurations on 15 rotations. The peer partition improved coverage in all 15 unit-weight comparisons, but benign alerts increased in four. Within the peer partition, weighting improved coverage in ten pairs, tied in four and lost in one. Peer weighting raised mean coverage from 94.38% to 95.10% and reduced benign alerts from 1.19% to 0.93%. A forest achieved 95.94% at 1.70%. The 2,234-byte mean measures stored detector size. Hardware latency and energy remain unknown.
+- At 10% independent flips the vote recovered ordinary pooling’s 94.04% coverage against 27.96% with unconditional weighting. A retrospective ordinary cutoff of 0.8 matched all 15 clean and 180 high-error decisions. Those trials cannot establish that the weighted veto is necessary. The [lower-rate experiment](evidence/low_noise.csv) includes all 810 fits at 1%, 2% and 5%. The veto sometimes discarded useful weights. Checked the analytical bound on 1,395 source observations.
+- Mirai dominance, sparse benign calibration, ordering effects and reuse of influential exclusions limit generalization. A separate eight-device pilot transferred poorly and tested a simplified method. Independent validation would require a frozen rule, naturally ordered traffic and reliable program boundaries.
+
+## Strict review and corrections
+
+- **Mechanism.** Proposition 1 establishes what can be inferred from ordinary separation. The proof gives sharp bounds over score distributions. It does not guarantee detector accuracy. Algorithm 1 specifies the peer exchange, site decisions, collective choice and local calibration. Section 4.1 now records the three-way data join and the excluded hash endings.
+- **Counterexample.** Replayed the 0.8 ordinary rule for all ten corruption conditions. Under 2% and 5% block errors the full rule gained 1.15 and 1.28 coverage points with FPR increases of 0.39 and 0.05 points. At 1% the stricter rule performed better on both measures. The comparison is retrospective.
+- **Paired evidence.** Verified 688 malicious appearances from 493 distinct programs. The guard retained 658 detections and gained four. Among 1,856 benign appearances it removed nine alerts and added four. Equal weighting by distinct program preserved both family contrasts. First sampled-window detection was 89.98% versus 90.08% for ordinary counts. Random order prevents inference about time to detection.
+- **Costs.** The forest led by 0.84 mean coverage points. FedCueGuard had equal or lower FPR in 14 of 15 pairs. Ratios of unrounded means give a 45.3% relative FPR reduction, 811 times the storage for the forest and 234.5 times the training traffic for FedAvg.
+- **Proof review.** Three builds resolved the long title, a split word across pages and a sparse final reference page. Recalculation corrected the lower endpoint of the high-error coverage recovery range to 29.96 points. All 12 pages were checked after reflow. No new data, model fitting or implementation changes were used.
+
+## Literature and journal checks
+
+The [JNCA guide](https://www.sciencedirect.com/journal/journal-of-network-and-computer-applications/publish/guide-for-authors) specifies single-anonymized review. The identified Elsevier LaTeX manuscript uses numbered sections, a 202-word abstract (limit 250), six keywords (allowed range 1–7) and alphabetical author–year references. No overall length cap was identified. Optional highlights and a graphical abstract are omitted.
+
+All 40 [bibliography entries](references.bib) are cited, including 13 JNCA studies. Twenty-eight carry 2024–2026 issue years. LightID and the clustered federated method by Mutashar et al. were available online in 2026 and assigned to 2027 issues. The eight added JNCA papers cover communication, self-supervision, imbalanced training, feature selection and model inputs. Comparisons across papers concern mechanisms. The reported performance comparisons use matched local fits.
+
+Of nine pre-2022 references, six remain. Çelik et al. (2018) directly address privileged information in malware traffic. Özuysal et al. (2010) introduced the fern construction used here, and Tong et al. (2018) document the calibration rule in Eq. (9). McMahan et al. (2017), Li et al. (2020) and Li and Wang (2019) credit the original FedAvg, FedProx and FedMD baselines. The revised discussion replaces the SVM weighting analogy, focal loss analogy and general temporal bias citation with [Pi-DUAL](https://proceedings.mlr.press/v235/wang24bb.html), [hard-sample mining under label noise](https://doi.org/10.1109/ICCV51701.2025.00046) and [MLRan](https://doi.org/10.1016/j.jnca.2026.104475), respectively.
+
+Metadata checks used Crossref and primary records. The [local library](manuscript_references/) contains 20 accessible PDFs, including author versions. The CVF paper by Mu et al. was readable online but its download returned HTTP 403. For the remaining citations, verification was limited to accessible publication records, passages and dataset documentation.
+
+## Reproduction and sign-off
+
+The standard workflow uses `make prepare`, `make experiment`, `make baselines`, `make generalization` and `make results`. The two additional CSVs preserve the manuscript experiments separately. For the low-rate runs only the flip rates changed. Replay the ordinary vote by selecting the weighted fit when the minimum ordinary gap exceeds zero and the median exceeds the tested cutoff, otherwise select plain counts.
+
+From this directory, run `latexmk -norc -pdf -halt-on-error -outdir=/tmp/fcg-build main.tex`. The final build passed TeX, BibTeX and PDF structural checks. All fonts are embedded. All 12 pages were visually inspected. Three original vector figures are byte-identical to the repository assets. The two new plots are typeset with PGFPlots in the manuscript and exported separately in [figures](figures/). Algorithm 1 follows the source vote, fallback, optional mass cap and calibration logic.
+
+The revision reuses existing results throughout. For Fig. 4, the 40 acceptance counts follow from the minimum and median source gaps in the low-rate records and the source reliability table. For Fig. 5, the 28 plotted pairs reproduce the training checkpoints, communication accounting and final clean operating points. Training traffic includes the donor exchange. The neural checkpoints are descriptive, with no test-based choice of stopping round. Source and test file hashes are unchanged.
+
+Author order, affiliations, emails, corresponding author and ORCIDs match PACE. The authors’ roles were confirmed for FedCueGuard. Funding, interests, data, code and AI use are disclosed. Before submission, all authors should review the science and disclosures, replace the intentional Zenodo placeholder after deposit, check access to the archived evidence and complete Elsevier’s declaration process. No release or submission was made.
