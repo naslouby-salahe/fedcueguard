@@ -1,18 +1,7 @@
 \documentclass[final,5p,times,twocolumn,authoryear,nopreprintline]{elsarticle}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,booktabs,array,graphicx,microtype,etoolbox}
-\usepackage{algorithm,algpseudocode,pgfplots}\usepackage{dsfont}
-\pgfplotsset{compat=1.18}
-\definecolor{navy}{HTML}{14538B}
-\definecolor{rust}{HTML}{B94417}
-\definecolor{pine}{HTML}{00776F}
-\definecolor{plum}{HTML}{744485}
-\pgfplotsset{paperplot/.style={width=.48\textwidth,height=4.8cm,
-  tick label style={font=\footnotesize\sffamily},label style={font=\footnotesize\sffamily},
-  title style={font=\small\sffamily\bfseries},axis lines*=left,
-  axis line style={black!55},tick style={black!50},ymajorgrids,grid style={black!13},
-  legend style={draw=none,font=\footnotesize\sffamily},mark size=1.9pt}}
-
+\usepackage{algorithm,algpseudocode}\usepackage{dsfont}
 \usepackage{xurl,hyperref,orcidlink,flushend}
 \hypersetup{hidelinks,pdfauthor={Salaheddine Naslouby, Mohamed Lachgar, Hamid Hrimech},pdftitle={FedCueGuard: Federated IoT Malware Detection through Cross-Modal Proxy Supervision and Guarded Reweighting}}
 \journal{Journal of Network and Computer Applications}
@@ -64,7 +53,7 @@ An operator can pool ordinary counts without fitting the traffic predictors. The
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.94\textwidth]{figures/method.pdf}
+\includegraphics[width=.94\textwidth]{../results/figures/methodology/method.pdf}
 \caption{From paired runs to a traffic detector. Source $s$ obtains membership $g_i$ and a held-out probability $p_i$ for program $i$ from host indicators $h_i$ and traffic $x_{i,1:T}$. The vote uses the difference $D_s$ between weighted group means. A recipient calibrates the pooled detector locally.}
 \label{fig:method}
 \end{figure*}
@@ -329,7 +318,7 @@ Unseen-family evaluation can expose failures hidden by pooled detection rates \c
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.99\textwidth]{figures/paired_gains.pdf}
+\includegraphics[width=.99\textwidth]{../results/figures/study/paired_gains.pdf}
 \caption{Clean coverage changes within each rotation. From top to bottom, each architecture shows seeds 41--45. Panel (a) compares local host projection with the traffic cue under unit weights. Panel (b) compares peer with local host guidance under the same voting rule. Panels (c) and (d) compare FedCueGuard with unit peer counts and with guarded symmetric frequencies, respectively. Each panel uses its own comparator, so the four gains cannot be added.}
 \label{fig:paired}
 \end{figure*}
@@ -381,7 +370,7 @@ On TON-IoT each site compares host, traffic and intersection memberships by two-
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.66\textwidth]{figures/source_separation.pdf}
+\includegraphics[width=.66\textwidth]{../results/figures/robustness/source_separation.pdf}
 \caption{Local separation before (circles) and after (triangles) weighting. Each marker is a source assessment. IID denotes independent flips and Block denotes cue-ordered flips. Mirai out and Scarce denote the two low-support designs. The dashed line marks zero.}
 \label{fig:separation}
 \end{figure*}
@@ -486,30 +475,7 @@ The choice of gap changes the vote. Figure~\ref{fig:separation} shows sources wh
 
 \begin{figure*}[t]
 \centering
-\pgfplotsset{votes/.style={paperplot,xmin=.82,xmax=5.18,ymin=-2,ymax=48,
- xtick={1,2,3,4,5},xticklabels={1,2,5,10,20},ytick={0,15,30,45},
- xlabel={Injected membership errors (\%)},ylabel={Proposals accepted}}}
-\begin{tikzpicture}
-\begin{axis}[votes,title={(a) Independent flips},legend to name=votekey,legend columns=4]
-\addplot[navy,very thick,mark=*] coordinates {(1,19)(2,1)(3,0)(4,0)(5,0)};
-\addlegendentry{Full vote}
-\addplot[rust,thick,dashed,mark=triangle*] coordinates {(1,30)(2,4)(3,0)(4,0)(5,0)};
-\addlegendentry{Majority only}
-\addplot[pine,thick,densely dotted,mark=square] coordinates {(1,27)(2,15)(3,2)(4,0)(5,0)};
-\addlegendentry{Veto only}
-\addplot[plum,thick,dashdotted,mark=diamond*] coordinates {(1,45)(2,45)(3,45)(4,16)(5,0)};
-\addlegendentry{Ordinary gap}
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{axis}[votes,title={(b) Cue-ordered blocks}]
-\addplot[navy,very thick,mark=*] coordinates {(1,24)(2,3)(3,0)(4,0)(5,0)};
-\addplot[rust,thick,dashed,mark=triangle*] coordinates {(1,38)(2,4)(3,0)(4,0)(5,0)};
-\addplot[pine,thick,densely dotted,mark=square] coordinates {(1,28)(2,22)(3,15)(4,19)(5,11)};
-\addplot[plum,thick,dashdotted,mark=diamond*] coordinates {(1,45)(2,45)(3,45)(4,40)(5,10)};
-\end{axis}
-\end{tikzpicture}\par
-\pgfplotslegendfromname{votekey}
+\includegraphics[width=.94\textwidth]{../results/figures/study/vote_sensitivity.pdf}
 \caption{Sensitivity of the decision to proxy errors. Each point counts acceptances in 45 trials. All rules accepted weighting in the 15 clean rotations. The horizontal axis spaces the tested rates equally. The full vote and majority alone coincide from 5\% onward.}
 \label{fig:votes}
 \end{figure*}
@@ -559,43 +525,15 @@ The positive mass cap changed only ARM seeds 43 and 45 under exclusion. In seed 
 
 \subsection{Competing detectors and communication}
 \label{sec:cost}
-The forest led on both mean coverage and program detection under clean conditions (Table~\ref{tab:baselines}). Its coverage advantage averaged 0.84 points despite FedCueGuard winning eight pairs, tying one and losing six. The forest required 811 times as much storage. Against FedAvg, FedCueGuard gained 3.69 points on average, but the median paired gain was zero (seven wins, four ties and four losses). A few rotations drove the mean.
+The forest led on both mean coverage and program detection under clean conditions (Table~\ref{tab:baselines}). Its coverage advantage averaged 0.84 points despite FedCueGuard winning eight pairs, tying one and losing six. The forest required 811 times as much storage. Against FedAvg, FedCueGuard gained 3.70 points on average, but the median paired gain was zero (seven wins, four ties and four losses). A few rotations drove the mean.
 
-Without the exploratory cap, FedCueGuard led the forest by 2.51 coverage points and the four neural references by 8.23 to 12.25 points under Mirai exclusion. On the first independent 10\% mask, Sentinel reached 94.24\% compared with 94.11\% for FedCueGuard. All four neural methods improved over their clean means, by 2.32 points for FedAvg and 4.61 for Sentinel. This unexpected pattern remains unexplained. One mask per rotation cannot distinguish a regularization effect from sensitivity to the draws. Table~\ref{tab:faults} averages three masks for the count detectors.
+Without the exploratory cap, FedCueGuard led the forest by 2.51 coverage points and the four neural references by 8.23 to 12.25 points under Mirai exclusion. On the first independent 10\% mask, Sentinel reached 94.24\% compared with 94.11\% for FedCueGuard. All four neural methods improved over their clean means, by 2.32 points for FedAvg and 4.60 for Sentinel. This unexpected pattern remains unexplained. One mask per rotation cannot distinguish a regularization effect from sensitivity to the draws. Table~\ref{tab:faults} averages three masks for the count detectors.
 
 Mean logical training communication on clean rotations was 26,619 bytes for FedCueGuard and 26,613 for ordinary pooling. The six-byte difference accounts for votes and responses. The local logistic fits add computation without increasing the recipient's model. FedAvg exchanged 6.24~MB over 50 rounds, or 234.5 times the FedCueGuard volume. Its stored model was 9.3 times as large. The detector size advantage is specific to the stored representations in Section~\ref{sec:baselines}. No device latency, energy consumption or link throughput follows from those byte counts.
 
 \begin{figure*}[t]
 \centering
-\begin{tikzpicture}
-\begin{semilogxaxis}[paperplot,title={(a) Training communication},xlabel={Cumulative exchange (kB, log scale)},ylabel={Coverage (\%)},
- xmin=19,xmax=9000,xtick={25,100,500,2000,6000},xticklabels={25,100,500,2000,6000},ymin=15,ymax=102,ytick={20,40,60,80,100},legend to name=costkey,legend columns=6,legend style={/tikz/every even column/.append style={column sep=4pt}}]
-\addplot[navy,only marks,mark=*,mark size=3pt] coordinates {(26.62,95.10)};
-\addlegendentry{FedCueGuard}
-\addplot[rust,only marks,mark=square*,mark size=2.5pt] coordinates {(1812.66,95.94)};
-\addlegendentry{Forest}
-\addplot[pine,thick,mark=triangle*] coordinates {(125.16,27.77)(624.55,60.60)(1248.79,74.74)(3121.51,85.99)(6242.71,91.41)};
-\addlegendentry{FedAvg}
-\addplot[plum,thick,dashed,mark=o] coordinates {(125.16,28.33)(624.55,60.85)(1248.79,73.77)(3121.51,85.15)(6242.71,92.14)};
-\addlegendentry{FedProx}
-\addplot[black!70,thick,mark=diamond*] coordinates {(335.45,43.05)(372.14,73.14)(417.99,78.45)(555.56,84.67)(784.84,89.17)};
-\addlegendentry{FedMD}
-\addplot[orange!85!black,thick,densely dotted,mark=x] coordinates {(125.16,24.70)(624.55,59.35)(1248.79,74.01)(3121.51,83.63)(6242.71,89.63)};
-\addlegendentry{Sentinel}
-\end{semilogxaxis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}
-\begin{axis}[paperplot,title={(b) Final operating points},xlabel={Benign programs with an alert (\%)},ylabel={Coverage (\%)},
- xmin=.8,xmax=1.95,xtick={.9,1.1,1.3,1.5,1.7,1.9},ymin=88,ymax=97,ytick={89,91,93,95,97}]
-\addplot[navy,only marks,mark=*,mark size=3pt] coordinates {(.93,95.10)};
-\addplot[rust,only marks,mark=square*,mark size=2.5pt] coordinates {(1.70,95.94)};
-\addplot[pine,only marks,mark=triangle*,mark size=3pt] coordinates {(1.42,91.41)};
-\addplot[plum,only marks,mark=o,mark size=3pt,thick] coordinates {(1.20,92.14)};
-\addplot[black!70,only marks,mark=diamond*,mark size=3pt] coordinates {(1.81,89.17)};
-\addplot[orange!85!black,only marks,mark=x,mark size=3pt,thick] coordinates {(1.46,89.63)};
-\end{axis}
-\end{tikzpicture}\par
-\pgfplotslegendfromname{costkey}
+\includegraphics[width=.94\textwidth]{../results/figures/study/communication_performance.pdf}
 \caption{Communication and detection on 15 clean rotations. Panel (a) shows mean logical bytes in decimal kilobytes and mean coverage at rounds 1, 5, 10, 25 and 50 for neural methods. Markers for the forest and FedCueGuard represent their complete exchanges. Panel (b) uses a narrower vertical scale. Each final model has its own benign calibration. FedMD and Sentinel denote the adaptations in Section~\ref{sec:baselines}.}
 \label{fig:traffic}
 \end{figure*}
@@ -633,7 +571,7 @@ FedCueGuard & 92.13 & 95.94 & 0.99\\
 \end{tabular*}
 \end{table}
 
-FedCueGuard exceeded ordinary peer counts in coverage on 14 of 15 rotations in each panel. Below the cutoff the median paired gain was 1.64 points. Omitting each recipient architecture in turn left a mean gain of 1.48 to 2.03 points. Against traffic grouping, coverage improved on every rotation in both panels. The median gain below the cutoff was 7.10 points. These comparisons reuse five fits per architecture.
+FedCueGuard exceeded ordinary peer counts in coverage on 14 of 15 rotations in each panel. Below the cutoff the median paired gain was 1.64 points. Omitting each recipient architecture in turn left a mean gain of 1.48 to 2.03 points. Against traffic grouping, coverage improved on every rotation in both panels. The median gain below the cutoff was 7.09 points. These comparisons reuse five fits per architecture.
 
 The full forest detected more programs in both panels. Below the cutoff it also had a lower mean FPR. FedCueGuard led on mean coverage there, but lost eight paired comparisons, won six and tied one. A few larger gains drove the mean difference. For a recipient concerned with any warning and able to store the forest, these results favor the forest.
 
@@ -744,7 +682,7 @@ This research received no specific grant from funding agencies in the public, co
 The authors declare no competing financial interests or personal relationships that could have influenced this work.
 
 \section*{Data and code availability}
-The \href{https://www.unb.ca/cic/datasets/ynu-iot-2026.html}{Canadian Institute for Cybersecurity} distributes CIC-YNU-IoTMal \citep{data}. Table~\ref{tab:external} identifies the external sources. Code and evaluation tables are at \url{https://github.com/naslouby-salahe/fedcueguard/tree/10dae8cd13d82cada1a2d6ec244ea1d94943fd56}. The \href{https://github.com/naslouby-salahe/fedcueguard/tree/fedb3c5016182cc17269895f8406533eb560719f/manuscript/evidence}{matched controls} are pinned at \texttt{fedb3c5}. The accompanying manuscript sources include the additional analysis scripts in \texttt{manuscript/analysis} and per-rotation tables in \texttt{manuscript/evidence}. The uncapped replay selects ordinary masses whenever the vote rejects weighting, including the two rotations where the study code activates its experimental cap.
+The \href{https://www.unb.ca/cic/datasets/ynu-iot-2026.html}{Canadian Institute for Cybersecurity} distributes CIC-YNU-IoTMal \citep{data}. Table~\ref{tab:external} identifies the external sources. The \href{https://github.com/naslouby-salahe/fedcueguard/tree/4d13eb464f6de0f4d86facad5ebbba29eeb53fd4}{FedCueGuard repository} (revision \texttt{4d13eb4}) includes the code, tables and figures. After the experiments, \texttt{make results} regenerates the matched controls, per-rotation evidence and figures under \texttt{results/}. The uncapped replay selects ordinary masses whenever the vote rejects weighting, including the two rotations where the study code activates its experimental cap.
 % Zenodo DOI pending archival release.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
