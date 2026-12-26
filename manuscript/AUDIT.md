@@ -1,6 +1,6 @@
 # FedCueGuard manuscript audit
 
-The [manuscript](main.pdf) targets Elsevier’s *Journal of Network and Computer Applications*. The primary study and the eight component evaluations use [10dae8c](https://github.com/naslouby-salahe/fedcueguard/tree/10dae8cd13d82cada1a2d6ec244ea1d94943fd56). The [reproduction workflow](https://github.com/naslouby-salahe/fedcueguard/tree/4d13eb464f6de0f4d86facad5ebbba29eeb53fd4) includes all [matched controls](../results/evidence/).
+The [manuscript](main.pdf) targets Elsevier’s *Journal of Network and Computer Applications*. The primary study and the eight component evaluations use [10dae8c](https://github.com/naslouby-salahe/fedcueguard/tree/10dae8cd13d82cada1a2d6ec244ea1d94943fd56). The [reproduction workflow](https://github.com/naslouby-salahe/fedcueguard/tree/v1.0.1) includes all [matched controls](../results/evidence/).
 
 ## What the experiments support
 
@@ -66,4 +66,4 @@ In the wider campaign check, all 215 targeted tests of program experiments, prot
 
 The [JNCA author guide](https://www.sciencedirect.com/journal/journal-of-network-and-computer-applications/publish/guide-for-authors) specifies single-anonymized review. The identified LaTeX manuscript uses numbered sections, an abstract under 250 words, six keywords and alphabetical author–year references. The [bibliography](references.bib) contains 50 cited works, including 13 JNCA articles. Foundational sources document privileged information, weak supervision, ferns, calibration and named baselines. Reference checks cover publication metadata and available source text. They do not establish full-text verification for every article.
 
-Compile from this directory with `latexmk -norc -pdf -halt-on-error -outdir=/tmp/fcg-build main.tex`. The submitted PDF should match the source and all five figures. Author identities and affiliations match PACE. The authors confirmed the CRediT roles. Before submission the authors should review the final wording, funding and interests, confirm the AI disclosures and take responsibility for the final article. No archival DOI is claimed.
+Compile from this directory with `latexmk -norc -pdf -halt-on-error -outdir=/tmp/fcg-build main.tex`. The submitted PDF should match the source and all five figures. Author names and affiliations match [FedCueGuard v1.0.1 on Zenodo](https://doi.org/10.5281/zenodo.25664884). The authors confirmed the CRediT roles. Before submission the authors should review the final wording, funding and interests, confirm the AI disclosures and take responsibility for the final article.

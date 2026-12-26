@@ -23,8 +23,8 @@
 \author[ensa]{Hamid Hrimech\,\orcidlink{0000-0002-3980-1214}}
 \ead{hamid.hrimech@uhp.ac.ma}
 \cortext[cor]{Corresponding author}
-\address[ensa]{Hassan First University, National School of Applied Sciences (ENSA), LAMSAD Laboratory, Avenue de l'Université, B.P. 218, 26100 Berrechid, Morocco}
-\address[ens]{Cadi Ayyad University, UCA, Higher Normal School (ENS), L2IS Laboratory, Hay Hassani, Route d'Essaouira, 40000 Marrakech, Morocco}
+\address[ensa]{Hassan First University, UH1, National School of Applied Sciences (ENSA), LAMSAD Laboratory, Berrechid, Morocco}
+\address[ens]{Cadi Ayyad University, UCA, Higher Normal School (ENS), L2IS Laboratory, Marrakech, Morocco}
 
 \begin{abstract}
 Malware laboratories can observe system calls and network traffic together, whereas a receiving network may see only traffic. FedCueGuard uses peer summaries of host activity to group programs without source malware verdicts. A sharp bound shows when emphasizing disagreements with a traffic predictor can reverse the ordering of those groups. Laboratories test the proposed weights before pooling counts. A recipient calibrates the traffic detector on trusted benign runs. Across 15 dependent rotations of CIC-YNU-IoTMal, the detector averaged 2,234 bytes, flagged 95.10\% of sampled windows per malicious program, detected 96.24\% of malicious programs and alerted on 0.93\% of benign runs. The largest isolated laboratory reached 94.04\% coverage. A full forest detected 97.93\% of malicious programs but required 811 times the storage under the tested encodings. With models and thresholds frozen, coverage reached 95.19\% on 3,020 complementary programs from the same corpus. Among 492 programs below 0.99 similarity to development, coverage was 92.13\% against 90.43\% for ordinary peer counts and 85.06\% for traffic grouping. Under 10\% independent proxy flips, the vote selected ordinary counts in all 45 trials, preserving 94.04\% coverage against 27.96\% for unconditional weighting. Mirai accounts for over 93\% of malicious appearances in both partitions. The results support compact screening of bounded executions. They leave performance on concurrent network traffic unresolved.
@@ -682,8 +682,7 @@ This research received no specific grant from funding agencies in the public, co
 The authors declare no competing financial interests or personal relationships that could have influenced this work.
 
 \section*{Data and code availability}
-The \href{https://www.unb.ca/cic/datasets/ynu-iot-2026.html}{Canadian Institute for Cybersecurity} distributes CIC-YNU-IoTMal \citep{data}. Table~\ref{tab:external} identifies the external sources. The \href{https://github.com/naslouby-salahe/fedcueguard/tree/4d13eb464f6de0f4d86facad5ebbba29eeb53fd4}{FedCueGuard repository} (revision \texttt{4d13eb4}) includes the code, tables and figures. After the experiments, \texttt{make results} regenerates the matched controls, per-rotation evidence and figures under \texttt{results/}. The uncapped replay selects ordinary masses whenever the vote rejects weighting, including the two rotations where the study code activates its experimental cap.
-% Zenodo DOI pending archival release.
+The \href{https://www.unb.ca/cic/datasets/ynu-iot-2026.html}{Canadian Institute for Cybersecurity} distributes CIC-YNU-IoTMal \citep{data}. Table~\ref{tab:external} identifies the external sources. Zenodo archives the code, tables and figures for \href{https://github.com/naslouby-salahe/fedcueguard/tree/v1.0.1}{FedCueGuard v1.0.1} (DOI \doi{10.5281/zenodo.25664884}). After the experiments, \texttt{make results} regenerates the matched controls, per-rotation evidence and figures under \texttt{results/}. The uncapped replay selects ordinary masses whenever the vote rejects weighting, including the two rotations where the study code activates its experimental cap.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 The authors used OpenAI Codex for literature searches, drafting, editing and numerical checks. Section~4 describes its computational role. The authors take responsibility for the article.
