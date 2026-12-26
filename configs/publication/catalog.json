@@ -1875,8 +1875,8 @@
             "IID 20%",
             "Block 10%",
             "Block 20%",
-            "Mirai out",
-            "Scarce"
+            "Mirai excluded",
+            "Limited support"
           ],
           "xticks": [],
           "zero_x": 1,

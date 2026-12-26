@@ -54,7 +54,9 @@ def _paired(rows: list[PairedGainRow], style: StudyStyle) -> Figure:
     fig = Figure(figsize=style.gains_size, layout="constrained")
     axes = fig.subplots(ncols=len(labels), sharey=True)
     y = range(len(rows))
-    axes[0].set_yticks(y, [row[0] for row in rows])
+    names = {"mips": "MIPS", "mipsel": "MIPSel", "x86": "x86"}
+    rotations = (row[0].rsplit("-", 1) for row in rows)
+    axes[0].set_yticks(y, [f"{names.get(arch, arch)} {seed}" for arch, seed in rotations])
     axes[0].invert_yaxis()
     gains = ([row[1:][index] for row in rows] for index in range(len(labels)))
     for i, (ax, label, values) in enumerate(zip(axes, labels, gains, strict=True)):
