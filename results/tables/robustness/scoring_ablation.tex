@@ -1,0 +1,17 @@
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Training & Scoring & Coverage & FPR & Any hit & AUC & AP \\
+\midrule
+FedCueGuard & prefix & 95.10 & 0.93 & 96.24 & 98.22 & 98.24 \\
+FedCueGuard & raw & 86.21 & 1.01 & 98.59 & 95.27 & 94.69 \\
+FedCueGuard & resettable & 93.38 & 0.71 & 95.54 & 97.94 & 97.44 \\
+\addlinespace
+Residual & prefix & 95.10 & 0.93 & 96.24 & 98.22 & 98.24 \\
+Residual & raw & 86.21 & 1.01 & 98.59 & 95.27 & 94.69 \\
+Residual & resettable & 93.38 & 0.71 & 95.54 & 97.94 & 97.44 \\
+\addlinespace
+Distilled & prefix & 93.94 & 0.80 & 95.34 & 97.14 & 97.22 \\
+Distilled & raw & 80.29 & 0.95 & 96.67 & 94.00 & 93.63 \\
+Distilled & resettable & 83.52 & 0.65 & 93.80 & 96.53 & 95.29 \\
+\bottomrule
+\end{tabular}

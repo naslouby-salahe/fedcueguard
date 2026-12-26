@@ -1,0 +1,5 @@
+recipient,cal_min,cal_max,benign_min,benign_max,malware_min,malware_max,mirai,malware
+arm,9,13,11,20,64,89,366,385
+mips,72,92,118,133,30,51,214,227
+mipsel,84,104,116,132,27,50,189,206
+x86,92,110,112,139,37,60,243,255

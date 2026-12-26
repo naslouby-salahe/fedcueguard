@@ -1,0 +1,13 @@
+protocol,condition,fits,rotations,min_cal,max_cal
+Donor,cluster,20,15,2,66
+Donor,family,20,4,27,291
+Main,cluster10,45,15,72,110
+Main,cluster20,45,15,72,110
+Main,excluded,20,20,59,100
+Main,iid10,45,15,72,110
+Main,iid20,45,15,72,110
+Main,scarce,20,20,59,100
+Main,standard,15,15,72,110
+Matched,clean,75,15,72,110
+Matched,excluded,100,20,59,100
+Matched,iid10,75,15,72,110

@@ -1,0 +1,4 @@
+class,both_alert,plain_only,guarded_only,neither,plain_coverage,guarded_coverage
+Benign,13,9,4,1830,,
+Mirai,616,0,4,26,0.9396284829721362,0.947078173374613
+Other malware,42,0,0,0,0.9821428571428571,0.9910714285714286

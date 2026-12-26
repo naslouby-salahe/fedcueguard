@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="496.55952pt" height="176.87952pt" viewBox="0 0 496.55952 176.87952" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 176.87952
+L 496.55952 176.87952
+L 496.55952 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 60.430745 29.555928
+L 60.430745 164.988742
+" clip-path="url(#pe477e2c9f0)" style="fill: none; stroke: #637183; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 248.27976 29.555928
+L 248.27976 164.988742
+" clip-path="url(#pe477e2c9f0)" style="fill: none; stroke: #637183; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 434.177097 29.555928
+L 434.177097 164.988742
+" clip-path="url(#pe477e2c9f0)" style="fill: none; stroke: #637183; stroke-width: 0.5; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202532" x="60.430745" y="18.098178" transform="rotate(-0 60.430745 18.098178)">Sources</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202532" x="248.27976" y="18.09853" transform="rotate(-0 248.27976 18.09853)">Coordinator</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202532" x="434.177097" y="18.09853" transform="rotate(-0 434.177097 18.09853)">Recipient</text>
+   </g>
+   <g id="patch_2">
+    <path d="M 62.42859 43.01509
+Q 154.354533 43.01509 245.363688 43.01509
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+    <path d="M 242.163688 41.41509
+L 245.363688 43.01509
+L 242.163688 44.61509
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202532" x="154.355252" y="35.568192" transform="rotate(-0 154.355252 35.568192)">Feature masks and moments</text>
+   </g>
+   <g id="patch_3">
+    <path d="M 246.281915 69.933413
+Q 154.355972 69.933413 63.346817 69.933413
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+    <path d="M 66.546817 71.533413
+L 63.346817 69.933413
+L 66.546817 68.333413
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202532" x="154.355252" y="62.486515" transform="rotate(-0 154.355252 62.486515)">Peer summaries</text>
+   </g>
+   <g id="patch_4">
+    <path d="M 62.42859 96.851736
+Q 154.354533 96.851736 245.363688 96.851736
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+    <path d="M 242.163688 95.251736
+L 245.363688 96.851736
+L 242.163688 98.451736
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202532" x="154.355252" y="89.404839" transform="rotate(-0 154.355252 89.404839)">Local votes</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 246.281915 123.770059
+Q 154.355972 123.770059 63.346817 123.770059
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+    <path d="M 66.546817 125.370059
+L 63.346817 123.770059
+L 66.546817 122.170059
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202532" x="154.355252" y="116.323162" transform="rotate(-0 154.355252 116.323162)">Weighting decision</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 62.42859 150.688382
+Q 154.354533 150.688382 245.363688 150.688382
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+    <path d="M 242.163688 149.088382
+L 245.363688 150.688382
+L 242.163688 152.288382
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202532" x="154.355252" y="143.241485" transform="rotate(-0 154.355252 143.241485)">Histograms and totals</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 250.279541 157.754442
+Q 341.227961 157.754442 431.259593 157.754442
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+    <path d="M 428.059593 156.154442
+L 431.259593 157.754442
+L 428.059593 159.354442
+" style="fill: none; stroke: #164e82; stroke-width: 0.82; stroke-linecap: round"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202532" x="341.228429" y="150.307545" transform="rotate(-0 341.228429 150.307545)">Quantized detector</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637183" x="344.887825" y="60.131162" transform="rotate(-0 344.887825 60.131162)">Program observations remain local</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637183" x="344.887825" y="94.452024" transform="rotate(-0 344.887825 94.452024)">Training ends after aggregation</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #637183" x="344.887825" y="128.772886" transform="rotate(-0 344.887825 128.772886)">Recipient calibrates on benign runs</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe477e2c9f0">
+   <rect x="4.32" y="4.32" width="487.91952" height="168.23952"/>
+  </clipPath>
+ </defs>
+</svg>

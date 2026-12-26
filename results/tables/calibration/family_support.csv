@@ -1,0 +1,21 @@
+family,recipient,calibration,positive,negative,supported,matched_coverage,coverage,fpr,calibrated,status,protocol
+DarkNexus,arm,27,12,42,0,n/a,n/a,n/a,false,positive,donor
+DarkNexus,mips,276,13,325,0,n/a,n/a,n/a,false,positive,donor
+DarkNexus,mipsel,291,7,325,0,n/a,n/a,n/a,false,positive,donor
+DarkNexus,x86,282,9,366,0,n/a,n/a,n/a,false,positive,donor
+Gafgyt,arm,27,3,42,0,n/a,n/a,n/a,false,positive,donor
+Gafgyt,mips,276,8,325,0,n/a,n/a,n/a,false,positive,donor
+Gafgyt,mipsel,291,10,325,0,n/a,n/a,n/a,false,positive,donor
+Gafgyt,x86,282,6,366,0,n/a,n/a,n/a,false,positive,donor
+Generic,arm,27,8,42,0,n/a,n/a,n/a,false,positive,donor
+Generic,mips,276,1,325,0,n/a,n/a,n/a,false,positive,donor
+Generic,mipsel,291,2,325,0,n/a,n/a,n/a,false,positive,donor
+Generic,x86,282,3,366,0,n/a,n/a,n/a,false,positive,donor
+Mirai,arm,27,354,42,1,0.7056850282485876,n/a,n/a,false,tail unavailable,donor
+Mirai,mips,276,209,325,1,0.9180622009569378,0.9180622009569378,0.046153846153846156,true,eligible,donor
+Mirai,mipsel,291,189,325,1,0.927672371031746,0.9143518518518519,0.021538461538461538,true,eligible,donor
+Mirai,x86,282,243,366,1,0.8497890946502057,0.8239197530864197,0.030054644808743168,true,eligible,donor
+Tsunami,arm,27,2,42,0,n/a,n/a,n/a,false,positive,donor
+Tsunami,mips,276,0,325,0,n/a,n/a,n/a,false,positive,donor
+Tsunami,mipsel,291,0,325,0,n/a,n/a,n/a,false,positive,donor
+Tsunami,x86,282,0,366,0,n/a,n/a,n/a,false,positive,donor

@@ -1,0 +1,21 @@
+fold,recipient,calibration,positive,negative,supported,matched_coverage,coverage,fpr,calibrated,status,protocol
+0,arm,2,70,8,0,n/a,n/a,n/a,false,benign + calibration,donor
+0,mips,42,45,67,1,0.8944444444444445,n/a,n/a,false,tail unavailable,donor
+0,mipsel,57,36,68,1,0.9670138888888888,n/a,n/a,false,tail unavailable,donor
+0,x86,65,59,80,1,0.8834745762711864,0.798728813559322,0.025,true,eligible,donor
+1,arm,4,83,14,0,n/a,n/a,n/a,false,benign + calibration,donor
+1,mips,63,39,61,1,0.9310897435897436,0.8365384615384616,0.0,true,eligible,donor
+1,mipsel,58,42,68,1,0.9255952380952381,n/a,n/a,false,tail unavailable,donor
+1,x86,44,54,63,1,0.8731481481481481,n/a,n/a,false,tail unavailable,donor
+2,arm,4,67,4,0,n/a,n/a,n/a,false,benign + calibration,donor
+2,mips,57,51,68,1,0.9534313725490197,n/a,n/a,false,tail unavailable,donor
+2,mipsel,55,41,62,1,0.9527439024390244,n/a,n/a,false,tail unavailable,donor
+2,x86,62,50,81,1,0.8325625,0.785,0.012345679012345678,true,eligible,donor
+3,arm,5,80,7,0,n/a,n/a,n/a,false,benign + calibration,donor
+3,mips,58,52,67,1,0.9050480769230769,n/a,n/a,false,tail unavailable,donor
+3,mipsel,56,49,59,1,0.9247448979591837,n/a,n/a,false,tail unavailable,donor
+3,x86,49,49,65,1,0.8195153061224489,n/a,n/a,false,tail unavailable,donor
+4,arm,10,70,11,0,n/a,n/a,n/a,false,benign + calibration,donor
+4,mips,57,39,61,1,0.9503205128205128,n/a,n/a,false,tail unavailable,donor
+4,mipsel,66,34,67,1,0.9298483455882354,0.9301470588235294,0.05970149253731343,true,eligible,donor
+4,x86,66,44,73,1,0.8338068181818182,0.8068181818181818,0.0136986301369863,true,eligible,donor
