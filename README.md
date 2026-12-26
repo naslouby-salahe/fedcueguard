@@ -11,6 +11,7 @@ Use Linux, Python 3.12, uv and Make.
 ```bash
 make setup
 make prepare          # Build development tables from Parquet
+uv run --locked fedcueguard splits
 make experiment       # Train and evaluate models, proxy faults and family holdouts
 make baselines        # Run additional reference models
 make generalization   # Test family and cluster holdouts on CIC-YNU
@@ -20,6 +21,8 @@ make predict REQUEST=request.csv PREDICTIONS=predictions.csv
 ```
 
 Experiments write to `outputs/reports/`. Run `make results` after the three experiments to build `results/tables/` and `results/figures/`. Each prediction CSV input should contain one program with up to 16 rows and the 39 headers listed in `configs/study.yaml` under `contract.network_columns`.
+
+See the [manuscript audit](manuscript/AUDIT.md) for the additional controls and frozen transfer analyses.
 
 ## Optional external evaluations
 

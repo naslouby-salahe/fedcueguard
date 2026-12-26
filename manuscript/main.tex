@@ -38,7 +38,7 @@
 \address[ens]{Cadi Ayyad University, UCA, Higher Normal School (ENS), L2IS Laboratory, Hay Hassani, Route d'Essaouira, 40000 Marrakech, Morocco}
 
 \begin{abstract}
-Malware laboratories can observe system calls and network traffic together, while a receiving network may see only traffic. FedCueGuard uses a peer's summary of host activity to group programs without source malware verdicts. A sharp bound shows when emphasizing disagreements with a traffic predictor can reverse the ordering of those groups. Laboratories test the proposed weights before pooling traffic counts. Across 15 dependent rotations of CIC-YNU-IoTMal, FedCueGuard flagged 95.10\% of windows per malicious program on average, detected 96.24\% of malicious programs and alerted on 0.93\% of benign runs. Coverage averaged 90.34\% for isolated laboratories and 94.04\% for the largest source in each rotation. A federated forest detected 97.93\% of malicious programs at a 1.70\% false-positive rate and required 811 times the storage. Clean proxy precision was 99.96\%. When training excluded Mirai, precision fell to 13.7\%, yet ordinary counts selected by the vote retained 88.03\% coverage at a 1.50\% false-positive rate. Under 10\% independent proxy flips, the vote selected ordinary counts in all 45 trials, preserving their 94.04\% coverage against 27.96\% for unconditional weighting. On TON-IoT, changing the cue reversed the advantage of host guidance. A simplified variant failed across eight physical devices. These findings support compact detection in controlled executions with known program boundaries.
+Malware laboratories can observe system calls and network traffic together, whereas a receiving network may see only traffic. FedCueGuard uses peer summaries of host activity to group programs without source malware verdicts. A sharp bound shows when emphasizing disagreements with a traffic predictor can reverse the ordering of those groups. Laboratories test the proposed weights before pooling counts. A recipient calibrates the traffic detector on trusted benign runs. Across 15 dependent rotations of CIC-YNU-IoTMal, the detector averaged 2,234 bytes, flagged 95.10\% of sampled windows per malicious program, detected 96.24\% of malicious programs and alerted on 0.93\% of benign runs. The largest isolated laboratory reached 94.04\% coverage. A full forest detected 97.93\% of malicious programs but required 811 times the storage under the tested encodings. With models and thresholds frozen, coverage reached 95.19\% on 3,020 complementary programs from the same corpus. Among 492 programs below 0.99 similarity to development, coverage was 92.13\% against 90.43\% for ordinary peer counts and 85.06\% for traffic grouping. Under 10\% independent proxy flips, the vote selected ordinary counts in all 45 trials, preserving 94.04\% coverage against 27.96\% for unconditional weighting. Mirai accounts for over 93\% of malicious appearances in both partitions. The results support compact screening of bounded executions. They leave performance on concurrent network traffic unresolved.
 \end{abstract}
 \begin{keyword}
 Federated learning \sep Malware detection \sep Internet of Things \sep Privileged information \sep Weak supervision \sep Network traffic
@@ -54,12 +54,12 @@ Federated malware detection keeps individual traces local \citep{rey,sim}. When 
 
 FedCueGuard makes this decision before pooling counts. Each laboratory predicts a peer-derived partition from traffic and tests whether the proposed weights preserve separation on held-out programs. The laboratories vote on whether to apply the weights. A recipient uses trusted benign runs for calibration and subsequently needs only traffic and run boundaries.
 
-Ordinary counts already cover 94.38\% of malicious windows with peer guidance. Two questions therefore matter. Does collaboration improve on a laboratory using its own host observations? When does weighting justify extra computation? The study makes three contributions.
+An operator can pool ordinary counts without fitting the traffic predictors. The cost of weighting is therefore justified only if it improves screening when the proxies are reliable and limits losses when they fail. We ask how much peer guidance adds to local host observations, when weighting helps and whether a small detector retains its performance on different programs. The study makes three contributions.
 
 \begin{enumerate}
 \item A sharp bound relates ordinary and weighted group separation. It identifies when a large ordinary gap still permits a reversal after reweighting.
 \item A distributed rule tests the proposed weights locally before pooling. Its traffic tables distinguish repeated positive visits to a pattern from a single negative exposure.
-\item Matched experiments compare isolated laboratories, pooled local projections and peer guidance. They separate the effects of training across sites, changing the proxy and accepting the weights, then test those decisions under corruption and family exclusion.
+\item Paired comparisons quantify the incremental gains over isolated laboratories, pooled local projections and ordinary peer counts. Frozen detectors then score a disjoint set of program hashes, including a subset selected for low similarity to development.
 \end{enumerate}
 
 \begin{figure*}[t]
@@ -278,7 +278,7 @@ For $n$ programs, $W$ windows, $h$ host indicators and $d$ traffic features, a s
 CIC-YNU-IoTMal provides sandbox measurements for four processor architectures \citep{data}. Within each architecture, an eligible program hash must appear in the resource records, system call traces and traffic data. The development split retains benign programs and malware with known family labels whose hashes end in hexadecimal 0 through b. Filtering precedes component construction. Its 12,816 programs comprise 6,998 benign runs, 5,560 Mirai runs and 258 other malware runs. The benign set includes generated software. Each architecture represents one laboratory in a simulation. Architectures share a collection process and cannot stand in for independent organizations.
 
 \paragraph{Scope of the split}
-The complementary c--f partition (4,207 programs) cannot serve as an untouched test. A \href{https://github.com/naslouby-salahe/fedcueguard/blob/9b1a22927a3d37063b3806f0867fdeb9d6ff4130/docs/FINAL_RESEARCH_DESIGN.md}{separate evaluation} used it with detectors lacking prefix averaging and guarded reweighting. With frozen thresholds, a three-cycle model reached 87.26\% coverage at 0.54\% false positives, or 81.19\% at 1.51\% below 0.99 similarity to development. Recalibrating on that partition produced false-positive rates above 5\% in 44 of 75 dependent fits. These results concern the predecessor alone. FedCueGuard was evaluated on the development split.
+We used hashes ending in c--f only for a retrospective transfer test. A \href{https://github.com/naslouby-salahe/fedcueguard/blob/9b1a22927a3d37063b3806f0867fdeb9d6ff4130/docs/FINAL_RESEARCH_DESIGN.md}{separate evaluation} had already examined these programs using a different detector. Their hashes are disjoint from development, but this prior use rules out treating them as an untouched confirmation set.
 A window denotes one row of the network feature file, with no fixed duration assumed. Up to 16 traffic rows per program are sampled without replacement by sorting independent random keys (seed 0). Scoring retains that random order. Prefix length counts sampled windows, not elapsed time. Program labels indicate the execution condition and cannot establish that any particular packet was malicious.
 
 Similarity across architectures can contaminate evaluation even if file identifiers differ. For partitioning only, each program is represented by full-run traffic means, standard deviations, maxima, log-transformed row count and system call counts. After an elementwise signed logarithm and Euclidean normalization, cosine similarity of at least 0.99 links two programs. Connected components yield 2,429 units. Grouping uses host information from the entire corpus before fitting. It prevents a defined form of overlap but may miss related programs or merge unrelated ones. Chronological splits test whether a detector generalizes to later software \citep{mlran,apruzzese2026sok}. The component splits leave that question open.
@@ -307,11 +307,14 @@ Table~\ref{tab:support} illustrates why the number of files is a poor measure of
 
 At the boundary of feasibility, the only possible threshold with 59 benign calibration runs is their maximum. Even a single change to the largest score can then move the threshold. For comparison, 58 runs give $0.95^{58}>0.05$, so even the maximum fails the specified tail bound. The exclusion of ARM from the primary estimate follows from the calibration rule, independently of the quality of its malware scores.
 
+\paragraph{Frozen transfer protocol}
+We retained each standard detector, its recipient architecture and its original calibration threshold. Of 4,207 complementary programs, 1,187 belong to ARM, which lacks an eligible standard detector. Each of the five models per supported architecture scored the same programs for that architecture. We report equal-weight means across rotations. A second analysis keeps only programs whose maximum cosine similarity to \emph{any} development program is below 0.99, using the same profiles as for splitting. This filter uses full-run host and traffic measurements for evaluation alone. It tests direct similarity to development without imposing independence among the retained programs. No complementary run contributes to calibration, fitting or the vote.
+
 \subsection{What the comparisons measure}
 
 For a program with $T$ windows, coverage is $T^{-1}\sum_t\mathds{1}\{S_t>M_{(k)}\}$. The primary endpoint averages this fraction over malicious programs. Coverage measures the fraction of a run for which an alert is active. Any-hit detection gives a malicious run full credit for even one transient threshold crossing. The false-positive rate (FPR) is the fraction of benign runs with at least one alert. A detector can find more programs but flag a smaller fraction of each run. All comparisons use separate thresholds from the same calibration policy. Realized FPRs can differ.
 
-Means weight rotations equally and, within rotation, give equal weight to each corruption mask. A paired change subtracts the comparator on the same rotation and mask. Architecture means and counts of wins, ties and losses expose the dependence on a few recipients. Different seeds reuse programs and share sources. This reuse precludes treating paired rotations as independent replicates for significance tests. The development data informed the cue, weights, voting rule and layout. These choices stayed fixed for the clean, 10\% and 20\% comparisons. The 1--5\% sweep, alternative cutoffs, support cap and additional grouping controls are post hoc analyses.
+Means weight rotations equally and, within rotation, give equal weight to each corruption mask. A paired change subtracts the comparator on the same rotation and mask. Architecture means and counts of wins, ties and losses expose the dependence on a few recipients. Different seeds reuse programs and share sources. This reuse precludes treating paired rotations as independent replicates for significance tests. The development data informed the cue, weights, voting rule and layout. These choices stayed fixed for the clean, 10\% and 20\% comparisons. The 1--5\% sweep, alternative cutoffs, support cap, compact forests, frozen transfer, order checks and additional grouping controls are post hoc analyses.
 
 \paragraph{Mechanism controls}
 The pooled comparison crosses ordinary and guarded counts with three partitions. The first splits the traffic cue directly. The second projects the local host indicators onto the laboratory's own moment and applies the gap rule. The third uses the screened peer protocol. All three still pool tables across sources. Two additional peer controls use frequency or presence for both groups in Eq.~\eqref{eq:cell}. These diagnostic comparisons hold the layout, calibration and test runs fixed. In these clean fits, source verdicts serve only to audit proxy agreement after grouping.
@@ -335,13 +338,13 @@ Unseen-family evaluation can expose failures hidden by pooled detection rates \c
 A further post hoc control trains each source alone on its assigned programs. Each builds its own host direction, proxy groups, active columns and tables without exchanging summaries or counts. The fold index stays fixed at its position in the three-source experiment. With one source, weighting requires its own $D_s>1/2$. The split seed, layout generator, recipient calibration runs and test programs remain fixed. The three fits within each rotation share a test set. The first comparison averages their metrics within rotation. The second chooses the source with the largest training set, without consulting test outcomes. Neither comparison equalizes the number of training programs across single and pooled fits.
 \subsection{Reference detectors and accounting}
 \label{sec:baselines}
-All comparators apply the same running mean and calibrate on benign prefix maxima. Each receives the same proxy memberships repeated across the program's windows. Reference models use signed-log traffic values. The forest averages probabilities from three class-balanced local forests of 32 trees each, with maximum depth 12. Neural classifiers use hidden widths 64, 32 and 16 with rectified linear units, two output logits, inverse class frequency weighting and one local pass per round. AdamW uses a learning rate of 0.003, weight decay of 0.001 and batches of 512. Each neural model trains for 50 rounds. The final round determines the comparison. Earlier checkpoints use the same calibration policy and serve only to describe training progress.
+All comparators apply the same running mean and calibrate on benign prefix maxima. Each receives the same proxy memberships repeated across the program's windows. Reference models use signed-log traffic values. The forest averages probabilities from three class-balanced local forests of 32 trees each, with maximum depth 12. To compare models under a similar storage constraint, we also fit one depth-two tree per laboratory or three decision stumps per laboratory. Both exploratory ensembles keep the same input features, class weighting, random seeds, probability averaging and calibration as the full forest. Neural classifiers use hidden widths 64, 32 and 16 with rectified linear units, two output logits, inverse class frequency weighting and one local pass per round. AdamW uses a learning rate of 0.003, weight decay of 0.001 and batches of 512. Each neural model trains for 50 rounds. The final round determines the comparison. Earlier checkpoints use the same calibration policy and serve only to describe training progress.
 
 FedAvg averages parameters by local window count \citep{fedavg}. FedProx adds 0.005 times the squared distance from the incoming parameters \citep{prox}. An adaptation of FedMD \citep{md} reserves four programs per source for shared alignment. After local initialization, models of width multipliers one, two and three match mean logits before local training. The recipient averages their probabilities. This comparator shares examples and thus has a less restrictive communication model.
 
 The Sentinel adaptation \citep{sentinel} trains a local teacher twice as wide as the student. It combines bidirectional distillation and projected feature matching with weights 0.2 and 0.08. Temperature starts from a base of three with a factor of 0.95 per ten rounds. The server averages normalized student updates and rescales by their mean norm. These implementations compare training mechanisms under a common evaluation protocol. They do not reproduce the original studies' operating points.
 
-The neural and forest settings are fixed, whereas the development corpus informed the FedCueGuard design. The neural comparison uses the first independent mask to hold the workload to one fit per rotation and method at that rate. It cannot measure between-mask variation. Iterative noise correction methods in Section~2 require additional prediction histories, relabeling or shared reference examples. They address a broader comparison than the decision to accept one set of counts, and their relative performance remains open.
+The original neural and full forest settings are fixed, whereas the development corpus informed the FedCueGuard design. The neural comparison uses the first independent mask to hold the workload to one fit per rotation and method at that rate. It cannot measure between-mask variation. Iterative noise correction methods in Section~2 require additional prediction histories, relabeling or shared reference examples. They address a broader comparison than the decision to accept one set of counts, and their relative performance remains open.
 
 \paragraph{Computational workflow}
 OpenAI Codex assisted with running the study commands, constructing matched controls using the same fitting routines, checking split assignments and recomputing metrics from the saved predictions. No language model supplies features, labels, scores or votes.
@@ -532,6 +535,8 @@ FedAvg & 91.41 / 1.42 & 95.66 & 94.10 & 26 & 93.73 / 1.19 & 77.82 / 1.70 & 20,81
 FedProx & 92.14 / 1.20 & 95.77 & 94.10 & 22 & 93.68 / 1.64 & 77.18 / 1.70 & 20,816\\
 FedMD adaptation & 89.17 / 1.81 & 93.81 & 92.95 & 34 & 89.99 / 2.04 & 79.80 / 2.20 & 206,752\\
 Sentinel adaptation & 89.63 / 1.46 & 94.38 & 91.47 & 27 & 94.24 / 1.18 & 75.78 / 1.50 & 20,816\\
+One tree per site & 60.75 / 0.64 & 75.23 & 72.30 & 12 & 57.58 / 0.70 & 55.83 / 1.55 & 1,688\\
+Three stumps per site & 53.84 / 0.75 & 67.38 & 64.00 & 14 & 55.88 / 1.13 & 51.42 / 1.15 & 2,168\\
 Local forest ensemble & 95.94 / 1.70 & 97.93 & 96.11 & 31 & 94.79 / 1.74 & 85.52 / 1.95 & 1,812,360\\
 FedCueGuard & 95.10 / 0.93 & 96.24 & 95.41 & 17 & 94.11 / 1.02 & 88.03 / 1.50 & 2,234\\
 \addlinespace[2pt]
@@ -547,6 +552,8 @@ Under independent 5\% errors, switching from unconditional weighting to the guar
 \label{sec:family}
 
 Excluding Mirai changed the meaning of the proxy. Only 308 of 2,249 positive assignments corresponded to malware (13.7\%), although they covered 308 of 349 malicious training appearances (88.3\%). Unconditional weighting reached 65.32\% coverage at 0.55\% FPR. Despite 86.3\% false positives among proxy assignments to the positive group, the guard used ordinary counts and reached 88.03\% at 1.50\% without the optional cap. This gain over unconditional weighting comes entirely from reverting to ordinary counts. When the control allowed Mirai but matched the number of source positives, unconditional weighting gave 65.72\% at 0.05\%, while guarded and plain counts both reached 88.63\% at 1.35\%. Scarcity therefore reproduced much of the loss associated with family exclusion.
+
+A traffic-only grouping with ordinary counts reached 88.77\% coverage at 2.00\% FPR under exclusion. It exceeded the uncapped peer model by 0.74 points in coverage while adding 0.50 points in FPR. The direction varied by recipient. The peer model led in 12 of 20 rotations but lost 26.48 points on ARM seed 45. Restricting the comparison to the three standard recipient architectures gave 94.67\% for peer and 93.73\% for traffic grouping, both at 2.00\% FPR. Under matched scarcity the traffic control reached 88.40\% at 1.90\% FPR. These comparisons provide little evidence of a consistent advantage from host access when source positives are scarce.
 
 The positive mass cap changed only ARM seeds 43 and 45 under exclusion. In seed 45 the three groups contained 111, 216 and 3 proxy positives. Capping gave them masses of 4, 4 and 3. Across the 20 exclusions, minimum coverage rose from 46.52\% to 69.16\% and mean coverage reached 90.00\%. Mean FPR remained 1.50\%. On ARM a single false alert changes the rate by ten points. The cap was developed from these two cases, so the uncapped estimate provides the reference for assessing family exclusion.
 
@@ -597,10 +604,43 @@ One FedAvg round already required 125~kB, 4.7 times the complete guarded exchang
 
 The forest flagged 31 benign appearances and FedCueGuard flagged 17 (Fig.~\ref{fig:traffic}b). Under independent, identically distributed continuous benign scores, the new maximum has uniform rank among $n_b+1$ positions. The expected FPR is $(n_b+1-k)/(n_b+1)$ for either detector, averaging 1.40\% here, or about 26 alerts after weighting by test size. Eight-bit quantization can create ties. Here, 55 benign FedCueGuard maxima equaled the cutoff and did not trigger the strict test. Repeated traffic patterns can also produce ties. The counts alone cannot separate these effects or establish a population FPR advantage.
 
-Among the six detectors in Table~\ref{tab:baselines}, only FedCueGuard combined clean coverage above 95\% with FPR below 1\%. It also led under Mirai exclusion and used the smallest stored model. Its advantage over FedAvg in training communication depends on the round budget. Additional rounds could improve neural coverage while increasing communication.
+At 2,168 bytes, the three-stump ensemble came within 66 bytes of FedCueGuard and detected 67.38\% of malicious programs. The smaller depth-two ensemble detected 75.23\%. Both raised fewer benign alerts than FedCueGuard. Their weak coverage shows the cost of limiting tree depth and number under this encoding. It leaves open how efficiently a pruned or quantized forest could use the same space.
+
+\subsection{Transfer with frozen thresholds}
+The three eligible architectures contributed 1,196 malicious and 1,824 benign programs. Only 103 malicious and 389 benign programs remained below the similarity cutoff. Filtering retained 8.6\% of the malware and 21.3\% of benign programs, changing the class mix. Table~\ref{tab:frozen} compares the same four detectors on both sets.
+
+\begin{table}[t]
+\centering
+\caption{Frozen transfer within CIC-YNU-IoTMal. Rates (\%) average the same 15 rotations as the standard comparison. Hit counts a program detected at least once. The second panel is a subset of the first.}
+\label{tab:frozen}
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Detector & Coverage & Hit & FPR\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{All eligible complementary programs ($n=3{,}020$)}}\\
+Traffic grouping & 90.93 & 94.83 & 0.39\\
+Ordinary peer counts & 94.38 & 96.55 & 0.45\\
+Full forest & 95.02 & 97.97 & 0.96\\
+FedCueGuard & 95.19 & 97.04 & 0.42\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Maximum similarity below 0.99 ($n=492$)}}\\
+Traffic grouping & 85.06 & 92.62 & 1.02\\
+Ordinary peer counts & 90.43 & 94.23 & 1.21\\
+Full forest & 91.08 & 96.80 & 0.87\\
+FedCueGuard & 92.13 & 95.94 & 0.99\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+FedCueGuard exceeded ordinary peer counts in coverage on 14 of 15 rotations in each panel. Below the cutoff the median paired gain was 1.64 points. Omitting each recipient architecture in turn left a mean gain of 1.48 to 2.03 points. Against traffic grouping, coverage improved on every rotation in both panels. The median gain below the cutoff was 7.10 points. These comparisons reuse five fits per architecture.
+
+The full forest detected more programs in both panels. Below the cutoff it also had a lower mean FPR. FedCueGuard led on mean coverage there, but lost eight paired comparisons, won six and tied one. A few larger gains drove the mean difference. For a recipient concerned with any warning and able to store the forest, these results favor the forest.
 
 \subsection{Window order and alert persistence}
 Keeping the threshold fixed and reversing each test run raised mean clean FPR from 0.93\% to 1.34\% and the maximum from 3.125\% to 5.47\%. Under Mirai exclusion the reversed mean was 2.45\% and the maximum was 10\%. This is an order sensitivity check. Neither ordering reproduces a live stream.
+
+Two further replays used the original file positions with thresholds frozen. Sorting the sampled rows within each program gave 94.09\% coverage, 96.45\% detection and 1.30\% FPR. Taking the first 16 available rows instead changed both the order and the sample. Coverage fell to 89.46\%, detection to 94.30\% and FPR to 0.43\%. Ordinary peer counts reached 88.24\% coverage and traffic grouping reached 81.91\% on these first rows. Thus the advantage over both count controls persisted even though the absolute estimates depended on access to later rows. File position alone does not establish elapsed time.
 
 On the same clean rotations, separately calibrating raw window scores gave 86.21\% coverage and 98.59\% any-hit detection at 1.01\% FPR. Prefix averaging raised coverage to 95.10\% but reduced any-hit detection to 96.24\%. Early high scores can keep an alert active long after the underlying window has passed. An operator interested only in the first warning could prefer the raw score.
 
@@ -665,12 +705,12 @@ A \href{https://github.com/naslouby-salahe/fedcueguard/blob/9b1a22927a3d37063b38
 \label{sec:discussion}
 
 \subsection{What the vote can establish}
-Equation~\eqref{eq:contraction} isolates the effect of giving disagreements extra weight. Two sources with identical ordinary gaps can reach opposite conclusions about whether weighting preserves their ordering. In the clean comparison, the vote retained a mean gain of 0.72 coverage points over ordinary counts. At 10\% independent corruption, both procedures reached 94.04\%. The benefit in this setting is avoiding the fall to 27.96\% under unconditional weighting.
+Equation~\eqref{eq:contraction} isolates the effect of giving disagreements extra weight. Two sources with identical ordinary gaps can reach opposite conclusions about whether weighting preserves their ordering. In the clean comparison, the vote retained a mean gain of 0.72 coverage points over ordinary counts. At 10\% independent corruption, both procedures reached 94.04\%. The benefit in this setting is avoiding the fall to 27.96\% under unconditional weighting. A simpler ordinary-gap cutoff reproduced every clean and high-error decision after tuning. The evidence supports checking the effect of reweighting, but does not establish that this vote is uniquely necessary.
 
 A benign discovery service can induce a reproducible association between system calls and connection attempts. Even a partition that passes both screens and the vote can therefore capture benign behavior.
 
 \subsection{Choosing between weighting and ordinary counts}
-Ordinary peer counts avoid four logistic fits per laboratory. The vote adds six control bytes and leaves inference unchanged. Its value depends on the cost of local fitting relative to a median clean gain of 0.25 points. At low error rates a veto sometimes discarded useful weights.
+For a laboratory that can tolerate a modest loss in clean coverage, ordinary peer counts offer a simple default. They avoid four logistic fits per laboratory. The vote adds six control bytes and leaves inference unchanged. Its value depends on the cost of local fitting relative to a median clean gain of 0.25 points. At low error rates a veto sometimes discarded useful weights.
 
 \subsection{Calibration and use of an alert}
 Prefix averaging can sustain an early alert or suppress a late burst. Random sampling precludes timing claims. Calibration on prefix maxima suits one investigation per run. A per-run FPR cannot predict investigations per hour \citep{alert2026budget}.
@@ -680,10 +720,14 @@ The bound in Section~\ref{sec:cal} assumes a fixed scoring rule. The operator sh
 \subsection{Limitations and threats to validity}
 Mirai accounts for 646 of 688 malicious appearances in a single sandbox corpus. The test sets contain 32 distinct malware programs from other families. Only three sources collaborate and ARM lacks standard calibration support. The isolated controls use fewer training programs and build their own layouts. They measure the benefit of the complete collaboration protocol, leaving the separate effects of sample size and diversity unresolved. Coordinated poisoning remains outside the threat model.
 
+The complementary test changes the programs while retaining the sandbox, feature extractor and family imbalance. Only six non-Mirai malware programs survive the similarity filter. Even repeated success on these programs would give little information about a new family.
+
 A shared gateway must associate traffic with executions despite concurrent processes. It must also reproduce the training features or align domains, as in LightID \citep{cross}. The TON-IoT results show how benign calibration can fail across episode partitions. An independent test needs recorded order, representative benign workloads and fixed recipient eligibility.
 
 \section{Conclusion}
 FedCueGuard reached 95.10\% mean coverage and 96.24\% program detection at 0.93\% FPR with a 2,234-byte mean model and 26.6~kB of training communication. Its coverage advantage narrowed from 4.76 points against the average isolated laboratory to 1.06 against the largest. The forest detected more programs at substantially greater storage cost.
+
+With frozen thresholds on complementary programs below 0.99 similarity, FedCueGuard reached 92.13\% coverage. Its 1.70-point gain over ordinary peer counts remained positive when any one recipient architecture was omitted. The forest detected more programs, and restricting observations to the first available rows reduced coverage on the standard tests. The case for FedCueGuard is strongest when storage is limited and sustained alerts matter.
 
 The separation bound explains why weighting can reverse proxy ordering. Guarded weighting added 0.72 points over ordinary peer counts on clean data and matched them under both 10--20\% fault mechanisms. The evidence supports compact detection in controlled executions. External tests show that the benefit of host guidance depends on the cue and the alert threshold.
 
@@ -700,7 +744,7 @@ This research received no specific grant from funding agencies in the public, co
 The authors declare no competing financial interests or personal relationships that could have influenced this work.
 
 \section*{Data and code availability}
-The \href{https://www.unb.ca/cic/datasets/ynu-iot-2026.html}{Canadian Institute for Cybersecurity} distributes CIC-YNU-IoTMal \citep{data}. Table~\ref{tab:external} identifies the external sources. Code and evaluation tables are at \url{https://github.com/naslouby-salahe/fedcueguard/tree/10dae8cd13d82cada1a2d6ec244ea1d94943fd56}. The \href{https://github.com/naslouby-salahe/fedcueguard/tree/fedb3c5016182cc17269895f8406533eb560719f/manuscript/evidence}{matched controls} are pinned at \texttt{fedb3c5}. The manuscript source includes the single-source and threshold diagnostics.
+The \href{https://www.unb.ca/cic/datasets/ynu-iot-2026.html}{Canadian Institute for Cybersecurity} distributes CIC-YNU-IoTMal \citep{data}. Table~\ref{tab:external} identifies the external sources. Code and evaluation tables are at \url{https://github.com/naslouby-salahe/fedcueguard/tree/10dae8cd13d82cada1a2d6ec244ea1d94943fd56}. The \href{https://github.com/naslouby-salahe/fedcueguard/tree/fedb3c5016182cc17269895f8406533eb560719f/manuscript/evidence}{matched controls} are pinned at \texttt{fedb3c5}. The accompanying manuscript sources include the additional analysis scripts in \texttt{manuscript/analysis} and per-rotation tables in \texttt{manuscript/evidence}. The uncapped replay selects ordinary masses whenever the vote rejects weighting, including the two rotations where the study code activates its experimental cap.
 % Zenodo DOI pending archival release.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
